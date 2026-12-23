@@ -1,0 +1,143 @@
+import { hexToOklch, requireColor, rgbToHex, toHex } from "@/lib/color";
+import { gradientColorDistance, gradientLightness, hueShare } from "./gradient-colors";
+
+/** The part of a gradient that search looks at. */
+export interface SearchableGradient {
+	name: string;
+	tag: string;
+	colors: readonly string[];
+	/** Titles of the hand-made picks that include it. */
+	picks: readonly string[];
+}
+
+export interface GradientSearch {
+	query?: string;
+	colors?: readonly string[];
+	tag?: string;
+	tone?: "light" | "dark";
+	/** Drop partial matches when at least one gradient matches every word. */
+	everyWord?: boolean;
+}
+
+/** Words that say nothing about which gradient fits. */
+const STOP_WORDS = new Set("a an and background backgrounds color colors css for gradient gradients in of on or the to with".split(" "));
+
+/** Dark or light by average lightness; the middle belongs to neither. */
+function toneOf(item: SearchableGradient): "light" | "dark" | null {
+	const lightness = gradientLightness(item.colors);
+	// Glows are translucent over a dark base, so a dark card averages lighter than it looks.
+	if (lightness < 0.58) return "dark";
+	return lightness > 0.78 ? "light" : null;
+}
+
+/** CSS `purple` is a dull magenta; these are the hues people mean by the everyday words. */
+const EVERYDAY_COLORS: Record<string, string> = {
+	red: "#ef4444",
+	orange: "#f97316",
+	yellow: "#facc15",
+	gold: "#d4a62a",
+	lime: "#84cc16",
+	green: "#22c55e",
+	emerald: "#10b981",
+	teal: "#14b8a6",
+	cyan: "#06b6d4",
+	blue: "#3b82f6",
+	indigo: "#6366f1",
+	violet: "#8b5cf6",
+	purple: "#9333ea",
+	magenta: "#d946ef",
+	pink: "#ec4899",
+};
+
+/** Words for a mood, by the colors people picture. A gradient called that still ranks first. */
+const MOOD_COLORS: Record<string, readonly string[]> = {
+	ocean: ["blue", "cyan", "teal"],
+	sea: ["blue", "cyan", "teal"],
+	water: ["blue", "cyan"],
+	sky: ["blue", "cyan"],
+	forest: ["green", "emerald"],
+	nature: ["green", "lime"],
+	sunset: ["orange", "pink"],
+	sunrise: ["orange", "yellow"],
+	fire: ["red", "orange"],
+	lava: ["red", "orange"],
+	lavender: ["violet"],
+	mint: ["emerald"],
+};
+
+const hueOf = (hex: string) => hexToOklch(hex).h;
+
+function moodScore(item: SearchableGradient, word: string): number {
+	const hues = MOOD_COLORS[word]?.map((color) => hueOf(EVERYDAY_COLORS[color]));
+	if (!hues || item.colors.length === 0) return 0;
+	// Each color counts once, for the closest hue of the mood.
+	const share = item.colors.reduce((sum, color) => sum + Math.max(...hues.map((hue) => hueShare([color], hue))), 0) / item.colors.length;
+	return share < 0.5 ? 0 : share * 2;
+}
+
+function colorScore(item: SearchableGradient, word: string): number {
+	if (MOOD_COLORS[word]) return moodScore(item, word);
+	const hex = EVERYDAY_COLORS[word] ?? toHex(word);
+	if (!hex) return 0;
+	const { c, h } = hexToOklch(hex);
+	// An exact hex, or a word without a hue such as "white", is compared as a color.
+	if (!EVERYDAY_COLORS[word] && (word.startsWith("#") || c < 0.03)) {
+		return Math.max(0, 1 - gradientColorDistance(item.colors, [hex]) / 0.2) * 3;
+	}
+	const share = hueShare(item.colors, h);
+	return share < 0.15 ? 0 : share * 3;
+}
+
+/** "button" finds "Buttons & badges", and "metals" finds "metal". */
+function sameWord(a: string, b: string): boolean {
+	return a === b || a === `${b}s` || b === `${a}s`;
+}
+
+function textScore(item: SearchableGradient, word: string): number {
+	const parts = item.name.split("-");
+	if (item.tag === word || parts.some((part) => sameWord(part, word))) return 3;
+	if (item.picks.some((pick) => pick.toLowerCase().split(/\W+/).some((part) => sameWord(part, word)))) return 2.5;
+	if (word.length >= 3 && parts.some((part) => part.startsWith(word))) return 1.5;
+	return 0;
+}
+
+/**
+ * Ranks gradients, best first. Color words in the query ("purple") match by actual color as well as by
+ * name, so a gradient does not have to be called purple to be found. The site and the MCP server share
+ * this, so both give the same answers.
+ */
+export function rankGradients<T extends SearchableGradient>(
+	items: readonly T[],
+	{ query = "", colors: wanted = [], tag, tone, everyWord = false }: GradientSearch,
+): T[] {
+	const words = query.toLowerCase().split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
+	const wordTone = words.find((word) => word === "dark" || word === "light") as "dark" | "light" | undefined;
+	const rest = words.filter((word) => word !== wordTone);
+	const targetTone = tone ?? wordTone;
+	const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
+
+	const scored = items
+		.filter((item) => (!tag || item.tag === tag) && (!targetTone || toneOf(item) === targetTone))
+		.map((item) => {
+			let score = 0;
+			let matchedWords = 0;
+			for (const word of rest) {
+				const color = colorScore(item, word);
+				// Some gradients are named after a color they do not show; looks win over the name.
+				const misnamed = word in EVERYDAY_COLORS && color === 0;
+				const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
+				if (text || color) matchedWords += 1;
+				// A gradient that is called blue and looks blue beats one that only does either.
+				score += Math.max(text, color) + Math.min(text, color) * 0.3;
+			}
+			const distance = explicit.length ? gradientColorDistance(item.colors, explicit) : 0;
+			// Tone and colors already narrow the list, so unknown words must not empty it.
+			const narrowed = rest.length === 0 || Boolean(targetTone) || explicit.length > 0;
+			return { item, score: score - distance * 12, matchedWords, relevant: narrowed || matchedWords > 0 };
+		})
+		.filter(({ relevant }) => relevant)
+		.sort((a, b) => b.score - a.score);
+
+	const complete = everyWord ? scored.filter(({ matchedWords }) => matchedWords === rest.length) : [];
+	return (complete.length ? complete : scored).map(({ item }) => item);
+}

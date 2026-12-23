@@ -51,10 +51,9 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 </p>
 
 <script>
-	import Fuse from "fuse.js";
 	import { gradientColorDistance } from "@/data/gradient-colors";
 	import { toHex } from "@/lib/color";
-	import { loadCatalog, type CatalogItem } from "@/scripts/catalog";
+	import { loadIndex, type CatalogIndex } from "@/scripts/catalog";
 
 		const root = document.getElementById("colors-gallery-root");
 		const searchInput = root?.querySelector<HTMLInputElement>("[data-search-input]");
@@ -63,7 +62,7 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 		const emptyState = root?.querySelector<HTMLElement>("[data-colors-empty]");
 		const countLabel = root?.querySelector<HTMLElement>("[data-colors-count]");
 	/** Filled by the first search, so a plain visit never downloads it. */
-	let fuse: Fuse<CatalogItem> | null = null;
+	let index: CatalogIndex | null = null;
 	let colorsById = new Map<string, string[]>();
 
 	const grid = root?.querySelector<HTMLElement>("#colors-grid");
@@ -74,26 +73,13 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 
 	let activeTag = "all";
 	let pickedColor = toHex(new URLSearchParams(window.location.search).get("color") ?? "");
-	let sortedBy: string | null = null;
+	let arranged = "";
 	let colorFrame = 0;
 
-	async function loadIndex() {
-		if (fuse) return;
-		const items = await loadCatalog();
-		colorsById = new Map(items.map((item) => [item.id, item.colors]));
-		fuse = new Fuse(items, {
-			includeScore: true,
-			ignoreLocation: true,
-			threshold: 0.36,
-			keys: [
-				{ name: "name", weight: 0.42 },
-				{ name: "description", weight: 0.24 },
-				{ name: "tags", weight: 0.16 },
-				{ name: "className", weight: 0.1 },
-				{ name: "visibleId", weight: 0.05 },
-				{ name: "id", weight: 0.03 },
-			],
-		});
+	async function ensureIndex() {
+		if (index) return;
+		index = await loadIndex();
+		colorsById = new Map(index.items.map((item) => [item.id, item.colors]));
 	}
 
 	/** A color typed into the search box, such as #7c3aed or rgb(124 58 237). Words stay a text search. */
@@ -101,15 +87,22 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 		return /^(#|rgb|hsl|oklch)/.test(term) ? toHex(term) : null;
 	}
 
-	/** Moves the cards themselves, so the tab order follows what is on screen. */
-	function sortByColor(color: string | null) {
-		if (color === sortedBy || !grid) return;
-		sortedBy = color;
-		if (!color) return grid.append(...catalogOrder);
-		const distances = new Map(
-			catalogOrder.map((item) => [item, gradientColorDistance(colorsById.get(item.dataset.colorId ?? "") ?? [], [color])]),
+	/**
+	 * Closest color first, else best match first, else the catalog order. The cards themselves move, so the
+	 * tab order follows what is on screen.
+	 */
+	function arrange(color: string | null, rank: Map<string, number> | null) {
+		const next = color ?? (rank ? [...rank.keys()].join() : "");
+		if (next === arranged || !grid) return;
+		arranged = next;
+		const idOf = (item: HTMLElement) => item.dataset.colorId ?? "";
+		const weights = new Map(
+			catalogOrder.map((item) => [
+				item,
+				color ? gradientColorDistance(colorsById.get(idOf(item)) ?? [], [color]) : (rank?.get(idOf(item)) ?? 0),
+			]),
 		);
-		grid.append(...catalogOrder.toSorted((a, b) => distances.get(a)! - distances.get(b)!));
+		grid.append(...catalogOrder.toSorted((a, b) => weights.get(a)! - weights.get(b)!));
 	}
 
 	function setPickedColor(color: string | null) {
@@ -161,24 +154,23 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 	function applyFilters() {
 		const colorItems = catalogOrder;
 		const term = searchInput?.value.trim().toLowerCase() ?? "";
-		if ((term || pickedColor) && !fuse) {
+		if ((term || pickedColor) && !index) {
 			// Runs again with whatever is in the box by the time the index arrives.
-			loadIndex().then(applyFilters, () => {
+			ensureIndex().then(applyFilters, () => {
 				if (countLabel) countLabel.textContent = "Search could not load. Check your connection and try again.";
 			});
 			return;
 		}
 		const typed = typedColor(term);
 		const color = typed ?? pickedColor;
-		sortByColor(color);
-		const matchedIds =
-			term === "" || typed ? null : new Set(fuse!.search(term).map((result) => String(result.item.id)));
+		const rank = term === "" || typed ? null : new Map(index!.search(term).map((item, position) => [item.id, position]));
+		arrange(color, rank);
 
 		let visibleCount = 0;
 		colorItems.forEach((item) => {
 			const tags = (item.getAttribute("data-color-tags") ?? "").split(",").filter(Boolean);
 			const itemId = item.getAttribute("data-color-id") ?? "";
-			const searchPass = matchedIds === null || matchedIds.has(itemId);
+			const searchPass = rank === null || rank.has(itemId);
 			const tagPass = activeTag === "all" || tags.includes(activeTag);
 			const visible = searchPass && tagPass;
 			item.style.display = visible ? "" : "none";
@@ -192,7 +184,7 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 	}
 
 	if (searchInput) searchInput.addEventListener("input", applyFilters);
-	searchInput?.addEventListener("focus", () => void loadIndex().catch(() => {}), { once: true });
+	searchInput?.addEventListener("focus", () => void ensureIndex().catch(() => {}), { once: true });
 
 	// Dragging inside the picker fires faster than 388 cards can move.
 	colorPicker?.addEventListener("input", () => {

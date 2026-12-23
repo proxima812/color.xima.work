@@ -26925,6 +26925,104 @@ var picks = [
   }
 ];
 
+// src/data/search.ts
+var STOP_WORDS = new Set("a an and background backgrounds color colors css for gradient gradients in of on or the to with".split(" "));
+function toneOf(item) {
+  const lightness = gradientLightness(item.colors);
+  if (lightness < 0.58)
+    return "dark";
+  return lightness > 0.78 ? "light" : null;
+}
+var EVERYDAY_COLORS = {
+  red: "#ef4444",
+  orange: "#f97316",
+  yellow: "#facc15",
+  gold: "#d4a62a",
+  lime: "#84cc16",
+  green: "#22c55e",
+  emerald: "#10b981",
+  teal: "#14b8a6",
+  cyan: "#06b6d4",
+  blue: "#3b82f6",
+  indigo: "#6366f1",
+  violet: "#8b5cf6",
+  purple: "#9333ea",
+  magenta: "#d946ef",
+  pink: "#ec4899"
+};
+var MOOD_COLORS = {
+  ocean: ["blue", "cyan", "teal"],
+  sea: ["blue", "cyan", "teal"],
+  water: ["blue", "cyan"],
+  sky: ["blue", "cyan"],
+  forest: ["green", "emerald"],
+  nature: ["green", "lime"],
+  sunset: ["orange", "pink"],
+  sunrise: ["orange", "yellow"],
+  fire: ["red", "orange"],
+  lava: ["red", "orange"],
+  lavender: ["violet"],
+  mint: ["emerald"]
+};
+var hueOf = (hex2) => hexToOklch(hex2).h;
+function moodScore(item, word) {
+  const hues = MOOD_COLORS[word]?.map((color) => hueOf(EVERYDAY_COLORS[color]));
+  if (!hues || item.colors.length === 0)
+    return 0;
+  const share = item.colors.reduce((sum, color) => sum + Math.max(...hues.map((hue) => hueShare([color], hue))), 0) / item.colors.length;
+  return share < 0.5 ? 0 : share * 2;
+}
+function colorScore(item, word) {
+  if (MOOD_COLORS[word])
+    return moodScore(item, word);
+  const hex2 = EVERYDAY_COLORS[word] ?? toHex(word);
+  if (!hex2)
+    return 0;
+  const { c, h } = hexToOklch(hex2);
+  if (!EVERYDAY_COLORS[word] && (word.startsWith("#") || c < 0.03)) {
+    return Math.max(0, 1 - gradientColorDistance(item.colors, [hex2]) / 0.2) * 3;
+  }
+  const share = hueShare(item.colors, h);
+  return share < 0.15 ? 0 : share * 3;
+}
+function sameWord(a, b) {
+  return a === b || a === `${b}s` || b === `${a}s`;
+}
+function textScore(item, word) {
+  const parts = item.name.split("-");
+  if (item.tag === word || parts.some((part) => sameWord(part, word)))
+    return 3;
+  if (item.picks.some((pick2) => pick2.toLowerCase().split(/\W+/).some((part) => sameWord(part, word))))
+    return 2.5;
+  if (word.length >= 3 && parts.some((part) => part.startsWith(word)))
+    return 1.5;
+  return 0;
+}
+function rankGradients(items, { query = "", colors: wanted = [], tag, tone, everyWord = false }) {
+  const words = query.toLowerCase().split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
+  const wordTone = words.find((word) => word === "dark" || word === "light");
+  const rest = words.filter((word) => word !== wordTone);
+  const targetTone = tone ?? wordTone;
+  const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
+  const scored = items.filter((item) => (!tag || item.tag === tag) && (!targetTone || toneOf(item) === targetTone)).map((item) => {
+    let score = 0;
+    let matchedWords = 0;
+    for (const word of rest) {
+      const color = colorScore(item, word);
+      const misnamed = word in EVERYDAY_COLORS && color === 0;
+      const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
+      if (text || color)
+        matchedWords += 1;
+      score += Math.max(text, color) + Math.min(text, color) * 0.3;
+    }
+    const distance = explicit.length ? gradientColorDistance(item.colors, explicit) : 0;
+    const narrowed = rest.length === 0 || Boolean(targetTone) || explicit.length > 0;
+    return { item, score: score - distance * 12, matchedWords, relevant: narrowed || matchedWords > 0 };
+  }).filter(({ relevant }) => relevant).sort((a, b) => b.score - a.score);
+  const complete = everyWord ? scored.filter(({ matchedWords }) => matchedWords === rest.length) : [];
+  return (complete.length ? complete : scored).map(({ item }) => item);
+}
+
 // src/data/tags.ts
 var tagOrder = [
   "glow",
@@ -30771,76 +30869,8 @@ function getGradient(name) {
   const similar = searchCatalog({ query: key.replace(/-/g, " "), limit: 5 }).map((item) => item.name);
   throw new Error(`No gradient is called "${name}".${similar.length ? ` Similar: ${similar.join(", ")}.` : ""} Use search_gradients to find names.`);
 }
-var STOP_WORDS = new Set("a an and background backgrounds color colors css for gradient gradients in of on or the to with".split(" "));
-function toneOf(item) {
-  const lightness = gradientLightness(item.colors);
-  if (lightness < 0.5)
-    return "dark";
-  return lightness > 0.78 ? "light" : null;
-}
-var EVERYDAY_COLORS = {
-  red: "#ef4444",
-  orange: "#f97316",
-  yellow: "#facc15",
-  gold: "#d4a62a",
-  lime: "#84cc16",
-  green: "#22c55e",
-  emerald: "#10b981",
-  teal: "#14b8a6",
-  cyan: "#06b6d4",
-  blue: "#3b82f6",
-  indigo: "#6366f1",
-  violet: "#8b5cf6",
-  purple: "#9333ea",
-  magenta: "#d946ef",
-  pink: "#ec4899"
-};
-function colorScore(item, word) {
-  const hex2 = EVERYDAY_COLORS[word] ?? toHex(word);
-  if (!hex2)
-    return 0;
-  const { c, h } = hexToOklch(hex2);
-  if (!EVERYDAY_COLORS[word] && (word.startsWith("#") || c < 0.03)) {
-    return Math.max(0, 1 - gradientColorDistance(item.colors, [hex2]) / 0.2) * 3;
-  }
-  const share = hueShare(item.colors, h);
-  return share < 0.15 ? 0 : share * 3;
-}
-function sameWord(a, b) {
-  return a === b || a === `${b}s` || b === `${a}s`;
-}
-function textScore(item, word) {
-  const parts = item.name.split("-");
-  if (item.tag === word || parts.some((part) => sameWord(part, word)))
-    return 3;
-  if (item.picks.some((pick2) => pick2.toLowerCase().split(/\W+/).some((part) => sameWord(part, word))))
-    return 2.5;
-  if (word.length >= 3 && parts.some((part) => part.startsWith(word)))
-    return 1.5;
-  return 0;
-}
-function searchCatalog({ query = "", colors: wanted = [], tag, tone, limit = 8 }) {
-  const words = query.toLowerCase().split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
-  const wordTone = words.find((word) => word === "dark" || word === "light");
-  const rest = words.filter((word) => word !== wordTone);
-  const targetTone = tone ?? wordTone;
-  const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
-  const scored = catalog.filter((item) => (!tag || item.tag === tag) && (!targetTone || toneOf(item) === targetTone)).map((item) => {
-    let score = 0;
-    let matchedWords = 0;
-    for (const word of rest) {
-      const color = colorScore(item, word);
-      const misnamed = word in EVERYDAY_COLORS && color === 0;
-      const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
-      if (text || color)
-        matchedWords += 1;
-      score += Math.max(text, color) + Math.min(text, color) * 0.3;
-    }
-    const distance = explicit.length ? gradientColorDistance(item.colors, explicit) : 0;
-    const narrowed = rest.length === 0 || Boolean(targetTone) || explicit.length > 0;
-    return { item, score: score - distance * 12, relevant: narrowed || matchedWords > 0 };
-  }).filter(({ relevant }) => relevant).sort((a, b) => b.score - a.score);
-  return scored.slice(0, limit).map(({ item }) => item);
+function searchCatalog({ limit = 8, ...search }) {
+  return rankGradients(catalog, search).slice(0, limit);
 }
 function listCollections() {
   return tagOrder.map((tag) => {
