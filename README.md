@@ -36,6 +36,15 @@ bun run build
 bun run preview
 ```
 
+Checks (all of them run in CI on every pull request):
+
+```bash
+bun run check      # types and Astro diagnostics
+bun run test       # unit tests
+bun run build
+bun run test:e2e   # drives dist/ with your installed Chrome
+```
+
 ## Stack
 
 ```text
