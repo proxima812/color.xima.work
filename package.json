@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "mcp": "bun mcp/index.ts",
+    "mcp:build": "bun scripts/build-mcp.ts",
     "og": "node scripts/generate-og.mjs",
     "check": "astro check",
     "test": "bun test tests/unit tests/mcp",

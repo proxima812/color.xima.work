@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
@@ -54,6 +56,19 @@ test("COLOR_XIMA_URL moves preview links to a local site", async () => {
 	const result = await local.callTool({ name: "generate_palette", arguments: { base: "#7c3aed" } });
 	expect(JSON.stringify(result.content)).toContain("http://localhost:4321/generator/palette/?colors=");
 	await local.close();
+}, 20_000);
+
+test("the bundle works on plain Node, alone in an empty folder", async () => {
+	const folder = await mkdtemp(path.join(tmpdir(), "color-xima-"));
+	const file = path.join(folder, "mcp.mjs");
+	await copyFile(path.join(root, "mcp/bundle/color-xima-mcp.mjs"), file);
+	const bundled = new Client({ name: "test", version: "1.0.0" });
+	await bundled.connect(new StdioClientTransport({ command: "node", args: [file], cwd: folder }));
+	expect(await bundled.listTools()).toEqual(await client.listTools());
+	const args = { name: "get_gradient", arguments: { name: "glow-siri-halo" } };
+	expect((await bundled.callTool(args)).content).toEqual((await client.callTool(args)).content);
+	await bundled.close();
+	await rm(folder, { recursive: true });
 }, 20_000);
 
 describe("catalog tools", () => {
