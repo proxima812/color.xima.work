@@ -33,6 +33,24 @@ describe("every page", () => {
 	}
 });
 
+describe("small screens", () => {
+	for (const width of [320, 375, 430, 640, 768]) {
+		test(`no page scrolls sideways at ${width}px`, async () => {
+			const { page } = await site.open("/", { viewport: { width, height: 800 } });
+			const overflowing: string[] = [];
+			for (const route of routes) {
+				await page.goto(site.url + route);
+				const extra = await page.evaluate(
+					() => document.documentElement.scrollWidth - window.innerWidth,
+				);
+				if (extra > 0) overflowing.push(`${route} +${extra}px`);
+			}
+			expect(overflowing).toEqual([]);
+			await page.context().close();
+		}, 60_000);
+	}
+});
+
 describe("gallery", () => {
 	test("search narrows the grid and copy gives the active format", async () => {
 		const { page } = await site.open("/cards/");
