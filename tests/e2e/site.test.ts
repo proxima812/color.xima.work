@@ -196,6 +196,31 @@ describe("color blindness", () => {
 	});
 });
 
+describe("Instagram post", () => {
+	test("the headline follows the background until a color is picked", async () => {
+		const { page } = await site.open("/generator/instagram/");
+		const input = page.locator("[data-instagram-text-color]");
+		const colorIs = (hex: string, rgb: string) =>
+			page.waitForFunction(
+				([hex, rgb]) =>
+					document.querySelector<HTMLInputElement>("[data-instagram-text-color]")!.value === hex &&
+					document.querySelector<HTMLElement>("[data-instagram-text-content]")!.style.color === rgb,
+				[hex, rgb],
+			);
+
+		await colorIs("#09090b", "rgb(9, 9, 11)");
+		await page.click("[data-instagram-source=solid]");
+		await page.click('[data-instagram-solid-preset][data-color="#27272a"]');
+		await colorIs("#ffffff", "rgb(255, 255, 255)");
+
+		await input.fill("#ff0000");
+		await page.click('[data-instagram-solid-preset][data-color="#ffffff"]');
+		await page.waitForTimeout(300);
+		expect(await input.inputValue()).toBe("#ff0000");
+		await page.context().close();
+	});
+});
+
 describe("palette from an image", () => {
 	const colorsIn = (page: Page) => new URL(page.url()).searchParams.get("colors");
 	const svg = (body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${body}</svg>`);
