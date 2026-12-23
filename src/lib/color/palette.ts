@@ -1,6 +1,8 @@
 import {
+	colorDistance,
 	hexToOklch,
 	maxChroma,
+	mixColors,
 	normalizeHue,
 	oklchToHex,
 	requireColor,
@@ -162,4 +164,20 @@ export function decodePalette(value: string | null | undefined): string[] | null
 	const colors = value.split(/[-,]/).map((part) => (/^#?[0-9a-f]{6}$/i.test(part.trim()) ? toHex(part) : null));
 	if (colors.length < MIN_PALETTE_SIZE || colors.length > MAX_PALETTE_SIZE) return null;
 	return colors.every((color) => color !== null) ? (colors as string[]) : null;
+}
+
+/** Adds one color in the widest perceptual gap between neighbors. `index` is where it was inserted. */
+export function insertPaletteColor(colors: readonly string[]): { colors: string[]; index: number } {
+	let index = 1;
+	let widest = -1;
+	for (let i = 1; i < colors.length; i += 1) {
+		const gap = colorDistance(colors[i - 1], colors[i]);
+		if (gap > widest) {
+			index = i;
+			widest = gap;
+		}
+	}
+	const next = [...colors];
+	next.splice(index, 0, mixColors(colors[index - 1], colors[index]));
+	return { colors: next, index };
 }

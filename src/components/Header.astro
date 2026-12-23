@@ -1,7 +1,7 @@
 ---
 import { GithubStarsBadge } from "@/components/colors";
 import { HeaderBehavior, HeaderSearch } from "@/components/header";
-import { getCardsPath, getFavoritesPath, getGeneratorPath, getPantonePath, getRandomPath } from "@/config";
+import { getCardsPath, getFavoritesPath, getGeneratorPath, getGeneratorPalettePath, getPantonePath } from "@/config";
 import { Icon } from "astro-icon/components";
 import Logotype from "./logotype.astro";
 
@@ -35,12 +35,16 @@ const navLinkClass =
 					<Icon name="mdi:palette-swatch-outline" class="h-4 w-4" aria-hidden="true" />
 					<span class="hidden md:inline">Colors</span>
 				</a>
+				<a href={getGeneratorPalettePath()} class={navLinkClass} aria-label="Open palette generator">
+					<Icon name="mdi:palette" class="h-4 w-4" aria-hidden="true" />
+					<span class="hidden md:inline">Palette</span>
+				</a>
 				<a
 					href={getGeneratorPath()}
 					class={navLinkClass}
 					aria-label="Open gradient generator"
 				>
-					<Icon name="mdi:palette-outline" class="h-4 w-4" aria-hidden="true" />
+					<Icon name="mdi:blur" class="h-4 w-4" aria-hidden="true" />
 					<span class="hidden md:inline">Generator</span>
 				</a>
 				<a
@@ -50,14 +54,6 @@ const navLinkClass =
 				>
 					<Icon name="mdi:calendar-star-outline" class="h-4 w-4" aria-hidden="true" />
 					<span class="hidden md:inline">Pantone</span>
-				</a>
-				<a
-					href={getRandomPath()}
-					class={navLinkClass}
-					aria-label="Open random gradient"
-				>
-					<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
-					<span class="hidden md:inline">Random</span>
 				</a>
 				<a
 					href={getFavoritesPath()}

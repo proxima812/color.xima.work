@@ -1,0 +1,13 @@
+---
+import { PaletteGenerator } from "@/components/colors";
+import { getGeneratorPalettePath } from "@/config";
+import { BaseLayout } from "@/layouts";
+---
+
+<BaseLayout
+	title="Color palette generator - color.xima"
+	description="Generate color palettes with the spacebar, lock the colors you like, check contrast, and copy CSS, Tailwind, SCSS, or JSON with 50-950 scales."
+	canonicalPath={getGeneratorPalettePath()}
+>
+	<PaletteGenerator />
+</BaseLayout>

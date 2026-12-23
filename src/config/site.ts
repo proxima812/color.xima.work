@@ -34,6 +34,10 @@ export function getGeneratorMeshPath(): string {
 	return normalizePath("/generator/mesh/");
 }
 
+export function getGeneratorPalettePath(): string {
+	return normalizePath("/generator/palette/");
+}
+
 export function getGeneratorInstagramPath(): string {
 	return normalizePath("/generator/instagram/");
 }
