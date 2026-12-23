@@ -3,8 +3,10 @@ import {
 	colorAt,
 	createRandom,
 	decodeGradient,
+	decodeMesh,
 	DEFAULT_GRADIENT,
 	encodeGradient,
+	encodeMesh,
 	evenStops,
 	formatBackground,
 	gradientStyle,
@@ -71,6 +73,15 @@ describe("gradient builder", () => {
 			expect(decodeGradient(junk)).toEqual(DEFAULT_GRADIENT);
 		}
 		expect(decodeGradient("angle=9999&x=-5")).toMatchObject({ angle: 360, x: 0 });
+	});
+
+	test("a mesh link round-trips, and junk is not a mesh", () => {
+		const mesh = { base: "#18181b", spread: 60, points: [{ color: "#7c3aed", x: 0, y: 100 }, { color: "#22d3ee", x: 72, y: 8 }] };
+		expect(decodeMesh(encodeMesh(mesh))).toEqual(mesh);
+		expect(decodeMesh("base=18181b&spread=999&points=7c3aed.1.2")!.spread).toBe(90);
+		for (const junk of ["", "seed=7c3aed,22d3ee", "base=18181b&points=", "base=18181b&points=7c3aed.1.900", "points=7c3aed.1.2"]) {
+			expect(decodeMesh(junk)).toBeNull();
+		}
 	});
 
 	test("colorAt reads between, on and outside the stops", () => {

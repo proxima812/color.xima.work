@@ -424,6 +424,19 @@ describe("mcp page", () => {
 });
 
 describe("mesh generator", () => {
+	test("the link reopens the same mesh", async () => {
+		const { page, errors } = await site.open("/generator/mesh/");
+		await page.locator("[data-mesh-preview]").click({ position: { x: 40, y: 40 } });
+		await page.click("[data-mesh-randomize]");
+		const code = await page.textContent("[data-mesh-code=css]");
+		await page.click("[data-mesh-share]");
+		await page.getByText("Link copied").waitFor();
+		await page.goto(await readClipboard(page));
+		expect(await page.textContent("[data-mesh-code=css]")).toBe(code);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
 	test("clicking the canvas adds a point there, clicking a point does not", async () => {
 		const { page } = await site.open("/generator/mesh/");
 		const canvas = page.locator("[data-mesh-preview]");

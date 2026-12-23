@@ -6,7 +6,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { mcpTools } from "@/data/mcp";
 import { getGradientsCssText } from "@/data/css-snippets";
-import { contrastRatio, decodeGradient, decodePalette, gradientStyle, hexToOklch } from "@/lib/color";
+import { contrastRatio, decodeGradient, decodeMesh, decodePalette, gradientStyle, hexToOklch, toHex } from "@/lib/color";
 
 /** Talks to the server the way an editor does: a child process over stdio, started from another folder. */
 const root = path.resolve(import.meta.dir, "../..");
@@ -211,6 +211,8 @@ describe("color tools", () => {
 		expect((await call("create_gradient", { colors, type: "conic", space: "oklch", name: "Hero BG" })).text).toContain(".hero-bg {");
 		const mesh = await call("create_gradient", { colors, type: "mesh", seed: 4 });
 		expect(mesh.text).toContain("background-color: #7c3aed;");
+		const linked = decodeMesh(new URL(mesh.text.match(/https:\S+mesh\S+/)![0]).search)!;
+		expect(linked.points.map((point) => point.color)).toEqual(colors.map((color) => toHex(color)!));
 		expect((await call("create_gradient", { colors, type: "mesh", seed: 4 })).text).toBe(mesh.text);
 	});
 
