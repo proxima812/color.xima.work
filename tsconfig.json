@@ -6,6 +6,7 @@
 		"strict": true,
 		"checkJs": false,
 		"skipLibCheck": true,
+		"types": ["bun"],
 		"allowJs": true,
 		"baseUrl": ".",
 		"paths": {
