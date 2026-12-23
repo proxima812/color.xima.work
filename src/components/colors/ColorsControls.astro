@@ -1,5 +1,5 @@
 ---
-import { extractRuleColors, type ColorCardItem, type CssSnippetFormats, type TagId } from "@/data";
+import type { TagId } from "@/data";
 import { Icon } from "astro-icon/components";
 import ColorSearch from "./ColorSearch.astro";
 import ColorTagFilters from "./ColorTagFilters.astro";
@@ -9,21 +9,9 @@ interface Props {
 	tagCounts: Partial<Record<TagId, number>>;
 	tagExampleClassName?: Partial<Record<TagId, string>>;
 	totalCount: number;
-	searchItems: ColorCardItem[];
-	cssSnippetMap: Record<string, CssSnippetFormats>;
 }
 
-const { tagOptions, tagCounts, tagExampleClassName, totalCount, searchItems, cssSnippetMap } = Astro.props;
-
-const fuseSearchItems = searchItems.map((card) => ({
-	id: String(card.id),
-	visibleId: String(card.id + 1),
-	name: card.name,
-	description: card.description,
-	tags: card.tags,
-	className: card.className,
-	colors: extractRuleColors(cssSnippetMap[card.className].css),
-}));
+const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 ---
 
 <div class="mb-8 flex flex-wrap items-center gap-2" data-colors-inline-search>
@@ -62,22 +50,11 @@ const fuseSearchItems = searchItems.map((card) => ({
 	Showing {totalCount} of {totalCount} gradients
 </p>
 
-<script is:inline type="application/json" id="colors-search-data" set:html={JSON.stringify(fuseSearchItems)}></script>
-
 <script>
 	import Fuse from "fuse.js";
 	import { gradientColorDistance } from "@/data/gradient-colors";
 	import { toHex } from "@/lib/color";
-
-	interface SearchItem {
-		id: string;
-		visibleId: string;
-		name: string;
-		description: string;
-		tags: string[];
-		className: string;
-		colors: string[];
-	}
+	import { loadCatalog, type CatalogItem } from "@/scripts/catalog";
 
 		const root = document.getElementById("colors-gallery-root");
 		const searchInput = root?.querySelector<HTMLInputElement>("[data-search-input]");
@@ -85,33 +62,39 @@ const fuseSearchItems = searchItems.map((card) => ({
 		const tagButtons = root?.querySelectorAll("[data-tag-filter]");
 		const emptyState = root?.querySelector<HTMLElement>("[data-colors-empty]");
 		const countLabel = root?.querySelector<HTMLElement>("[data-colors-count]");
-	const searchDataElement = document.getElementById("colors-search-data");
-	const searchItems = (searchDataElement?.textContent ? JSON.parse(searchDataElement.textContent) : []) as SearchItem[];
-	const fuse = new Fuse<SearchItem>(searchItems, {
-		includeScore: true,
-		ignoreLocation: true,
-		threshold: 0.36,
-		keys: [
-			{ name: "name", weight: 0.42 },
-			{ name: "description", weight: 0.24 },
-			{ name: "tags", weight: 0.16 },
-			{ name: "className", weight: 0.1 },
-			{ name: "visibleId", weight: 0.05 },
-			{ name: "id", weight: 0.03 },
-		],
-	});
+	/** Filled by the first search, so a plain visit never downloads it. */
+	let fuse: Fuse<CatalogItem> | null = null;
+	let colorsById = new Map<string, string[]>();
 
 	const grid = root?.querySelector<HTMLElement>("#colors-grid");
 	const colorPicker = root?.querySelector<HTMLInputElement>("[data-color-picker]");
 	const colorPickerLabel = root?.querySelector<HTMLElement>("[data-color-picker-label]");
 	const colorClear = root?.querySelector<HTMLButtonElement>("[data-color-clear]");
 	const catalogOrder = Array.from(root?.querySelectorAll<HTMLElement>("[data-color-item]") ?? []);
-	const colorsById = new Map(searchItems.map((item) => [item.id, item.colors]));
 
 	let activeTag = "all";
 	let pickedColor = toHex(new URLSearchParams(window.location.search).get("color") ?? "");
 	let sortedBy: string | null = null;
 	let colorFrame = 0;
+
+	async function loadIndex() {
+		if (fuse) return;
+		const items = await loadCatalog();
+		colorsById = new Map(items.map((item) => [item.id, item.colors]));
+		fuse = new Fuse(items, {
+			includeScore: true,
+			ignoreLocation: true,
+			threshold: 0.36,
+			keys: [
+				{ name: "name", weight: 0.42 },
+				{ name: "description", weight: 0.24 },
+				{ name: "tags", weight: 0.16 },
+				{ name: "className", weight: 0.1 },
+				{ name: "visibleId", weight: 0.05 },
+				{ name: "id", weight: 0.03 },
+			],
+		});
+	}
 
 	/** A color typed into the search box, such as #7c3aed or rgb(124 58 237). Words stay a text search. */
 	function typedColor(term: string): string | null {
@@ -176,14 +159,20 @@ const fuseSearchItems = searchItems.map((card) => ({
 	}
 
 	function applyFilters() {
-		const colorItems = root?.querySelectorAll<HTMLElement>("[data-color-item]");
-		if (!colorItems?.length) return;
+		const colorItems = catalogOrder;
 		const term = searchInput?.value.trim().toLowerCase() ?? "";
+		if ((term || pickedColor) && !fuse) {
+			// Runs again with whatever is in the box by the time the index arrives.
+			loadIndex().then(applyFilters, () => {
+				if (countLabel) countLabel.textContent = "Search could not load. Check your connection and try again.";
+			});
+			return;
+		}
 		const typed = typedColor(term);
 		const color = typed ?? pickedColor;
 		sortByColor(color);
 		const matchedIds =
-			term === "" || typed ? null : new Set(fuse.search(term).map((result) => String(result.item.id)));
+			term === "" || typed ? null : new Set(fuse!.search(term).map((result) => String(result.item.id)));
 
 		let visibleCount = 0;
 		colorItems.forEach((item) => {
@@ -203,6 +192,7 @@ const fuseSearchItems = searchItems.map((card) => ({
 	}
 
 	if (searchInput) searchInput.addEventListener("input", applyFilters);
+	searchInput?.addEventListener("focus", () => void loadIndex().catch(() => {}), { once: true });
 
 	// Dragging inside the picker fires faster than 388 cards can move.
 	colorPicker?.addEventListener("input", () => {

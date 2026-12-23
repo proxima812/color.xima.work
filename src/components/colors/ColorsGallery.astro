@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { LAST_UPDATED_ISO } from "@/config";
-import { buildColorCards, buildCssSnippetMap, getLastUpdatedLabel, tagOrder } from "@/data";
+import { buildColorCards, getLastUpdatedLabel, tagOrder } from "@/data";
 import ColorsControls from "./ColorsControls.astro";
 import ColorsGrid from "./ColorsGrid.astro";
 import ColorsHeader from "./ColorsHeader.astro";
@@ -16,7 +16,6 @@ const colorEntries = await getCollection("colors");
 
 const lastUpdatedLabel = getLastUpdatedLabel(lastUpdatedInput);
 const colorCards = buildColorCards(colorEntries);
-const cssSnippetMap = buildCssSnippetMap(colorCards.map((card) => card.className));
 
 const usedTags = new Set(colorCards.flatMap((card) => card.tags));
 const tagOptions = tagOrder.filter((tag) => usedTags.has(tag) && tag !== "other").concat(
@@ -56,12 +55,10 @@ const tagExampleClassName = tagOrder.reduce(
 					tagCounts={tagCounts}
 					tagExampleClassName={tagExampleClassName}
 					totalCount={colorCards.length}
-					searchItems={colorCards}
-					cssSnippetMap={cssSnippetMap}
 				/>
 			)
 		}
-		<ColorsGrid items={colorCards} cssSnippetMap={cssSnippetMap} />
+		<ColorsGrid items={colorCards} />
 		{
 			showControls && (
 				<div

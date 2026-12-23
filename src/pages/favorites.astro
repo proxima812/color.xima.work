@@ -2,13 +2,12 @@
 import { getCollection } from "astro:content";
 import { ColorsGrid } from "@/components/colors";
 import { getCardsPath, getFavoritesPath } from "@/config";
-import { buildColorCards, buildCssSnippetMap } from "@/data";
+import { buildColorCards } from "@/data";
 import { BaseLayout } from "@/layouts";
 
 export const prerender = true;
 
 const cards = buildColorCards(await getCollection("colors"));
-const cssSnippetMap = buildCssSnippetMap(cards.map((card) => card.className));
 ---
 
 <BaseLayout
@@ -26,7 +25,7 @@ const cssSnippetMap = buildCssSnippetMap(cards.map((card) => card.className));
 			</p>
 		</header>
 		<div id="colors-gallery-root" data-favorites-root>
-			<ColorsGrid items={cards} cssSnippetMap={cssSnippetMap} />
+			<ColorsGrid items={cards} />
 			<div
 				class="mt-16 flex flex-col items-center gap-4 rounded-xl border border-dashed border-zinc-200 bg-white/70 px-5 py-14 text-center dark:border-zinc-800 dark:bg-zinc-900/70"
 				data-favorites-empty

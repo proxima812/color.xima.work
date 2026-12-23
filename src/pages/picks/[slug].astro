@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import { ColorsGrid } from "@/components/colors";
 import { getPickPath } from "@/config";
-import { buildColorCards, buildCssSnippetMap, picks, type Pick } from "@/data";
+import { buildColorCards, picks, type Pick } from "@/data";
 import { BaseLayout } from "@/layouts";
 
 interface Props {
@@ -15,7 +15,6 @@ export function getStaticPaths() {
 
 const { pick } = Astro.props;
 const cards = buildColorCards(await getCollection("colors")).filter((card) => pick.classNames.includes(card.className));
-const cssSnippetMap = buildCssSnippetMap(cards.map((card) => card.className));
 ---
 
 <BaseLayout title={`${pick.title} - color.xima`} description={pick.description} canonicalPath={getPickPath(pick.slug)}>
@@ -27,7 +26,7 @@ const cssSnippetMap = buildCssSnippetMap(cards.map((card) => card.className));
 			<p class="text-sm text-zinc-500 dark:text-zinc-400">{cards.length} gradients ready to copy as CSS3 or Tailwind CSS v4.</p>
 		</header>
 		<div id="colors-gallery-root">
-			<ColorsGrid items={cards} cssSnippetMap={cssSnippetMap} />
+			<ColorsGrid items={cards} />
 		</div>
 	</section>
 </BaseLayout>
