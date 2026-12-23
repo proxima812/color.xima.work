@@ -158,6 +158,32 @@ describe("unknown address", () => {
 	}, 20_000);
 });
 
+describe("palette as an image", () => {
+	test("PNG and SVG download with the palette's colors", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-ff0000-eeeeee");
+		const download = async (format: string) => {
+			const [file] = await Promise.all([page.waitForEvent("download"), page.click(`[data-palette-download=${format}]`)]);
+			expect(file.suggestedFilename()).toBe(`palette-111111-ff0000-eeeeee.${format}`);
+			return Buffer.from(await Bun.file((await file.path())!).arrayBuffer());
+		};
+		expect((await download("svg")).toString()).toContain('fill="#ff0000"');
+		const png = await download("png");
+		const pixel = await page.evaluate(async (base64) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${base64}`;
+			await image.decode();
+			const canvas = document.createElement("canvas");
+			canvas.width = image.width;
+			canvas.height = image.height;
+			const context = canvas.getContext("2d")!;
+			context.drawImage(image, 0, 0);
+			return [image.width, image.height, ...context.getImageData(image.width / 2, 100, 1, 1).data];
+		}, png.toString("base64"));
+		expect(pixel).toEqual([2400, 1260, 255, 0, 0, 255]);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("palette from an image", () => {
 	const colorsIn = (page: Page) => new URL(page.url()).searchParams.get("colors");
 	const svg = (body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${body}</svg>`);
