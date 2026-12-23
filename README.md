@@ -95,7 +95,7 @@ Previews and copied code never drift apart: both come from the same stylesheet r
 
 ## Contributing
 
-Issues and pull requests are welcome. A new gradient needs a rule in `src/styles/gradients.css` (with `background-origin: border-box` if it has a border) and an entry in `src/data/colors.json`; the tests tell you if something is missing. Please keep each pull request to one change.
+Issues and pull requests are welcome. A new gradient takes one CSS rule and one JSON entry: [CONTRIBUTING.md](CONTRIBUTING.md) shows both.
 
 ## License
 

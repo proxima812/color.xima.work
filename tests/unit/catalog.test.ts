@@ -58,6 +58,13 @@ describe("gradient catalog", () => {
 		expect(colors.filter((color) => color.name.startsWith("flag-"))).toHaveLength(49);
 	});
 
+	test("every gradient in the stylesheet is listed in colors.json", async () => {
+		const css = await Bun.file("src/styles/gradients.css").text();
+		const rules = [...css.matchAll(/^\s*\.([\w-]+)\s*\{/gm)].map((match) => match[1]);
+		expect(rules.length).toBeGreaterThan(300);
+		expect(rules.filter((name) => !classNames.includes(name))).toEqual([]);
+	});
+
 	test("no gradient with a border repeats under it", () => {
 		// By default the background starts inside the border, so the far edge shows a line of the first color.
 		const lined = classNames.filter((className) => {

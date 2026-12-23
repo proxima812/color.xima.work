@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { Page } from "playwright-core";
+import colors from "@/data/colors.json";
 import { evenStops, GRADIENT_SPACES, GRADIENT_TYPES, gradientStyle, meshStyle } from "@/lib/color";
 import { readClipboard, startSite, type Site } from "./helpers";
 
@@ -292,7 +293,7 @@ describe("search by words", () => {
 		const countIs = (pattern: RegExp) => page.locator("[data-colors-count]", { hasText: pattern }).waitFor();
 
 		await input.fill("ocean");
-		await countIs(/Showing (?!388)\d+ of/);
+		await countIs(new RegExp(`Showing (?!${colors.length})\\d+ of`));
 		const ocean = await shown();
 		expect(ocean[0]).toContain("ocean");
 		expect(ocean.length).toBeGreaterThan(10);
@@ -301,11 +302,11 @@ describe("search by words", () => {
 		await countIs(/Showing 1 of/);
 		// A typo still works, through fuzzy matching.
 		await input.fill("titaniun");
-		await countIs(/Showing (?!0|388)\d+ of/);
+		await countIs(new RegExp(`Showing (?!0|${colors.length})\\d+ of`));
 		expect((await shown())[0]).toContain("titanium");
 
 		await input.fill("");
-		await countIs(/Showing 388 of 388/);
+		await countIs(new RegExp(`Showing ${colors.length} of ${colors.length}`));
 		expect((await shown())[0]).toBe("glow-titanium-desert");
 		await page.context().close();
 	}, 20_000);

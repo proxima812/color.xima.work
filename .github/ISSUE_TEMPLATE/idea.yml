@@ -1,0 +1,15 @@
+name: Idea
+description: A gradient, a tool or an improvement you miss
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The task you had, and where the site or the MCP server fell short.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
