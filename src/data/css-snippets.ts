@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createHighlighter, type Highlighter } from "shiki";
 
 function escapeRegExp(value: string): string {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -774,8 +773,10 @@ export function getGradientsCssText(): string {
 	return gradientsCssTextCache;
 }
 
-export function buildCssSnippetMap(classNames: readonly string[]): Record<string, CssSnippetFormats> {
-	const gradientsCssText = getGradientsCssText();
+export function buildCssSnippetMap(
+	classNames: readonly string[],
+	gradientsCssText: string = getGradientsCssText(),
+): Record<string, CssSnippetFormats> {
 	return classNames.reduce<Record<string, CssSnippetFormats>>((acc, className) => {
 		const native = buildNativeSnippets(gradientsCssText, className);
 		acc[className] = {
@@ -788,24 +789,4 @@ export function buildCssSnippetMap(classNames: readonly string[]): Record<string
 		};
 		return acc;
 	}, {});
-}
-
-/**
- * One Shiki highlighter for the whole build. `codeToHtml()` re-resolves themes and
- * languages on every call, which is measurable once six formats are rendered on each
- * of the 388 detail pages.
- */
-let highlighterPromise: Promise<Highlighter> | null = null;
-
-export async function highlightSnippet(code: string, lang: string): Promise<string> {
-	highlighterPromise ??= createHighlighter({
-		themes: ["github-light", "github-dark"],
-		langs: ["css", "scss", "html", "js", "swift", "dart"],
-	});
-	const highlighter = await highlighterPromise;
-	return highlighter.codeToHtml(code, {
-		lang,
-		themes: { light: "github-light", dark: "github-dark" },
-		defaultColor: false,
-	});
 }
