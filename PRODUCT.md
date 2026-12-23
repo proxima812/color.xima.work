@@ -78,10 +78,10 @@ Search:
 Constraints:
 
 - Static Astro 7 build, Vercel deployment, Bun as package manager. No server runtime, database, auth, or analytics in the repository.
-- Client JavaScript is deliberately small: inline scripts for theme, header behaviour, copy, and redirects; bundled scripts only for Fuse.js search and the generator.
+- Client JavaScript is deliberately small: inline scripts for header behaviour and redirects; bundled scripts for search, copy, favorites, and the generators.
 - SEO is first-class: canonical URLs, sitemap, robots, per-page titles/descriptions, OG and Twitter metadata with a shared default image (`/og-default.jpg`, overridable per page via the layout's `ogImage` prop). Route behaviour, slugs, class names, and canonicals are load-bearing.
 - All visible UI copy is English.
-- Theme is user-controlled: a `dark` class on `<html>`, persisted in `localStorage`, with `prefers-color-scheme` as the first-visit default. Both themes are shipped surfaces.
+- The site is dark only: `class="dark"` is fixed on `<html>` in `BaseLayout.astro`. The toggle was removed on purpose in August 2026; components keep their light values.
 - Site URL is `https://color.xima.work`, overridable via `PUBLIC_SITE_URL`.
 - `public/og-default.jpg` is generated, not hand-made: `bun run og` (`scripts/generate-og.mjs`) renders it from the real `src/styles/gradients.css` with Playwright. Regenerate it rather than editing the image.
 
@@ -104,7 +104,7 @@ Constraints:
 2. **Preview equals snippet.** Any feature that shows a gradient must show the same CSS the copy button emits; snippets stay derived from `gradients.css`.
 3. **Scan, then copy.** Optimise for recognising a gradient by eye and copying it in one action. Extra steps between seeing and copying are the expensive kind of complexity here.
 4. **Static and cheap.** Prefer build-time work and small inline scripts over client runtime. New dependencies need a reason the current stack cannot cover.
-5. **Both themes, one language.** Light and dark are equally supported surfaces; UI copy is English only.
+5. **One shell, one language.** The interface is dark so the gradients carry the color; UI copy is English only.
 
 ## Accessibility & Inclusion
 

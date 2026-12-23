@@ -116,7 +116,7 @@ The site is a display case. 388 gradients supply every saturated pixel on screen
 
 Density is moderate and scan-first. The gallery is a two-column grid with a large 4rem gutter (`gap-16`), so each gradient reads as an isolated specimen rather than a tile in a mosaic. Controls are compact: 2.25rem-high pill buttons, 0.75rem chips, 0.875rem body text. Surfaces are flat and translucent — `bg-white/70` over `bg-zinc-50` in light, `bg-zinc-900/70` over `bg-zinc-950` in dark — with `backdrop-blur` on the floating header, footer, and search overlay. Depth comes from hairline borders and translucency, almost never from shadow.
 
-Light and dark are not variants of one another; both are authored on every component through the `dark:` variant, driven by a `dark` class on `<html>` (`@custom-variant dark (&:where(.dark, .dark *))` in `src/styles/global.css`), persisted in `localStorage`, defaulting to `prefers-color-scheme`.
+The site ships one theme: dark. `BaseLayout.astro` sets `class="dark"` on `<html>` and `color-scheme: dark`; there is no toggle and no stored preference. Components still author both sides through the `dark:` variant (`@custom-variant dark (&:where(.dark, .dark *))` in `src/styles/global.css`), so the light values below describe code that is kept in step but not shown to visitors.
 
 **Key Characteristics:**
 - Achromatic UI: zinc only, with two blue exceptions (search focus ring, card-title underline).
@@ -124,7 +124,7 @@ Light and dark are not variants of one another; both are authored on every compo
 - Hairline-first depth: 1px `zinc-200` / `zinc-800` borders, shadows reserved for floating layers.
 - Translucent floating chrome: sticky header, fixed footer, and search overlay all use `backdrop-blur`.
 - System font stack, no display font, no webfont request.
-- Both themes authored inline on every component; neither is an afterthought.
+- Dark shell, with a light value authored next to every dark one.
 
 ## Colors
 
@@ -245,7 +245,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 ### Buttons
 
 - **Shape:** `rounded-xl` (0.75rem) without exception.
-- **Ghost (default):** `h-9` pill, `border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600`; hover darkens border to `zinc-300` and text to `zinc-950`. Used for header actions (Generator, Random), search trigger, theme toggle, Back, and card copy. Icon-only variants are square `h-9 w-9` and always carry `aria-label`.
+- **Ghost (default):** `h-9` pill, `border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600`; hover darkens border to `zinc-300` and text to `zinc-950`. Used for header actions (Generator, Random), search trigger, Back, and card copy. Icon-only variants are square `h-9 w-9` and always carry `aria-label`.
 - **Solid:** `bg-zinc-950 text-white` (dark: `bg-zinc-100 text-zinc-950`), `px-3 py-2 text-xs font-medium`; used only for the per-snippet copy buttons on detail pages. Solid means "this is the primary action on this block", not "this is important in general".
 - **Hover / focus:** hover is a border and text shift, not a fill change (the solid button is the exception, shifting to `zinc-800` / `white`). Transitions are the Tailwind default `transition`.
 
@@ -291,7 +291,7 @@ These are invariants of this specific site, each verifiable in the code cited ab
 
 **The Gallery-First Rule.** Scanning density and copy speed outrank expression. Keep the two-column `gap-16` grid, the compact control sizes (`h-9` pills, `text-xs` chips, `text-sm` body), and the one-click copy path with its 1.5s "Copied" confirmation. Do not insert steps, modals, or reveal-on-hover behaviour between seeing a gradient and copying it.
 
-**The Two-Themes Rule.** Light and dark are equal, shipped surfaces: every component in this repository authors both through the `dark:` variant, and the theme is user-chosen and persisted (`ThemeToggle.astro`, inline boot script in `BaseLayout.astro`). Any new component must specify both; a light-only or dark-only surface is an unfinished component.
+**The Dark-Shell Rule.** Visitors only ever see dark, so judge every change there first. Keep writing the light value next to each `dark:` one, as the existing components do: it is what makes a light theme a small step instead of a rewrite.
 
 **The English-Only Rule.** All visible UI copy is English (`<html lang="en">`, `locale: "en_US"`, every label and empty state in the components). Do not introduce another language or a locale switcher.
 
@@ -303,7 +303,7 @@ These are invariants of this specific site, each verifiable in the code cited ab
 - **Do** wrap gradient previews in `ring-1 ring-black/5 dark:ring-white/10` (or `border-black/5`) rather than a zinc border, so the frame stays colour-neutral over arbitrary gradients.
 - **Do** keep new interactive elements accessible the way the existing ones are: `aria-label` on icon-only controls, `aria-pressed` on toggles, `aria-current` on active navigation, `aria-hidden` on decorative gradients, and `prefers-reduced-motion: reduce` handling for anything that animates.
 - **Do** keep copy output derived from `src/styles/gradients.css` through `src/data/css-snippets.ts`; a snippet that is authored separately from the rendered rule will drift.
-- **Do** keep client JavaScript minimal and inline where the existing code does (theme, header, copy, redirects); bundled scripts exist only for Fuse.js search and the generator.
+- **Do** keep client JavaScript minimal and inline where the existing code does (header, redirects); bundled scripts exist for search, copy, favorites, and the generators.
 
 ### Don't:
 
@@ -324,5 +324,5 @@ Recorded as absent rather than invented:
 - **Focus-visible system.** Only `ColorSearch` defines a focus ring, and `ColorTagFilters` a focus-visible lift. Every other control (buttons, links, chips, the overlay input, generator fields — several of which set `outline-none`) relies on the browser default or has no visible focus state. There is no project-wide focus token.
 - **Motion tokens.** Durations and easings are inline per component (`duration-200`, `duration-700`, `ease-[cubic-bezier(0.22,1,0.36,1)]`); there is no shared scale.
 - **Error, disabled, and loading states.** Empty states exist in two places only: the search overlay's two centred `py-14 text-sm text-zinc-500` messages, and the gallery's filtered-to-nothing block (`rounded-xl border border-dashed`, "No gradients found" + hint + a ghost "Clear filters" button) in `ColorsGallery`.
-- **Iconography rules.** Icons come from `astro-icon` with `@iconify-json/mdi` plus hand-written inline SVGs (theme toggle, search glyphs); no stroke-width or size convention is declared.
+- **Iconography rules.** Icons come from `astro-icon` with `@iconify-json/mdi` plus hand-written inline SVGs (search glyphs); no stroke-width or size convention is declared.
 - **Accessibility target.** No WCAG level, audit, or statement is declared anywhere in the repository.
