@@ -56,6 +56,10 @@ Color engine:
 
 - `src/lib/color` is pure TypeScript with no dependencies and no DOM or Node APIs. Every palette, scale, contrast value, and token export on the site comes from it. New color math goes there, with unit tests in `tests/unit/color.test.ts`.
 
+MCP server:
+
+- `mcp/` is a local stdio server (`bun run mcp`) that gives AI agents the same catalog and color engine the site uses. Tools must return code derived from `gradients.css` or `src/lib/color`, never authored separately. Tests in `tests/mcp` drive it as a child process.
+
 Data and taxonomy:
 
 - 388 gradient entries in `src/data/colors.json`, loaded through an Astro content collection (`src/content.config.ts`) with a `{ name, index, className }` schema; card order follows `index`.
