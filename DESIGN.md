@@ -257,7 +257,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Inputs
 
-- **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-24`, leading magnifier icon at `left-4`, trailing `Cmd`+`K` keycap button. Focus: `outline-none` replaced by `focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10` (dark: `zinc-500` equivalents). This is the only element in the system with a designed focus ring.
+- **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-24`, leading magnifier icon at `left-4`, trailing `Cmd`+`K` keycap button. Focus: `outline-none` replaced by `focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10` (dark: `zinc-500` equivalents). This is the only element in the system with a designed focus ring. Beside it sits the color picker, an `h-11` ghost label around a native color input, with an icon-only clear button once a color is picked.
 - **Overlay search input:** borderless `bg-transparent text-sm outline-none` inside the dialog header; it relies on being autofocused when the overlay opens.
 - **Generator fields:** `rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm` textareas and `h-10` selects, each with a `text-sm font-medium text-zinc-600` label above; focus darkens the border to `zinc-400` (dark `zinc-600`).
 - **Error / disabled states:** not defined anywhere in the project.

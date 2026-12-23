@@ -1,5 +1,6 @@
 ---
-import type { ColorCardItem, TagId } from "@/data";
+import { extractRuleColors, type ColorCardItem, type CssSnippetFormats, type TagId } from "@/data";
+import { Icon } from "astro-icon/components";
 import ColorSearch from "./ColorSearch.astro";
 import ColorTagFilters from "./ColorTagFilters.astro";
 
@@ -9,9 +10,10 @@ interface Props {
 	tagExampleClassName?: Partial<Record<TagId, string>>;
 	totalCount: number;
 	searchItems: ColorCardItem[];
+	cssSnippetMap: Record<string, CssSnippetFormats>;
 }
 
-const { tagOptions, tagCounts, tagExampleClassName, totalCount, searchItems } = Astro.props;
+const { tagOptions, tagCounts, tagExampleClassName, totalCount, searchItems, cssSnippetMap } = Astro.props;
 
 const fuseSearchItems = searchItems.map((card) => ({
 	id: String(card.id),
@@ -20,11 +22,29 @@ const fuseSearchItems = searchItems.map((card) => ({
 	description: card.description,
 	tags: card.tags,
 	className: card.className,
+	colors: extractRuleColors(cssSnippetMap[card.className].css),
 }));
 ---
 
-<div class="mb-8" data-colors-inline-search>
-	<ColorSearch />
+<div class="mb-8 flex flex-wrap items-center gap-2" data-colors-inline-search>
+	<div class="min-w-0 flex-1 basis-64">
+		<ColorSearch />
+	</div>
+	<label
+		class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 has-focus-visible:outline-2 has-focus-visible:outline-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-zinc-50 dark:has-focus-visible:outline-zinc-100"
+	>
+		<input type="color" value="#7c3aed" class="h-6 w-8 cursor-pointer bg-transparent outline-none" data-color-picker aria-controls="colors-grid" />
+		<span data-color-picker-label>Find by color</span>
+	</label>
+	<button
+		type="button"
+		class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white/70 text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100"
+		data-color-clear
+		aria-label="Clear color"
+		hidden
+	>
+		<Icon name="mdi:close" class="h-4 w-4" aria-hidden="true" />
+	</button>
 </div>
 
 <ColorTagFilters
@@ -46,6 +66,8 @@ const fuseSearchItems = searchItems.map((card) => ({
 
 <script>
 	import Fuse from "fuse.js";
+	import { gradientColorDistance } from "@/data/gradient-colors";
+	import { toHex } from "@/lib/color";
 
 	interface SearchItem {
 		id: string;
@@ -54,6 +76,7 @@ const fuseSearchItems = searchItems.map((card) => ({
 		description: string;
 		tags: string[];
 		className: string;
+		colors: string[];
 	}
 
 		const root = document.getElementById("colors-gallery-root");
@@ -78,7 +101,47 @@ const fuseSearchItems = searchItems.map((card) => ({
 		],
 	});
 
+	const grid = root?.querySelector<HTMLElement>("#colors-grid");
+	const colorPicker = root?.querySelector<HTMLInputElement>("[data-color-picker]");
+	const colorPickerLabel = root?.querySelector<HTMLElement>("[data-color-picker-label]");
+	const colorClear = root?.querySelector<HTMLButtonElement>("[data-color-clear]");
+	const catalogOrder = Array.from(root?.querySelectorAll<HTMLElement>("[data-color-item]") ?? []);
+	const colorsById = new Map(searchItems.map((item) => [item.id, item.colors]));
+
 	let activeTag = "all";
+	let pickedColor = toHex(new URLSearchParams(window.location.search).get("color") ?? "");
+	let sortedBy: string | null = null;
+	let colorFrame = 0;
+
+	/** A color typed into the search box, such as #7c3aed or rgb(124 58 237). Words stay a text search. */
+	function typedColor(term: string): string | null {
+		return /^(#|rgb|hsl|oklch)/.test(term) ? toHex(term) : null;
+	}
+
+	/** Moves the cards themselves, so the tab order follows what is on screen. */
+	function sortByColor(color: string | null) {
+		if (color === sortedBy || !grid) return;
+		sortedBy = color;
+		if (!color) return grid.append(...catalogOrder);
+		const distances = new Map(
+			catalogOrder.map((item) => [item, gradientColorDistance(colorsById.get(item.dataset.colorId ?? "") ?? [], [color])]),
+		);
+		grid.append(...catalogOrder.toSorted((a, b) => distances.get(a)! - distances.get(b)!));
+	}
+
+	function setPickedColor(color: string | null) {
+		pickedColor = color;
+		if (color && colorPicker) colorPicker.value = color;
+		if (colorPickerLabel) colorPickerLabel.textContent = color ?? "Find by color";
+		if (colorClear) colorClear.hidden = !color;
+	}
+
+	function syncColorUrl() {
+		const url = new URL(window.location.href);
+		if (pickedColor) url.searchParams.set("color", pickedColor.slice(1));
+		else url.searchParams.delete("color");
+		window.history.replaceState(null, "", url);
+	}
 
 	// ── Search focus ──────────────────────────────────────
 	function focusSearch() {
@@ -116,8 +179,11 @@ const fuseSearchItems = searchItems.map((card) => ({
 		const colorItems = root?.querySelectorAll<HTMLElement>("[data-color-item]");
 		if (!colorItems?.length) return;
 		const term = searchInput?.value.trim().toLowerCase() ?? "";
+		const typed = typedColor(term);
+		const color = typed ?? pickedColor;
+		sortByColor(color);
 		const matchedIds =
-			term === "" ? null : new Set(fuse.search(term).map((result) => String(result.item.id)));
+			term === "" || typed ? null : new Set(fuse.search(term).map((result) => String(result.item.id)));
 
 		let visibleCount = 0;
 		colorItems.forEach((item) => {
@@ -131,16 +197,38 @@ const fuseSearchItems = searchItems.map((card) => ({
 		});
 
 		if (countLabel) {
-			countLabel.textContent = `Showing ${visibleCount} of ${colorItems.length} gradients`;
+			countLabel.textContent = `Showing ${visibleCount} of ${colorItems.length} gradients${color ? `, closest to ${color} first` : ""}`;
 		}
 		if (emptyState) emptyState.hidden = visibleCount > 0;
 	}
 
 	if (searchInput) searchInput.addEventListener("input", applyFilters);
 
+	// Dragging inside the picker fires faster than 388 cards can move.
+	colorPicker?.addEventListener("input", () => {
+		window.cancelAnimationFrame(colorFrame);
+		colorFrame = window.requestAnimationFrame(() => {
+			setPickedColor(colorPicker.value);
+			applyFilters();
+		});
+	});
+	colorPicker?.addEventListener("change", () => {
+		setPickedColor(colorPicker.value);
+		applyFilters();
+		syncColorUrl();
+	});
+	colorClear?.addEventListener("click", () => {
+		setPickedColor(null);
+		applyFilters();
+		syncColorUrl();
+		colorPicker?.focus();
+	});
+
 	root?.querySelector("[data-colors-reset]")?.addEventListener("click", () => {
 		if (searchInput) searchInput.value = "";
 		activeTag = "all";
+		setPickedColor(null);
+		syncColorUrl();
 		updateTagButtons();
 		applyFilters();
 		focusSearch();
@@ -159,6 +247,7 @@ const fuseSearchItems = searchItems.map((card) => ({
 	}
 
 	// ── Init ──────────────────────────────────────────────
+	setPickedColor(pickedColor);
 	updateTagButtons();
 	applyFilters();
 </script>

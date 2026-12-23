@@ -39,8 +39,8 @@ Everything else follows from that: the catalogue is a real stylesheet (`src/styl
 
 Routes (all prerendered, `output: "static"`):
 
-- `/` — landing: centred hero (count eyebrow, title, one-line description, primary link to `/cards/` and secondary link to `/generator/palette/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, eight section cards (gallery, palette generator, presets generator, mesh generator, Instagram post, picks, MCP, favorites), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
-- `/cards/` — full gallery of all gradient cards, with in-page search and tag filters.
+- `/` — landing: centred hero (count eyebrow, title, one-line description, primary link to `/cards/` and secondary link to `/generator/palette/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, nine section cards (gallery, palette generator, gradient generator, presets generator, mesh generator, Instagram post, picks, MCP, favorites), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
+- `/cards/` — full gallery of all gradient cards, with in-page search, tag filters, and a color picker that puts the closest gradients first (`?color=7c3aed`).
 - `/gradient/[slug]/` — detail page per gradient.
 - `/collection/[tag]/` — one page per tag from `tagOrder`.
 - `/generator/` — hub linking every generator.
@@ -71,7 +71,7 @@ Data and taxonomy:
 Search:
 
 - Fuse.js, client-side, over the full prerendered item list. `threshold: 0.36`, `ignoreLocation: true`, weighted keys: name, description, tags, className (plus visible id / id in the in-page variant).
-- Two search implementations exist, with different jobs. The overlay is mounted globally and navigates: a match links straight to a detail page. The in-page search + tag filter bar (`ColorsControls`) is rendered on `/cards/` (`showControls={true}`) and filters in place: it hides non-matching `[data-color-item]` cards, updates a "Showing N of 388 gradients" count, and reveals a "No gradients found" empty state with a "Clear filters" button when nothing matches. Search term and tag chip combine (AND).
+- Two search implementations exist, with different jobs. The overlay is mounted globally and navigates: a match links straight to a detail page. The in-page search + tag filter bar (`ColorsControls`) is rendered on `/cards/` (`showControls={true}`) and filters in place: it hides non-matching `[data-color-item]` cards, updates a "Showing N of 388 gradients" count, and reveals a "No gradients found" empty state with a "Clear filters" button when nothing matches. Search term and tag chip combine (AND). A picked color, or a hex typed into the field, reorders the cards by distance and hides nothing.
 
 Constraints:
 
