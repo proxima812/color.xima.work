@@ -1,20 +1,17 @@
 ---
 import { getCollection } from "astro:content";
-import { LAST_UPDATED_ISO } from "@/config";
-import { buildColorCards, getLastUpdatedLabel, tagOrder } from "@/data";
+import { buildColorCards, tagOrder } from "@/data";
 import ColorsControls from "./ColorsControls.astro";
 import ColorsGrid from "./ColorsGrid.astro";
 import ColorsHeader from "./ColorsHeader.astro";
 
 interface Props {
-	lastUpdated?: string;
 	showControls?: boolean;
 }
 
-const { lastUpdated: lastUpdatedInput = LAST_UPDATED_ISO, showControls = true } = Astro.props;
+const { showControls = true } = Astro.props;
 const colorEntries = await getCollection("colors");
 
-const lastUpdatedLabel = getLastUpdatedLabel(lastUpdatedInput);
 const colorCards = buildColorCards(colorEntries);
 
 const usedTags = new Set(colorCards.flatMap((card) => card.tags));
@@ -44,7 +41,7 @@ const tagExampleClassName = tagOrder.reduce(
 ---
 
 <div id="colors-gallery-root">
-	<ColorsHeader count={colorCards.length} lastUpdatedLabel={lastUpdatedLabel}>
+	<ColorsHeader count={colorCards.length}>
 		<slot name="after-header" />
 	</ColorsHeader>
 	<section>

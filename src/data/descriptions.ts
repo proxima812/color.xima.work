@@ -68,17 +68,3 @@ export function getDescription(name: string, id: number): string {
 
 	return clamp(`${type} with ${palette} palette, optimized ${usage}.`, "for modern UI");
 }
-
-export function getLastUpdatedLabel(lastUpdatedInput: string): string {
-	const lastUpdated = new Date(lastUpdatedInput);
-	const enParts = new Intl.DateTimeFormat("en-US", {
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-		hour: "numeric",
-		minute: "2-digit",
-		hour12: true,
-	}).formatToParts(lastUpdated);
-	const enGet = (type: string) => enParts.find((part) => part.type === type)?.value ?? "";
-	return `${enGet("month")} ${enGet("day")}, ${enGet("year")} - ${enGet("hour")}:${enGet("minute")} ${enGet("dayPeriod")}`;
-}

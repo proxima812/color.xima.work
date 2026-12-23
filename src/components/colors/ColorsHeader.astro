@@ -1,11 +1,9 @@
 ---
 interface Props {
 	count: number;
-	lastUpdatedLabel: string;
 }
 
 const { count } = Astro.props;
-const countText = `More than ${count} blocks of colors`;
 ---
 
 <header class="mb-24">
@@ -18,14 +16,11 @@ const countText = `More than ${count} blocks of colors`;
 	<div
 		class="flex md:gap-3 flex-wrap gap-1.5 items-center mt-6 text-xl text-zinc-400 md:leading-relaxed dark:text-zinc-400"
 	>
-		<span
-			set:html={countText.replace(
-				String(count),
-				`<span class=\"font-semibold text-zinc-900 tracking-tighter dark:text-zinc-100\">${count}</span>`,
-			)}
-		/>
-		<span>⦁</span>
-		<span>The blocks will be updated</span>
+		<span>
+			<span class="font-semibold text-zinc-900 tracking-tighter dark:text-zinc-100">{count}</span>{" "}gradients
+		</span>
+		<span class="hidden sm:inline" aria-hidden="true">⦁</span>
+		<span>Copy any of them as CSS or Tailwind</span>
 	</div>
 	<slot />
 </header>
