@@ -34,6 +34,15 @@ function fromLinear(channel: number): number {
 	return abs <= 0.0031308 ? channel * 12.92 : Math.sign(channel) * (1.055 * abs ** (1 / 2.4) - 0.055);
 }
 
+/** Light intensity instead of gamma-encoded sRGB, for math on physical light. */
+export function linearRgb({ r, g, b }: Rgb): Rgb {
+	return { r: toLinear(r), g: toLinear(g), b: toLinear(b) };
+}
+
+export function rgbFromLinear({ r, g, b }: Rgb): Rgb {
+	return { r: fromLinear(r), g: fromLinear(g), b: fromLinear(b) };
+}
+
 /** Björn Ottosson's OKLab matrices: https://bottosson.github.io/posts/oklab/ */
 function rgbToOklab({ r, g, b }: Rgb): [number, number, number] {
 	const lr = toLinear(r);

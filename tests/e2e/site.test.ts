@@ -184,6 +184,17 @@ describe("palette as an image", () => {
 	}, 20_000);
 });
 
+describe("color blindness", () => {
+	test("the palette page names the colors that merge", async () => {
+		const { page } = await site.open("/generator/palette/?colors=d62728-2ca02c-1f77b4");
+		const note = (type: string) => page.textContent(`[data-palette-vision=${type}] [data-vision-note]`);
+		expect(await note("deuteranopia")).toContain("#d62728 and #2ca02c");
+		expect(await note("tritanopia")).toBe("No colors merge.");
+		expect(await page.locator("[data-palette-vision=protanopia] [data-vision-strip] > *").count()).toBe(3);
+		await page.context().close();
+	});
+});
+
 describe("palette from an image", () => {
 	const colorsIn = (page: Page) => new URL(page.url()).searchParams.get("colors");
 	const svg = (body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${body}</svg>`);
