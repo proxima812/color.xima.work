@@ -123,6 +123,17 @@ describe("search overlay", () => {
 	}, 20_000);
 });
 
+describe("unknown address", () => {
+	test("answers 404 and leads back to the catalog", async () => {
+		const { page } = await site.open("/cards/");
+		const response = await page.goto(new URL("/gradient/no-such-gradient/", page.url()).toString());
+		expect(response!.status()).toBe(404);
+		await page.getByRole("link", { name: "Browse gradients", exact: true }).click();
+		await page.waitForURL(/\/cards\//);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("palette from an image", () => {
 	const colorsIn = (page: Page) => new URL(page.url()).searchParams.get("colors");
 	const svg = (body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${body}</svg>`);
