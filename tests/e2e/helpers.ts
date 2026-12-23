@@ -12,7 +12,10 @@ export interface Site {
 	close(): Promise<void>;
 }
 
-/** Serves the built `dist/` folder and drives it with the locally installed Chrome. */
+/**
+ * Serves the built `dist/` folder and drives it with the locally installed Chrome. Start it once: Bun runs
+ * all test files in one process, and closing one Chrome there takes a second one down with it.
+ */
 export async function startSite(): Promise<Site> {
 	if (!existsSync(path.join(dist, "index.html"))) {
 		throw new Error("dist/ is missing. Run `bun run build` before `bun run test:e2e`.");

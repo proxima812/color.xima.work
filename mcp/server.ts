@@ -1,6 +1,41 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { picks } from "@/data/picks";
 import { tagOrder } from "@/data/tags";
+import {
+	bestTextColor,
+	CODE_FORMATS,
+	contrastLevel,
+	contrastRatio,
+	createPalette,
+	createRandom,
+	createScale,
+	encodePalette,
+	ensureContrast,
+	evenStops,
+	formatBackground,
+	formatHsl,
+	formatOklch,
+	formatRatio,
+	formatRgb,
+	formatTokens,
+	GRADIENT_SPACES,
+	GRADIENT_TYPES,
+	gradientStyle,
+	HARMONIES,
+	MAX_PALETTE_SIZE,
+	meshStyle,
+	MIN_PALETTE_SIZE,
+	nearestColorName,
+	paletteTokens,
+	randomPalette,
+	requireColor,
+	rgbToHex,
+	scatterMeshPoints,
+	slugifyTokenName,
+	TOKEN_FORMATS,
+	type CodeFormat,
+	type TokenFormat,
+} from "@/lib/color";
 import * as z from "zod/v4";
 import packageJson from "../package.json" with { type: "json" };
 import { catalog, getGradient, listCollections, searchCatalog, SITE_URL, type CatalogGradient } from "./catalog";
@@ -10,7 +45,10 @@ type GradientFormat = (typeof GRADIENT_FORMATS)[number];
 
 const INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
-Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.`;
+Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
+For colors, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+Run check_contrast on text and background pairs before you ship them.
+Show people the preview links, so they can see the colors and edit them in the browser.`;
 
 function text(...parts: string[]) {
 	return { content: [{ type: "text" as const, text: parts.join("\n\n") }] };
@@ -29,6 +67,16 @@ function summarize(item: CatalogGradient): string {
 	];
 	return lines.join("\n");
 }
+
+const TOKEN_LANGUAGES: Record<TokenFormat, string> = { css: "css", tailwind: "css", scss: "scss", json: "json" };
+const CODE_LANGUAGES: Record<CodeFormat, string> = { css: "css", tailwind: "html", react: "js" };
+
+const colorInput = z.string().describe("Hex, rgb(), hsl(), oklch() or a CSS color name");
+const notationInput = z.enum(["hex", "oklch"]).default("hex").describe("How color values are written");
+const seedInput = z.number().int().min(0).optional().describe("Same seed, same result. Leave out for a new one each time");
+
+const newSeed = () => Math.floor(Math.random() * 1_000_000);
+const toHexStrict = (color: string) => rgbToHex(requireColor(color));
 
 const LANGUAGES: Record<GradientFormat, string> = {
 	css: "css",
@@ -125,6 +173,153 @@ export function createServer(): McpServer {
 					)
 					.join("\n")}`,
 			),
+	);
+
+	server.registerTool(
+		"generate_palette",
+		{
+			title: "Generate a color palette",
+			description:
+				"Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser.",
+			inputSchema: z.object({
+				base: colorInput.optional().describe("Brand or starting color; it stays in the palette unchanged"),
+				harmony: z.enum(HARMONIES).optional().describe("Defaults to analogous with a base, random without"),
+				size: z.number().int().min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).default(5),
+				seed: seedInput,
+				name: z.string().default("palette").describe("Token prefix, for example brand"),
+				format: z.enum(TOKEN_FORMATS).default("css"),
+				notation: notationInput,
+			}),
+			annotations: readOnly,
+		},
+		({ base, harmony, size, seed = newSeed(), name, format, notation }) => {
+			const colors = base
+				? createPalette(base, harmony, size)
+				: randomPalette({ size, harmony, random: createRandom(seed) });
+			const lines = colors.map((hex) => `${hex}  near ${nearestColorName(hex)}, text on it: ${bestTextColor(hex)}`);
+			return text(
+				lines.join("\n"),
+				codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
+				`Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+				...(base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]),
+			);
+		},
+	);
+
+	server.registerTool(
+		"create_scale",
+		{
+			title: "Create a 50-950 color scale",
+			description:
+				"Turn one color into an 11-step Tailwind-style scale. The color itself stays unchanged on its closest step.",
+			inputSchema: z.object({
+				color: colorInput,
+				name: z.string().default("brand").describe("Token name, for example brand gives brand-500"),
+				format: z.enum(TOKEN_FORMATS).default("tailwind"),
+				notation: notationInput,
+			}),
+			annotations: readOnly,
+		},
+		({ color, name, format, notation }) => {
+			const scale = createScale(color);
+			const prefix = slugifyTokenName(name);
+			const tokens = scale.map(({ step, hex }) => ({ name: `${prefix}-${step}`, hex }));
+			const base = scale.find((entry) => entry.base);
+			return text(
+				codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })),
+				`Your color is ${prefix}-${base?.step}.`,
+			);
+		},
+	);
+
+	server.registerTool(
+		"check_contrast",
+		{
+			title: "Check text contrast",
+			description:
+				"WCAG contrast between a text color and a background. When it is too low, suggests the closest text color that passes.",
+			inputSchema: z.object({
+				foreground: colorInput.describe("Text or icon color"),
+				background: colorInput,
+				target: z
+					.number()
+					.min(1)
+					.max(21)
+					.default(4.5)
+					.describe("4.5 for body text, 3 for large text and icons, 7 for AAA"),
+			}),
+			annotations: readOnly,
+		},
+		({ foreground, background, target }) => {
+			const ratio = contrastRatio(foreground, background);
+			const summary = `${toHexStrict(foreground)} on ${toHexStrict(background)}: ${formatRatio(ratio)}, WCAG ${contrastLevel(ratio)}.`;
+			if (ratio >= target) return text(`${summary} Passes ${target}:1.`);
+			const fixed = ensureContrast(foreground, background, target);
+			const reached = contrastRatio(fixed, background);
+			return text(
+				`${summary} Below ${target}:1.`,
+				reached >= target
+					? `Closest text color that passes: ${fixed} (${formatRatio(reached)}).`
+					: `No text color reaches ${target}:1 on this background. The best is ${fixed} (${formatRatio(reached)}); change the background instead.`,
+			);
+		},
+	);
+
+	server.registerTool(
+		"convert_color",
+		{
+			title: "Convert a color",
+			description: "One color in hex, rgb, hsl and oklch, with its nearest CSS name and the text color that reads best on it.",
+			inputSchema: z.object({ color: colorInput }),
+			annotations: readOnly,
+		},
+		({ color }) =>
+			text(
+				[
+					`hex: ${toHexStrict(color)}`,
+					`rgb: ${formatRgb(color)}`,
+					`hsl: ${formatHsl(color)}`,
+					`oklch: ${formatOklch(color)}`,
+					`nearest name: ${nearestColorName(color)}`,
+					`text on it: ${bestTextColor(color)}`,
+				].join("\n"),
+			),
+	);
+
+	server.registerTool(
+		"create_gradient",
+		{
+			title: "Create a custom gradient",
+			description:
+				"Turn 2-10 colors into a linear, radial, conic or mesh gradient. For something ready-made, use search_gradients instead.",
+			inputSchema: z.object({
+				colors: z.array(colorInput).min(2).max(10).describe("In order, from start to end"),
+				type: z.enum([...GRADIENT_TYPES, "mesh"]).default("linear"),
+				angle: z.number().min(0).max(360).default(135).describe("Degrees, for linear and conic"),
+				space: z
+					.enum(GRADIENT_SPACES)
+					.default("srgb")
+					.describe("Blending space, not used by mesh. oklch avoids a grey middle, but needs a browser from 2023 or later"),
+				background: colorInput.optional().describe("Mesh only: the color behind the blobs"),
+				seed: seedInput,
+				format: z.enum(CODE_FORMATS).default("css"),
+				name: z.string().default("gradient").describe("CSS class name"),
+			}),
+			annotations: readOnly,
+		},
+		({ colors, type, angle, space, background, seed = newSeed(), format, name }) => {
+			const className = slugifyTokenName(name);
+			if (type === "mesh") {
+				const points = scatterMeshPoints(colors, createRandom(seed));
+				const style = meshStyle({ points, base: background ?? colors[0], spread: 60 });
+				return text(
+					codeBlock(CODE_LANGUAGES[format], formatBackground(style, format, className)),
+					`Seed: ${seed}. Another seed moves the blobs.`,
+				);
+			}
+			const style = gradientStyle({ type, angle, space, x: 50, y: 50, stops: evenStops(colors) });
+			return text(codeBlock(CODE_LANGUAGES[format], formatBackground(style, format, className)));
+		},
 	);
 
 	return server;

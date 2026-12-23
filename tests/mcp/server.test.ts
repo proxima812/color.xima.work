@@ -3,7 +3,7 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { getGradientsCssText } from "@/data/css-snippets";
-import { hexToOklch } from "@/lib/color";
+import { contrastRatio, decodePalette, hexToOklch } from "@/lib/color";
 
 /** Talks to the server the way an editor does: a child process over stdio, started from another folder. */
 const root = path.resolve(import.meta.dir, "../..");
@@ -117,5 +117,59 @@ describe("catalog tools", () => {
 		const { text } = await call("list_collections");
 		expect(text).toContain("- mesh: ");
 		expect(text).toContain("Hero backgrounds");
+	});
+});
+
+describe("color tools", () => {
+	test("a palette keeps the brand color and links to the same colors in the editor", async () => {
+		const { text } = await call("generate_palette", { base: "tomato", harmony: "triadic", size: 6, name: "Acme" });
+		expect(text).toContain("--acme-6:");
+		const link = new URL(text.match(/https:\S+/)![0]);
+		const colors = decodePalette(link.searchParams.get("colors"))!;
+		expect(colors).toHaveLength(6);
+		expect(colors).toContain("#ff6347");
+		for (const color of colors) expect(text).toContain(`: ${color};`);
+	});
+
+	test("a random palette can be repeated by its seed", async () => {
+		const first = await call("generate_palette");
+		const seed = Number(first.text.match(/Seed: (\d+)/)![1]);
+		expect((await call("generate_palette", { seed })).text).toBe(first.text);
+	});
+
+	test("scale", async () => {
+		const { text } = await call("create_scale", { color: "#7c3aed", name: "violet" });
+		expect(text).toContain("--color-violet-600: #7c3aed;");
+		expect(text).toContain("Your color is violet-600.");
+	});
+
+	test("contrast passes, fixes, or says it cannot be done", async () => {
+		expect((await call("check_contrast", { foreground: "#000", background: "#fff" })).text).toContain("21.00:1, WCAG AAA. Passes");
+		const low = await call("check_contrast", { foreground: "#a78bfa", background: "#ffffff" });
+		const fixed = low.text.match(/passes: (#[0-9a-f]{6})/)![1];
+		expect(contrastRatio(fixed, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+		expect((await call("check_contrast", { foreground: "#777", background: "#808080", target: 7 })).text).toContain("change the background");
+	});
+
+	test("convert", async () => {
+		const { text } = await call("convert_color", { color: "rebeccapurple" });
+		expect(text).toContain("hex: #663399");
+		expect(text).toContain("rgb: rgb(102 51 153)");
+	});
+
+	test("gradients of every type", async () => {
+		const colors = ["#7c3aed", "#22d3ee"];
+		expect((await call("create_gradient", { colors, format: "tailwind" })).text).toContain("bg-[linear-gradient(135deg,#7c3aed_0%,#22d3ee_100%)]");
+		expect((await call("create_gradient", { colors, type: "conic", space: "oklch", name: "Hero BG" })).text).toContain(".hero-bg {");
+		const mesh = await call("create_gradient", { colors, type: "mesh", seed: 4 });
+		expect(mesh.text).toContain("background-color: #7c3aed;");
+		expect((await call("create_gradient", { colors, type: "mesh", seed: 4 })).text).toBe(mesh.text);
+	});
+
+	test("bad input is an error the agent can act on", async () => {
+		expect((await call("create_gradient", { colors: ["#fff"] })).isError).toBe(true);
+		const bad = await call("create_scale", { color: "brandish" });
+		expect(bad.isError).toBe(true);
+		expect(bad.text).toContain("is not a color");
 	});
 });
