@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import type { Page } from "playwright-core";
 import { readClipboard, startSite, type Site } from "./helpers";
 
 let site: Site;
@@ -13,6 +14,7 @@ const routes = [
 	"/collection/mesh/",
 	"/gradient/glow-siri-halo/",
 	"/generator/",
+	"/generator/palette/",
 	"/generator/presets/",
 	"/generator/mesh/",
 	"/generator/instagram/",
@@ -106,6 +108,89 @@ describe("mesh generator", () => {
 		expect(await page.textContent("[data-mesh-count]")).toBe("3 / 10");
 		expect(await page.textContent("[data-mesh-code=css]")).toContain("circle at 80% 10%");
 		await page.locator("[data-point-handle]").first().click();
+		expect(await page.textContent("[data-mesh-count]")).toBe("3 / 10");
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("palette generator", () => {
+	const colorsOf = (page: Page) =>
+		page.locator("[data-palette-swatch]:not([hidden]) [data-swatch-hex]").allTextContents();
+
+	test("space generates, locks hold, undo and redo restore", async () => {
+		const { page, errors } = await site.open("/generator/palette/");
+		const before = await colorsOf(page);
+		expect(before).toHaveLength(5);
+		await page.locator("[data-swatch-lock]").nth(2).click();
+		await page.keyboard.press("Space");
+		const after = await colorsOf(page);
+		expect(after).not.toEqual(before);
+		expect(after[2]).toBe(before[2]);
+		await page.click("[data-palette-undo]");
+		expect(await colorsOf(page)).toEqual(before);
+		await page.click("[data-palette-redo]");
+		expect(await colorsOf(page)).toEqual(after);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("space in a text field types a space", async () => {
+		const { page } = await site.open("/generator/palette/");
+		const before = await colorsOf(page);
+		await page.click("[data-palette-base]");
+		await page.keyboard.press("Space");
+		expect(await page.inputValue("[data-palette-base]")).toBe(" ");
+		expect(await colorsOf(page)).toEqual(before);
+		await page.context().close();
+	}, 20_000);
+
+	test("starts from a typed color and explains a bad one", async () => {
+		const { page } = await site.open("/generator/palette/");
+		await page.fill("[data-palette-base]", "nope");
+		await page.keyboard.press("Enter");
+		expect(await page.locator("[data-palette-base-error]").isVisible()).toBe(true);
+		await page.fill("[data-palette-base]", "tomato");
+		await page.keyboard.press("Enter");
+		expect(await page.locator("[data-palette-base-error]").isVisible()).toBe(false);
+		expect(await colorsOf(page)).toContain("#ff6347");
+		await page.context().close();
+	}, 20_000);
+
+	test("a shared link reopens the same palette, and junk falls back to the default", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-ff0000-eeeeee");
+		expect(await colorsOf(page)).toEqual(["#111111", "#ff0000", "#eeeeee"]);
+		await page.click("[data-palette-share]");
+		await page.getByText("Link copied").waitFor();
+		const link = await readClipboard(page);
+		await page.goto(link);
+		expect(await colorsOf(page)).toEqual(["#111111", "#ff0000", "#eeeeee"]);
+		await page.goto(`${site.url}/generator/palette/?colors=<script>`);
+		expect(await colorsOf(page)).toHaveLength(5);
+		await page.context().close();
+	}, 20_000);
+
+	test("adds up to 10, removes down to 2, exports scales", async () => {
+		const { page } = await site.open("/generator/palette/");
+		for (let i = 0; i < 5; i += 1) await page.click("[data-palette-add]");
+		expect(await colorsOf(page)).toHaveLength(10);
+		expect(await page.locator("[data-palette-add]").isDisabled()).toBe(true);
+		for (let i = 0; i < 8; i += 1) await page.locator("[data-swatch-remove]").first().click();
+		expect(await colorsOf(page)).toHaveLength(2);
+		expect(await page.locator("[data-swatch-remove]").first().isDisabled()).toBe(true);
+		await page.click("[data-export-format=tailwind]");
+		await page.check("[data-export-scales]");
+		await page.click("[data-export-copy]");
+		await page.locator("[data-export-copy-label]", { hasText: "Copied" }).waitFor();
+		const code = await readClipboard(page);
+		expect(code).toStartWith("@theme {");
+		expect(code.match(/--color-palette-/g)).toHaveLength(22);
+		await page.context().close();
+	}, 30_000);
+
+	test("hands its colors to the mesh generator", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-ff0000-eeeeee");
+		await page.click("[data-palette-mesh]");
+		await page.waitForURL(/\/generator\/mesh\//);
 		expect(await page.textContent("[data-mesh-count]")).toBe("3 / 10");
 		await page.context().close();
 	}, 20_000);

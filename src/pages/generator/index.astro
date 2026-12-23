@@ -1,17 +1,59 @@
 ---
 import { getCollection } from "astro:content";
-import { getGeneratorInstagramPath, getGeneratorMeshPath, getGeneratorPath, getGeneratorPresetsPath } from "@/config";
+import {
+	getGeneratorInstagramPath,
+	getGeneratorMeshPath,
+	getGeneratorPalettePath,
+	getGeneratorPath,
+	getGeneratorPresetsPath,
+} from "@/config";
 import { buildColorCards } from "@/data";
 import { BaseLayout } from "@/layouts";
+import { createPalette } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 
 const cards = buildColorCards(await getCollection("colors"));
-const presetSwatch = cards[0];
+const presetClass = cards[0]?.className ?? "";
+const palette = createPalette("#7c3aed");
+
+const previewClass = "h-28 w-full rounded-xl border border-black/5 shadow-sm dark:border-white/10";
+
+const generators = [
+	{
+		title: "Palette",
+		description:
+			"Press space for a new palette, lock colors, check contrast, and copy CSS, Tailwind, SCSS, or JSON.",
+		href: getGeneratorPalettePath(),
+		icon: "mdi:palette",
+		preview: "palette" as const,
+	},
+	{
+		title: "Presets",
+		description: `Pick any of the ${cards.length} catalog gradients, preview it as a block or gradient text, and copy Tailwind, CSS3, or React.`,
+		href: getGeneratorPresetsPath(),
+		icon: "mdi:palette-swatch-outline",
+		preview: "preset" as const,
+	},
+	{
+		title: "Mesh",
+		description: "Place your own color points and build a custom mesh gradient from scratch.",
+		href: getGeneratorMeshPath(),
+		icon: "mdi:blur",
+		preview: "mesh" as const,
+	},
+	{
+		title: "Instagram post",
+		description: "Build a gradient background sized for Instagram, frame it with padding, download as PNG.",
+		href: getGeneratorInstagramPath(),
+		icon: "mdi:image-frame",
+		preview: "frame" as const,
+	},
+];
 ---
 
 <BaseLayout
 	title="Generator - color.xima"
-	description="Choose a generator: pick a catalog gradient, or place your own points and build a custom mesh gradient."
+	description="Choose a generator: create a color palette, pick a catalog gradient, or place your own points and build a custom mesh gradient."
 	canonicalPath={getGeneratorPath()}
 >
 	<section class="space-y-8">
@@ -21,93 +63,57 @@ const presetSwatch = cards[0];
 				Choose a generator
 			</h1>
 			<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-				Start from a catalog gradient, or build your own from scratch with a mesh of color points.
+				Create a color palette, start from a catalog gradient, or build your own from scratch with a mesh of
+				color points.
 			</p>
 		</header>
 
-		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-			<a
-				class="group flex flex-col gap-5 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm shadow-zinc-950/[0.03] transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-black/10 dark:hover:border-zinc-700"
-				href={getGeneratorPresetsPath()}
-			>
-				<div
-					class={`${presetSwatch?.className ?? ""} h-28 w-full rounded-xl border border-black/5 shadow-sm dark:border-white/10`}
-					aria-hidden="true"
-				>
-				</div>
-				<div class="flex items-start justify-between gap-3">
-					<div class="min-w-0 space-y-2">
-						<div class="flex items-center gap-2">
-							<Icon name="mdi:palette-swatch-outline" class="h-5 w-5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-							<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Presets</h2>
+		<div class="grid gap-6 sm:grid-cols-2">
+			{
+				generators.map((generator) => (
+					<a
+						class="group flex flex-col gap-5 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm shadow-zinc-950/[0.03] transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-black/10 dark:hover:border-zinc-700"
+						href={generator.href}
+					>
+						{generator.preview === "palette" && (
+							<div class={`${previewClass} flex overflow-hidden`} aria-hidden="true">
+								{palette.map((hex) => (
+									<div class="flex-1" style={`background-color:${hex}`} />
+								))}
+							</div>
+						)}
+						{generator.preview === "preset" && <div class={`${presetClass} ${previewClass}`} aria-hidden="true" />}
+						{generator.preview === "mesh" && (
+							<div
+								class={previewClass}
+								style="background-color:#18181b; background-image: radial-gradient(circle at 28% 32%, #7c3aed, transparent 65%), radial-gradient(circle at 72% 68%, #22d3ee, transparent 65%), radial-gradient(circle at 50% 90%, #f472b6, transparent 60%);"
+								aria-hidden="true"
+							/>
+						)}
+						{generator.preview === "frame" && (
+							<div class={`${previewClass} overflow-hidden bg-zinc-100 p-3 dark:bg-zinc-800`} aria-hidden="true">
+								<div class={`${presetClass} h-full w-full rounded-md`} />
+							</div>
+						)}
+						<div class="flex items-start justify-between gap-3">
+							<div class="min-w-0 space-y-2">
+								<div class="flex items-center gap-2">
+									<Icon name={generator.icon} class="h-5 w-5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
+									<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+										{generator.title}
+									</h2>
+								</div>
+								<p class="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{generator.description}</p>
+							</div>
+							<Icon
+								name="mdi:arrow-right"
+								class="mt-1 h-5 w-5 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-950 dark:text-zinc-500 dark:group-hover:text-zinc-50"
+								aria-hidden="true"
+							/>
 						</div>
-						<p class="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-							Pick any of the 388 catalog gradients, preview it as a block or gradient text, and copy Tailwind, CSS3, or React.
-						</p>
-					</div>
-					<Icon
-						name="mdi:arrow-right"
-						class="mt-1 h-5 w-5 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-950 dark:text-zinc-500 dark:group-hover:text-zinc-50"
-						aria-hidden="true"
-					/>
-				</div>
-			</a>
-
-			<a
-				class="group flex flex-col gap-5 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm shadow-zinc-950/[0.03] transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-black/10 dark:hover:border-zinc-700"
-				href={getGeneratorMeshPath()}
-			>
-				<div
-					class="h-28 w-full rounded-xl border border-black/5 shadow-sm dark:border-white/10"
-					style="background-color:#18181b; background-image: radial-gradient(circle at 28% 32%, #7c3aed, transparent 65%), radial-gradient(circle at 72% 68%, #22d3ee, transparent 65%), radial-gradient(circle at 50% 90%, #f472b6, transparent 60%);"
-					aria-hidden="true"
-				>
-				</div>
-				<div class="flex items-start justify-between gap-3">
-					<div class="min-w-0 space-y-2">
-						<div class="flex items-center gap-2">
-							<Icon name="mdi:blur" class="h-5 w-5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-							<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Mesh</h2>
-						</div>
-						<p class="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-							Place your own color points and build a custom mesh gradient from scratch.
-						</p>
-					</div>
-					<Icon
-						name="mdi:arrow-right"
-						class="mt-1 h-5 w-5 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-950 dark:text-zinc-500 dark:group-hover:text-zinc-50"
-						aria-hidden="true"
-					/>
-				</div>
-			</a>
-
-			<a
-				class="group flex flex-col gap-5 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm shadow-zinc-950/[0.03] transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-black/10 dark:hover:border-zinc-700"
-				href={getGeneratorInstagramPath()}
-			>
-				<div
-					class="h-28 w-full overflow-hidden rounded-xl border border-black/5 bg-zinc-100 p-3 shadow-sm dark:border-white/10 dark:bg-zinc-800"
-					aria-hidden="true"
-				>
-					<div class={`${presetSwatch?.className ?? ""} h-full w-full rounded-md`}></div>
-				</div>
-				<div class="flex items-start justify-between gap-3">
-					<div class="min-w-0 space-y-2">
-						<div class="flex items-center gap-2">
-							<Icon name="mdi:image-frame" class="h-5 w-5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-							<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Instagram post</h2>
-						</div>
-						<p class="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-							Build a gradient background sized for Instagram, frame it with padding, download as PNG.
-						</p>
-					</div>
-					<Icon
-						name="mdi:arrow-right"
-						class="mt-1 h-5 w-5 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-950 dark:text-zinc-500 dark:group-hover:text-zinc-50"
-						aria-hidden="true"
-					/>
-				</div>
-			</a>
+					</a>
+				))
+			}
 		</div>
 	</section>
 </BaseLayout>

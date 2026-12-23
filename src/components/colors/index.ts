@@ -14,3 +14,4 @@ export { default as GradientRedirect } from "./GradientRedirect.astro";
 export { default as GradientGenerator } from "./GradientGenerator.astro";
 export { default as MeshGenerator } from "./MeshGenerator.astro";
 export { default as InstagramPostGenerator } from "./InstagramPostGenerator.astro";
+export { default as PaletteGenerator } from "./PaletteGenerator.astro";

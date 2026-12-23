@@ -246,3 +246,18 @@ export function nearestColorName(input: string): string {
 	}
 	return best;
 }
+
+/** Mixes through OKLCH along the shorter hue arc, so the middle of blue and yellow is green, not grey. */
+export function mixColors(a: string, b: string, amount = 0.5): string {
+	const from = hexToOklch(a);
+	const to = hexToOklch(b);
+	// Greys have no hue of their own; borrow the other color's.
+	const start = from.c === 0 ? to.h : from.h;
+	const end = to.c === 0 ? from.h : to.h;
+	const arc = ((end - start + 540) % 360) - 180;
+	return oklchToHex({
+		l: from.l + (to.l - from.l) * amount,
+		c: from.c + (to.c - from.c) * amount,
+		h: normalizeHue(start + arc * amount),
+	});
+}

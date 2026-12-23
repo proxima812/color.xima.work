@@ -16,7 +16,7 @@ No other audience, persona, market size, or usage metric is recorded anywhere in
 
 ## Product Purpose
 
-`color.xima.work` is a static, curated gallery of CSS gradients. It exists so that a gradient can be found visually and pasted into a project without rewriting it: every preview is rendered by the same CSS rule that the copy button emits.
+`color.xima.work` is a static, curated gallery of CSS gradients. It also generates color palettes from the same neutral, copy-first interface. It exists so that a gradient can be found visually and pasted into a project without rewriting it: every preview is rendered by the same CSS rule that the copy button emits.
 
 Success means: the visitor finds a gradient by scanning or searching, and copies a working snippet in CSS3 or Tailwind CSS v4 form on the first try.
 
@@ -39,14 +39,22 @@ Everything else follows from that: the catalogue is a real stylesheet (`src/styl
 
 Routes (all prerendered, `output: "static"`):
 
-- `/` — landing: centred hero (count eyebrow, title, one-line description, primary link to `/cards/` and secondary link to `/generator/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, six section cards (gallery, presets generator, mesh generator, Instagram post, picks, favorites), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
+- `/` — landing: centred hero (count eyebrow, title, one-line description, primary link to `/cards/` and secondary link to `/generator/palette/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, seven section cards (gallery, palette generator, presets generator, mesh generator, Instagram post, picks, favorites), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
 - `/cards/` — full gallery of all gradient cards, with in-page search and tag filters.
 - `/gradient/[slug]/` — detail page per gradient.
 - `/collection/[tag]/` — one page per tag from `tagOrder`.
-- `/generator/` — block and text gradient generator.
+- `/generator/` — hub linking every generator.
+- `/generator/palette/` — color palette generator: spacebar or button for a new palette, per-color lock, native color picker, six harmonies, start from a brand color, undo/redo, 50-950 scales, WCAG contrast table, CSS / Tailwind v4 / SCSS / JSON export, and a shareable `?colors=` URL. Hands its colors to the mesh generator through `?seed=`.
+- `/generator/presets/` — block and text generator for catalog gradients.
+- `/generator/mesh/` — custom mesh gradient from color points.
+- `/generator/instagram/` — gradient framed at Instagram size, exported as PNG.
 - `/daily/` — deterministic gradient of the day (redirect page).
 - `/random/` — random gradient (redirect page, `noindex`).
 - `/robots.txt` — robots policy with sitemap link.
+
+Color engine:
+
+- `src/lib/color` is pure TypeScript with no dependencies and no DOM or Node APIs. Every palette, scale, contrast value, and token export on the site comes from it. New color math goes there, with unit tests in `tests/unit/color.test.ts`.
 
 Data and taxonomy:
 

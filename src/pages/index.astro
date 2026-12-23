@@ -7,13 +7,14 @@ import {
 	getFavoritesPath,
 	getGeneratorInstagramPath,
 	getGeneratorMeshPath,
-	getGeneratorPath,
+	getGeneratorPalettePath,
 	getGeneratorPresetsPath,
 	getPicksPath,
 	getRandomPath,
 } from "@/config";
 import { buildColorCards, picks, tagOrder, type TagId } from "@/data";
 import { BaseLayout } from "@/layouts";
+import { createPalette } from "@/lib/color";
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 
@@ -23,6 +24,7 @@ const cards = buildColorCards(await getCollection("colors"));
 const showcase = cards.filter(
 	(card) => !card.tags.includes("transparent") && !card.tags.includes("border"),
 );
+const palette = createPalette("#7c3aed");
 const swatch = (index: number) => showcase[index % showcase.length].className;
 
 const tagLabels: Record<TagId, string> = {
@@ -58,6 +60,15 @@ const sections = [
 		icon: "mdi:palette-swatch-outline",
 		preview: "swatches" as const,
 		swatches: [swatch(3), swatch(96), swatch(214), swatch(372)],
+	},
+	{
+		title: "Palette generator",
+		description:
+			"Press space for a new color palette, lock what you like, check contrast, and copy it with full 50-950 scales.",
+		href: getGeneratorPalettePath(),
+		icon: "mdi:palette",
+		preview: "palette" as const,
+		swatches: [],
 	},
 	{
 		title: "Presets generator",
@@ -104,7 +115,7 @@ const sections = [
 
 <BaseLayout
 	title="color.xima — gradients that vibe"
-	description="Explore a curated gallery of gradients for cards, hero sections, and modern user interfaces."
+	description="Generate color palettes and browse a curated gallery of gradients for cards, hero sections, and modern user interfaces."
 	canonicalPath="/"
 >
 	<section class="mx-auto max-w-3xl space-y-6 text-center">
@@ -118,7 +129,7 @@ const sections = [
 		</h1>
 		<p class="text-xl leading-relaxed text-zinc-500 dark:text-zinc-400">
 			Gradients that vibe for modern UI, cards, hero sections, copy-ready CSS, Tailwind
-			classes, and a gradient generator.
+			classes, and generators for palettes and gradients.
 		</p>
 		<div class="flex flex-wrap items-center justify-center gap-2 pt-2">
 			<a
@@ -130,10 +141,10 @@ const sections = [
 			</a>
 			<a
 				class="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-200 bg-white/70 px-5 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
-				href={getGeneratorPath()}
+				href={getGeneratorPalettePath()}
 			>
-				<Icon name="mdi:palette-outline" class="h-4 w-4" aria-hidden="true" />
-				Open the generator
+				<Icon name="mdi:palette" class="h-4 w-4" aria-hidden="true" />
+				Generate a palette
 			</a>
 		</div>
 	</section>
@@ -160,7 +171,7 @@ const sections = [
 				Pick one, or generate your own
 			</h2>
 			<p class="text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-				One catalog feeds everything on the site: the gallery, three generators, curated picks,
+				One catalog feeds everything on the site: the gallery, four generators, curated picks,
 				and the favorites you keep locally.
 			</p>
 		</header>
@@ -173,6 +184,13 @@ const sections = [
 							<div class="grid h-28 grid-cols-4 gap-2" aria-hidden="true">
 								{section.swatches.map((className) => (
 									<div class={`${className} h-full w-full rounded-xl border border-black/5 shadow-sm dark:border-white/10`} />
+								))}
+							</div>
+						)}
+						{section.preview === "palette" && (
+							<div class={`${previewClass} flex overflow-hidden`} aria-hidden="true">
+								{palette.map((hex) => (
+									<div class="flex-1" style={`background-color:${hex}`} />
 								))}
 							</div>
 						)}

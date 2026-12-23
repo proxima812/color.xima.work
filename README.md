@@ -14,6 +14,7 @@ A fast gradient gallery for modern UI work.
 ## Highlights
 
 - Curated gradient cards for hero sections, surfaces, cards, banners, and UI accents.
+- Color palette generator: spacebar, locks, harmonies, contrast table, 50-950 scales, shareable links.
 - Smart search powered by Fuse.js.
 - Copy formats for both CSS3 and Tailwind CSS v4.
 - Detail pages, category collections, daily/random redirects, and a gradient generator.
@@ -79,7 +80,11 @@ src/
 /cards/                   all copy-ready gradient cards
 /gradient/[slug]/         gradient detail page
 /collection/[tag]/        filtered collection page
-/generator/               gradient generator
+/generator/               all generators
+/generator/palette/       color palette generator
+/generator/presets/       catalog gradients as blocks and text
+/generator/mesh/          mesh gradient builder
+/generator/instagram/     Instagram-sized PNG export
 /daily/                   daily gradient redirect
 /random/                  random gradient redirect
 /robots.txt               robots policy with sitemap link

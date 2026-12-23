@@ -1,0 +1,569 @@
+---
+import {
+	bestTextColor,
+	createPalette,
+	DEFAULT_PALETTE_SIZE,
+	HARMONIES,
+	MAX_PALETTE_SIZE,
+	nearestColorName,
+	SCALE_STEPS,
+	TOKEN_FORMATS,
+	type TokenFormat,
+} from "@/lib/color";
+import { Icon } from "astro-icon/components";
+
+// Rendered on the server so the page shows a real palette before the script runs.
+const initialColors = createPalette("#7c3aed", "analogous", DEFAULT_PALETTE_SIZE);
+const slots = Array.from({ length: MAX_PALETTE_SIZE }, (_, index) => initialColors[index] ?? null);
+
+const formatLabels: Record<TokenFormat, string> = {
+	css: "CSS",
+	tailwind: "Tailwind v4",
+	scss: "SCSS",
+	json: "JSON",
+};
+
+const harmonyLabel = (harmony: string) => harmony[0].toUpperCase() + harmony.slice(1);
+
+const ghostButton =
+	"inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100";
+const solidButton =
+	"inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-zinc-950 font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100";
+const swatchButton =
+	"inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition hover:bg-current/15 focus-visible:outline-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-30";
+const panelClass =
+	"min-w-0 space-y-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900";
+const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
+---
+
+<section class="space-y-8" data-palette-generator>
+	<header class="space-y-4">
+		<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Generator</p>
+		<h1 class="max-w-3xl text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">
+			Generate a color palette
+		</h1>
+		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+			Press space or tap Generate for a new palette, lock the colors you like, or start from your brand color. Copy it as
+			CSS, Tailwind, SCSS, or JSON.
+		</p>
+	</header>
+
+	<div class="space-y-4">
+		<div class="flex flex-wrap items-center gap-2">
+			<button type="button" class={`${solidButton} h-9 px-4 text-sm`} data-palette-generate aria-keyshortcuts="Space">
+				<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
+				Generate
+			</button>
+			<button type="button" class={ghostButton} data-palette-undo aria-label="Undo" disabled>
+				<Icon name="mdi:undo" class="h-4 w-4" aria-hidden="true" />
+			</button>
+			<button type="button" class={ghostButton} data-palette-redo aria-label="Redo" disabled>
+				<Icon name="mdi:redo" class="h-4 w-4" aria-hidden="true" />
+			</button>
+			<select
+				class="h-9 cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:focus-visible:outline-zinc-100"
+				data-palette-harmony
+				aria-label="Color harmony"
+			>
+				<option value="">Any harmony</option>
+				{HARMONIES.map((harmony) => <option value={harmony}>{harmonyLabel(harmony)}</option>)}
+			</select>
+			<button type="button" class={ghostButton} data-palette-add>
+				<Icon name="mdi:plus" class="h-4 w-4" aria-hidden="true" />
+				Add color
+			</button>
+			<form class="flex items-center gap-2" data-palette-base-form>
+				<label class="sr-only" for="palette-base">Start from a color</label>
+				<input
+					id="palette-base"
+					class="h-9 w-44 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
+					placeholder="Your color, #7c3aed"
+					autocomplete="off"
+					spellcheck="false"
+					data-palette-base
+					aria-describedby="palette-base-error"
+				/>
+				<button type="submit" class={ghostButton}>Use</button>
+			</form>
+			<button type="button" class={`${ghostButton} sm:ml-auto`} data-palette-share>
+				<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
+				<span data-palette-share-label>Copy link</span>
+			</button>
+		</div>
+		<p id="palette-base-error" class="text-sm text-zinc-600 dark:text-zinc-300" data-palette-base-error role="alert" hidden></p>
+
+		<ul
+			class="flex flex-col overflow-hidden rounded-xl ring-1 ring-black/5 sm:h-96 sm:flex-row dark:ring-white/10"
+			data-palette-swatches
+			aria-label="Palette"
+		>
+			{
+				slots.map((hex, index) => (
+					<li
+						class="group flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2 sm:flex-col-reverse sm:px-1 sm:py-4"
+						style={hex ? `background-color:${hex};color:${bestTextColor(hex)}` : undefined}
+						hidden={!hex}
+						data-palette-swatch={index}
+					>
+						<button
+							type="button"
+							class="min-w-0 max-w-full cursor-pointer rounded-xl px-2 py-1.5 text-left transition hover:bg-current/15 focus-visible:outline-2 focus-visible:outline-current sm:text-center"
+							data-swatch-copy
+							aria-label={hex ? `Copy ${hex}` : undefined}
+						>
+							<span class="block text-sm font-semibold" data-swatch-hex>{hex}</span>
+							<span class="block truncate text-xs opacity-80" data-swatch-name>{hex && nearestColorName(hex)}</span>
+						</button>
+						<div class="flex items-center sm:flex-col">
+							<button
+								type="button"
+								class={`${swatchButton} [&[aria-pressed=true]_[data-lock-icon=closed]]:block [&[aria-pressed=true]_[data-lock-icon=open]]:hidden`}
+								data-swatch-lock
+								aria-pressed="false"
+								aria-label={`Lock color ${index + 1}`}
+							>
+								<span data-lock-icon="open"><Icon name="mdi:lock-open-variant-outline" class="h-5 w-5" aria-hidden="true" /></span>
+								<span class="hidden" data-lock-icon="closed"><Icon name="mdi:lock" class="h-5 w-5" aria-hidden="true" /></span>
+							</button>
+							<label class={`${swatchButton} relative focus-within:outline-2 focus-within:outline-current`}>
+								<Icon name="mdi:eyedropper" class="h-5 w-5" aria-hidden="true" />
+								<input
+									type="color"
+									class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+									value={hex ?? "#000000"}
+									data-swatch-picker
+									aria-label={`Change color ${index + 1}`}
+								/>
+							</label>
+							<button type="button" class={swatchButton} data-swatch-remove aria-label={`Remove color ${index + 1}`}>
+								<Icon name="mdi:close" class="h-5 w-5" aria-hidden="true" />
+							</button>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+		<p class="sr-only" data-palette-status role="status"></p>
+	</div>
+
+	<div class="grid gap-6 lg:grid-cols-2">
+		<div class={panelClass}>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div
+					class="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 text-xs font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+					role="group"
+					aria-label="Export format"
+				>
+					{
+						TOKEN_FORMATS.map((format, index) => (
+							<button
+								type="button"
+								class="cursor-pointer rounded-xl px-2.5 py-1.5 transition focus-visible:outline-2 focus-visible:outline-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 dark:focus-visible:outline-zinc-100 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-950"
+								data-export-format={format}
+								aria-pressed={index === 0 ? "true" : "false"}
+							>
+								{formatLabels[format]}
+							</button>
+						))
+					}
+				</div>
+				<button type="button" class={`${solidButton} px-3 py-2 text-xs`} data-export-copy>
+					<Icon name="mdi:content-copy" aria-hidden="true" />
+					<span data-export-copy-label>Copy</span>
+				</button>
+			</div>
+			<div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600 dark:text-zinc-300">
+				<label class="inline-flex cursor-pointer items-center gap-2">
+					<input type="checkbox" class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" data-export-scales />
+					Include 50-950 scales
+				</label>
+				<label class="inline-flex cursor-pointer items-center gap-2">
+					<input type="checkbox" class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" data-export-oklch />
+					Use oklch()
+				</label>
+			</div>
+			<pre
+				class="max-h-80 overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs leading-6 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+				tabindex="0"
+				aria-label="Palette code"><code data-export-code /></pre>
+		</div>
+
+		<div class={panelClass}>
+			<h2 class={panelTitle}>Scales</h2>
+			<p class="text-sm text-zinc-500 dark:text-zinc-400">Click a step to copy it. The dot marks your color.</p>
+			<div class="space-y-2" data-palette-scales>
+				{
+					slots.map((hex, index) => (
+						<div class="flex h-9 overflow-hidden rounded-xl ring-1 ring-black/5 dark:ring-white/10" hidden={!hex} data-scale-row={index}>
+							{SCALE_STEPS.map((step) => (
+								<button
+									type="button"
+									class="group/step relative flex-1 cursor-pointer focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+									data-scale-step={step}
+								>
+									<span class="absolute inset-0 m-auto h-1.5 w-1.5 rounded-full bg-current" data-scale-dot hidden />
+								</button>
+							))}
+						</div>
+					))
+				}
+			</div>
+			<p class="min-h-5 text-sm font-medium text-zinc-600 dark:text-zinc-300" data-scale-note aria-live="polite"></p>
+			<a class={`${ghostButton} w-fit`} data-palette-mesh href="/generator/mesh/">
+				<Icon name="mdi:blur" class="h-4 w-4" aria-hidden="true" />
+				Turn into a mesh gradient
+			</a>
+		</div>
+	</div>
+
+	<div class={panelClass}>
+		<div class="space-y-1">
+			<h2 class={panelTitle}>Contrast</h2>
+			<p class="text-sm text-zinc-500 dark:text-zinc-400">
+				Text color in rows, background in columns. AA needs 4.5:1 for body text, 3:1 for large text.
+			</p>
+		</div>
+		<div class="overflow-x-auto" tabindex="0" role="region" aria-label="Contrast table">
+			<table class="w-full border-separate border-spacing-1 text-center text-xs" data-palette-contrast></table>
+		</div>
+	</div>
+</section>
+
+<script>
+	import {
+		bestTextColor,
+		contrastLevel,
+		contrastRatio,
+		createPalette,
+		createScale,
+		decodePalette,
+		encodePalette,
+		formatRatio,
+		formatTokens,
+		HARMONIES,
+		hexToOklch,
+		insertPaletteColor,
+		MAX_PALETTE_SIZE,
+		MIN_PALETTE_SIZE,
+		nearestColorName,
+		paletteTokens,
+		randomPalette,
+		toHex,
+		type ColorToken,
+		type Harmony,
+		type TokenFormat,
+	} from "@/lib/color";
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+
+	interface State {
+		colors: string[];
+		locked: boolean[];
+	}
+
+	const root = document.querySelector<HTMLElement>("[data-palette-generator]")!;
+	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+	const findAll = <T extends HTMLElement>(selector: string) => Array.from(root.querySelectorAll<T>(selector));
+
+	const swatches = findAll("[data-palette-swatch]");
+	const scaleRows = findAll("[data-scale-row]");
+	const harmonySelect = find<HTMLSelectElement>("[data-palette-harmony]");
+	const baseInput = find<HTMLInputElement>("[data-palette-base]");
+	const baseError = find("[data-palette-base-error]");
+	const undoButton = find<HTMLButtonElement>("[data-palette-undo]");
+	const redoButton = find<HTMLButtonElement>("[data-palette-redo]");
+	const addButton = find<HTMLButtonElement>("[data-palette-add]");
+	const formatButtons = findAll<HTMLButtonElement>("[data-export-format]");
+	const scalesToggle = find<HTMLInputElement>("[data-export-scales]");
+	const oklchToggle = find<HTMLInputElement>("[data-export-oklch]");
+	const contrastTable = find<HTMLTableElement>("[data-palette-contrast]");
+	const status = find("[data-palette-status]");
+
+	const HISTORY_LIMIT = 100;
+	let state: State = readInitialState();
+	let undoStack: State[] = [];
+	let redoStack: State[] = [];
+	let exportFormat: TokenFormat = "css";
+
+	function readInitialState(): State {
+		const params = new URLSearchParams(window.location.search);
+		const harmony = params.get("harmony");
+		if (HARMONIES.some((entry) => entry === harmony)) harmonySelect.value = harmony!;
+		const colors =
+			decodePalette(params.get("colors")) ??
+			swatches.filter((swatch) => !swatch.hidden).map((swatch) => swatch.querySelector("[data-swatch-hex]")!.textContent!);
+		return { colors, locked: colors.map(() => false) };
+	}
+
+	function selectedHarmony(): Harmony | undefined {
+		return HARMONIES.find((harmony) => harmony === harmonySelect.value);
+	}
+
+	/** Applies a change that can be undone. */
+	function commit(next: State) {
+		undoStack = [...undoStack, state].slice(-HISTORY_LIMIT);
+		redoStack = [];
+		state = next;
+		render();
+	}
+
+	function generate() {
+		commit({
+			...state,
+			colors: randomPalette({
+				size: state.colors.length,
+				harmony: selectedHarmony(),
+				locked: state.colors.map((color, index) => (state.locked[index] ? color : null)),
+			}),
+		});
+		status.textContent = `New palette: ${state.colors.join(", ")}`;
+	}
+
+	/** The color a person would call "the" color of the palette. */
+	function mostVivid(colors: string[]): string {
+		return colors.reduce((best, color) => (hexToOklch(color).c > hexToOklch(best).c ? color : best));
+	}
+
+	function applyHarmony() {
+		const harmony = selectedHarmony();
+		if (!harmony) return syncUrl();
+		if (state.locked.some(Boolean)) return generate();
+		commit({ ...state, colors: createPalette(mostVivid(state.colors), harmony, state.colors.length) });
+	}
+
+	function useBaseColor(event: SubmitEvent) {
+		event.preventDefault();
+		const base = toHex(baseInput.value);
+		baseInput.setAttribute("aria-invalid", base ? "false" : "true");
+		baseError.hidden = Boolean(base);
+		if (!base) {
+			baseError.textContent = "That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.";
+			return;
+		}
+		const colors = createPalette(base, selectedHarmony(), state.colors.length);
+		commit({ colors, locked: colors.map((color) => color === base) });
+	}
+
+	function syncUrl() {
+		const url = new URL(window.location.href);
+		url.search = "";
+		url.searchParams.set("colors", encodePalette(state.colors));
+		if (harmonySelect.value) url.searchParams.set("harmony", harmonySelect.value);
+		window.history.replaceState(null, "", url);
+	}
+
+	function renderSwatches() {
+		swatches.forEach((swatch, index) => {
+			const hex = state.colors[index];
+			swatch.hidden = !hex;
+			if (!hex) return;
+			swatch.style.backgroundColor = hex;
+			swatch.style.color = bestTextColor(hex);
+			swatch.querySelector("[data-swatch-hex]")!.textContent = hex;
+			swatch.querySelector("[data-swatch-name]")!.textContent = nearestColorName(hex);
+			swatch.querySelector("[data-swatch-copy]")!.setAttribute("aria-label", `Copy ${hex}`);
+			swatch.querySelector("[data-swatch-lock]")!.setAttribute("aria-pressed", String(state.locked[index]));
+			swatch.querySelector<HTMLInputElement>("[data-swatch-picker]")!.value = hex;
+			swatch.querySelector<HTMLButtonElement>("[data-swatch-remove]")!.disabled =
+				state.colors.length <= MIN_PALETTE_SIZE;
+		});
+	}
+
+	function renderScales() {
+		scaleRows.forEach((row, index) => {
+			const hex = state.colors[index];
+			row.hidden = !hex;
+			if (!hex) return;
+			const buttons = row.querySelectorAll<HTMLButtonElement>("[data-scale-step]");
+			createScale(hex).forEach((color, position) => {
+				const button = buttons[position];
+				button.style.backgroundColor = color.hex;
+				button.style.color = bestTextColor(color.hex);
+				button.dataset.hex = color.hex;
+				button.title = `${color.step} ${color.hex}`;
+				button.setAttribute("aria-label", `Copy color ${index + 1}, step ${color.step}, ${color.hex}`);
+				button.querySelector<HTMLElement>("[data-scale-dot]")!.hidden = !color.base;
+			});
+		});
+	}
+
+	function exportTokens(): ColorToken[] {
+		const tokens = paletteTokens(state.colors);
+		if (!scalesToggle.checked) return tokens;
+		return tokens.flatMap((token) =>
+			createScale(token.hex).map(({ step, hex }) => ({ name: `${token.name}-${step}`, hex })),
+		);
+	}
+
+	function renderExport() {
+		find("[data-export-code]").textContent = formatTokens(exportTokens(), exportFormat, {
+			notation: oklchToggle.checked ? "oklch" : "hex",
+		});
+	}
+
+	function headerCell(hex: string, scope: "row" | "col"): HTMLTableCellElement {
+		const cell = document.createElement("th");
+		cell.scope = scope;
+		cell.className = "px-2 py-1 font-medium text-zinc-500 dark:text-zinc-400";
+		cell.textContent = hex;
+		return cell;
+	}
+
+	function renderContrast() {
+		const head = document.createElement("tr");
+		head.append(document.createElement("td"), ...state.colors.map((hex) => headerCell(hex, "col")));
+		const rows = state.colors.map((foreground) => {
+			const row = document.createElement("tr");
+			row.append(
+				headerCell(foreground, "row"),
+				...state.colors.map((background) => {
+					const cell = document.createElement("td");
+					if (foreground === background) return cell;
+					const ratio = contrastRatio(foreground, background);
+					const level = contrastLevel(ratio);
+					cell.className = "min-w-20 rounded-xl px-2 py-2";
+					// Failing pairs would be unreadable in their own colors, so those are only labelled.
+					if (level === "fail") {
+						cell.className += " text-zinc-500 dark:text-zinc-400";
+					} else {
+						cell.style.backgroundColor = background;
+						cell.style.color = foreground;
+					}
+					cell.append(formatRatio(ratio), document.createElement("br"), level);
+					return cell;
+				}),
+			);
+			return row;
+		});
+		contrastTable.replaceChildren(head, ...rows);
+	}
+
+	function render() {
+		renderSwatches();
+		renderScales();
+		renderExport();
+		renderContrast();
+		undoButton.disabled = undoStack.length === 0;
+		redoButton.disabled = redoStack.length === 0;
+		addButton.disabled = state.colors.length >= MAX_PALETTE_SIZE;
+		find<HTMLAnchorElement>("[data-palette-mesh]").href =
+			`/generator/mesh/?seed=${encodeURIComponent(state.colors.join(","))}`;
+		syncUrl();
+	}
+
+	swatches.forEach((swatch, index) => {
+		const replaceAt = (patch: { color?: string; locked?: boolean }): State => ({
+			colors: state.colors.map((color, i) => (i === index ? (patch.color ?? color) : color)),
+			locked: state.locked.map((locked, i) => (i === index ? (patch.locked ?? locked) : locked)),
+		});
+
+		swatch.querySelector("[data-swatch-copy]")!.addEventListener("click", async () => {
+			if (await copyText(state.colors[index])) {
+				flashLabel(swatch.querySelector<HTMLElement>("[data-swatch-name]")!);
+			}
+		});
+		swatch.querySelector("[data-swatch-lock]")!.addEventListener("click", () => {
+			// Locking is not worth an undo step of its own.
+			state = replaceAt({ locked: !state.locked[index] });
+			renderSwatches();
+		});
+
+		// The native picker fires `input` continuously; one drag must be one undo step.
+		const picker = swatch.querySelector<HTMLInputElement>("[data-swatch-picker]")!;
+		let beforePick: State | null = null;
+		picker.addEventListener("input", () => {
+			beforePick ??= state;
+			state = replaceAt({ color: picker.value, locked: true });
+			render();
+		});
+		picker.addEventListener("change", () => {
+			const next = state;
+			if (beforePick) state = beforePick;
+			beforePick = null;
+			commit(next);
+		});
+
+		swatch.querySelector("[data-swatch-remove]")!.addEventListener("click", () => {
+			if (state.colors.length <= MIN_PALETTE_SIZE) return;
+			commit({
+				colors: state.colors.filter((_, i) => i !== index),
+				locked: state.locked.filter((_, i) => i !== index),
+			});
+		});
+	});
+
+	find("[data-palette-generate]").addEventListener("click", generate);
+	harmonySelect.addEventListener("change", applyHarmony);
+	find<HTMLFormElement>("[data-palette-base-form]").addEventListener("submit", useBaseColor);
+
+	addButton.addEventListener("click", () => {
+		if (state.colors.length >= MAX_PALETTE_SIZE) return;
+		const { colors, index } = insertPaletteColor(state.colors);
+		commit({ colors, locked: state.locked.toSpliced(index, 0, false) });
+	});
+
+	function undo() {
+		const previous = undoStack.pop();
+		if (!previous) return;
+		redoStack.push(state);
+		state = previous;
+		render();
+	}
+
+	function redo() {
+		const next = redoStack.pop();
+		if (!next) return;
+		undoStack.push(state);
+		state = next;
+		render();
+	}
+
+	undoButton.addEventListener("click", undo);
+	redoButton.addEventListener("click", redo);
+
+	find("[data-palette-share]").addEventListener("click", async () => {
+		syncUrl();
+		if (await copyText(window.location.href)) flashLabel(find("[data-palette-share-label]"), "Link copied");
+	});
+
+	scaleRows.forEach((row) => {
+		row.addEventListener("click", async (event) => {
+			const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-scale-step]") : null;
+			if (!button?.dataset.hex || !(await copyText(button.dataset.hex))) return;
+			find("[data-scale-note]").textContent = `Copied ${button.dataset.hex}, step ${button.dataset.scaleStep}`;
+		});
+	});
+
+	formatButtons.forEach((button) => {
+		button.addEventListener("click", () => {
+			exportFormat = button.dataset.exportFormat as TokenFormat;
+			formatButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+			renderExport();
+		});
+	});
+	scalesToggle.addEventListener("change", renderExport);
+	oklchToggle.addEventListener("change", renderExport);
+	find("[data-export-copy]").addEventListener("click", async () => {
+		if (await copyText(find("[data-export-code]").textContent ?? "")) flashLabel(find("[data-export-copy-label]"));
+	});
+
+	// A mouse click leaves focus on the button, and the next space would press it again instead of
+	// generating. Keyboard users (detail === 0) keep their focus and normal button behavior.
+	root.addEventListener("click", (event) => {
+		if (event.detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+	});
+
+	document.addEventListener("keydown", (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		if (target?.closest("input, select, textarea, button, a, [role=dialog]")) return;
+		if (event.code === "Space" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+			event.preventDefault();
+			if (!event.repeat) generate();
+		} else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+			event.preventDefault();
+			if (event.shiftKey) redo();
+			else undo();
+		}
+	});
+
+	render();
+</script>

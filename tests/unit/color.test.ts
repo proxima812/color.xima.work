@@ -17,6 +17,8 @@ import {
 	formatTokens,
 	HARMONIES,
 	hexToOklch,
+	insertPaletteColor,
+	mixColors,
 	nearestColorName,
 	oklchToHex,
 	paletteTokens,
@@ -134,6 +136,20 @@ describe("palette", () => {
 
 	test("grey stays grey", () => {
 		for (const hex of createPalette("#808080", "triadic")) expect(hexToOklch(hex).c).toBeLessThan(0.01);
+	});
+
+	test("mixing goes through the hues, and grey does not add one", () => {
+		expect(mixColors("#7c3aed", "#22d3ee", 0)).toBe("#7c3aed");
+		expect(mixColors("#7c3aed", "#22d3ee", 1)).toBe("#22d3ee");
+		const { h } = hexToOklch(mixColors("#ffffff", "#7c3aed"));
+		expect(Math.abs(h - hexToOklch("#7c3aed").h)).toBeLessThan(3);
+	});
+
+	test("inserting fills the widest gap", () => {
+		const { colors, index } = insertPaletteColor(["#000000", "#111111", "#ffffff"]);
+		expect(index).toBe(2);
+		expect(colors).toHaveLength(4);
+		expect(colors[3]).toBe("#ffffff");
 	});
 
 	test("a seed is reproducible", () => {
