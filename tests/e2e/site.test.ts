@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { Page } from "playwright-core";
+import { evenStops, GRADIENT_SPACES, GRADIENT_TYPES, gradientStyle, meshStyle } from "@/lib/color";
 import { readClipboard, startSite, type Site } from "./helpers";
 
 let site: Site;
@@ -86,6 +87,27 @@ describe("redirect pages", () => {
 			await page.context().close();
 		}, 20_000);
 	}
+});
+
+describe("gradient builder", () => {
+	test("Chrome accepts every background it can write", async () => {
+		const stops = evenStops(["#7c3aed", "#22d3ee", "#fff"]);
+		const images = GRADIENT_TYPES.flatMap((type) =>
+			GRADIENT_SPACES.map((space) => gradientStyle({ type, space, stops, angle: 40, x: 30, y: 70 }).backgroundImage),
+		);
+		const points = [
+			{ x: 1, y: 2, color: "red" },
+			{ x: 9, y: 9, color: "blue" },
+		];
+		images.push(meshStyle({ base: "#000", spread: 60, points }).backgroundImage);
+		const { page } = await site.open("/");
+		const rejected = await page.evaluate(
+			(values) => values.filter((value) => !CSS.supports("background-image", value)),
+			images,
+		);
+		expect(rejected).toEqual([]);
+		await page.context().close();
+	}, 20_000);
 });
 
 describe("search overlay", () => {
