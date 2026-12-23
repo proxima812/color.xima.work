@@ -11,6 +11,7 @@ import {
 	createScale,
 	createTheme,
 	encodeGradient,
+	confusedPairs,
 	encodeMesh,
 	encodePalette,
 	ensureContrast,
@@ -39,6 +40,7 @@ import {
 	slugifyTokenName,
 	THEME_FORMATS,
 	TOKEN_FORMATS,
+	VISION_TYPES,
 	type CodeFormat,
 	type TokenFormat,
 } from "@/lib/color";
@@ -204,11 +206,17 @@ export function createServer(): McpServer {
 			const colors = base
 				? createPalette(base, harmony, size)
 				: randomPalette({ size, harmony, random: createRandom(seed) });
+			const merging = VISION_TYPES.flatMap((type) =>
+				confusedPairs(colors, type).map(([a, b]) => `${a} and ${b} (${type})`),
+			);
 			const lines = colors.map((hex) => `${hex}  near ${nearestColorName(hex)}, text on it: ${bestTextColor(hex)}`);
 			return text(
 				lines.join("\n"),
 				codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
 				`Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+				...(merging.length
+					? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`]
+					: []),
 				...(base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]),
 			);
 		},

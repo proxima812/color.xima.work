@@ -10,6 +10,8 @@ import {
 	SCALE_STEPS,
 	TOKEN_FORMATS,
 	type TokenFormat,
+	VISION_TYPES,
+	type VisionType,
 } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 
@@ -35,6 +37,12 @@ const swatchButton =
 const panelClass =
 	"min-w-0 space-y-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900";
 const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
+
+const VISION_LABELS: Record<VisionType, string> = {
+	protanopia: "Protanopia (no red cones).",
+	deuteranopia: "Deuteranopia (no green cones).",
+	tritanopia: "Tritanopia (no blue cones).",
+};
 ---
 
 <section class="space-y-8" data-palette-generator>
@@ -256,11 +264,34 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 			<table class="w-full border-separate border-spacing-1 text-center text-xs" data-palette-contrast></table>
 		</div>
 	</div>
+
+	<div class={panelClass}>
+		<div class="space-y-1">
+			<h2 class={panelTitle}>Color blindness</h2>
+			<p class="text-sm text-zinc-500 dark:text-zinc-400">
+				Roughly how the palette looks without red, green, or blue cones. Do not rely on color alone where two colors merge.
+			</p>
+		</div>
+		<ul class="space-y-4">
+			{
+				VISION_TYPES.map((type) => (
+					<li class="space-y-2" data-palette-vision={type}>
+						<div class="flex h-14 overflow-hidden rounded-xl" aria-hidden="true" data-vision-strip />
+						<p class="text-sm text-zinc-500 dark:text-zinc-400">
+							<span class="font-medium text-zinc-900 dark:text-zinc-100">{VISION_LABELS[type]}</span>{" "}
+							<span data-vision-note />
+						</p>
+					</li>
+				))
+			}
+		</ul>
+	</div>
 </section>
 
 <script>
 	import {
 		bestTextColor,
+		confusedPairs,
 		contrastLevel,
 		contrastRatio,
 		createPalette,
@@ -280,10 +311,12 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 		paletteSvg,
 		paletteTokens,
 		randomPalette,
+		simulateVision,
 		toHex,
 		type ColorToken,
 		type Harmony,
 		type TokenFormat,
+		type VisionType,
 	} from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 
@@ -500,11 +533,29 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 		contrastTable.replaceChildren(head, ...rows);
 	}
 
+	function renderVision() {
+		for (const item of findAll("[data-palette-vision]")) {
+			const type = item.dataset.paletteVision as VisionType;
+			const strip = state.colors.map((hex) => {
+				const block = document.createElement("span");
+				block.className = "flex-1";
+				block.style.backgroundColor = simulateVision(hex, type);
+				return block;
+			});
+			item.querySelector("[data-vision-strip]")!.replaceChildren(...strip);
+			const pairs = confusedPairs(state.colors, type).map(([a, b]) => `${a} and ${b}`);
+			item.querySelector("[data-vision-note]")!.textContent = pairs.length
+				? `Hard to tell apart: ${pairs.join(", ")}.`
+				: "No colors merge.";
+		}
+	}
+
 	function render() {
 		renderSwatches();
 		renderScales();
 		renderExport();
 		renderContrast();
+		renderVision();
 		undoButton.disabled = undoStack.length === 0;
 		redoButton.disabled = redoStack.length === 0;
 		addButton.disabled = state.colors.length >= MAX_PALETTE_SIZE;

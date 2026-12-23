@@ -26105,6 +26105,12 @@ function fromLinear(channel) {
   const abs = Math.abs(channel);
   return abs <= 0.0031308 ? channel * 12.92 : Math.sign(channel) * (1.055 * abs ** (1 / 2.4) - 0.055);
 }
+function linearRgb({ r, g, b }) {
+  return { r: toLinear(r), g: toLinear(g), b: toLinear(b) };
+}
+function rgbFromLinear({ r, g, b }) {
+  return { r: fromLinear(r), g: fromLinear(g), b: fromLinear(b) };
+}
 function rgbToOklab({ r, g, b }) {
   const lr = toLinear(r);
   const lg = toLinear(g);
@@ -26726,6 +26732,42 @@ ${dark}
   --radius-lg: var(--radius);
 ${inline}
 }`;
+}
+// src/lib/color/vision.ts
+var VISION_TYPES = ["protanopia", "deuteranopia", "tritanopia"];
+var MATRICES = {
+  protanopia: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998]
+  ],
+  deuteranopia: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881]
+  ],
+  tritanopia: [
+    [1.255528, -0.076749, -0.178779],
+    [-0.078411, 0.930809, 0.147602],
+    [0.004733, 0.691367, 0.3039]
+  ]
+};
+function simulateVision(color, type) {
+  const { r, g, b } = linearRgb(requireColor(color));
+  const [red, green, blue] = MATRICES[type].map(([x, y, z]) => x * r + y * g + z * b);
+  return rgbToHex(rgbFromLinear({ r: red, g: green, b: blue }));
+}
+function confusedPairs(colors, type) {
+  const seen = colors.map((color) => simulateVision(color, type));
+  const pairs = [];
+  for (let a = 0;a < colors.length; a += 1) {
+    for (let b = a + 1;b < colors.length; b += 1) {
+      const distinct = colorDistance(colors[a], colors[b]) >= 0.1;
+      if (distinct && colorDistance(seen[a], seen[b]) < 0.06)
+        pairs.push([colors[a], colors[b]]);
+    }
+  }
+  return pairs;
 }
 // src/data/gradient-colors.ts
 var MIN_ALPHA = 0.2;
@@ -31099,9 +31141,10 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     annotations: readOnly
   }, ({ base, harmony, size, seed = newSeed(), name, format, notation }) => {
     const colors = base ? createPalette(base, harmony, size) : randomPalette({ size, harmony, random: createRandom(seed) });
+    const merging = VISION_TYPES.flatMap((type) => confusedPairs(colors, type).map(([a, b]) => `${a} and ${b} (${type})`));
     const lines = colors.map((hex2) => `${hex2}  near ${nearestColorName(hex2)}, text on it: ${bestTextColor(hex2)}`);
     return text(lines.join(`
-`), codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })), `Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`, ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
+`), codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })), `Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`, ...merging.length ? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`] : [], ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
   });
   server.registerTool("create_scale", {
     title: "Create a 50-950 color scale",
