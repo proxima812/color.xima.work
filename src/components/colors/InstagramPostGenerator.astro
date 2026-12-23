@@ -393,7 +393,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 								data-index={index}
 								aria-pressed={index === 0 ? "true" : "false"}
 							>
-								<span class={`${item.className} h-10 rounded-xl border border-black/5`} aria-hidden="true" />
+								<span class={`${item.className} h-10 rounded-xl border border-black/5 bg-origin-border`} aria-hidden="true" />
 								<span class="min-w-0">
 									<span class="block truncate text-sm font-medium text-zinc-800 dark:text-zinc-200">{item.name}</span>
 									<span class="block truncate text-xs text-zinc-500 dark:text-zinc-400">{item.tags.join(", ")}</span>
@@ -487,7 +487,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 						solidPresets.map((color) => (
 							<button
 								type="button"
-								class="aspect-square w-full rounded-xl border border-black/5 ring-1 ring-transparent transition aria-pressed:ring-2 aria-pressed:ring-zinc-900 aria-pressed:ring-offset-2 aria-pressed:ring-offset-white dark:aria-pressed:ring-zinc-100 dark:aria-pressed:ring-offset-zinc-900"
+								class="aspect-square w-full rounded-xl border border-black/5 bg-origin-border ring-1 ring-transparent transition aria-pressed:ring-2 aria-pressed:ring-zinc-900 aria-pressed:ring-offset-2 aria-pressed:ring-offset-white dark:aria-pressed:ring-zinc-100 dark:aria-pressed:ring-offset-zinc-900"
 								style={`background-color:${color};`}
 								data-instagram-solid-preset
 								data-color={color}

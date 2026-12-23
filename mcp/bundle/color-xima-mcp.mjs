@@ -26984,6 +26984,7 @@ var gradients_default = `@layer utilities {
       rgba(243,244,246,0.8) 45%,
       rgba(229,231,235,0.9) 100%
     );
+    background-origin: border-box;
     border: 1px solid rgba(0,0,0,0.06);
   }
 
@@ -26994,6 +26995,7 @@ var gradients_default = `@layer utilities {
       rgba(226,232,240,0.7) 55%,
       rgba(203,213,225,0.85) 100%
     );
+    background-origin: border-box;
     border: 1px solid rgba(15,23,42,0.08);
   }
 
@@ -27004,6 +27006,7 @@ var gradients_default = `@layer utilities {
       rgba(219,234,254,0.6) 50%,
       rgba(191,219,254,0.75) 100%
     );
+    background-origin: border-box;
     border: 1px solid rgba(37,99,235,0.12);
   }
 
@@ -27014,6 +27017,7 @@ var gradients_default = `@layer utilities {
       rgba(237,233,254,0.6) 55%,
       rgba(221,214,254,0.75) 100%
     );
+    background-origin: border-box;
     border: 1px solid rgba(124,58,237,0.14);
   }
 
@@ -27024,6 +27028,7 @@ var gradients_default = `@layer utilities {
       rgba(220,252,231,0.6) 55%,
       rgba(187,247,208,0.75) 100%
     );
+    background-origin: border-box;
     border: 1px solid rgba(22,163,74,0.14);
   }
 
@@ -27337,6 +27342,7 @@ var gradients_default = `@layer utilities {
       oklch(93% 0.05 18) 34%,
       color-mix(in oklch, oklch(90% 0.08 340) 75%, oklch(95% 0.04 80)) 70%,
       oklch(96% 0.03 30) 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in oklch, oklch(74% 0.09 340) 24%, white);
   box-shadow: 0 0 0 1px color-mix(in oklch, oklch(84% 0.07 330) 18%, transparent), 0 18px 38px -22px color-mix(in oklch, oklch(66% 0.11 8) 45%, transparent);
 }
@@ -27351,6 +27357,7 @@ var gradients_default = `@layer utilities {
       color-mix(in oklch, oklch(24% 0.09 240) 70%, oklch(16% 0.04 210)) 42%,
       color-mix(in oklch, oklch(32% 0.08 200) 70%, oklch(18% 0.05 170)) 72%,
       oklch(20% 0.04 180) 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in oklch, oklch(78% 0.14 200) 26%, white);
   box-shadow: 0 0 0 1px color-mix(in oklch, oklch(76% 0.15 190) 18%, transparent), 0 18px 42px -20px color-mix(in oklch, oklch(55% 0.16 210) 48%, transparent), 0 0 52px color-mix(in oklch, oklch(72% 0.16 180) 20%, transparent);
 }
@@ -27365,6 +27372,7 @@ var gradients_default = `@layer utilities {
       color-mix(in oklch, oklch(92% 0.11 110) 56%, white) 36%,
       color-mix(in oklch, oklch(88% 0.09 160) 66%, white) 70%,
       oklch(94% 0.04 200) 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in oklch, oklch(75% 0.11 125) 20%, white);
   box-shadow: 0 16px 34px -22px color-mix(in oklch, oklch(77% 0.1 135) 28%, transparent);
 }
@@ -27375,6 +27383,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 72% at 84% 16%, color-mix(in oklch, oklch(89% 0.1 45) 65%, transparent) 0%, transparent 100%),
     radial-gradient(72% 96% at 52% 90%, color-mix(in oklch, oklch(84% 0.11 210) 65%, transparent) 0%, transparent 100%),
     linear-gradient(155deg, oklch(98% 0.01 350) 0%, oklch(95% 0.03 320) 44%, oklch(94% 0.035 40) 74%, oklch(96% 0.025 220) 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in oklch, oklch(78% 0.09 330) 18%, white);
 }
 
@@ -27384,6 +27393,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 70% at 86% 18%, color-mix(in oklch, oklch(84% 0.11 165) 62%, transparent) 0%, transparent 100%),
     radial-gradient(74% 98% at 48% 88%, color-mix(in oklch, oklch(73% 0.12 255) 48%, transparent) 0%, transparent 100%),
     linear-gradient(150deg, oklch(97% 0.014 220) 0%, oklch(93% 0.035 195) 45%, oklch(93% 0.03 170) 70%, oklch(95% 0.025 250) 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in oklch, oklch(69% 0.1 210) 18%, white);
 }
 
@@ -27395,6 +27405,7 @@ var gradients_default = `@layer utilities {
       color-mix(in oklch, oklch(98% 0.008 300) 88%, white) 0%,
       color-mix(in oklch, oklch(92% 0.04 300) 80%, white) 40%,
       color-mix(in oklch, oklch(90% 0.05 260) 72%, white) 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in oklch, oklch(72% 0.08 290) 20%, white);
   box-shadow: 0 0 0 1px color-mix(in oklch, oklch(84% 0.07 290) 14%, transparent), inset 0 1px 0 rgba(255,255,255,0.45);
 }
@@ -27405,6 +27416,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 66% at 84% 14%, color-mix(in oklch, oklch(80% 0.15 20) 72%, transparent) 0%, transparent 100%),
     radial-gradient(74% 96% at 50% 88%, color-mix(in oklch, oklch(90% 0.09 95) 66%, transparent) 0%, transparent 100%),
     linear-gradient(148deg, oklch(98% 0.012 60) 0%, oklch(92% 0.08 55) 46%, oklch(88% 0.11 30) 78%, oklch(94% 0.04 95) 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in oklch, oklch(72% 0.13 38) 22%, white);
   box-shadow: 0 18px 38px -24px color-mix(in oklch, oklch(68% 0.14 35) 40%, transparent);
 }
@@ -27415,6 +27427,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 74% at 86% 12%, color-mix(in oklch, oklch(88% 0.06 250) 58%, transparent) 0%, transparent 100%),
     radial-gradient(74% 96% at 50% 88%, color-mix(in oklch, oklch(90% 0.05 180) 52%, transparent) 0%, transparent 100%),
     linear-gradient(145deg, oklch(99% 0.006 300) 0%, oklch(96% 0.02 330) 38%, oklch(95% 0.02 250) 70%, oklch(97% 0.015 180) 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in oklch, oklch(74% 0.06 300) 16%, white);
 }
 
@@ -27425,6 +27438,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(55% 70% at 88% 16%, rgba(196, 181, 253, 0.48) 0%, rgba(196, 181, 253, 0) 100%),
     radial-gradient(70% 90% at 50% 88%, rgba(167, 243, 208, 0.58) 0%, rgba(167, 243, 208, 0) 100%),
     linear-gradient(140deg, #f0f9ff 0%, #eef2ff 45%, #ecfeff 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.16);
 }
 
@@ -27435,6 +27449,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 72% at 84% 20%, rgba(244, 114, 182, 0.38) 0%, rgba(244, 114, 182, 0) 100%),
     radial-gradient(70% 95% at 44% 86%, rgba(254, 240, 138, 0.56) 0%, rgba(254, 240, 138, 0) 100%),
     linear-gradient(155deg, #fff7ed 0%, #fdf2f8 52%, #fef9c3 100%);
+  background-origin: border-box;
   border: 1px solid rgba(234, 88, 12, 0.15);
 }
 
@@ -27445,6 +27460,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(56% 80% at 88% 12%, rgba(59, 130, 246, 0.45) 0%, rgba(59, 130, 246, 0) 100%),
     radial-gradient(78% 98% at 52% 92%, rgba(96, 165, 250, 0.5) 0%, rgba(96, 165, 250, 0) 100%),
     linear-gradient(145deg, #eff6ff 0%, #dbeafe 52%, #e0f2fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.18);
 }
 
@@ -27455,6 +27471,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 20%, rgba(45, 212, 191, 0.42) 0%, rgba(45, 212, 191, 0) 100%),
     radial-gradient(72% 96% at 50% 88%, rgba(110, 231, 183, 0.56) 0%, rgba(110, 231, 183, 0) 100%),
     linear-gradient(150deg, #ecfdf5 0%, #d1fae5 56%, #ccfbf1 100%);
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.17);
 }
 
@@ -27465,6 +27482,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 74% at 86% 18%, rgba(147, 51, 234, 0.35) 0%, rgba(147, 51, 234, 0) 100%),
     radial-gradient(74% 100% at 48% 88%, rgba(216, 180, 254, 0.52) 0%, rgba(216, 180, 254, 0) 100%),
     linear-gradient(145deg, #faf5ff 0%, #ede9fe 52%, #f5f3ff 100%);
+  background-origin: border-box;
   border: 1px solid rgba(126, 34, 206, 0.17);
 }
 
@@ -27475,6 +27493,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 74% at 86% 14%, rgba(249, 115, 22, 0.4) 0%, rgba(249, 115, 22, 0) 100%),
     radial-gradient(76% 98% at 50% 90%, rgba(253, 224, 71, 0.62) 0%, rgba(253, 224, 71, 0) 100%),
     linear-gradient(150deg, #fffbeb 0%, #fef3c7 50%, #ffedd5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(217, 119, 6, 0.16);
 }
 
@@ -27485,6 +27504,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 88% 14%, rgba(236, 72, 153, 0.4) 0%, rgba(236, 72, 153, 0) 100%),
     radial-gradient(72% 96% at 50% 90%, rgba(253, 164, 175, 0.5) 0%, rgba(253, 164, 175, 0) 100%),
     linear-gradient(145deg, #fff1f2 0%, #ffe4e6 46%, #fdf2f8 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.16);
 }
 
@@ -27495,6 +27515,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(58% 80% at 88% 16%, rgba(59, 130, 246, 0.34) 0%, rgba(59, 130, 246, 0) 100%),
     radial-gradient(74% 98% at 46% 88%, rgba(45, 212, 191, 0.52) 0%, rgba(45, 212, 191, 0) 100%),
     linear-gradient(150deg, #ecfeff 0%, #e0f2fe 48%, #dbeafe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.17);
 }
 
@@ -27505,6 +27526,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 74% at 84% 16%, rgba(34, 197, 94, 0.36) 0%, rgba(34, 197, 94, 0) 100%),
     radial-gradient(72% 100% at 52% 90%, rgba(190, 242, 100, 0.58) 0%, rgba(190, 242, 100, 0) 100%),
     linear-gradient(148deg, #f7fee7 0%, #ecfccb 50%, #dcfce7 100%);
+  background-origin: border-box;
   border: 1px solid rgba(77, 124, 15, 0.17);
 }
 
@@ -27515,6 +27537,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(58% 82% at 88% 10%, rgba(168, 85, 247, 0.34) 0%, rgba(168, 85, 247, 0) 100%),
     radial-gradient(72% 98% at 50% 90%, rgba(217, 70, 239, 0.26) 0%, rgba(217, 70, 239, 0) 100%),
     linear-gradient(155deg, #0f172a 0%, #1e1b4b 48%, #111827 100%);
+  background-origin: border-box;
   border: 1px solid rgba(147, 197, 253, 0.2);
 }
 
@@ -27525,6 +27548,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(48% 62% at 82% 16%, rgba(59, 130, 246, 0.54) 0%, rgba(59, 130, 246, 0) 100%),
     radial-gradient(70% 95% at 52% 84%, rgba(56, 189, 248, 0.46) 0%, rgba(56, 189, 248, 0) 100%),
     linear-gradient(145deg, #ecfeff 0%, #e0f2fe 55%, #dbeafe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 165, 233, 0.24);
   box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.12), 0 14px 34px -18px rgba(14, 165, 233, 0.55), 0 0 40px rgba(56, 189, 248, 0.28);
 }
@@ -27536,6 +27560,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 84% 14%, rgba(192, 132, 252, 0.56) 0%, rgba(192, 132, 252, 0) 100%),
     radial-gradient(72% 96% at 50% 86%, rgba(216, 180, 254, 0.44) 0%, rgba(216, 180, 254, 0) 100%),
     linear-gradient(150deg, #faf5ff 0%, #f3e8ff 55%, #ede9fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(139, 92, 246, 0.24);
   box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.14), 0 14px 34px -18px rgba(139, 92, 246, 0.58), 0 0 42px rgba(168, 85, 247, 0.28);
 }
@@ -27547,6 +27572,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 18%, rgba(244, 114, 182, 0.54) 0%, rgba(244, 114, 182, 0) 100%),
     radial-gradient(74% 98% at 50% 86%, rgba(253, 164, 175, 0.46) 0%, rgba(253, 164, 175, 0) 100%),
     linear-gradient(150deg, #fff1f2 0%, #ffe4e6 52%, #fdf2f8 100%);
+  background-origin: border-box;
   border: 1px solid rgba(244, 63, 94, 0.24);
   box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.13), 0 14px 34px -18px rgba(225, 29, 72, 0.56), 0 0 40px rgba(244, 114, 182, 0.26);
 }
@@ -27558,6 +27584,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 14%, rgba(74, 222, 128, 0.54) 0%, rgba(74, 222, 128, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(190, 242, 100, 0.46) 0%, rgba(190, 242, 100, 0) 100%),
     linear-gradient(150deg, #f7fee7 0%, #ecfccb 52%, #dcfce7 100%);
+  background-origin: border-box;
   border: 1px solid rgba(132, 204, 22, 0.25);
   box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.14), 0 14px 34px -18px rgba(101, 163, 13, 0.56), 0 0 40px rgba(132, 204, 22, 0.24);
 }
@@ -27569,6 +27596,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 68% at 82% 14%, rgba(59, 130, 246, 0.58) 0%, rgba(59, 130, 246, 0) 100%),
     radial-gradient(72% 96% at 52% 86%, rgba(125, 211, 252, 0.44) 0%, rgba(125, 211, 252, 0) 100%),
     linear-gradient(148deg, #eff6ff 0%, #dbeafe 50%, #e0f2fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(59, 130, 246, 0.26);
   box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.14), 0 14px 34px -18px rgba(37, 99, 235, 0.58), 0 0 42px rgba(56, 189, 248, 0.24);
 }
@@ -27580,6 +27608,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 66% at 84% 16%, rgba(249, 115, 22, 0.58) 0%, rgba(249, 115, 22, 0) 100%),
     radial-gradient(74% 96% at 50% 86%, rgba(253, 186, 116, 0.44) 0%, rgba(253, 186, 116, 0) 100%),
     linear-gradient(150deg, #fffbeb 0%, #fef3c7 50%, #ffedd5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(245, 158, 11, 0.26);
   box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.15), 0 14px 34px -18px rgba(217, 119, 6, 0.58), 0 0 42px rgba(249, 115, 22, 0.24);
 }
@@ -27591,6 +27620,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 14%, rgba(20, 184, 166, 0.56) 0%, rgba(20, 184, 166, 0) 100%),
     radial-gradient(72% 94% at 50% 86%, rgba(94, 234, 212, 0.44) 0%, rgba(94, 234, 212, 0) 100%),
     linear-gradient(150deg, #ecfeff 0%, #ccfbf1 52%, #d1fae5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.25);
   box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.14), 0 14px 34px -18px rgba(13, 148, 136, 0.56), 0 0 40px rgba(45, 212, 191, 0.24);
 }
@@ -27602,6 +27632,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 82% 14%, rgba(217, 70, 239, 0.56) 0%, rgba(217, 70, 239, 0) 100%),
     radial-gradient(72% 96% at 50% 88%, rgba(240, 171, 252, 0.44) 0%, rgba(240, 171, 252, 0) 100%),
     linear-gradient(148deg, #fdf4ff 0%, #fae8ff 52%, #f5d0fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(192, 38, 211, 0.25);
   box-shadow: 0 0 0 1px rgba(232, 121, 249, 0.14), 0 14px 34px -18px rgba(192, 38, 211, 0.56), 0 0 42px rgba(217, 70, 239, 0.24);
 }
@@ -27613,6 +27644,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 14%, rgba(34, 211, 238, 0.56) 0%, rgba(34, 211, 238, 0) 100%),
     radial-gradient(72% 96% at 50% 88%, rgba(125, 211, 252, 0.44) 0%, rgba(125, 211, 252, 0) 100%),
     linear-gradient(150deg, #ecfeff 0%, #cffafe 52%, #e0f2fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(8, 145, 178, 0.25);
   box-shadow: 0 0 0 1px rgba(103, 232, 249, 0.14), 0 14px 34px -18px rgba(8, 145, 178, 0.56), 0 0 40px rgba(34, 211, 238, 0.24);
 }
@@ -27624,6 +27656,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 16%, rgba(236, 72, 153, 0.56) 0%, rgba(236, 72, 153, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(249, 168, 212, 0.44) 0%, rgba(249, 168, 212, 0) 100%),
     linear-gradient(150deg, #fdf2f8 0%, #fce7f3 52%, #fbcfe8 100%);
+  background-origin: border-box;
   border: 1px solid rgba(219, 39, 119, 0.26);
   box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.14), 0 14px 34px -18px rgba(190, 24, 93, 0.56), 0 0 42px rgba(236, 72, 153, 0.24);
 }
@@ -27635,6 +27668,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 86% 16%, rgba(96, 165, 250, 0.46) 0%, rgba(96, 165, 250, 0) 100%),
     radial-gradient(76% 98% at 50% 88%, rgba(216, 180, 254, 0.42) 0%, rgba(216, 180, 254, 0) 100%),
     linear-gradient(150deg, #f5f3ff 0%, #e9d5ff 50%, #dbeafe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(124, 58, 237, 0.24);
   box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.14), 0 14px 34px -18px rgba(91, 33, 182, 0.56), 0 0 42px rgba(129, 140, 248, 0.24);
 }
@@ -27646,6 +27680,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(48% 64% at 84% 14%, rgba(196, 181, 253, 0.5) 0%, rgba(196, 181, 253, 0) 100%),
     radial-gradient(74% 96% at 52% 88%, rgba(103, 232, 249, 0.42) 0%, rgba(103, 232, 249, 0) 100%),
     linear-gradient(148deg, #ecfeff 0%, #e0f2fe 52%, #eef2ff 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 165, 233, 0.23);
   box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.14), 0 14px 34px -18px rgba(14, 116, 144, 0.52), 0 0 42px rgba(147, 197, 253, 0.24);
 }
@@ -27657,6 +27692,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 12%, rgba(168, 85, 247, 0.56) 0%, rgba(168, 85, 247, 0) 100%),
     radial-gradient(72% 96% at 50% 90%, rgba(244, 114, 182, 0.4) 0%, rgba(244, 114, 182, 0) 100%),
     linear-gradient(150deg, #fdf4ff 0%, #fae8ff 52%, #fce7f3 100%);
+  background-origin: border-box;
   border: 1px solid rgba(192, 38, 211, 0.25);
   box-shadow: 0 0 0 1px rgba(232, 121, 249, 0.14), 0 14px 34px -18px rgba(147, 51, 234, 0.56), 0 0 40px rgba(236, 72, 153, 0.24);
 }
@@ -27668,6 +27704,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 14%, rgba(251, 146, 60, 0.56) 0%, rgba(251, 146, 60, 0) 100%),
     radial-gradient(74% 98% at 52% 90%, rgba(253, 224, 71, 0.42) 0%, rgba(253, 224, 71, 0) 100%),
     linear-gradient(150deg, #fefce8 0%, #fef3c7 50%, #ffedd5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(217, 119, 6, 0.24);
   box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.14), 0 14px 34px -18px rgba(180, 83, 9, 0.54), 0 0 40px rgba(251, 146, 60, 0.24);
 }
@@ -27679,6 +27716,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 68% at 86% 16%, rgba(59, 130, 246, 0.58) 0%, rgba(59, 130, 246, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(14, 165, 233, 0.42) 0%, rgba(14, 165, 233, 0) 100%),
     linear-gradient(150deg, #ecfeff 0%, #dbeafe 52%, #bfdbfe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(2, 132, 199, 0.25);
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.14), 0 14px 34px -18px rgba(37, 99, 235, 0.58), 0 0 42px rgba(14, 165, 233, 0.24);
 }
@@ -27690,6 +27728,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 66% at 84% 14%, rgba(244, 114, 182, 0.56) 0%, rgba(244, 114, 182, 0) 100%),
     radial-gradient(74% 98% at 50% 88%, rgba(254, 205, 211, 0.42) 0%, rgba(254, 205, 211, 0) 100%),
     linear-gradient(150deg, #fff1f2 0%, #fce7f3 52%, #fbcfe8 100%);
+  background-origin: border-box;
   border: 1px solid rgba(225, 29, 72, 0.24);
   box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.14), 0 14px 34px -18px rgba(190, 24, 93, 0.56), 0 0 40px rgba(244, 114, 182, 0.24);
 }
@@ -27701,6 +27740,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 86% 12%, rgba(192, 132, 252, 0.5) 0%, rgba(192, 132, 252, 0) 100%),
     radial-gradient(78% 100% at 50% 90%, rgba(14, 165, 233, 0.3) 0%, rgba(14, 165, 233, 0) 100%),
     linear-gradient(150deg, #1e1b4b 0%, #312e81 54%, #1f2937 100%);
+  background-origin: border-box;
   border: 1px solid rgba(129, 140, 248, 0.32);
   box-shadow: 0 0 0 1px rgba(165, 180, 252, 0.16), 0 14px 34px -18px rgba(67, 56, 202, 0.58), 0 0 44px rgba(167, 139, 250, 0.24);
 }
@@ -27712,6 +27752,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 16%, rgba(249, 115, 22, 0.6) 0%, rgba(249, 115, 22, 0) 100%),
     radial-gradient(72% 96% at 50% 88%, rgba(253, 186, 116, 0.42) 0%, rgba(253, 186, 116, 0) 100%),
     linear-gradient(148deg, #fffbeb 0%, #fef3c7 52%, #fed7aa 100%);
+  background-origin: border-box;
   border: 1px solid rgba(217, 119, 6, 0.26);
   box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.14), 0 14px 34px -18px rgba(180, 83, 9, 0.58), 0 0 42px rgba(251, 146, 60, 0.24);
 }
@@ -27723,6 +27764,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 14%, rgba(45, 212, 191, 0.56) 0%, rgba(45, 212, 191, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(209, 250, 229, 0.42) 0%, rgba(209, 250, 229, 0) 100%),
     linear-gradient(150deg, #ecfeff 0%, #ccfbf1 52%, #dcfce7 100%);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.24);
   box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.14), 0 14px 34px -18px rgba(15, 118, 110, 0.56), 0 0 40px rgba(45, 212, 191, 0.24);
 }
@@ -27734,6 +27776,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 66% at 86% 16%, rgba(216, 180, 254, 0.56) 0%, rgba(216, 180, 254, 0) 100%),
     radial-gradient(76% 98% at 50% 88%, rgba(192, 132, 252, 0.4) 0%, rgba(192, 132, 252, 0) 100%),
     linear-gradient(150deg, #fefce8 0%, #f5f3ff 54%, #fae8ff 100%);
+  background-origin: border-box;
   border: 1px solid rgba(168, 85, 247, 0.24);
   box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.12), 0 14px 34px -18px rgba(126, 34, 206, 0.54), 0 0 40px rgba(216, 180, 254, 0.24);
 }
@@ -27745,6 +27788,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 66% at 84% 14%, rgba(168, 85, 247, 0.58) 0%, rgba(168, 85, 247, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(236, 72, 153, 0.42) 0%, rgba(236, 72, 153, 0) 100%),
     linear-gradient(148deg, #fdf2f8 0%, #fae8ff 52%, #f5d0fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(192, 38, 211, 0.26);
   box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.14), 0 14px 34px -18px rgba(147, 51, 234, 0.56), 0 0 42px rgba(236, 72, 153, 0.24);
 }
@@ -27756,6 +27800,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 86% 14%, rgba(45, 212, 191, 0.46) 0%, rgba(45, 212, 191, 0) 100%),
     radial-gradient(76% 100% at 50% 90%, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 100%),
     linear-gradient(150deg, #082f49 0%, #0f766e 52%, #0f172a 100%);
+  background-origin: border-box;
   border: 1px solid rgba(45, 212, 191, 0.32);
   box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.16), 0 14px 34px -18px rgba(15, 118, 110, 0.58), 0 0 44px rgba(14, 165, 233, 0.24);
 }
@@ -27767,6 +27812,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 12%, rgba(34, 211, 238, 0.56) 0%, rgba(34, 211, 238, 0) 100%),
     radial-gradient(72% 94% at 50% 88%, rgba(56, 189, 248, 0.42) 0%, rgba(56, 189, 248, 0) 100%),
     linear-gradient(150deg, #ecfeff 0%, #cffafe 50%, #bae6fd 100%);
+  background-origin: border-box;
   border: 1px solid rgba(8, 145, 178, 0.24);
   box-shadow: 0 0 0 1px rgba(103, 232, 249, 0.14), 0 14px 34px -18px rgba(14, 116, 144, 0.56), 0 0 40px rgba(34, 211, 238, 0.24);
 }
@@ -27778,6 +27824,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 86% 14%, rgba(167, 139, 250, 0.56) 0%, rgba(167, 139, 250, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(129, 140, 248, 0.42) 0%, rgba(129, 140, 248, 0) 100%),
     linear-gradient(148deg, #eef2ff 0%, #e9d5ff 52%, #ddd6fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.24);
   box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.14), 0 14px 34px -18px rgba(91, 33, 182, 0.56), 0 0 42px rgba(129, 140, 248, 0.24);
 }
@@ -27789,6 +27836,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 14%, rgba(251, 146, 60, 0.56) 0%, rgba(251, 146, 60, 0) 100%),
     radial-gradient(74% 98% at 50% 88%, rgba(254, 240, 138, 0.4) 0%, rgba(254, 240, 138, 0) 100%),
     linear-gradient(150deg, #fffbeb 0%, #fef3c7 50%, #fef9c3 100%);
+  background-origin: border-box;
   border: 1px solid rgba(202, 138, 4, 0.24);
   box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.14), 0 14px 34px -18px rgba(161, 98, 7, 0.56), 0 0 40px rgba(250, 204, 21, 0.24);
 }
@@ -27800,6 +27848,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 14%, rgba(99, 102, 241, 0.58) 0%, rgba(99, 102, 241, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(165, 180, 252, 0.4) 0%, rgba(165, 180, 252, 0) 100%),
     linear-gradient(150deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(79, 70, 229, 0.25);
   box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.14), 0 14px 34px -18px rgba(67, 56, 202, 0.58), 0 0 42px rgba(99, 102, 241, 0.24);
 }
@@ -27811,6 +27860,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 86% 16%, rgba(251, 113, 133, 0.54) 0%, rgba(251, 113, 133, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(254, 205, 211, 0.42) 0%, rgba(254, 205, 211, 0) 100%),
     linear-gradient(148deg, #fff7ed 0%, #ffe4e6 52%, #fef3c7 100%);
+  background-origin: border-box;
   border: 1px solid rgba(234, 88, 12, 0.24);
   box-shadow: 0 0 0 1px rgba(253, 186, 116, 0.14), 0 14px 34px -18px rgba(225, 29, 72, 0.54), 0 0 40px rgba(251, 113, 133, 0.24);
 }
@@ -27822,6 +27872,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 86% 14%, rgba(125, 211, 252, 0.46) 0%, rgba(125, 211, 252, 0) 100%),
     radial-gradient(76% 98% at 50% 88%, rgba(196, 181, 253, 0.4) 0%, rgba(196, 181, 253, 0) 100%),
     linear-gradient(150deg, #fdf2f8 0%, #eef2ff 52%, #e0f2fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(168, 85, 247, 0.23);
   box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.12), 0 14px 34px -18px rgba(91, 33, 182, 0.5), 0 0 40px rgba(125, 211, 252, 0.22);
 }
@@ -27833,6 +27884,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 86% 12%, rgba(56, 189, 248, 0.44) 0%, rgba(56, 189, 248, 0) 100%),
     radial-gradient(78% 102% at 50% 90%, rgba(168, 85, 247, 0.32) 0%, rgba(168, 85, 247, 0) 100%),
     linear-gradient(150deg, #1e1b4b 0%, #312e81 48%, #0f172a 100%);
+  background-origin: border-box;
   border: 1px solid rgba(168, 85, 247, 0.32);
   box-shadow: 0 0 0 1px rgba(217, 70, 239, 0.16), 0 14px 34px -18px rgba(79, 70, 229, 0.56), 0 0 44px rgba(56, 189, 248, 0.24);
 }
@@ -27844,6 +27896,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 84% 14%, rgba(192, 132, 252, 0.5) 0%, rgba(192, 132, 252, 0) 100%),
     radial-gradient(76% 100% at 52% 90%, rgba(14, 165, 233, 0.3) 0%, rgba(14, 165, 233, 0) 100%),
     linear-gradient(150deg, #ecfeff 0%, #ede9fe 52%, #dbeafe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.24);
   box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.12), 0 14px 34px -18px rgba(79, 70, 229, 0.52), 0 0 40px rgba(34, 211, 238, 0.22);
 }
@@ -27855,6 +27908,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 66% at 84% 14%, rgba(167, 139, 250, 0.5) 0%, rgba(167, 139, 250, 0) 100%),
     radial-gradient(74% 96% at 50% 88%, rgba(191, 219, 254, 0.42) 0%, rgba(191, 219, 254, 0) 100%),
     linear-gradient(148deg, #f0f9ff 0%, #dbeafe 52%, #e9d5ff 100%);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.23);
   box-shadow: 0 0 0 1px rgba(103, 232, 249, 0.14), 0 14px 34px -18px rgba(67, 56, 202, 0.52), 0 0 40px rgba(147, 197, 253, 0.24);
 }
@@ -27866,6 +27920,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 86% 14%, rgba(99, 102, 241, 0.44) 0%, rgba(99, 102, 241, 0) 100%),
     radial-gradient(78% 100% at 50% 90%, rgba(129, 140, 248, 0.3) 0%, rgba(129, 140, 248, 0) 100%),
     linear-gradient(150deg, #312e81 0%, #4c1d95 52%, #1f2937 100%);
+  background-origin: border-box;
   border: 1px solid rgba(167, 139, 250, 0.32);
   box-shadow: 0 0 0 1px rgba(216, 180, 254, 0.16), 0 14px 34px -18px rgba(79, 70, 229, 0.56), 0 0 44px rgba(129, 140, 248, 0.24);
 }
@@ -27877,6 +27932,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 84% 14%, rgba(196, 181, 253, 0.44) 0%, rgba(196, 181, 253, 0) 100%),
     radial-gradient(76% 98% at 50% 88%, rgba(253, 224, 71, 0.36) 0%, rgba(253, 224, 71, 0) 100%),
     linear-gradient(148deg, #fff7ed 0%, #fef3c7 50%, #ede9fe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.24);
   box-shadow: 0 0 0 1px rgba(253, 186, 116, 0.14), 0 14px 34px -18px rgba(126, 34, 206, 0.48), 0 0 40px rgba(245, 158, 11, 0.22);
 }
@@ -27888,6 +27944,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 68% at 86% 14%, rgba(34, 211, 238, 0.5) 0%, rgba(34, 211, 238, 0) 100%),
     radial-gradient(76% 100% at 50% 90%, rgba(224, 242, 254, 0.36) 0%, rgba(224, 242, 254, 0) 100%),
     linear-gradient(150deg, #eff6ff 0%, #dbeafe 50%, #cffafe 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.24);
   box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.14), 0 14px 34px -18px rgba(14, 116, 144, 0.52), 0 0 40px rgba(34, 211, 238, 0.22);
 }
@@ -27896,6 +27953,7 @@ var gradients_default = `@layer utilities {
 .radial-border-mist-silver {
   background-image:
     radial-gradient(110% 120% at 50% 20%, rgba(255, 255, 255, 0.76) 0%, rgba(243, 244, 246, 0.72) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 163, 184, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 24px -20px rgba(15, 23, 42, 0.32);
 }
@@ -27904,6 +27962,7 @@ var gradients_default = `@layer utilities {
 .radial-border-frost-blue {
   background-image:
     radial-gradient(115% 125% at 45% 15%, rgba(239, 246, 255, 0.78) 0%, rgba(219, 234, 254, 0.68) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(59, 130, 246, 0.48);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 10px 24px -20px rgba(59, 130, 246, 0.35);
 }
@@ -27912,6 +27971,7 @@ var gradients_default = `@layer utilities {
 .radial-border-velvet-lilac {
   background-image:
     radial-gradient(115% 125% at 55% 12%, rgba(250, 245, 255, 0.78) 0%, rgba(237, 233, 254, 0.7) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(139, 92, 246, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 10px 24px -20px rgba(124, 58, 237, 0.34);
 }
@@ -27920,6 +27980,7 @@ var gradients_default = `@layer utilities {
 .radial-border-mint-glass {
   background-image:
     radial-gradient(115% 125% at 50% 14%, rgba(236, 253, 245, 0.76) 0%, rgba(209, 250, 229, 0.7) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(16, 185, 129, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 10px 24px -20px rgba(5, 150, 105, 0.34);
 }
@@ -27928,6 +27989,7 @@ var gradients_default = `@layer utilities {
 .radial-border-peach-cream {
   background-image:
     radial-gradient(115% 125% at 52% 14%, rgba(255, 247, 237, 0.8) 0%, rgba(254, 215, 170, 0.62) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(249, 115, 22, 0.48);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 10px 24px -20px rgba(234, 88, 12, 0.34);
 }
@@ -27936,6 +27998,7 @@ var gradients_default = `@layer utilities {
 .radial-border-rose-quartz {
   background-image:
     radial-gradient(115% 125% at 52% 12%, rgba(255, 241, 242, 0.8) 0%, rgba(254, 205, 211, 0.64) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(244, 63, 94, 0.48);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 10px 24px -20px rgba(225, 29, 72, 0.33);
 }
@@ -27944,6 +28007,7 @@ var gradients_default = `@layer utilities {
 .radial-border-amber-haze {
   background-image:
     radial-gradient(115% 125% at 52% 12%, rgba(255, 251, 235, 0.8) 0%, rgba(254, 240, 138, 0.62) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(245, 158, 11, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 10px 24px -20px rgba(217, 119, 6, 0.34);
 }
@@ -27952,6 +28016,7 @@ var gradients_default = `@layer utilities {
 .radial-border-sky-pearl {
   background-image:
     radial-gradient(115% 125% at 50% 12%, rgba(240, 249, 255, 0.8) 0%, rgba(186, 230, 253, 0.64) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 165, 233, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 10px 24px -20px rgba(2, 132, 199, 0.34);
 }
@@ -27960,6 +28025,7 @@ var gradients_default = `@layer utilities {
 .radial-border-slate-smoke {
   background-image:
     radial-gradient(115% 125% at 50% 12%, rgba(248, 250, 252, 0.78) 0%, rgba(226, 232, 240, 0.66) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(100, 116, 139, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 10px 24px -20px rgba(51, 65, 85, 0.34);
 }
@@ -27968,6 +28034,7 @@ var gradients_default = `@layer utilities {
 .radial-border-plum-ice {
   background-image:
     radial-gradient(115% 125% at 52% 12%, rgba(250, 245, 255, 0.8) 0%, rgba(221, 214, 254, 0.66) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(124, 58, 237, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 10px 24px -20px rgba(109, 40, 217, 0.34);
 }
@@ -27977,120 +28044,140 @@ var gradients_default = `@layer utilities {
 /* linear 1 */
 .radial-linear-aurora-path {
   background-image: linear-gradient(120deg, #ecfeff 0%, #67e8f9 54%, #0ea5e9 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.22);
 }
 
 /* linear 2 */
 .radial-linear-coral-breeze {
   background-image: linear-gradient(127deg, #fff7ed 0%, #fdba74 54%, #f97316 100%);
+  background-origin: border-box;
   border: 1px solid rgba(194, 65, 12, 0.22);
 }
 
 /* linear 3 */
 .radial-linear-indigo-slide {
   background-image: linear-gradient(134deg, #f5f3ff 0%, #c4b5fd 54%, #7c3aed 100%);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.22);
 }
 
 /* linear 4 */
 .radial-linear-emerald-rise {
   background-image: linear-gradient(141deg, #ecfdf5 0%, #6ee7b7 54%, #10b981 100%);
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.22);
 }
 
 /* linear 5 */
 .radial-linear-sky-tilt {
   background-image: linear-gradient(148deg, #eff6ff 0%, #93c5fd 54%, #2563eb 100%);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
 /* linear 6 */
 .radial-linear-magenta-drift {
   background-image: linear-gradient(155deg, #fdf2f8 0%, #f9a8d4 54%, #db2777 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.22);
 }
 
 /* linear 7 */
 .radial-linear-amber-wash {
   background-image: linear-gradient(162deg, #fffbeb 0%, #fcd34d 54%, #f59e0b 100%);
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.22);
 }
 
 /* linear 8 */
 .radial-linear-emerald-beam {
   background-image: linear-gradient(169deg, #f0fdfa 0%, #5eead4 54%, #0d9488 100%);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.22);
 }
 
 /* linear 9 */
 .radial-linear-arctic-glow {
   background-image: linear-gradient(176deg, #eef2ff 0%, #818cf8 54%, #4f46e5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(67, 56, 202, 0.22);
 }
 
 /* linear 10 */
 .radial-linear-pink-rush {
   background-image: linear-gradient(183deg, #fef2f2 0%, #fda4af 54%, #e11d48 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 18, 60, 0.22);
 }
 
 /* radial 1 */
 .radial-radial-cyan-orb {
   background-image: radial-gradient(130% 130% at 10% 8%, #ecfeff 0%, #67e8f9 55%, #0ea5e9 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.22);
 }
 
 /* radial 2 */
 .radial-radial-peach-core {
   background-image: radial-gradient(130% 130% at 18% 13%, #fff7ed 0%, #fdba74 55%, #f97316 100%);
+  background-origin: border-box;
   border: 1px solid rgba(194, 65, 12, 0.22);
 }
 
 /* radial 3 */
 .radial-radial-violet-halo {
   background-image: radial-gradient(130% 130% at 26% 18%, #f5f3ff 0%, #c4b5fd 55%, #7c3aed 100%);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.22);
 }
 
 /* radial 4 */
 .radial-radial-mint-pulse {
   background-image: radial-gradient(130% 130% at 34% 23%, #ecfdf5 0%, #6ee7b7 55%, #10b981 100%);
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.22);
 }
 
 /* radial 5 */
 .radial-radial-sky-burst {
   background-image: radial-gradient(130% 130% at 42% 28%, #eff6ff 0%, #93c5fd 55%, #2563eb 100%);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
 /* radial 6 */
 .radial-radial-berry-aura {
   background-image: radial-gradient(130% 130% at 50% 33%, #fdf2f8 0%, #f9a8d4 55%, #db2777 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.22);
 }
 
 /* radial 7 */
 .radial-radial-gold-fade {
   background-image: radial-gradient(130% 130% at 58% 8%, #fffbeb 0%, #fcd34d 55%, #f59e0b 100%);
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.22);
 }
 
 /* radial 8 */
 .radial-radial-teal-sphere {
   background-image: radial-gradient(130% 130% at 66% 13%, #f0fdfa 0%, #5eead4 55%, #0d9488 100%);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.22);
 }
 
 /* radial 9 */
 .radial-radial-indigo-bloom {
   background-image: radial-gradient(130% 130% at 74% 18%, #eef2ff 0%, #818cf8 55%, #4f46e5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(67, 56, 202, 0.22);
 }
 
 /* radial 10 */
 .radial-radial-rose-orbit {
   background-image: radial-gradient(130% 130% at 82% 23%, #fef2f2 0%, #fda4af 55%, #e11d48 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 18, 60, 0.22);
 }
 
@@ -28099,6 +28186,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 8deg at 50% 50%, #f8fafc 0deg, #bfdbfe 72deg, #38bdf8 156deg, #1d4ed8 278deg, #f8fafc 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #1d4ed8 24%, transparent);
 }
 
@@ -28107,6 +28195,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 25deg at 50% 50%, #fff7ed 0deg, #fed7aa 72deg, #fb923c 156deg, #c2410c 278deg, #fff7ed 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #c2410c 24%, transparent);
 }
 
@@ -28115,6 +28204,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 42deg at 50% 50%, #faf5ff 0deg, #ddd6fe 72deg, #a78bfa 156deg, #6d28d9 278deg, #faf5ff 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #6d28d9 24%, transparent);
 }
 
@@ -28123,6 +28213,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 59deg at 50% 50%, #ecfdf5 0deg, #bbf7d0 72deg, #34d399 156deg, #047857 278deg, #ecfdf5 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #047857 24%, transparent);
 }
 
@@ -28131,6 +28222,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 76deg at 50% 50%, #f0fdfa 0deg, #99f6e4 72deg, #2dd4bf 156deg, #0f766e 278deg, #f0fdfa 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #0f766e 24%, transparent);
 }
 
@@ -28139,6 +28231,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 93deg at 50% 50%, #fdf2f8 0deg, #fbcfe8 72deg, #f472b6 156deg, #be185d 278deg, #fdf2f8 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #be185d 24%, transparent);
 }
 
@@ -28147,6 +28240,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 110deg at 50% 50%, #fffbeb 0deg, #fde68a 72deg, #f59e0b 156deg, #92400e 278deg, #fffbeb 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #92400e 24%, transparent);
 }
 
@@ -28155,6 +28249,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 127deg at 50% 50%, #f8fafc 0deg, #cbd5e1 72deg, #64748b 156deg, #1e293b 278deg, #f8fafc 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #1e293b 24%, transparent);
 }
 
@@ -28163,6 +28258,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 144deg at 50% 50%, #eef2ff 0deg, #c7d2fe 72deg, #818cf8 156deg, #3730a3 278deg, #eef2ff 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #3730a3 24%, transparent);
 }
 
@@ -28171,6 +28267,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 161deg at 50% 50%, #fff1f2 0deg, #fecdd3 72deg, #fb7185 156deg, #be123c 278deg, #fff1f2 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #be123c 24%, transparent);
 }
 
@@ -28179,6 +28276,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(120deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(136deg, #ecfeff 0%, #67e8f9 52%, #0ea5e9 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.22);
 }
 
@@ -28187,6 +28285,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(127deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(143deg, #fff7ed 0%, #fdba74 52%, #f97316 100%);
+  background-origin: border-box;
   border: 1px solid rgba(194, 65, 12, 0.22);
 }
 
@@ -28195,6 +28294,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(134deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(150deg, #f5f3ff 0%, #c4b5fd 52%, #7c3aed 100%);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.22);
 }
 
@@ -28203,6 +28303,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(141deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(157deg, #ecfdf5 0%, #6ee7b7 52%, #10b981 100%);
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.22);
 }
 
@@ -28211,6 +28312,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(148deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(164deg, #eff6ff 0%, #93c5fd 52%, #2563eb 100%);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
@@ -28219,6 +28321,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(155deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(171deg, #fdf2f8 0%, #f9a8d4 52%, #db2777 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.22);
 }
 
@@ -28227,6 +28330,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(162deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(178deg, #fffbeb 0%, #fcd34d 52%, #f59e0b 100%);
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.22);
 }
 
@@ -28235,6 +28339,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(169deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(185deg, #f0fdfa 0%, #5eead4 52%, #0d9488 100%);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.22);
 }
 
@@ -28243,6 +28348,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(176deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(192deg, #eef2ff 0%, #818cf8 52%, #4f46e5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(67, 56, 202, 0.22);
 }
 
@@ -28251,6 +28357,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(183deg, rgba(255,255,255,0.3) 0 8px, rgba(255,255,255,0) 8px 16px),
     linear-gradient(199deg, #fef2f2 0%, #fda4af 52%, #e11d48 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 18, 60, 0.22);
 }
 
@@ -28259,6 +28366,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #ecfeff 0%, #67e8f9 58%, #0ea5e9 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.22);
 }
 
@@ -28267,6 +28375,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #fff7ed 0%, #fdba74 58%, #f97316 100%);
+  background-origin: border-box;
   border: 1px solid rgba(194, 65, 12, 0.22);
 }
 
@@ -28275,6 +28384,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #f5f3ff 0%, #c4b5fd 58%, #7c3aed 100%);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.22);
 }
 
@@ -28283,6 +28393,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #ecfdf5 0%, #6ee7b7 58%, #10b981 100%);
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.22);
 }
 
@@ -28291,6 +28402,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #eff6ff 0%, #93c5fd 58%, #2563eb 100%);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
@@ -28299,6 +28411,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #fdf2f8 0%, #f9a8d4 58%, #db2777 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.22);
 }
 
@@ -28307,6 +28420,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #fffbeb 0%, #fcd34d 58%, #f59e0b 100%);
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.22);
 }
 
@@ -28315,6 +28429,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #f0fdfa 0%, #5eead4 58%, #0d9488 100%);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.22);
 }
 
@@ -28323,6 +28438,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #eef2ff 0%, #818cf8 58%, #4f46e5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(67, 56, 202, 0.22);
 }
 
@@ -28331,6 +28447,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.34) 0 8px, rgba(255,255,255,0) 8px 16px),
     radial-gradient(135% 135% at 40% 20%, #fef2f2 0%, #fda4af 58%, #e11d48 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 18, 60, 0.22);
 }
 
@@ -28339,6 +28456,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 0deg at 50% 50%, #ecfeff 0deg, #67e8f9 160deg, #0ea5e9 320deg, #ecfeff 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.22);
 }
 
@@ -28347,6 +28465,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 10deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 16deg at 50% 50%, #fff7ed 0deg, #fdba74 160deg, #f97316 320deg, #fff7ed 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(194, 65, 12, 0.22);
 }
 
@@ -28355,6 +28474,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 20deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 32deg at 50% 50%, #f5f3ff 0deg, #c4b5fd 160deg, #7c3aed 320deg, #f5f3ff 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.22);
 }
 
@@ -28363,6 +28483,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 30deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 48deg at 50% 50%, #ecfdf5 0deg, #6ee7b7 160deg, #10b981 320deg, #ecfdf5 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.22);
 }
 
@@ -28371,6 +28492,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 40deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 64deg at 50% 50%, #eff6ff 0deg, #93c5fd 160deg, #2563eb 320deg, #eff6ff 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
@@ -28379,6 +28501,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 50deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 80deg at 50% 50%, #fdf2f8 0deg, #f9a8d4 160deg, #db2777 320deg, #fdf2f8 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.22);
 }
 
@@ -28387,6 +28510,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 60deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 96deg at 50% 50%, #fffbeb 0deg, #fcd34d 160deg, #f59e0b 320deg, #fffbeb 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.22);
 }
 
@@ -28395,6 +28519,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 70deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 112deg at 50% 50%, #f0fdfa 0deg, #5eead4 160deg, #0d9488 320deg, #f0fdfa 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.22);
 }
 
@@ -28403,6 +28528,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 80deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 128deg at 50% 50%, #eef2ff 0deg, #818cf8 160deg, #4f46e5 320deg, #eef2ff 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(67, 56, 202, 0.22);
 }
 
@@ -28411,6 +28537,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-conic-gradient(from 90deg at 50% 50%, rgba(255,255,255,0.32) 0deg 12deg, rgba(255,255,255,0) 12deg 24deg),
     conic-gradient(from 144deg at 50% 50%, #fef2f2 0deg, #fda4af 160deg, #e11d48 320deg, #fef2f2 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(190, 18, 60, 0.22);
 }
 
@@ -28420,6 +28547,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #dbeafe 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #38bdf8 40%, transparent) 0%, transparent 62%),
     linear-gradient(118deg, #f8fafc 0%, #dbeafe 24%, #93c5fd 50%, #38bdf8 74%, #0f766e 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #0f766e 18%, transparent);
 }
 
@@ -28429,6 +28557,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #fed7aa 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #f97316 40%, transparent) 0%, transparent 62%),
     linear-gradient(129deg, #fff7ed 0%, #fed7aa 24%, #fb923c 50%, #f97316 74%, #9a3412 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #9a3412 18%, transparent);
 }
 
@@ -28438,6 +28567,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #ede9fe 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #a78bfa 40%, transparent) 0%, transparent 62%),
     linear-gradient(140deg, #faf5ff 0%, #ede9fe 24%, #c4b5fd 50%, #a78bfa 74%, #581c87 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #581c87 18%, transparent);
 }
 
@@ -28447,6 +28577,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #dcfce7 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #34d399 40%, transparent) 0%, transparent 62%),
     linear-gradient(151deg, #ecfdf5 0%, #dcfce7 24%, #86efac 50%, #34d399 74%, #065f46 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #065f46 18%, transparent);
 }
 
@@ -28456,6 +28587,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #ccfbf1 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #14b8a6 40%, transparent) 0%, transparent 62%),
     linear-gradient(162deg, #f0fdfa 0%, #ccfbf1 24%, #5eead4 50%, #14b8a6 74%, #134e4a 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #134e4a 18%, transparent);
 }
 
@@ -28465,6 +28597,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #fce7f3 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #ec4899 40%, transparent) 0%, transparent 62%),
     linear-gradient(173deg, #fdf2f8 0%, #fce7f3 24%, #f9a8d4 50%, #ec4899 74%, #831843 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #831843 18%, transparent);
 }
 
@@ -28474,6 +28607,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #fef3c7 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #f59e0b 40%, transparent) 0%, transparent 62%),
     linear-gradient(184deg, #fffbeb 0%, #fef3c7 24%, #fde68a 50%, #f59e0b 74%, #78350f 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #78350f 18%, transparent);
 }
 
@@ -28483,6 +28617,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #e2e8f0 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #64748b 40%, transparent) 0%, transparent 62%),
     linear-gradient(195deg, #f8fafc 0%, #e2e8f0 24%, #cbd5e1 50%, #64748b 74%, #0f172a 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #0f172a 18%, transparent);
 }
 
@@ -28492,6 +28627,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #e0e7ff 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #6366f1 40%, transparent) 0%, transparent 62%),
     linear-gradient(206deg, #eef2ff 0%, #e0e7ff 24%, #a5b4fc 50%, #6366f1 74%, #312e81 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #312e81 18%, transparent);
 }
 
@@ -28501,6 +28637,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #ffe4e6 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #f43f5e 40%, transparent) 0%, transparent 62%),
     linear-gradient(217deg, #fff1f2 0%, #ffe4e6 24%, #fda4af 50%, #f43f5e 74%, #881337 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #881337 18%, transparent);
 }
 
@@ -28509,6 +28646,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(120deg, #ecfeffCC 0%, #67e8f999 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #ecfdf566 0%, #6ee7b744 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28519,6 +28657,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(127deg, #fff7edCC 0%, #fdba7499 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #eff6ff66 0%, #93c5fd44 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(194, 65, 12, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28529,6 +28668,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(134deg, #f5f3ffCC 0%, #c4b5fd99 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #fdf2f866 0%, #f9a8d444 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28539,6 +28679,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(141deg, #ecfdf5CC 0%, #6ee7b799 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #fffbeb66 0%, #fcd34d44 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28549,6 +28690,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(148deg, #eff6ffCC 0%, #93c5fd99 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #f0fdfa66 0%, #5eead444 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28559,6 +28701,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(155deg, #fdf2f8CC 0%, #f9a8d499 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #eef2ff66 0%, #818cf844 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28569,6 +28712,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(162deg, #fffbebCC 0%, #fcd34d99 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #fef2f266 0%, #fda4af44 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28579,6 +28723,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(169deg, #f0fdfaCC 0%, #5eead499 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #ecfeff66 0%, #67e8f944 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28589,6 +28734,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(176deg, #eef2ffCC 0%, #818cf899 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #fff7ed66 0%, #fdba7444 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(67, 56, 202, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28599,6 +28745,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(183deg, #fef2f2CC 0%, #fda4af99 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 20% 10%, #f5f3ff66 0%, #c4b5fd44 60%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 18, 60, 0.22);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28611,6 +28758,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #6ee7b788 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #0ea5e977 0%, #ffffff00 100%),
     linear-gradient(120deg, #ecfeff 0%, #ecfdf5 52%, #10b981 100%);
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.22);
 }
 
@@ -28621,6 +28769,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #93c5fd88 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #f9731677 0%, #ffffff00 100%),
     linear-gradient(127deg, #fff7ed 0%, #eff6ff 52%, #2563eb 100%);
+  background-origin: border-box;
   border: 1px solid rgba(194, 65, 12, 0.22);
 }
 
@@ -28631,6 +28780,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #f9a8d488 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #7c3aed77 0%, #ffffff00 100%),
     linear-gradient(134deg, #f5f3ff 0%, #fdf2f8 52%, #db2777 100%);
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.22);
 }
 
@@ -28641,6 +28791,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #fcd34d88 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #10b98177 0%, #ffffff00 100%),
     linear-gradient(141deg, #ecfdf5 0%, #fffbeb 52%, #f59e0b 100%);
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.22);
 }
 
@@ -28651,6 +28802,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #5eead488 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #2563eb77 0%, #ffffff00 100%),
     linear-gradient(148deg, #eff6ff 0%, #f0fdfa 52%, #0d9488 100%);
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
@@ -28661,6 +28813,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #818cf888 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #db277777 0%, #ffffff00 100%),
     linear-gradient(155deg, #fdf2f8 0%, #eef2ff 52%, #4f46e5 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.22);
 }
 
@@ -28671,6 +28824,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #fda4af88 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #f59e0b77 0%, #ffffff00 100%),
     linear-gradient(162deg, #fffbeb 0%, #fef2f2 52%, #e11d48 100%);
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.22);
 }
 
@@ -28681,6 +28835,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #67e8f988 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #0d948877 0%, #ffffff00 100%),
     linear-gradient(169deg, #f0fdfa 0%, #ecfeff 52%, #0ea5e9 100%);
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.22);
 }
 
@@ -28691,6 +28846,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #fdba7488 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #4f46e577 0%, #ffffff00 100%),
     linear-gradient(176deg, #eef2ff 0%, #fff7ed 52%, #f97316 100%);
+  background-origin: border-box;
   border: 1px solid rgba(67, 56, 202, 0.22);
 }
 
@@ -28701,6 +28857,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #c4b5fd88 0%, #ffffff00 100%),
     radial-gradient(72% 96% at 50% 90%, #e11d4877 0%, #ffffff00 100%),
     linear-gradient(183deg, #fef2f2 0%, #f5f3ff 52%, #7c3aed 100%);
+  background-origin: border-box;
   border: 1px solid rgba(190, 18, 60, 0.22);
 }
 
@@ -28711,6 +28868,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(120deg, #ecfeff 0%, #67e8f9 54%, #0ea5e9 100%);
   background-size: 110px 110px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(14, 116, 144, 0.22);
 }
 
@@ -28721,6 +28879,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(127deg, #fff7ed 0%, #fdba74 54%, #f97316 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(194, 65, 12, 0.22);
 }
 
@@ -28731,6 +28890,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(134deg, #f5f3ff 0%, #c4b5fd 54%, #7c3aed 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(109, 40, 217, 0.22);
 }
 
@@ -28741,6 +28901,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(141deg, #ecfdf5 0%, #6ee7b7 54%, #10b981 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(5, 150, 105, 0.22);
 }
 
@@ -28751,6 +28912,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(148deg, #eff6ff 0%, #93c5fd 54%, #2563eb 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
@@ -28761,6 +28923,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(155deg, #fdf2f8 0%, #f9a8d4 54%, #db2777 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(190, 24, 93, 0.22);
 }
 
@@ -28771,6 +28934,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(162deg, #fffbeb 0%, #fcd34d 54%, #f59e0b 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(180, 83, 9, 0.22);
 }
 
@@ -28781,6 +28945,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(169deg, #f0fdfa 0%, #5eead4 54%, #0d9488 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(13, 148, 136, 0.22);
 }
 
@@ -28791,6 +28956,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(176deg, #eef2ff 0%, #818cf8 54%, #4f46e5 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(67, 56, 202, 0.22);
 }
 
@@ -28801,6 +28967,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(183deg, #fef2f2 0%, #fda4af 54%, #e11d48 100%);
   background-size: 140px 140px, auto;
   background-blend-mode: overlay, normal;
+  background-origin: border-box;
   border: 1px solid rgba(190, 18, 60, 0.22);
 }
 
@@ -28811,18 +28978,21 @@ var gradients_default = `@layer utilities {
 /* femme 1 */
 .radial-femme-rose-velvet {
   background-image: linear-gradient(110deg, #fff1f2 0%, #fda4af 56%, #e11d48 100%);
+  background-origin: border-box;
   border: 1px solid rgba(225, 29, 72, 0.26);
 }
 
 /* femme 2 */
 .radial-femme-cherry-blush {
   background-image: radial-gradient(135% 135% at 19% 13%, #fdf2f8 0%, #f9a8d4 58%, #db2777 100%);
+  background-origin: border-box;
   border: 1px solid rgba(219, 39, 119, 0.26);
 }
 
 /* femme 3 */
 .radial-femme-peony-dream {
   background-image: conic-gradient(from 34deg at 50% 50%, #faf5ff 0deg, #d8b4fe 150deg, #9333ea 300deg, #faf5ff 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(147, 51, 234, 0.26);
 }
 
@@ -28831,6 +29001,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(143deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(157deg, #fff7ed 0%, #fdba74 52%, #f97316 100%);
+  background-origin: border-box;
   border: 1px solid rgba(249, 115, 22, 0.26);
 }
 
@@ -28841,6 +29012,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #f9a8d488 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #fb718577 0%, #ffffff00 100%),
     linear-gradient(154deg, #fef2f2 0%, #fce7f3 50%, #ec4899 100%);
+  background-origin: border-box;
   border: 1px solid rgba(251, 113, 133, 0.26);
 }
 
@@ -28849,6 +29021,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(165deg, #f3e8ffCC 0%, #c4b5fd99 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #fdf4ff66 0%, #f0abfc44 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(139, 92, 246, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28857,18 +29030,21 @@ var gradients_default = `@layer utilities {
 /* femme 7 */
 .radial-femme-berry-kiss {
   background-image: linear-gradient(176deg, #ffe4e6 0%, #fda4af 56%, #f43f5e 100%);
+  background-origin: border-box;
   border: 1px solid rgba(244, 63, 94, 0.26);
 }
 
 /* femme 8 */
 .radial-femme-coral-ribbon {
   background-image: radial-gradient(135% 135% at 61% 13%, #fce7f3 0%, #f9a8d4 58%, #ec4899 100%);
+  background-origin: border-box;
   border: 1px solid rgba(236, 72, 153, 0.26);
 }
 
 /* femme 9 */
 .radial-femme-aurora-petal {
   background-image: conic-gradient(from 136deg at 50% 50%, #fdf4ff 0deg, #f0abfc 150deg, #d946ef 300deg, #fdf4ff 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(217, 70, 239, 0.26);
 }
 
@@ -28877,6 +29053,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(209deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(223deg, #fff0f6 0%, #fda4d5 52%, #e11d8d 100%);
+  background-origin: border-box;
   border: 1px solid rgba(225, 29, 141, 0.26);
 }
 
@@ -28887,6 +29064,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #fdba7488 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #e11d4877 0%, #ffffff00 100%),
     linear-gradient(220deg, #fff1f2 0%, #fff7ed 50%, #f97316 100%);
+  background-origin: border-box;
   border: 1px solid rgba(225, 29, 72, 0.26);
 }
 
@@ -28895,6 +29073,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(231deg, #fdf2f8CC 0%, #f9a8d499 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #fef2f266 0%, #fecdd344 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(219, 39, 119, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28903,18 +29082,21 @@ var gradients_default = `@layer utilities {
 /* femme 13 */
 .radial-femme-plum-whisper {
   background-image: linear-gradient(242deg, #faf5ff 0%, #d8b4fe 56%, #9333ea 100%);
+  background-origin: border-box;
   border: 1px solid rgba(147, 51, 234, 0.26);
 }
 
 /* femme 14 */
 .radial-femme-powder-bloom {
   background-image: radial-gradient(135% 135% at 33% 13%, #fff7ed 0%, #fdba74 58%, #f97316 100%);
+  background-origin: border-box;
   border: 1px solid rgba(249, 115, 22, 0.26);
 }
 
 /* femme 15 */
 .radial-femme-pink-champagne {
   background-image: conic-gradient(from 238deg at 50% 50%, #fef2f2 0deg, #fecdd3 150deg, #fb7185 300deg, #fef2f2 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(251, 113, 133, 0.26);
 }
 
@@ -28923,6 +29105,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(275deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(289deg, #f3e8ff 0%, #c4b5fd 52%, #8b5cf6 100%);
+  background-origin: border-box;
   border: 1px solid rgba(139, 92, 246, 0.26);
 }
 
@@ -28933,6 +29116,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #fda4d588 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #f43f5e77 0%, #ffffff00 100%),
     linear-gradient(286deg, #ffe4e6 0%, #fff0f6 50%, #e11d8d 100%);
+  background-origin: border-box;
   border: 1px solid rgba(244, 63, 94, 0.26);
 }
 
@@ -28941,6 +29125,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(297deg, #fce7f3CC 0%, #f9a8d499 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #fff1f266 0%, #fda4af44 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(236, 72, 153, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28949,18 +29134,21 @@ var gradients_default = `@layer utilities {
 /* femme 19 */
 .radial-femme-blush-cashmere {
   background-image: linear-gradient(308deg, #fdf4ff 0%, #f0abfc 56%, #d946ef 100%);
+  background-origin: border-box;
   border: 1px solid rgba(217, 70, 239, 0.26);
 }
 
 /* femme 20 */
 .radial-femme-violet-bonbon {
   background-image: radial-gradient(135% 135% at 75% 13%, #fff0f6 0%, #fda4d5 58%, #e11d8d 100%);
+  background-origin: border-box;
   border: 1px solid rgba(225, 29, 141, 0.26);
 }
 
 /* femme 21 */
 .radial-femme-raspberry-cloud {
   background-image: conic-gradient(from 340deg at 50% 50%, #fff1f2 0deg, #fda4af 150deg, #e11d48 300deg, #fff1f2 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(225, 29, 72, 0.26);
 }
 
@@ -28969,6 +29157,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(121deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(135deg, #fdf2f8 0%, #f9a8d4 52%, #db2777 100%);
+  background-origin: border-box;
   border: 1px solid rgba(219, 39, 119, 0.26);
 }
 
@@ -28979,6 +29168,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #c4b5fd88 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #9333ea77 0%, #ffffff00 100%),
     linear-gradient(132deg, #faf5ff 0%, #f3e8ff 50%, #8b5cf6 100%);
+  background-origin: border-box;
   border: 1px solid rgba(147, 51, 234, 0.26);
 }
 
@@ -28987,6 +29177,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(143deg, #fff7edCC 0%, #fdba7499 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #ffe4e666 0%, #fda4af44 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(249, 115, 22, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -28995,18 +29186,21 @@ var gradients_default = `@layer utilities {
 /* femme 25 */
 .radial-femme-berry-sorbet {
   background-image: linear-gradient(154deg, #fef2f2 0%, #fecdd3 56%, #fb7185 100%);
+  background-origin: border-box;
   border: 1px solid rgba(251, 113, 133, 0.26);
 }
 
 /* femme 26 */
 .radial-femme-candy-floss {
   background-image: radial-gradient(135% 135% at 47% 13%, #f3e8ff 0%, #c4b5fd 58%, #8b5cf6 100%);
+  background-origin: border-box;
   border: 1px solid rgba(139, 92, 246, 0.26);
 }
 
 /* femme 27 */
 .radial-femme-sakura-haze {
   background-image: conic-gradient(from 82deg at 50% 50%, #ffe4e6 0deg, #fda4af 150deg, #f43f5e 300deg, #ffe4e6 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(244, 63, 94, 0.26);
 }
 
@@ -29015,6 +29209,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(187deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(201deg, #fce7f3 0%, #f9a8d4 52%, #ec4899 100%);
+  background-origin: border-box;
   border: 1px solid rgba(236, 72, 153, 0.26);
 }
 
@@ -29025,6 +29220,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #f9a8d488 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #d946ef77 0%, #ffffff00 100%),
     linear-gradient(198deg, #fdf4ff 0%, #fdf2f8 50%, #db2777 100%);
+  background-origin: border-box;
   border: 1px solid rgba(217, 70, 239, 0.26);
 }
 
@@ -29033,6 +29229,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(209deg, #fff0f6CC 0%, #fda4d599 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #faf5ff66 0%, #d8b4fe44 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(225, 29, 141, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -29041,18 +29238,21 @@ var gradients_default = `@layer utilities {
 /* masc 1 */
 .radial-masc-carbon-steel {
   background-image: linear-gradient(220deg, #f1f5f9 0%, #94a3b8 56%, #334155 100%);
+  background-origin: border-box;
   border: 1px solid rgba(51, 65, 85, 0.26);
 }
 
 /* masc 2 */
 .radial-masc-sky-drive {
   background-image: radial-gradient(135% 135% at 19% 23%, #eff6ff 0%, #60a5fa 58%, #1d4ed8 100%);
+  background-origin: border-box;
   border: 1px solid rgba(29, 78, 216, 0.26);
 }
 
 /* masc 3 */
 .radial-masc-teal-rush {
   background-image: conic-gradient(from 164deg at 50% 50%, #ecfeff 0deg, #22d3ee 150deg, #0f766e 300deg, #ecfeff 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(15, 118, 110, 0.26);
 }
 
@@ -29061,6 +29261,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(253deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(267deg, #f7fee7 0%, #a3e635 52%, #4d7c0f 100%);
+  background-origin: border-box;
   border: 1px solid rgba(77, 124, 15, 0.26);
 }
 
@@ -29071,6 +29272,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #84cc1688 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #a1620777 0%, #ffffff00 100%),
     linear-gradient(264deg, #fefce8 0%, #ecfccb 50%, #365314 100%);
+  background-origin: border-box;
   border: 1px solid rgba(161, 98, 7, 0.26);
 }
 
@@ -29079,6 +29281,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(275deg, #f5f5f4CC 0%, #a8a29e99 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #ede9fe66 0%, #818cf844 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(68, 64, 60, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -29087,18 +29290,21 @@ var gradients_default = `@layer utilities {
 /* masc 7 */
 .radial-masc-iron-moss {
   background-image: linear-gradient(286deg, #e2e8f0 0%, #64748b 56%, #1e293b 100%);
+  background-origin: border-box;
   border: 1px solid rgba(30, 41, 59, 0.26);
 }
 
 /* masc 8 */
 .radial-masc-lime-current {
   background-image: radial-gradient(135% 135% at 61% 23%, #ecfccb 0%, #84cc16 58%, #365314 100%);
+  background-origin: border-box;
   border: 1px solid rgba(54, 83, 20, 0.26);
 }
 
 /* masc 9 */
 .radial-masc-cobalt-engine {
   background-image: conic-gradient(from 266deg at 50% 50%, #ede9fe 0deg, #818cf8 150deg, #3730a3 300deg, #ede9fe 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(55, 48, 163, 0.26);
 }
 
@@ -29107,6 +29313,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(319deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(333deg, #e0f2fe 0%, #38bdf8 52%, #0369a1 100%);
+  background-origin: border-box;
   border: 1px solid rgba(3, 105, 161, 0.26);
 }
 
@@ -29117,6 +29324,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #a3e63588 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #33415577 0%, #ffffff00 100%),
     linear-gradient(110deg, #f1f5f9 0%, #f7fee7 50%, #4d7c0f 100%);
+  background-origin: border-box;
   border: 1px solid rgba(51, 65, 85, 0.26);
 }
 
@@ -29125,6 +29333,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(121deg, #eff6ffCC 0%, #60a5fa99 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #fefce866 0%, #facc1544 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(29, 78, 216, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -29133,18 +29342,21 @@ var gradients_default = `@layer utilities {
 /* masc 13 */
 .radial-masc-arctic-forge {
   background-image: linear-gradient(132deg, #ecfeff 0%, #22d3ee 56%, #0f766e 100%);
+  background-origin: border-box;
   border: 1px solid rgba(15, 118, 110, 0.26);
 }
 
 /* masc 14 */
 .radial-masc-lime-circuit {
   background-image: radial-gradient(135% 135% at 33% 23%, #f7fee7 0%, #a3e635 58%, #4d7c0f 100%);
+  background-origin: border-box;
   border: 1px solid rgba(77, 124, 15, 0.26);
 }
 
 /* masc 15 */
 .radial-masc-brooklyn-amber {
   background-image: conic-gradient(from 8deg at 50% 50%, #fefce8 0deg, #facc15 150deg, #a16207 300deg, #fefce8 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(161, 98, 7, 0.26);
 }
 
@@ -29153,6 +29365,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(165deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(179deg, #f5f5f4 0%, #a8a29e 52%, #44403c 100%);
+  background-origin: border-box;
   border: 1px solid rgba(68, 64, 60, 0.26);
 }
 
@@ -29163,6 +29376,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #38bdf888 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #1e293b77 0%, #ffffff00 100%),
     linear-gradient(176deg, #e2e8f0 0%, #e0f2fe 50%, #0369a1 100%);
+  background-origin: border-box;
   border: 1px solid rgba(30, 41, 59, 0.26);
 }
 
@@ -29171,6 +29385,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(187deg, #ecfccbCC 0%, #84cc1699 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #f1f5f966 0%, #94a3b844 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(54, 83, 20, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -29179,18 +29394,21 @@ var gradients_default = `@layer utilities {
 /* masc 19 */
 .radial-masc-navy-signal {
   background-image: linear-gradient(198deg, #ede9fe 0%, #818cf8 56%, #3730a3 100%);
+  background-origin: border-box;
   border: 1px solid rgba(55, 48, 163, 0.26);
 }
 
 /* masc 20 */
 .radial-masc-cyber-cyan {
   background-image: radial-gradient(135% 135% at 75% 23%, #e0f2fe 0%, #38bdf8 58%, #0369a1 100%);
+  background-origin: border-box;
   border: 1px solid rgba(3, 105, 161, 0.26);
 }
 
 /* masc 21 */
 .radial-masc-shadow-lime {
   background-image: conic-gradient(from 110deg at 50% 50%, #f1f5f9 0deg, #94a3b8 150deg, #334155 300deg, #f1f5f9 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(51, 65, 85, 0.26);
 }
 
@@ -29199,6 +29417,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(231deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(245deg, #eff6ff 0%, #60a5fa 52%, #1d4ed8 100%);
+  background-origin: border-box;
   border: 1px solid rgba(29, 78, 216, 0.26);
 }
 
@@ -29209,6 +29428,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #a8a29e88 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #0f766e77 0%, #ffffff00 100%),
     linear-gradient(242deg, #ecfeff 0%, #f5f5f4 50%, #44403c 100%);
+  background-origin: border-box;
   border: 1px solid rgba(15, 118, 110, 0.26);
 }
 
@@ -29217,6 +29437,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(253deg, #f7fee7CC 0%, #a3e63599 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #e2e8f066 0%, #64748b44 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(77, 124, 15, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -29225,18 +29446,21 @@ var gradients_default = `@layer utilities {
 /* masc 25 */
 .radial-masc-amber-signal {
   background-image: linear-gradient(264deg, #fefce8 0%, #facc15 56%, #a16207 100%);
+  background-origin: border-box;
   border: 1px solid rgba(161, 98, 7, 0.26);
 }
 
 /* masc 26 */
 .radial-masc-granite-echo {
   background-image: radial-gradient(135% 135% at 47% 23%, #f5f5f4 0%, #a8a29e 58%, #44403c 100%);
+  background-origin: border-box;
   border: 1px solid rgba(68, 64, 60, 0.26);
 }
 
 /* masc 27 */
 .radial-masc-gunmetal-rain {
   background-image: conic-gradient(from 212deg at 50% 50%, #e2e8f0 0deg, #64748b 150deg, #1e293b 300deg, #e2e8f0 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(30, 41, 59, 0.26);
 }
 
@@ -29245,6 +29469,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(297deg, rgba(255,255,255,0.26) 0 9px, rgba(255,255,255,0) 9px 18px),
     linear-gradient(311deg, #ecfccb 0%, #84cc16 52%, #365314 100%);
+  background-origin: border-box;
   border: 1px solid rgba(54, 83, 20, 0.26);
 }
 
@@ -29255,6 +29480,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 78% at 86% 14%, #60a5fa88 0%, #ffffff00 100%),
     radial-gradient(72% 94% at 50% 90%, #3730a377 0%, #ffffff00 100%),
     linear-gradient(308deg, #ede9fe 0%, #eff6ff 50%, #1d4ed8 100%);
+  background-origin: border-box;
   border: 1px solid rgba(55, 48, 163, 0.26);
 }
 
@@ -29263,6 +29489,7 @@ var gradients_default = `@layer utilities {
   background-image:
     linear-gradient(319deg, #e0f2feCC 0%, #38bdf899 45%, #ffffff00 100%),
     radial-gradient(120% 120% at 22% 10%, #ecfeff66 0%, #22d3ee44 62%, #ffffff00 100%);
+  background-origin: border-box;
   border: 1px solid rgba(3, 105, 161, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -29670,6 +29897,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 178deg at 50% 50%, #f0f9ff 0deg, #bae6fd 72deg, #0ea5e9 156deg, #075985 278deg, #f0f9ff 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #075985 24%, transparent);
 }
 
@@ -29677,6 +29905,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 62%),
     conic-gradient(from 195deg at 50% 50%, #f7fee7 0deg, #d9f99d 72deg, #84cc16 156deg, #3f6212 278deg, #f7fee7 360deg);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #3f6212 24%, transparent);
 }
 
@@ -29685,6 +29914,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #e0f2fe 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #0284c7 40%, transparent) 0%, transparent 62%),
     linear-gradient(228deg, #f0f9ff 0%, #e0f2fe 24%, #7dd3fc 50%, #0284c7 74%, #0c4a6e 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #0c4a6e 18%, transparent);
 }
 
@@ -29693,6 +29923,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(80% 90% at 18% 16%, color-mix(in srgb, #ecfccb 56%, transparent) 0%, transparent 58%),
     radial-gradient(72% 84% at 84% 82%, color-mix(in srgb, #65a30d 40%, transparent) 0%, transparent 62%),
     linear-gradient(239deg, #f7fee7 0%, #ecfccb 24%, #bef264 50%, #65a30d 74%, #365314 100%);
+  background-origin: border-box;
   border: 1px solid color-mix(in srgb, #365314 18%, transparent);
 }
 
@@ -29711,6 +29942,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(48% 60% at 84% 18%, rgba(196, 152, 128, 0.34) 0%, rgba(196, 152, 128, 0) 100%),
     radial-gradient(76% 96% at 50% 92%, rgba(232, 208, 170, 0.46) 0%, rgba(232, 208, 170, 0) 100%),
     linear-gradient(148deg, #fbf6ee 0%, #f2e6d5 52%, #e0cbae 100%);
+  background-origin: border-box;
   border: 1px solid rgba(158, 124, 82, 0.24);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
@@ -29724,6 +29956,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(50% 62% at 90% 20%, rgba(129, 148, 248, 0.5) 0%, rgba(129, 148, 248, 0) 100%),
     radial-gradient(70% 88% at 46% 96%, rgba(110, 214, 220, 0.32) 0%, rgba(110, 214, 220, 0) 100%),
     linear-gradient(150deg, #fefdff 0%, #faf9fd 56%, #f5f6fb 100%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 132, 220, 0.24);
   box-shadow:
     0 0 0 1px rgba(244, 114, 158, 0.1),
@@ -29737,6 +29970,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(46% 58% at 84% 18%, rgba(167, 139, 250, 0.5) 0%, rgba(167, 139, 250, 0) 100%),
     radial-gradient(78% 98% at 50% 94%, rgba(138, 180, 248, 0.34) 0%, rgba(138, 180, 248, 0) 100%),
     linear-gradient(152deg, #0b1020 0%, #141a30 50%, #090d1a 100%);
+  background-origin: border-box;
   border: 1px solid rgba(138, 180, 248, 0.3);
   box-shadow:
     0 0 0 1px rgba(66, 133, 244, 0.16),
@@ -29750,6 +29984,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 66% at 86% 20%, rgba(16, 185, 129, 0.56) 0%, rgba(16, 185, 129, 0) 100%),
     radial-gradient(78% 98% at 48% 94%, rgba(190, 242, 100, 0.28) 0%, rgba(190, 242, 100, 0) 100%),
     linear-gradient(150deg, #0e1a15 0%, #143024 52%, #08110d 100%);
+  background-origin: border-box;
   border: 1px solid rgba(52, 211, 153, 0.26);
   box-shadow:
     0 0 0 1px rgba(52, 211, 153, 0.12),
@@ -29763,6 +29998,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(46% 58% at 84% 16%, rgba(210, 192, 178, 0.34) 0%, rgba(210, 192, 178, 0) 100%),
     radial-gradient(76% 94% at 50% 92%, rgba(246, 224, 214, 0.5) 0%, rgba(246, 224, 214, 0) 100%),
     linear-gradient(148deg, #fefcfa 0%, #f7f0ec 54%, #f0e5e1 100%);
+  background-origin: border-box;
   border: 1px solid rgba(180, 142, 134, 0.2);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
@@ -29775,6 +30011,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(44% 56% at 86% 18%, rgba(186, 208, 226, 0.4) 0%, rgba(186, 208, 226, 0) 100%),
     radial-gradient(74% 94% at 50% 92%, rgba(120, 176, 208, 0.28) 0%, rgba(120, 176, 208, 0) 100%),
     linear-gradient(150deg, #fcfeff 0%, #f1f7fb 54%, #e6eff6 100%);
+  background-origin: border-box;
   border: 1px solid rgba(90, 138, 172, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
@@ -29787,6 +30024,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 66% at 84% 20%, rgba(214, 118, 58, 0.6) 0%, rgba(214, 118, 58, 0) 100%),
     radial-gradient(80% 98% at 50% 94%, rgba(252, 211, 141, 0.3) 0%, rgba(252, 211, 141, 0) 100%),
     linear-gradient(150deg, #1c130c 0%, #331f12 52%, #140d08 100%);
+  background-origin: border-box;
   border: 1px solid rgba(232, 163, 60, 0.26);
   box-shadow:
     0 0 0 1px rgba(232, 163, 60, 0.12),
@@ -29800,6 +30038,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(46% 60% at 86% 18%, rgba(146, 108, 240, 0.44) 0%, rgba(146, 108, 240, 0) 100%),
     radial-gradient(80% 98% at 50% 96%, rgba(56, 189, 248, 0.2) 0%, rgba(56, 189, 248, 0) 100%),
     linear-gradient(152deg, #07080d 0%, #0d1020 50%, #05060a 100%);
+  background-origin: border-box;
   border: 1px solid rgba(129, 140, 248, 0.28);
   box-shadow:
     0 0 0 1px rgba(79, 110, 247, 0.16),
@@ -29815,6 +30054,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 86% 18%, rgba(217, 70, 239, 0.32) 0%, rgba(217, 70, 239, 0) 100%),
     radial-gradient(74% 96% at 46% 92%, rgba(59, 130, 246, 0.34) 0%, rgba(59, 130, 246, 0) 100%),
     linear-gradient(152deg, #0d1030 0%, #1b1246 50%, #100c26 100%);
+  background-origin: border-box;
   border: 1px solid rgba(167, 139, 250, 0.22);
 }
 
@@ -29824,6 +30064,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 72% at 86% 16%, rgba(146, 158, 192, 0.52) 0%, rgba(146, 158, 192, 0) 100%),
     radial-gradient(74% 96% at 50% 90%, rgba(96, 152, 152, 0.44) 0%, rgba(96, 152, 152, 0) 100%),
     linear-gradient(148deg, #eef3f7 0%, #dfe8ee 52%, #d3dfe7 100%);
+  background-origin: border-box;
   border: 1px solid rgba(100, 130, 150, 0.18);
 }
 
@@ -29833,6 +30074,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 70% at 86% 18%, rgba(238, 196, 166, 0.4) 0%, rgba(238, 196, 166, 0) 100%),
     radial-gradient(72% 94% at 48% 92%, rgba(186, 202, 176, 0.34) 0%, rgba(186, 202, 176, 0) 100%),
     linear-gradient(150deg, #fdfbf8 0%, #f5efe8 54%, #efe7df 100%);
+  background-origin: border-box;
   border: 1px solid rgba(150, 130, 110, 0.18);
 }
 
@@ -29842,6 +30084,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 88% 14%, rgba(148, 168, 248, 0.38) 0%, rgba(148, 168, 248, 0) 100%),
     radial-gradient(72% 96% at 50% 92%, rgba(196, 166, 246, 0.34) 0%, rgba(196, 166, 246, 0) 100%),
     linear-gradient(146deg, #f5fcfd 0%, #eef3fd 52%, #f4f0fd 100%);
+  background-origin: border-box;
   border: 1px solid rgba(110, 130, 200, 0.18);
 }
 
@@ -29851,6 +30094,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 72% at 88% 18%, rgba(190, 200, 212, 0.44) 0%, rgba(190, 200, 212, 0) 100%),
     radial-gradient(76% 96% at 50% 94%, rgba(62, 92, 128, 0.28) 0%, rgba(62, 92, 128, 0) 100%),
     linear-gradient(150deg, #f3f6f8 0%, #e7ecf1 52%, #dae2ea 100%);
+  background-origin: border-box;
   border: 1px solid rgba(70, 100, 130, 0.2);
 }
 
@@ -29860,6 +30104,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 70% at 86% 18%, rgba(226, 176, 142, 0.44) 0%, rgba(226, 176, 142, 0) 100%),
     radial-gradient(74% 96% at 48% 92%, rgba(212, 158, 154, 0.36) 0%, rgba(212, 158, 154, 0) 100%),
     linear-gradient(150deg, #fdf7f0 0%, #f7e7d9 52%, #f0dbcd 100%);
+  background-origin: border-box;
   border: 1px solid rgba(170, 106, 68, 0.2);
 }
 
@@ -29869,6 +30114,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(52% 70% at 88% 16%, rgba(176, 212, 208, 0.38) 0%, rgba(176, 212, 208, 0) 100%),
     radial-gradient(72% 94% at 50% 92%, rgba(232, 222, 198, 0.44) 0%, rgba(232, 222, 198, 0) 100%),
     linear-gradient(148deg, #f8fcf9 0%, #eff7f1 54%, #e9f2ec 100%);
+  background-origin: border-box;
   border: 1px solid rgba(96, 148, 128, 0.18);
 }
 
@@ -29878,6 +30124,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 86% 18%, rgba(104, 108, 180, 0.32) 0%, rgba(104, 108, 180, 0) 100%),
     radial-gradient(74% 96% at 48% 94%, rgba(196, 132, 90, 0.16) 0%, rgba(196, 132, 90, 0) 100%),
     linear-gradient(150deg, #101014 0%, #191520 50%, #0b0b0f 100%);
+  background-origin: border-box;
   border: 1px solid rgba(186, 130, 170, 0.2);
 }
 
@@ -29889,6 +30136,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 84% 12%, rgba(74, 222, 128, 0.44) 0%, rgba(74, 222, 128, 0) 100%),
     radial-gradient(72% 96% at 52% 92%, rgba(167, 139, 250, 0.42) 0%, rgba(167, 139, 250, 0) 100%),
     linear-gradient(155deg, #050b18 0%, #071426 52%, #030812 100%);
+  background-origin: border-box;
   border: 1px solid rgba(45, 212, 191, 0.26);
 }
 
@@ -29898,6 +30146,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 86% 16%, rgba(251, 191, 36, 0.46) 0%, rgba(251, 191, 36, 0) 100%),
     radial-gradient(72% 96% at 48% 92%, rgba(217, 70, 239, 0.26) 0%, rgba(217, 70, 239, 0) 100%),
     linear-gradient(152deg, #120a0a 0%, #1d100c 52%, #0c0706 100%);
+  background-origin: border-box;
   border: 1px solid rgba(251, 146, 60, 0.26);
 }
 
@@ -29907,6 +30156,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 86% 16%, rgba(59, 130, 246, 0.44) 0%, rgba(59, 130, 246, 0) 100%),
     radial-gradient(74% 96% at 50% 94%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%),
     linear-gradient(148deg, #f4f7ff 0%, #e2ebff 52%, #d5e2ff 100%);
+  background-origin: border-box;
   border: 1px solid rgba(43, 63, 216, 0.24);
 }
 
@@ -29916,6 +30166,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 86% 18%, rgba(217, 70, 239, 0.44) 0%, rgba(217, 70, 239, 0) 100%),
     radial-gradient(74% 96% at 48% 94%, rgba(139, 92, 246, 0.34) 0%, rgba(139, 92, 246, 0) 100%),
     linear-gradient(152deg, #0f0812 0%, #1a0c1c 52%, #09060c 100%);
+  background-origin: border-box;
   border: 1px solid rgba(236, 72, 153, 0.26);
 }
 
@@ -29925,6 +30176,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 86% 18%, rgba(194, 118, 74, 0.46) 0%, rgba(194, 118, 74, 0) 100%),
     radial-gradient(74% 96% at 50% 92%, rgba(226, 202, 172, 0.44) 0%, rgba(226, 202, 172, 0) 100%),
     linear-gradient(150deg, #f9f6f2 0%, #eef3f2 54%, #e9f0ee 100%);
+  background-origin: border-box;
   border: 1px solid rgba(20, 140, 130, 0.2);
 }
 
@@ -29934,6 +30186,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(54% 72% at 86% 16%, rgba(196, 181, 253, 0.42) 0%, rgba(196, 181, 253, 0) 100%),
     radial-gradient(74% 96% at 50% 92%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 100%),
     linear-gradient(146deg, #fdfeff 0%, #f3f9ff 54%, #edf4fd 100%);
+  background-origin: border-box;
   border: 1px solid rgba(96, 150, 200, 0.2);
 }
 
@@ -29941,41 +30194,49 @@ var gradients_default = `@layer utilities {
 
 .radial-linear-titanium-natural {
   background-image: linear-gradient(150deg, #f5f3ef 0%, #ded9d1 46%, #bab3a8 78%, #9a9287 100%);
+  background-origin: border-box;
   border: 1px solid rgba(120, 112, 100, 0.26);
 }
 
 .radial-linear-midnight-mercury {
   background-image: linear-gradient(158deg, #0a1120 0%, #1c2839 44%, #4a5a6e 76%, #97a5b4 100%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 163, 184, 0.26);
 }
 
 .radial-linear-champagne-pearl {
   background-image: linear-gradient(146deg, #fffdf7 0%, #f8eeda 44%, #ecd9b1 76%, #d8bd8c 100%);
+  background-origin: border-box;
   border: 1px solid rgba(176, 142, 82, 0.26);
 }
 
 .radial-linear-abyss-cobalt {
   background-image: linear-gradient(164deg, #050810 0%, #0c1a38 42%, #163a86 76%, #2f6ae0 100%);
+  background-origin: border-box;
   border: 1px solid rgba(47, 106, 224, 0.3);
 }
 
 .radial-linear-sage-linen {
   background-image: linear-gradient(152deg, #f8f7f0 0%, #e6eade 46%, #ccd5c1 78%, #a8b79c 100%);
+  background-origin: border-box;
   border: 1px solid rgba(120, 138, 100, 0.26);
 }
 
 .radial-linear-plum-espresso {
   background-image: linear-gradient(156deg, #6d2c4f 0%, #4a1c39 38%, #2c1122 72%, #170a10 100%);
+  background-origin: border-box;
   border: 1px solid rgba(160, 84, 124, 0.28);
 }
 
 .radial-linear-glacier-steel {
   background-image: linear-gradient(160deg, #f7fbfd 0%, #dceaf2 44%, #b0c9d9 74%, #7d9bb0 100%);
+  background-origin: border-box;
   border: 1px solid rgba(90, 124, 148, 0.26);
 }
 
 .radial-linear-terracotta-dune {
   background-image: linear-gradient(148deg, #f9efe3 0%, #eccfae 42%, #d69568 74%, #b05f34 100%);
+  background-origin: border-box;
   border: 1px solid rgba(150, 78, 40, 0.26);
 }
 
@@ -29983,31 +30244,37 @@ var gradients_default = `@layer utilities {
 
 .radial-radial-solstice-amber {
   background-image: radial-gradient(120% 120% at 30% 10%, #fffbf2 0%, #ffe6b8 42%, #f0b558 74%, #cf8324 100%);
+  background-origin: border-box;
   border: 1px solid rgba(176, 108, 24, 0.26);
 }
 
 .radial-radial-obsidian-core {
   background-image: radial-gradient(140% 140% at 50% 0%, #2a2e38 0%, #171a22 46%, #0b0d12 76%, #05060a 100%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .radial-radial-pearl-halo {
   background-image: radial-gradient(130% 130% at 48% 8%, #ffffff 0%, #f7f3f8 42%, #e8e0ec 72%, #d2c8db 100%);
+  background-origin: border-box;
   border: 1px solid rgba(140, 124, 158, 0.22);
 }
 
 .radial-radial-cobalt-depth {
   background-image: radial-gradient(140% 140% at 50% 6%, #eef4ff 0%, #a8c2fb 38%, #4f7dfb 70%, #12327f 100%);
+  background-origin: border-box;
   border: 1px solid rgba(18, 50, 127, 0.28);
 }
 
 .radial-radial-sage-spotlight {
   background-image: radial-gradient(130% 130% at 42% 12%, #fcfdfa 0%, #e9f0e0 42%, #c5d3b4 74%, #93a684 100%);
+  background-origin: border-box;
   border: 1px solid rgba(110, 132, 92, 0.24);
 }
 
 .radial-radial-copper-eclipse {
   background-image: radial-gradient(145% 145% at 50% 104%, #f4bd8a 0%, #d1793e 32%, #8a3f1e 62%, #1d1009 100%);
+  background-origin: border-box;
   border: 1px solid rgba(210, 122, 62, 0.28);
 }
 
@@ -30019,6 +30286,7 @@ var gradients_default = `@layer utilities {
     conic-gradient(from 200deg at 50% 50%,
       #8e949c 0deg, #eceef2 42deg, #a5abb3 84deg, #f6f8fa 138deg,
       #9aa0a8 190deg, #dfe3e8 240deg, #878d95 296deg, #f2f4f7 340deg, #8e949c 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(94, 102, 112, 0.3);
 }
 
@@ -30028,6 +30296,7 @@ var gradients_default = `@layer utilities {
     conic-gradient(from 214deg at 50% 50%,
       #b08b4a 0deg, #f6e6bf 44deg, #cfab6b 88deg, #fdf3dc 140deg,
       #bf9a55 192deg, #eeddb4 244deg, #a8823f 298deg, #f8ecd0 342deg, #b08b4a 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(150, 116, 54, 0.32);
 }
 
@@ -30037,6 +30306,7 @@ var gradients_default = `@layer utilities {
     conic-gradient(from 186deg at 50% 50%,
       #3d434c 0deg, #ffffff 38deg, #6b7280 76deg, #e8ecf1 118deg,
       #2f343c 168deg, #f4f6f9 214deg, #545b66 262deg, #d8dde4 312deg, #3d434c 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(48, 54, 62, 0.34);
 }
 
@@ -30046,6 +30316,7 @@ var gradients_default = `@layer utilities {
     conic-gradient(from 226deg at 50% 50%,
       #16306e 0deg, #7ba3ee 46deg, #24468f 92deg, #a8c4f6 144deg,
       #1c3a7d 196deg, #6d97e4 248deg, #142a63 300deg, #9dbcf3 344deg, #16306e 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(20, 42, 99, 0.34);
 }
 
@@ -30055,6 +30326,7 @@ var gradients_default = `@layer utilities {
     conic-gradient(from 208deg at 50% 50%,
       #b0705f 0deg, #f6d9cf 44deg, #ca8d79 88deg, #fdeee6 140deg,
       #bd7d69 192deg, #edcdc0 244deg, #a46554 298deg, #f8e3d9 342deg, #b0705f 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(148, 88, 70, 0.3);
 }
 
@@ -30064,6 +30336,7 @@ var gradients_default = `@layer utilities {
     conic-gradient(from 232deg at 50% 50%,
       #0a0c10 0deg, #3a414d 44deg, #12151c 90deg, #4b535f 142deg,
       #0d1016 194deg, #333a45 246deg, #080a0e 300deg, #454d59 344deg, #0a0c10 360deg);
+  background-origin: border-box;
   border: 1px solid rgba(120, 132, 148, 0.24);
 }
 
@@ -30073,6 +30346,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(90deg, rgba(226, 236, 255, 0.24) 0 1px, rgba(226, 236, 255, 0) 1px 7px),
     linear-gradient(160deg, #1a2a4a 0%, #121e36 52%, #0a1120 100%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 178, 226, 0.22);
 }
 
@@ -30081,6 +30355,7 @@ var gradients_default = `@layer utilities {
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 3px, rgba(0, 0, 0, 0.18) 3px 6px),
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 0 3px, rgba(0, 0, 0, 0.15) 3px 6px),
     linear-gradient(150deg, #262a30 0%, #16191e 100%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
@@ -30089,6 +30364,7 @@ var gradients_default = `@layer utilities {
     repeating-linear-gradient(0deg, rgba(122, 104, 82, 0.08) 0 1px, rgba(122, 104, 82, 0) 1px 4px),
     repeating-linear-gradient(90deg, rgba(122, 104, 82, 0.07) 0 1px, rgba(122, 104, 82, 0) 1px 4px),
     linear-gradient(150deg, #fbf7f0 0%, #f1e9dc 52%, #e7dccb 100%);
+  background-origin: border-box;
   border: 1px solid rgba(150, 128, 98, 0.22);
 }
 
@@ -30096,6 +30372,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07) 0 1px, rgba(255, 255, 255, 0) 1px 4px),
     radial-gradient(120% 120% at 50% 50%, #2c2d33 0%, #15161b 54%, #08090c 100%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
@@ -30104,6 +30381,7 @@ var gradients_default = `@layer utilities {
     repeating-conic-gradient(from 0deg at 50% 50%,
       rgba(255, 255, 255, 0.2) 0deg 1.2deg, rgba(126, 88, 24, 0.14) 1.2deg 2.4deg),
     radial-gradient(120% 120% at 50% 38%, #fcf2d9 0%, #e8cd92 52%, #b78c46 100%);
+  background-origin: border-box;
   border: 1px solid rgba(150, 112, 48, 0.32);
 }
 
@@ -30111,6 +30389,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(96deg, rgba(255, 255, 255, 0.36) 0 3px, rgba(158, 126, 94, 0.12) 3px 9px),
     linear-gradient(158deg, #f6e9d8 0%, #e7cfb1 54%, #d3b28c 100%);
+  background-origin: border-box;
   border: 1px solid rgba(160, 118, 76, 0.24);
 }
 
@@ -30120,6 +30399,7 @@ var gradients_default = `@layer utilities {
   background-image: linear-gradient(172deg,
     #0b1233 0%, #232a63 20%, #4a4e94 40%, #8c7fb0 58%,
     #cf9a9c 76%, #f5d8bd 92%, #fdf4e6 100%);
+  background-origin: border-box;
   border: 1px solid rgba(74, 78, 148, 0.24);
 }
 
@@ -30127,6 +30407,7 @@ var gradients_default = `@layer utilities {
   background-image: linear-gradient(162deg,
     #fef5e8 0%, #f8d5aa 18%, #e9a370 38%, #c5643f 58%,
     #7d3752 78%, #3a2450 92%, #1c1232 100%);
+  background-origin: border-box;
   border: 1px solid rgba(125, 55, 82, 0.26);
 }
 
@@ -30134,6 +30415,7 @@ var gradients_default = `@layer utilities {
   background-image: linear-gradient(166deg,
     #f1f9f4 0%, #c8e6d6 18%, #7fc8ad 38%, #379381 58%,
     #18625e 76%, #0c353b 90%, #061c22 100%);
+  background-origin: border-box;
   border: 1px solid rgba(24, 98, 94, 0.26);
 }
 
@@ -30141,6 +30423,7 @@ var gradients_default = `@layer utilities {
   background-image: linear-gradient(156deg,
     #080506 0%, #2b0e11 18%, #631c1e 38%, #a93c24 58%,
     #e28536 76%, #f4c37e 90%, #fdf0da 100%);
+  background-origin: border-box;
   border: 1px solid rgba(169, 60, 36, 0.28);
 }
 
@@ -30148,6 +30431,7 @@ var gradients_default = `@layer utilities {
   background-image: linear-gradient(168deg,
     #fcfbff 0%, #edeaf8 18%, #d6d1e9 36%, #b2accf 54%,
     #817ca0 72%, #4f4c66 88%, #272531 100%);
+  background-origin: border-box;
   border: 1px solid rgba(129, 124, 160, 0.26);
 }
 
@@ -30159,6 +30443,7 @@ var gradients_default = `@layer utilities {
     #c99262 48%, #c99262 66%,
     #a66841 66%, #a66841 82%,
     #7d452a 82%, #7d452a 100%);
+  background-origin: border-box;
   border: 1px solid rgba(125, 69, 42, 0.26);
 }
 
@@ -30170,6 +30455,7 @@ var gradients_default = `@layer utilities {
       rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.26) 34%,
       rgba(255, 255, 255, 0.07) 62%, rgba(140, 172, 212, 0.18) 100%),
     radial-gradient(120% 80% at 24% 0%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 62%);
+  background-origin: border-box;
   border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -30184,6 +30470,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(180deg,
       rgba(72, 76, 88, 0.5) 0%, rgba(40, 44, 54, 0.42) 46%, rgba(16, 18, 24, 0.52) 100%),
     radial-gradient(120% 84% at 26% 0%, rgba(212, 220, 236, 0.22) 0%, rgba(212, 220, 236, 0) 64%);
+  background-origin: border-box;
   border: 1px solid rgba(196, 206, 224, 0.18);
   box-shadow: inset 0 1px 0 rgba(226, 232, 244, 0.2);
   backdrop-filter: blur(14px) saturate(140%);
@@ -30195,6 +30482,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(168deg,
       rgba(246, 248, 250, 0.7) 0%, rgba(224, 230, 236, 0.48) 48%, rgba(198, 208, 218, 0.42) 100%),
     radial-gradient(120% 84% at 22% 4%, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0) 62%);
+  background-origin: border-box;
   border: 1px solid rgba(255, 255, 255, 0.56);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(12px) saturate(150%);
@@ -30206,6 +30494,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(170deg,
       rgba(255, 240, 214, 0.62) 0%, rgba(240, 196, 122, 0.44) 48%, rgba(206, 142, 60, 0.34) 100%),
     radial-gradient(120% 84% at 24% 2%, rgba(255, 252, 240, 0.7) 0%, rgba(255, 252, 240, 0) 62%);
+  background-origin: border-box;
   border: 1px solid rgba(184, 132, 52, 0.28);
   box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.8);
   backdrop-filter: blur(12px) saturate(160%);
@@ -30217,6 +30506,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(172deg,
       rgba(238, 250, 244, 0.66) 0%, rgba(186, 224, 208, 0.46) 48%, rgba(140, 194, 176, 0.36) 100%),
     radial-gradient(120% 84% at 22% 2%, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 62%);
+  background-origin: border-box;
   border: 1px solid rgba(84, 144, 124, 0.26);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(12px) saturate(150%);
@@ -30228,6 +30518,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(180deg,
       rgba(20, 22, 28, 0.62) 0%, rgba(10, 11, 15, 0.56) 52%, rgba(4, 5, 8, 0.68) 100%),
     radial-gradient(120% 80% at 28% 0%, rgba(148, 163, 184, 0.2) 0%, rgba(148, 163, 184, 0) 60%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 163, 184, 0.16);
   box-shadow: inset 0 1px 0 rgba(203, 213, 225, 0.14);
   backdrop-filter: blur(18px) saturate(120%);
@@ -30238,6 +30529,7 @@ var gradients_default = `@layer utilities {
 
 .radial-border-titanium-hairline {
   background-image: radial-gradient(118% 126% at 50% 12%, rgba(252, 251, 249, 0.86) 0%, rgba(230, 227, 220, 0.72) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(146, 138, 124, 0.5);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
@@ -30246,6 +30538,7 @@ var gradients_default = `@layer utilities {
 
 .radial-border-champagne-edge {
   background-image: radial-gradient(118% 126% at 52% 12%, rgba(255, 253, 246, 0.88) 0%, rgba(244, 230, 200, 0.72) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(186, 150, 82, 0.52);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -30254,6 +30547,7 @@ var gradients_default = `@layer utilities {
 
 .radial-border-obsidian-hairline {
   background-image: radial-gradient(120% 128% at 50% 10%, rgba(38, 42, 52, 0.92) 0%, rgba(14, 16, 22, 0.94) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(178, 190, 210, 0.24);
   box-shadow:
     inset 0 1px 0 rgba(226, 232, 244, 0.16),
@@ -30262,6 +30556,7 @@ var gradients_default = `@layer utilities {
 
 .radial-border-porcelain-warm {
   background-image: radial-gradient(118% 126% at 50% 14%, rgba(255, 253, 252, 0.9) 0%, rgba(243, 233, 228, 0.74) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(178, 148, 138, 0.44);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -30270,6 +30565,7 @@ var gradients_default = `@layer utilities {
 
 .radial-border-sage-hairline {
   background-image: radial-gradient(118% 126% at 50% 12%, rgba(252, 254, 250, 0.88) 0%, rgba(228, 236, 220, 0.72) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(120, 146, 102, 0.46);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
@@ -30278,6 +30574,7 @@ var gradients_default = `@layer utilities {
 
 .radial-border-cobalt-hairline {
   background-image: radial-gradient(118% 126% at 48% 12%, rgba(250, 252, 255, 0.88) 0%, rgba(220, 231, 248, 0.72) 100%);
+  background-origin: border-box;
   border: 1px solid rgba(48, 92, 190, 0.48);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -30292,6 +30589,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(152deg, #fbf6ec 0%, #f0e5d3 54%, #e2d2ba 100%);
   background-size: 180px 180px, auto;
   background-blend-mode: soft-light, normal;
+  background-origin: border-box;
   border: 1px solid rgba(150, 126, 92, 0.24);
 }
 
@@ -30301,6 +30599,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(150deg, #2b2f36 0%, #1a1d23 54%, #0d0f13 100%);
   background-size: 180px 180px, auto;
   background-blend-mode: soft-light, normal;
+  background-origin: border-box;
   border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
@@ -30310,6 +30609,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(154deg, #17306b 0%, #1d47a4 52%, #0b1b40 100%);
   background-size: 180px 180px, auto;
   background-blend-mode: soft-light, normal;
+  background-origin: border-box;
   border: 1px solid rgba(120, 160, 235, 0.26);
 }
 
@@ -30319,6 +30619,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(148deg, #f7e8d4 0%, #e7c8a2 54%, #cf9c68 100%);
   background-size: 180px 180px, auto;
   background-blend-mode: soft-light, normal;
+  background-origin: border-box;
   border: 1px solid rgba(158, 106, 56, 0.24);
 }
 
@@ -30328,6 +30629,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(152deg, #0e3a2e 0%, #14614a 52%, #072019 100%);
   background-size: 180px 180px, auto;
   background-blend-mode: soft-light, normal;
+  background-origin: border-box;
   border: 1px solid rgba(52, 190, 150, 0.26);
 }
 
@@ -30337,6 +30639,7 @@ var gradients_default = `@layer utilities {
     linear-gradient(150deg, #f4e6ef 0%, #b8709c 52%, #5d2148 100%);
   background-size: 180px 180px, auto;
   background-blend-mode: soft-light, normal;
+  background-origin: border-box;
   border: 1px solid rgba(140, 60, 110, 0.26);
 }
 
@@ -30344,6 +30647,7 @@ var gradients_default = `@layer utilities {
 
 .radial-femme-porcelain-rouge {
   background-image: linear-gradient(150deg, #fffafa 0%, #f6dfdf 48%, #dfa5a5 80%, #c07f80 100%);
+  background-origin: border-box;
   border: 1px solid rgba(176, 108, 108, 0.28);
 }
 
@@ -30351,11 +30655,13 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(60% 78% at 18% 12%, rgba(214, 122, 178, 0.36) 0%, rgba(214, 122, 178, 0) 100%),
     linear-gradient(152deg, #3c1032 0%, #6a2050 48%, #a8437a 100%);
+  background-origin: border-box;
   border: 1px solid rgba(200, 106, 158, 0.3);
 }
 
 .radial-femme-champagne-rose {
   background-image: radial-gradient(132% 132% at 32% 12%, #fffbf4 0%, #f8e3d4 46%, #e6bda8 78%, #cf9a86 100%);
+  background-origin: border-box;
   border: 1px solid rgba(184, 126, 104, 0.26);
 }
 
@@ -30364,6 +30670,7 @@ var gradients_default = `@layer utilities {
     radial-gradient(58% 76% at 14% 14%, rgba(224, 130, 224, 0.68) 0%, rgba(224, 130, 224, 0) 100%),
     radial-gradient(54% 72% at 86% 18%, rgba(158, 114, 226, 0.56) 0%, rgba(158, 114, 226, 0) 100%),
     linear-gradient(152deg, #1b0d24 0%, #2e1439 52%, #100718 100%);
+  background-origin: border-box;
   border: 1px solid rgba(200, 130, 214, 0.26);
 }
 
@@ -30371,6 +30678,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(0deg, rgba(150, 110, 104, 0.06) 0 1px, rgba(150, 110, 104, 0) 1px 4px),
     linear-gradient(154deg, #fdf8f5 0%, #f3e4dc 52%, #e5cbc2 100%);
+  background-origin: border-box;
   border: 1px solid rgba(174, 130, 120, 0.24);
 }
 
@@ -30380,6 +30688,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 78% at 50% 8%, rgba(198, 206, 218, 0.16) 0%, rgba(198, 206, 218, 0) 70%),
     linear-gradient(154deg, #2e3238 0%, #1a1d22 54%, #0a0c0f 100%);
+  background-origin: border-box;
   border: 1px solid rgba(148, 163, 184, 0.24);
 }
 
@@ -30387,6 +30696,7 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(68% 78% at 26% 10%, rgba(214, 106, 86, 0.44) 0%, rgba(214, 106, 86, 0) 74%),
     linear-gradient(152deg, #74262a 0%, #48161b 54%, #1f0b0d 100%);
+  background-origin: border-box;
   border: 1px solid rgba(178, 78, 66, 0.28);
 }
 
@@ -30394,11 +30704,13 @@ var gradients_default = `@layer utilities {
   background-image:
     radial-gradient(70% 80% at 30% 8%, rgba(174, 200, 142, 0.34) 0%, rgba(174, 200, 142, 0) 74%),
     linear-gradient(154deg, #4d5c40 0%, #313d29 54%, #1a2116 100%);
+  background-origin: border-box;
   border: 1px solid rgba(132, 158, 106, 0.26);
 }
 
 .radial-masc-arctic-titanium {
   background-image: linear-gradient(152deg, #eef2f5 0%, #cfd8df 44%, #a4b0bb 76%, #78848f 100%);
+  background-origin: border-box;
   border: 1px solid rgba(96, 110, 124, 0.3);
 }
 
@@ -30406,6 +30718,7 @@ var gradients_default = `@layer utilities {
   background-image:
     repeating-linear-gradient(64deg, rgba(226, 236, 255, 0.07) 0 1px, rgba(226, 236, 255, 0) 1px 5px),
     linear-gradient(156deg, #27436a 0%, #182c48 52%, #0c1626 100%);
+  background-origin: border-box;
   border: 1px solid rgba(138, 170, 214, 0.24);
 }
 

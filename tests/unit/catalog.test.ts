@@ -55,9 +55,15 @@ describe("gradient catalog", () => {
 		expect(css("niger")).toContain("radial-gradient(circle");
 		expect(css("georgia").match(/#FF0000, #FF0000/g)).toHaveLength(10);
 
-		const flags = colors.filter((color) => color.name.startsWith("flag-"));
-		expect(flags).toHaveLength(49);
-		// Without it the first color shows up again as a line under the opposite border.
-		expect(flags.filter((flag) => !snippets[flag.className].css.includes("background-origin: border-box"))).toEqual([]);
+		expect(colors.filter((color) => color.name.startsWith("flag-"))).toHaveLength(49);
+	});
+
+	test("no gradient with a border repeats under it", () => {
+		// By default the background starts inside the border, so the far edge shows a line of the first color.
+		const lined = classNames.filter((className) => {
+			const { css } = snippets[className];
+			return /\bborder\s*:/.test(css) && !css.includes("background-origin: border-box");
+		});
+		expect(lined).toEqual([]);
 	});
 });
