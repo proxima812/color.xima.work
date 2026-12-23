@@ -108,6 +108,6 @@ Constraints:
 
 ## Accessibility & Inclusion
 
-Implemented today: semantic landmarks and headings, `role="list"`/`role="listitem"` on the gallery, `aria-pressed` on format and filter toggles, `aria-current` on category navigation, `aria-label` on icon-only controls, `role="dialog"` + `aria-modal` + `Esc` on the search overlay, `aria-keyshortcuts` on the search trigger, decorative gradients marked `aria-hidden`, and `prefers-reduced-motion: reduce` handling for generator text animations (including in the emitted snippet).
+Implemented today, and checked by axe on every page in CI: semantic landmarks and headings, `role="list"`/`role="listitem"` on the gallery, `aria-pressed` on format and filter toggles, `aria-current` on category navigation, `aria-label` on icon-only controls, `role="dialog"` + `aria-modal` + `Esc` on the search overlay, `aria-keyshortcuts` on the search trigger, decorative gradients marked `aria-hidden`, and `prefers-reduced-motion: reduce` handling for generator text animations (including in the emitted snippet).
 
 No formal conformance target (WCAG level, audit, or statement) is declared anywhere in the repository: undetermined. Do not claim one.

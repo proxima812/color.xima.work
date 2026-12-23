@@ -115,10 +115,10 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 							type="button"
 							class="min-w-0 max-w-full cursor-pointer rounded-xl px-2 py-1.5 text-left transition hover:bg-current/15 focus-visible:outline-2 focus-visible:outline-current sm:text-center"
 							data-swatch-copy
-							aria-label={hex ? `Copy ${hex}` : undefined}
+							aria-label={hex ? `Copy ${hex} ${nearestColorName(hex)}` : undefined}
 						>
-							<span class="block text-sm font-semibold" data-swatch-hex>{hex}</span>
-							<span class="block truncate text-xs opacity-80" data-swatch-name>{hex && nearestColorName(hex)}</span>
+							<span class="block text-sm font-semibold" data-swatch-hex>{hex}</span>{" "}
+							<span class="block truncate text-xs" data-swatch-name>{hex && nearestColorName(hex)}</span>
 						</button>
 						<div class="flex items-center sm:flex-col">
 							<button
@@ -408,7 +408,7 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 			swatch.style.color = bestTextColor(hex);
 			swatch.querySelector("[data-swatch-hex]")!.textContent = hex;
 			swatch.querySelector("[data-swatch-name]")!.textContent = nearestColorName(hex);
-			swatch.querySelector("[data-swatch-copy]")!.setAttribute("aria-label", `Copy ${hex}`);
+			swatch.querySelector("[data-swatch-copy]")!.setAttribute("aria-label", `Copy ${hex} ${nearestColorName(hex)}`);
 			swatch.querySelector("[data-swatch-lock]")!.setAttribute("aria-pressed", String(state.locked[index]));
 			swatch.querySelector<HTMLInputElement>("[data-swatch-picker]")!.value = hex;
 			swatch.querySelector<HTMLButtonElement>("[data-swatch-remove]")!.disabled =

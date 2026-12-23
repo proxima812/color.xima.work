@@ -19,13 +19,13 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<div
+<ul
 	id="colors-grid"
 	class="grid gap-16 grid-cols-1 md:grid-cols-2"
 	role="list"
 >
 	{items.map((card) => <ColorCard {...card} />)}
-</div>
+</ul>
 
 <script>
 	import { loadSnippets } from "@/scripts/catalog";

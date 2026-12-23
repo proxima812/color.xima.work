@@ -39,6 +39,29 @@ describe("every page", () => {
 	}
 });
 
+describe("accessibility", () => {
+	test("axe finds nothing serious on any page", async () => {
+		const axe = await Bun.file(require.resolve("axe-core/axe.min.js")).text();
+		const { page } = await site.open("/");
+		const problems: string[] = [];
+		for (const route of [...routes, "/404.html"]) {
+			await page.goto(site.url + route);
+			await page.evaluate(axe);
+			const found = await page.evaluate(async () => {
+				const { axe } = window as unknown as { axe: typeof import("axe-core") };
+				// The contrast table shows weak pairs on purpose.
+				const { violations } = await axe.run({ exclude: [["[data-palette-contrast]"]] });
+				return violations
+					.filter(({ impact }) => impact === "serious" || impact === "critical")
+					.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.target.join(" ")}`));
+			});
+			problems.push(...found.map((problem) => `${route} ${problem}`));
+		}
+		expect(problems).toEqual([]);
+		await page.context().close();
+	}, 90_000);
+});
+
 describe("small screens", () => {
 	for (const width of [320, 375, 430, 640, 768]) {
 		test(`no page scrolls sideways at ${width}px`, async () => {

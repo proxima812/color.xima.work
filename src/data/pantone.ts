@@ -91,8 +91,8 @@ export function isLight(hex: string): boolean {
 	return luminance(hex) > 0.45;
 }
 
-export const INK_DARK = "#18181b";
-export const INK_LIGHT = "#fafafa";
+export const INK_DARK = "#09090b";
+export const INK_LIGHT = "#ffffff";
 
 function contrast(a: string, b: string): number {
 	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -108,9 +108,14 @@ export function bestInk(hex: string): string {
 	return contrast(hex, INK_DARK) >= contrast(hex, INK_LIGHT) ? INK_DARK : INK_LIGHT;
 }
 
-/** Muted variant of {@link bestInk}, for secondary text on a swatch. */
+/** Muted variant of {@link bestInk}, for secondary text. On mid-tones muting would cost readability, so it stays solid. */
 export function bestInkMuted(hex: string): string {
-	return bestInk(hex) === INK_DARK ? "rgba(24,24,27,0.66)" : "rgba(250,250,250,0.72)";
+	const ink = bestInk(hex);
+	const alpha = ink === INK_DARK ? 0.66 : 0.72;
+	const behind = toRgb(hex);
+	const blended = toRgb(ink).map((channel, index) => channel * alpha + behind[index] * (1 - alpha));
+	if (contrast(toHex(blended as [number, number, number]), hex) < 4.5) return ink;
+	return `rgba(${toRgb(ink).join(",")},${alpha})`;
 }
 
 export function rgbLabel(hex: string): string {
