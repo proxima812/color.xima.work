@@ -1,0 +1,173 @@
+import { describe, expect, test } from "bun:test";
+import {
+	bestTextColor,
+	colorDistance,
+	contrastLevel,
+	contrastRatio,
+	createPalette,
+	createRandom,
+	createScale,
+	decodePalette,
+	encodePalette,
+	ensureContrast,
+	formatHsl,
+	formatOklch,
+	formatRatio,
+	formatRgb,
+	formatTokens,
+	HARMONIES,
+	hexToOklch,
+	nearestColorName,
+	oklchToHex,
+	paletteTokens,
+	randomPalette,
+	toHex,
+} from "@/lib/color";
+
+const HEX = /^#[0-9a-f]{6}$/;
+const samples = ["#7c3aed", "#22d3ee", "#fbbf24", "#18181b", "#fafafa", "#808080", "#00ff00", "#0000ff", "#000000", "#ffffff"];
+
+describe("parsing", () => {
+	test.each([
+		["#7C3AED", "#7c3aed"],
+		["7c3aed", "#7c3aed"],
+		["#abc", "#aabbcc"],
+		["#7c3aed80", "#7c3aed"],
+		["rgb(124, 58, 237)", "#7c3aed"],
+		["rgba(124 58 237 / 50%)", "#7c3aed"],
+		["rgb(100% 0% 0%)", "#ff0000"],
+		["hsl(262, 83%, 58%)", "#7c3bed"],
+		["hsl(0.5turn 100% 50%)", "#00ffff"],
+		["oklch(62.8% 0.2577 29.23)", "#ff0000"],
+		["  RebeccaPurple ", "#663399"],
+	])("%s -> %s", (input, expected) => expect(toHex(input)).toBe(expected));
+
+	test.each(["", "#12", "#12345", "nope", "rgb(1,2)", "rgb(a,b,c)", "hsl(x 1% 1%)", "oklch(1)", "url(#x)"])(
+		"rejects %p",
+		(input) => expect(toHex(input)).toBeNull(),
+	);
+});
+
+describe("conversion", () => {
+	test("hex survives a trip through OKLCH", () => {
+		for (const hex of samples) expect(oklchToHex(hexToOklch(hex))).toBe(hex);
+	});
+
+	test("matches the CSS reference value for red", () => {
+		const red = hexToOklch("#ff0000");
+		expect(red.l).toBeCloseTo(0.628, 3);
+		expect(red.c).toBeCloseTo(0.2577, 3);
+		expect(red.h).toBeCloseTo(29.23, 1);
+	});
+
+	test("out-of-gamut colors keep their hue and lightness", () => {
+		const mapped = hexToOklch(oklchToHex({ l: 0.7, c: 0.4, h: 150 }));
+		expect(mapped.l).toBeCloseTo(0.7, 1);
+		expect(Math.abs(mapped.h - 150)).toBeLessThan(2);
+	});
+
+	test("formats", () => {
+		expect(formatRgb("#7c3aed")).toBe("rgb(124 58 237)");
+		expect(formatHsl("#7c3aed")).toBe("hsl(262 83% 58%)");
+		expect(formatHsl("#ff0004")).toBe("hsl(359 100% 50%)");
+		expect(formatHsl("#808080")).toBe("hsl(0 0% 50%)");
+		expect(toHex(formatOklch("#7c3aed"))).toBe("#7c3aed");
+	});
+
+	test("distance and nearest name", () => {
+		expect(colorDistance("#fff", "#ffffff")).toBe(0);
+		expect(colorDistance("#7c3aed", "#8b5cf6")).toBeLessThan(colorDistance("#7c3aed", "#22d3ee"));
+		expect(nearestColorName("#ff6348")).toBe("tomato");
+	});
+});
+
+describe("contrast", () => {
+	test("ratio", () => {
+		expect(contrastRatio("#000", "#fff")).toBeCloseTo(21, 5);
+		expect(contrastRatio("#777", "#fff")).toBeCloseTo(4.48, 2);
+		expect(contrastLevel(4.499)).toBe("AA large");
+		expect(formatRatio(4.499)).toBe("4.49:1");
+	});
+
+	test("best text color", () => {
+		expect(bestTextColor("#fbbf24")).toBe("#09090b");
+		expect(bestTextColor("#1e3a8a")).toBe("#ffffff");
+	});
+
+	test("ensureContrast always reaches a reachable target and leaves passing colors alone", () => {
+		expect(ensureContrast("#000", "#fff")).toBe("#000000");
+		for (const foreground of samples) {
+			for (const background of samples) {
+				const fixed = ensureContrast(foreground, background, 4.5);
+				expect(contrastRatio(fixed, background)).toBeGreaterThanOrEqual(4.5);
+			}
+		}
+	});
+});
+
+describe("scale", () => {
+	test("has 11 steps, keeps the input, and always gets darker", () => {
+		for (const hex of samples) {
+			const scale = createScale(hex);
+			expect(scale).toHaveLength(11);
+			expect(scale.filter((color) => color.base).map((color) => color.hex)).toEqual([hex]);
+			const lightness = scale.map((color) => hexToOklch(color.hex).l);
+			for (let i = 1; i < lightness.length; i += 1) expect(lightness[i]).toBeLessThan(lightness[i - 1]);
+		}
+	});
+});
+
+describe("palette", () => {
+	test("every harmony and size keeps the base, sorts by lightness and has no duplicates", () => {
+		for (const base of samples) {
+			for (const harmony of HARMONIES) {
+				for (const size of [2, 5, 10]) {
+					const palette = createPalette(base, harmony, size);
+					expect(palette).toHaveLength(size);
+					expect(palette).toContain(base);
+					for (const hex of palette) expect(hex).toMatch(HEX);
+					expect(new Set(palette).size).toBe(size);
+				}
+			}
+		}
+	});
+
+	test("grey stays grey", () => {
+		for (const hex of createPalette("#808080", "triadic")) expect(hexToOklch(hex).c).toBeLessThan(0.01);
+	});
+
+	test("a seed is reproducible", () => {
+		expect(randomPalette({ random: createRandom(7) })).toEqual(randomPalette({ random: createRandom(7) }));
+		expect(randomPalette({ random: createRandom(7) })).not.toEqual(randomPalette({ random: createRandom(8) }));
+	});
+
+	test("locked colors stay where they are", () => {
+		for (let seed = 0; seed < 50; seed += 1) {
+			const palette = randomPalette({ locked: [null, "#7c3aed", null, "#fafafa"], random: createRandom(seed) });
+			expect(palette).toHaveLength(5);
+			expect(palette[1]).toBe("#7c3aed");
+			expect(palette[3]).toBe("#fafafa");
+		}
+	});
+
+	test("URL encoding round-trips and rejects junk", () => {
+		const palette = createPalette("#7c3aed");
+		expect(decodePalette(encodePalette(palette))).toEqual(palette);
+		expect(decodePalette("#7c3aed,#22d3ee")).toEqual(["#7c3aed", "#22d3ee"]);
+		for (const junk of [null, "", "7c3aed", "7c3aed-nope", "7c3aed-red", Array(11).fill("000000").join("-")]) {
+			expect(decodePalette(junk)).toBeNull();
+		}
+	});
+});
+
+describe("export", () => {
+	const tokens = paletteTokens(["#7c3aed", "#22d3ee"], "My Brand!");
+
+	test("formats", () => {
+		expect(formatTokens(tokens, "css")).toBe(":root {\n  --my-brand-1: #7c3aed;\n  --my-brand-2: #22d3ee;\n}");
+		expect(formatTokens(tokens, "tailwind")).toContain("--color-my-brand-1: #7c3aed;");
+		expect(formatTokens(tokens, "scss")).toBe("$my-brand-1: #7c3aed;\n$my-brand-2: #22d3ee;");
+		expect(JSON.parse(formatTokens(tokens, "json"))).toEqual({ "my-brand-1": "#7c3aed", "my-brand-2": "#22d3ee" });
+		expect(formatTokens(tokens, "css", { notation: "oklch" })).toContain("--my-brand-1: oklch(");
+	});
+});

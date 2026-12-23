@@ -67,6 +67,7 @@ src/
   config/              site and SEO settings
   data/                gradient source, tags, descriptions, copy snippets
   layouts/             shared page shell
+  lib/color/           color engine: OKLCH, palettes, scales, contrast, exports
   pages/               gallery, detail, collection, generator, redirects, robots
   styles/              global styles and gradient utilities
 ```
