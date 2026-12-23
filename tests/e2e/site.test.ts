@@ -17,6 +17,7 @@ const routes = [
 	"/generator/",
 	"/generator/gradient/",
 	"/generator/palette/",
+	"/generator/theme/",
 	"/generator/presets/",
 	"/generator/mesh/",
 	"/generator/instagram/",
@@ -224,6 +225,46 @@ describe("data files", () => {
 		await button.click();
 		await button.getByText("Copied").waitFor();
 		expect(await readClipboard(page)).toStartWith("bg-[");
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("theme generator", () => {
+	const backgroundOf = (page: Page, mode: string) =>
+		page.locator(`[data-theme-preview=${mode}]`).evaluate((element) => getComputedStyle(element).backgroundColor);
+
+	test("a typed color changes both previews and the code, and the link reopens it", async () => {
+		const { page, errors } = await site.open("/generator/theme/");
+		const before = await backgroundOf(page, "dark");
+		await page.fill("[data-theme-brand]", "tomato");
+		expect(await page.textContent("[data-theme-code]")).toContain("--primary: #ff6347;");
+		expect(await backgroundOf(page, "dark")).not.toBe(before);
+		await page.click("[data-theme-share]");
+		await page.getByText("Link copied").waitFor();
+		await page.goto(await readClipboard(page));
+		expect(await page.inputValue("[data-theme-brand]")).toBe("#ff6347");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("explains a wrong color and a changed dark primary", async () => {
+		const { page } = await site.open("/generator/theme/?color=0f172a");
+		await page.getByText("#0f172a would disappear on a dark page").waitFor();
+		await page.fill("[data-theme-brand]", "nope");
+		await page.keyboard.press("Enter");
+		await page.getByText("That is not a color yet").waitFor();
+		expect(await page.textContent("[data-theme-code]")).toContain("--primary: #0f172a;");
+		await page.context().close();
+	}, 20_000);
+
+	test("a changed color is not overwritten when the Copied label ends", async () => {
+		const { page } = await site.open("/generator/theme/");
+		const label = page.locator("[data-theme-token=primary][data-theme-mode=light] [data-token-hex]");
+		await label.click();
+		await label.getByText("Copied").waitFor();
+		await page.fill("[data-theme-brand]", "#2563eb");
+		await page.waitForTimeout(1600);
+		expect(await label.textContent()).toBe("#2563eb");
 		await page.context().close();
 	}, 20_000);
 });

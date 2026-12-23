@@ -367,6 +367,7 @@ export function createServer(): McpServer {
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
 					lightened ? ` In dark mode primary is ${theme.dark.primary}, because the brand color would disappear there.` : ""
 				}`,
+				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme.light.primary.slice(1)}${neutral === "gray" ? "&neutral=gray" : ""}`,
 			);
 		},
 	);

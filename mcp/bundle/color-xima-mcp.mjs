@@ -26668,11 +26668,24 @@ function createTheme(brand, neutral = "tinted") {
     })
   };
 }
+var SIDEBAR_ALIASES = [
+  ["sidebar", "card"],
+  ["sidebar-foreground", "card-foreground"],
+  ["sidebar-primary", "primary"],
+  ["sidebar-primary-foreground", "primary-foreground"],
+  ["sidebar-accent", "accent"],
+  ["sidebar-accent-foreground", "accent-foreground"],
+  ["sidebar-border", "border"],
+  ["sidebar-ring", "ring"]
+];
 var THEME_FORMATS = ["css", "tailwind", "json"];
 function formatTheme(theme, format, { notation = "hex", darkMode = "class" } = {}) {
   if (format === "json")
     return JSON.stringify(theme, null, 2);
-  const variables = (colors, indent) => THEME_TOKENS.map((token) => `${indent}--${token}: ${notation === "oklch" ? formatOklch(colors[token]) : colors[token]};`).join(`
+  const variables = (colors, indent) => [
+    ...THEME_TOKENS.map((token) => `${indent}--${token}: ${notation === "oklch" ? formatOklch(colors[token]) : colors[token]};`),
+    ...format === "tailwind" ? SIDEBAR_ALIASES.map(([name, source]) => `${indent}--${name}: var(--${source});`) : []
+  ].join(`
 `);
   const light = `:root {
   color-scheme: light;
@@ -26695,7 +26708,7 @@ ${dark}`;
   const variant = darkMode === "class" ? `@custom-variant dark (&:is(.dark *));
 
 ` : "";
-  const inline = THEME_TOKENS.map((token) => `  --color-${token}: var(--${token});`).join(`
+  const inline = [...THEME_TOKENS, ...SIDEBAR_ALIASES.map(([name]) => name)].map((name) => `  --color-${name}: var(--${name});`).join(`
 `);
   return `${variant}${light}
 
@@ -30828,7 +30841,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     const theme2 = createTheme(brand, neutral);
     const code = formatTheme(theme2, format, { notation, darkMode: dark_mode });
     const lightened = theme2.dark.primary !== theme2.light.primary;
-    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${lightened ? ` In dark mode primary is ${theme2.dark.primary}, because the brand color would disappear there.` : ""}`);
+    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${lightened ? ` In dark mode primary is ${theme2.dark.primary}, because the brand color would disappear there.` : ""}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme2.light.primary.slice(1)}${neutral === "gray" ? "&neutral=gray" : ""}`);
   });
   server.registerTool("create_starter_site", {
     title: "Create a starter site",
