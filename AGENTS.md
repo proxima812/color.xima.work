@@ -25,6 +25,7 @@
 - Keep changes narrowly scoped to the requested task.
 - `.claude/skills/` holds installed third-party skills. Read them, do not edit them by hand; update them only by reinstalling with `bunx skills add`.
 - Do not modify other `.claude` files unless explicitly asked.
+- After any change to `mcp/`, `src/lib/color`, `src/data`, `src/styles/gradients.css`, or the version in `package.json`, run `bun run mcp:build` and commit `mcp/bundle/`; CI fails when it is stale.
 - Do not modify generated artifacts, `.astro`, `.vercel`, `node_modules`, or local browser files unless explicitly asked.
 - Do not redesign layout, spacing, hierarchy, color system, or interactions unless the task asks for UI changes.
 - Prefer existing Astro component patterns, data structures, and Tailwind utilities.
