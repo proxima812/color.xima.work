@@ -1,7 +1,7 @@
 import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import { getGradientPath } from "@/config";
-import { buildColorCards, buildCssSnippetMap, extractRuleColors } from "@/data";
+import { buildColorCards, buildCssSnippetMap, extractRuleColors, picks } from "@/data";
 import type { CatalogItem } from "@/scripts/catalog";
 
 /** What both search UIs need. Fetched on demand, so no page carries it. */
@@ -14,6 +14,8 @@ export const GET: APIRoute = async () => {
 		name: card.name,
 		description: card.description,
 		tags: card.tags,
+		tag: card.tags[0],
+		picks: picks.filter((pick) => pick.classNames.includes(card.className)).map((pick) => pick.title),
 		className: card.className,
 		url: getGradientPath(card.slug),
 		colors: extractRuleColors(snippets[card.className].css),

@@ -17,8 +17,7 @@
 </div>
 
 <script>
-	import Fuse from "fuse.js";
-	import { loadCatalog, type CatalogItem } from "@/scripts/catalog";
+	import { loadIndex, type CatalogIndex } from "@/scripts/catalog";
 
 	const overlay = document.querySelector("[data-search-overlay]");
 	const closeButton = overlay?.querySelector("[data-search-close]");
@@ -30,21 +29,10 @@
 	const message = (text: string) =>
 		`<p class="py-14 text-center text-sm text-zinc-500 dark:text-zinc-400">${text}</p>`;
 	/** Filled when the overlay first opens. */
-	let fuse: Fuse<CatalogItem> | null = null;
+	let index: CatalogIndex | null = null;
 
-	async function loadIndex() {
-		if (fuse) return;
-		fuse = new Fuse(await loadCatalog(), {
-			includeScore: true,
-			ignoreLocation: true,
-			threshold: 0.36,
-			keys: [
-				{ name: "name", weight: 0.48 },
-				{ name: "description", weight: 0.24 },
-				{ name: "tags", weight: 0.18 },
-				{ name: "className", weight: 0.1 },
-			],
-		});
+	async function ensureIndex() {
+		index ??= await loadIndex();
 	}
 
 	function escapeHtml(value: string) {
@@ -63,16 +51,16 @@
 			return;
 		}
 
-		if (!fuse) {
+		if (!index) {
 			results.innerHTML = message("Loading...");
-			loadIndex().then(
+			ensureIndex().then(
 				() => renderResults(input?.value ?? ""),
 				() => (results.innerHTML = message("Search could not load. Check your connection and try again.")),
 			);
 			return;
 		}
 
-		const matches = fuse.search(term).slice(0, 8).map((result) => result.item);
+		const matches = index.search(term).slice(0, 8);
 		if (!matches.length) {
 			results.innerHTML = message("No gradients found");
 			return;
@@ -99,7 +87,7 @@
 		overlay.setAttribute("aria-hidden", "false");
 		document.documentElement.classList.add("overflow-hidden");
 		window.setTimeout(() => input?.focus(), 0);
-		void loadIndex().catch(() => {});
+		void ensureIndex().catch(() => {});
 	}
 
 	function closeSearch() {

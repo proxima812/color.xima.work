@@ -222,6 +222,43 @@ describe("gallery color search", () => {
 	}, 20_000);
 });
 
+describe("search by words", () => {
+	test("a color or mood word finds gradients that look like it, best first", async () => {
+		const { page } = await site.open("/cards/");
+		const input = page.locator("[data-colors-inline-search] [data-search-input]");
+		const shown = () => page.locator("[data-color-item]:visible").evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset.colorSlug!));
+		const countIs = (pattern: RegExp) => page.locator("[data-colors-count]", { hasText: pattern }).waitFor();
+
+		await input.fill("ocean");
+		await countIs(/Showing (?!388)\d+ of/);
+		const ocean = await shown();
+		expect(ocean[0]).toContain("ocean");
+		expect(ocean.length).toBeGreaterThan(10);
+
+		await input.fill("siri-halo");
+		await countIs(/Showing 1 of/);
+		// A typo still works, through fuzzy matching.
+		await input.fill("titaniun");
+		await countIs(/Showing (?!0|388)\d+ of/);
+		expect((await shown())[0]).toContain("titanium");
+
+		await input.fill("");
+		await countIs(/Showing 388 of 388/);
+		expect((await shown())[0]).toBe("glow-titanium-desert");
+		await page.context().close();
+	}, 20_000);
+
+	test("the header search answers color words too", async () => {
+		const { page } = await site.open("/mcp/");
+		await page.click("[data-search-open]");
+		await page.fill("[data-search-overlay] [data-search-input]", "dark green");
+		const links = page.locator("[data-search-results] a");
+		await links.first().waitFor();
+		expect(await links.allTextContents().then((all) => all.join(" "))).toContain("emerald");
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("data files", () => {
 	test("pages do not carry the catalog, and search explains a failed load, then recovers", async () => {
 		const { page } = await site.open("/mcp/");
