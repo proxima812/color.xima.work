@@ -81,7 +81,7 @@ const meshSeedHref =
 				data-favorite-toggle
 				data-favorite-slug={card.slug}
 				aria-pressed="false"
-				aria-label={`Favorite ${card.name}`}
+				aria-describedby="gradient-name"
 			>
 				<span data-favorite-icon="outline" aria-hidden="true"><Icon name="mdi:heart-outline" /></span>
 				<span class="hidden" data-favorite-icon="filled" aria-hidden="true"><Icon name="mdi:heart" /></span>
@@ -99,7 +99,7 @@ const meshSeedHref =
 		</div>
 		<div class="space-y-3">
 			<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Gradient #{card.id + 1}</p>
-			<h1 class="text-5xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">{card.name}</h1>
+			<h1 id="gradient-name" class="text-5xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">{card.name}</h1>
 		</div>
 	</header>
 

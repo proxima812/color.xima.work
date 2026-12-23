@@ -39,10 +39,9 @@ function getTagLabel(tag: TagId) {
 		data-tag-filter="all"
 		aria-pressed="true"
 		aria-controls="colors-grid"
-		aria-label={`All (${totalCount})`}
 	>
 		All
-		<span class="tag-filter-count inline-flex h-4 min-w-4 items-center justify-center rounded-xl border border-zinc-200 bg-white px-1.5 text-[0.68rem] leading-none font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400" aria-hidden="true">{totalCount}</span>
+		<span class="tag-filter-count inline-flex h-4 min-w-4 items-center justify-center rounded-xl border border-zinc-200 bg-white px-1.5 text-[0.68rem] leading-none font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">{totalCount}</span>
 	</button>
 	{
 		tagOptions.map((tag) => (
@@ -52,7 +51,6 @@ function getTagLabel(tag: TagId) {
 				data-tag-filter={tag}
 				aria-pressed="false"
 				aria-controls="colors-grid"
-				aria-label={`${getTagLabel(tag)} (${tagCounts[tag] ?? 0})`}
 			>
 				{tagExampleClassName?.[tag] && (
 					<div
@@ -61,7 +59,7 @@ function getTagLabel(tag: TagId) {
 					/>
 				)}
 				{getTagLabel(tag)}
-				<span class="tag-filter-count inline-flex h-4 min-w-4 items-center justify-center rounded-xl border border-zinc-200 bg-white px-1.5 text-[0.68rem] leading-none font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400" aria-hidden="true">{tagCounts[tag] ?? 0}</span>
+				<span class="tag-filter-count inline-flex h-4 min-w-4 items-center justify-center rounded-xl border border-zinc-200 bg-white px-1.5 text-[0.68rem] leading-none font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">{tagCounts[tag] ?? 0}</span>
 			</button>
 		))
 	}

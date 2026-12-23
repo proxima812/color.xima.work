@@ -9,7 +9,7 @@ const copyDefaultLabel = "Copy";
 const copyCopiedLabel = "Copied";
 ---
 
-<article
+<li
 	class="grid gap-4 rounded-xl border border-zinc-200 bg-white/70 p-3 shadow-sm shadow-zinc-950/[0.03] transition-colors hover:border-zinc-300 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/70 dark:shadow-black/10 dark:hover:border-zinc-700"
 	data-color-item
 	data-color-id={card.id}
@@ -17,7 +17,6 @@ const copyCopiedLabel = "Copied";
 	data-color-name={card.lowerName}
 	data-color-tags={card.tags.join(",")}
 	data-copy-active-format="tailwind"
-	role="listitem"
 	aria-label={card.name}
 >
 	<div
@@ -74,7 +73,7 @@ const copyCopiedLabel = "Copied";
 			class="-ml-2 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 data-[copy-state=copied]:text-zinc-900 dark:data-[copy-state=copied]:text-zinc-100 [&[data-copy-state=copied]_[data-copy-icon='check']]:inline-flex [&[data-copy-state=copied]_[data-copy-icon='copy']]:hidden"
 			data-copy-btn
 			data-copy-class={card.className}
-			aria-label={`${copyDefaultLabel} Tailwind CSS: ${card.name}`}
+			aria-label={`${copyDefaultLabel} ${card.name}`}
 		>
 			<span data-copy-icon="copy" aria-hidden="true"><Icon name="mdi:content-copy" /></span>
 			<span class="hidden" data-copy-icon="check" aria-hidden="true"><Icon name="mdi:check-bold" /></span>
@@ -85,7 +84,7 @@ const copyCopiedLabel = "Copied";
 			>
 		</button>
 	</div>
-</article>
+</li>
 
 <script>
 	import { FAVORITES_EVENT, isFavorite, toggleFavorite, type FavoritesChangedDetail } from "@/scripts/favorites";

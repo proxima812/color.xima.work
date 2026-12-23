@@ -179,7 +179,7 @@ const colorGroups = [
 											class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg tabular-nums focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
 											data-theme-token={token}
 											data-theme-mode={mode}
-											aria-label={`Copy ${token}, ${mode}`}
+											aria-label={`Copy ${token}, ${mode}, ${theme[mode][token]}`}
 										>
 											<span class="h-4 w-4 shrink-0 rounded-md ring-1 ring-black/10 dark:ring-white/15" style={`background:${theme[mode][token]}`} data-token-color />
 											<span data-token-hex>{theme[mode][token]}</span>
@@ -242,6 +242,7 @@ const colorGroups = [
 			const hex = theme[button.dataset.themeMode as "light" | "dark"][button.dataset.themeToken as ThemeToken];
 			button.querySelector<HTMLElement>("[data-token-color]")!.style.background = hex;
 			button.querySelector("[data-token-hex]")!.textContent = hex;
+			button.setAttribute("aria-label", `Copy ${button.dataset.themeToken}, ${button.dataset.themeMode}, ${hex}`);
 		});
 		code.textContent = formatTheme(theme, format, {
 			notation: oklchToggle.checked ? "oklch" : "hex",

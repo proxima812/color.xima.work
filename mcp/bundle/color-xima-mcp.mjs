@@ -23047,6 +23047,7 @@ var package_default = {
     "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "@types/bun": "^1.5.0",
+    "axe-core": "^4.14.1",
     "playwright-core": "^1.62.1",
     typescript: "^6",
     zod: "^4.4.3"
