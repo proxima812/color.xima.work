@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import { CategoryNav, ColorDetail } from "@/components/colors";
 import { getCollectionPath, getGradientPath } from "@/config";
-import { buildColorCards, buildCssSnippetMap } from "@/data";
+import { buildColorCards, buildCssSnippetMap, relatedCards } from "@/data";
 import { BaseLayout } from "@/layouts";
 
 export async function getStaticPaths() {
@@ -21,5 +21,5 @@ const snippets = buildCssSnippetMap([card.className])[card.className];
 	<div class="mb-10">
 		<CategoryNav activeTag={card.tags[0]} />
 	</div>
-	<ColorDetail card={card} snippets={snippets} backHref={getCollectionPath(card.tags[0])} />
+	<ColorDetail card={card} snippets={snippets} backHref={getCollectionPath(card.tags[0])} related={relatedCards(card, cards)} />
 </BaseLayout>

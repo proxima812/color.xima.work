@@ -534,6 +534,19 @@ export function getLiteralStopColors(gradientsCssText: string, className: string
 	return spec.stops.map((stop) => rgbaToHex(stop.color));
 }
 
+/** Angle and stops of a plain linear gradient, or null when the rule is anything else. Positions are 0-100. */
+export function getLinearGradient(
+	gradientsCssText: string,
+	className: string,
+): { angle: number; stops: { color: string; position: number }[] } | null {
+	const spec = parseGradientSpec(parseDeclarations(getRuleBodyByClassName(gradientsCssText, className)));
+	if ("reason" in spec || spec.kind !== "linear") return null;
+	return {
+		angle: spec.angle,
+		stops: spec.stops.map((stop) => ({ color: rgbaToHex(stop.color), position: stop.position * 100 })),
+	};
+}
+
 function round(value: number, digits = 3): string {
 	const rounded = Number.parseFloat(value.toFixed(digits));
 	return Object.is(rounded, -0) ? "0" : String(rounded);

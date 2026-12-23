@@ -1,12 +1,21 @@
 ---
-import { getCollectionPath, getGeneratorMeshPath } from "@/config";
 import {
+	getCollectionPath,
+	getGeneratorGradientPath,
+	getGeneratorMeshPath,
+	getGeneratorPalettePath,
+	getGradientPath,
+} from "@/config";
+import {
+	getCardColors,
 	getGradientsCssText,
+	getLinearGradient,
 	getLiteralStopColors,
 	highlightSnippet,
 	type ColorCardItem,
 	type CssSnippetFormats,
 } from "@/data";
+import { DEFAULT_GRADIENT, encodeGradient, encodePalette, MAX_STOPS, MIN_STOPS } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 import CopyFormatIcon from "./CopyFormatIcon.astro";
 
@@ -14,9 +23,10 @@ interface Props {
 	card: ColorCardItem;
 	snippets: CssSnippetFormats;
 	backHref?: string;
+	related: ColorCardItem[];
 }
 
-const { card, snippets, backHref = getCollectionPath(card.tags[0]) } = Astro.props;
+const { card, snippets, backHref = getCollectionPath(card.tags[0]), related } = Astro.props;
 
 type CopyFormat = "tailwind" | "css" | "react";
 
@@ -58,6 +68,14 @@ const meshSeedHref =
 	stopColors && stopColors.length >= 2
 		? `${getGeneratorMeshPath()}?seed=${encodeURIComponent(stopColors.join(","))}`
 		: null;
+
+const colors = getCardColors(card.className).slice(0, MAX_STOPS);
+const linear = getLinearGradient(getGradientsCssText(), card.className);
+// A plain linear gradient opens exactly as it is; anything else hands over its colors.
+const editQuery =
+	linear && linear.stops.length >= MIN_STOPS && linear.stops.length <= MAX_STOPS
+		? encodeGradient({ ...DEFAULT_GRADIENT, ...linear })
+		: `colors=${encodePalette(colors)}`;
 ---
 
 <article class="mx-auto max-w-full space-y-10" data-detail-copy-root>
@@ -143,6 +161,43 @@ const meshSeedHref =
 		</div>
 	</div>
 
+	{
+		colors.length > 0 && (
+			<section class="space-y-4">
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Colors</h2>
+					{colors.length >= MIN_STOPS && (
+						<div class="flex flex-wrap gap-2">
+							<a href={`${getGeneratorGradientPath()}?${editQuery}`} class={secondaryActionClass}>
+								<Icon name="mdi:gradient-horizontal" aria-hidden="true" />
+								<span>{linear ? "Edit gradient" : "Make a gradient"}</span>
+							</a>
+							<a href={`${getGeneratorPalettePath()}?colors=${encodePalette(colors)}`} class={secondaryActionClass}>
+								<Icon name="mdi:palette" aria-hidden="true" />
+								<span>Open as palette</span>
+							</a>
+						</div>
+					)}
+				</div>
+				<ul class="flex flex-wrap gap-2">
+					{colors.map((hex) => (
+						<li>
+							<button
+								type="button"
+								class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-white py-1.5 pr-3 pl-1.5 text-sm font-medium tabular-nums text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100"
+								data-detail-color={hex}
+								aria-label={`Copy ${hex}`}
+							>
+								<span class="h-6 w-6 rounded-lg ring-1 ring-black/5 dark:ring-white/10" style={`background-color:${hex}`} />
+								<span data-detail-color-label>{hex}</span>
+							</button>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+
 	<section class="max-w-full space-y-4">
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Copy styles</h2>
@@ -226,7 +281,40 @@ const meshSeedHref =
 			))}
 		</div>
 	</section>
+
+	<section class="space-y-4">
+		<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Similar gradients</h2>
+		<ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+			{
+				related.map((item) => (
+					<li>
+						<a
+							href={getGradientPath(item.slug)}
+							class="group block space-y-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+						>
+							<span class={`${item.className} block aspect-[4/3] rounded-xl ring-1 ring-black/5 dark:ring-white/10`} />
+							<span class="block truncate text-sm font-medium text-zinc-600 transition group-hover:text-zinc-950 dark:text-zinc-300 dark:group-hover:text-zinc-50">
+								{item.name}
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
 </article>
+
+<script>
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+
+	document.querySelectorAll<HTMLElement>("[data-detail-color]").forEach((button) => {
+		button.addEventListener("click", async () => {
+			if (await copyText(button.dataset.detailColor!)) {
+				flashLabel(button.querySelector<HTMLElement>("[data-detail-color-label]")!);
+			}
+		});
+	});
+</script>
 
 <script>
 	import { FAVORITES_EVENT, isFavorite, toggleFavorite, type FavoritesChangedDetail } from "@/scripts/favorites";
