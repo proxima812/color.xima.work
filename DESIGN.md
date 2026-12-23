@@ -122,7 +122,7 @@ The site ships one theme: dark. `BaseLayout.astro` sets `class="dark"` on `<html
 - Achromatic UI: zinc only, with two blue exceptions (search focus ring, card-title underline).
 - One radius everywhere: `rounded-xl` (0.75rem), 65 uses against 4 `rounded-sm` and 1 `rounded-full`.
 - Hairline-first depth: 1px `zinc-200` / `zinc-800` borders, shadows reserved for floating layers.
-- Translucent floating chrome: sticky header, fixed footer, and search overlay all use `backdrop-blur`.
+- Translucent floating chrome: sticky header and search overlay all use `backdrop-blur`.
 - System font stack, no display font, no webfont request.
 - Dark shell, with a light value authored next to every dark one.
 
@@ -187,7 +187,7 @@ This is the Tailwind v4 default stack, inherited by preflight. No `font-family` 
 The shell is one centred column: `mx-auto w-full max-w-5xl px-5 py-12` on `<main>` in `src/layouts/BaseLayout.astro`. The header uses the identical `max-w-5xl px-5` measure so chrome and content share one left edge.
 
 - **Header:** `sticky top-5 z-50 mb-10`, an inner surface at `px-5 py-2.5 rounded-xl` with `bg-white/50 dark:bg-black/50 backdrop-blur-lg`. It is a floating bar, not a full-bleed band.
-- **Footer:** `fixed inset-x-0 bottom-5 z-50`, a centred `px-5 py-2` blurred pill. It floats over content permanently.
+- **Footer:** in the normal flow, a `rounded-xl` panel at container width: name and one line on the left; Generators, Categories, Picks and Project as link columns (four from `md`, two below; the name moves above them below `lg`).
 - **Gallery grid:** `grid grid-cols-1 md:grid-cols-2 gap-16` (`ColorsGrid`). The 4rem gutter is the deliberate breathing room between specimens; it is larger than any padding value in the system.
 - **Card internals:** stacked on mobile, `sm:grid-cols-[8.5rem_minmax(0,1fr)]` from the `sm` breakpoint — a fixed 8.5rem preview column beside a fluid meta column.
 - **Generator:** `lg:grid-cols-[minmax(0,1fr)_18rem]` — fluid preview beside a fixed 18rem control rail (20rem in the gradient generator, whose rail holds stop rows).
@@ -311,7 +311,7 @@ These are invariants of this specific site, each verifiable in the code cited ab
 - **Don't** swap the neutral family. It is `zinc` everywhere; slate, stone, gray, or a warm cream background would recolour every gradient preview by contrast.
 - **Don't** add a webfont or a display serif. The project loads no fonts and declares no `font-family`; the system stack is the decision, not an oversight.
 - **Don't** enlarge or centre the shell. `max-w-5xl px-5 py-12` and the left-aligned column are the measure the header, gallery, and detail pages all share; the centred hero layout and the one full-bleed showcase band are used only on `/`.
-- **Don't** replace the floating blurred header/footer with a full-bleed opaque band, or remove the scroll hide/reveal behaviour — both are load-bearing for vertical scanning room.
+- **Don't** replace the floating blurred header with a full-bleed opaque band, or remove the scroll hide/reveal behaviour — it is load-bearing for vertical scanning room.
 - **Don't** add elevation as decoration. Shadows exist in exactly four places (card rest, scrolled header, pressed chip, overlay panel); everything else is flat.
 - **Don't** turn text into a gradient outside the generator's text preview, which exists to demonstrate a catalogue gradient.
 - **Don't** put the client-side filter chips (`ColorTagFilters`) and the `CategoryNav` links on the same page. They share a silhouette and the same 14 labels but behave differently — chips filter the grid in place, `CategoryNav` navigates to `/collection/[tag]/`. `/cards/` uses the chips; collection and detail pages use `CategoryNav`.

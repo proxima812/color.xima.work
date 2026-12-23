@@ -56,7 +56,8 @@ let initialStars: number | null = null;
 try {
 	initialStars = await fetchStars();
 } catch {}
-const initialLabel = initialStars === null ? "…" : formatStars(initialStars);
+// No number is better than a placeholder when GitHub does not answer.
+const initialLabel = initialStars === null ? "" : formatStars(initialStars);
 ---
 
 <a
@@ -117,7 +118,7 @@ const initialLabel = initialStars === null ? "…" : formatStars(initialStars);
 			.then((r) => (r.ok ? r.json() : null))
 			.then((data) => {
 				if (!data || typeof data.stargazers_count !== "number") {
-					target.textContent = staleStars === null ? "--" : formatStars(staleStars);
+					if (staleStars !== null) target.textContent = formatStars(staleStars);
 					return;
 				}
 				target.textContent = formatStars(data.stargazers_count);
@@ -129,7 +130,7 @@ const initialLabel = initialStars === null ? "…" : formatStars(initialStars);
 				} catch {}
 			})
 			.catch(() => {
-				target.textContent = staleStars === null ? "--" : formatStars(staleStars);
+				if (staleStars !== null) target.textContent = formatStars(staleStars);
 			});
 	})();
 </script>

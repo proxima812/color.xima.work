@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Frontend developers and designers who need a ready-made CSS gradient for a real surface (hero, card, banner, section background, gradient text) and want the code in seconds. The footer states the audience directly: "for designers & developers".
+Frontend developers and designers who need a ready-made CSS gradient for a real surface (hero, card, banner, section background, gradient text) and want the code in seconds.
 
 Usage situation: the visitor arrives mid-task with an editor open, scans a grid of previews, recognises the gradient visually rather than by name, copies a snippet, and leaves. Sessions are short and scan-driven, not exploratory.
 
@@ -95,7 +95,7 @@ Constraints:
 ## Evidence on Hand
 
 - Real content: `src/styles/gradients.css` (the gradients themselves), `src/data/colors.json` (388 catalogue entries), `src/data/tags.ts`, generated descriptions.
-- Public artefacts: live site `https://color.xima.work`, GitHub repository `proxima812/color.xima.work`, MIT `LICENSE` (the footer's link to it is currently commented out).
+- Public artefacts: live site `https://color.xima.work`, GitHub repository `proxima812/color.xima.work`, MIT `LICENSE`.
 - Absent, and not to be fabricated: testimonials, user counts, traffic or performance metrics, pricing, roadmap, and any claim about who uses the site.
 
 ## Product Principles

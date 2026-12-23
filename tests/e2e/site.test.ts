@@ -196,6 +196,17 @@ describe("color blindness", () => {
 	});
 });
 
+describe("stars badge", () => {
+	test("shows no placeholder when GitHub does not answer", async () => {
+		const { page } = await site.open("/mcp/");
+		await page.route("https://api.github.com/**", (request) => request.fulfill({ status: 403, json: {} }));
+		await page.evaluate(() => localStorage.clear());
+		await page.reload({ waitUntil: "networkidle" });
+		expect((await page.locator("[data-api]").textContent())!.trim()).toMatch(/^[\d.k,]*$/);
+		await page.context().close();
+	});
+});
+
 describe("search in the generators and the header", () => {
 	for (const [route, input, option] of [
 		["/generator/presets/", "[data-gradient-search]", "[data-gradient-option]"],
