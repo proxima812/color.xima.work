@@ -123,6 +123,39 @@ describe("search overlay", () => {
 	}, 20_000);
 });
 
+describe("gallery color search", () => {
+	const firstCard = (page: Page) => page.locator("[data-color-item]:visible").first().getAttribute("data-color-slug");
+	const count = (page: Page) => page.textContent("[data-colors-count]");
+
+	test("a color puts the closest gradients first, survives reload, and clears", async () => {
+		const { page, errors } = await site.open("/cards/");
+		const original = await firstCard(page);
+		await page.locator("[data-color-picker]").evaluate((input: HTMLInputElement) => {
+			input.value = "#dc2626";
+			input.dispatchEvent(new Event("change", { bubbles: true }));
+		});
+		expect(await count(page)).toContain("closest to #dc2626 first");
+		const red = await firstCard(page);
+		expect(red).not.toBe(original);
+		await page.reload();
+		expect(await firstCard(page)).toBe(red);
+		await page.click("[data-color-clear]");
+		expect(await firstCard(page)).toBe(original);
+		expect(page.url()).not.toContain("color=");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("a hex in the search box sorts, and a word still filters", async () => {
+		const { page } = await site.open("/cards/");
+		await page.fill("[data-colors-inline-search] [data-search-input]", "#dc2626");
+		expect(await count(page)).toMatch(/Showing (\d+) of \1 gradients, closest to #dc2626 first/);
+		await page.fill("[data-colors-inline-search] [data-search-input]", "ocean");
+		expect(await count(page)).not.toContain("closest");
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("gradient generator", () => {
 	const imageOf = (page: Page) =>
 		page.locator("[data-builder-preview]").evaluate((element) => getComputedStyle(element).backgroundImage);
