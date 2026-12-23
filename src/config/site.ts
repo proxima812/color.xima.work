@@ -3,8 +3,6 @@ export const SITE_URL = (import.meta.env.PUBLIC_SITE_URL || "https://color.xima.
 	"",
 );
 
-export const LAST_UPDATED_ISO = "2026-02-16T02:02:00";
-
 export function normalizePath(path: string): string {
 	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
 	return normalizedPath;
