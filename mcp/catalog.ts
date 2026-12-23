@@ -10,7 +10,8 @@ import * as gradientsCssModule from "@/styles/gradients.css" with { type: "text"
 
 const gradientsCss = (gradientsCssModule as unknown as { default: string }).default;
 
-export const SITE_URL = "https://color.xima.work";
+/** Where preview links point. Set COLOR_XIMA_URL=http://localhost:4321 to open them on a local copy of the site. */
+export const SITE_URL = (process.env.COLOR_XIMA_URL || "https://color.xima.work").replace(/\/+$/, "");
 
 export interface CatalogGradient {
 	name: string;
