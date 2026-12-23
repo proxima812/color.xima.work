@@ -123,7 +123,8 @@ const searchItems = cards.map((card) => ({
 
 	document.addEventListener("click", (event) => {
 		const target = event.target;
-		if (!(target instanceof HTMLElement)) return;
+		// Element, not HTMLElement: the trigger's icon is an SVG.
+		if (!(target instanceof Element)) return;
 		if (target.closest("[data-search-open]")) openSearch();
 		if (target.hasAttribute("data-search-backdrop")) closeSearch();
 	});
