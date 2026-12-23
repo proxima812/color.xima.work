@@ -26456,7 +26456,6 @@ function randomPalette(options = {}) {
 function encodePalette(colors) {
   return colors.map((color) => rgbToHex(requireColor(color)).slice(1)).join("-");
 }
-
 // src/lib/color/gradient.ts
 var GRADIENT_TYPES = ["linear", "radial", "conic"];
 var GRADIENT_SPACES = ["srgb", "oklab", "oklch"];

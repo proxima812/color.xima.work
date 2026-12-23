@@ -5,6 +5,7 @@
 export * from "./contrast";
 export * from "./convert";
 export * from "./export";
+export * from "./extract";
 export * from "./gradient";
 export * from "./palette";
 export * from "./scale";

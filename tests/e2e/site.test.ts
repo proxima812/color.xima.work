@@ -123,6 +123,35 @@ describe("search overlay", () => {
 	}, 20_000);
 });
 
+describe("palette from an image", () => {
+	const colorsIn = (page: Page) => new URL(page.url()).searchParams.get("colors");
+	const svg = (body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${body}</svg>`);
+
+	test("a picked file becomes the palette, undo brings the old one back", async () => {
+		const { page, errors } = await site.open("/generator/palette/");
+		const before = colorsIn(page);
+		await page.setInputFiles("[data-palette-image]", {
+			name: "flag.svg",
+			mimeType: "image/svg+xml",
+			buffer: svg('<rect width="200" height="200" fill="#1e3a8a"/><rect x="200" width="200" height="200" fill="#fbbf24"/>'),
+		});
+		await page.waitForURL(/colors=1e3a8a-fbbf24/);
+		await page.click("[data-palette-undo]");
+		expect(colorsIn(page)).toBe(before);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("a broken file explains itself and keeps the palette", async () => {
+		const { page } = await site.open("/generator/palette/");
+		const before = colorsIn(page);
+		await page.setInputFiles("[data-palette-image]", { name: "a.png", mimeType: "image/png", buffer: Buffer.from("nope") });
+		await page.getByText("cannot read that file").waitFor();
+		expect(colorsIn(page)).toBe(before);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("gallery color search", () => {
 	const firstCard = (page: Page) => page.locator("[data-color-item]:visible").first().getAttribute("data-color-slug");
 	const count = (page: Page) => page.textContent("[data-colors-count]");

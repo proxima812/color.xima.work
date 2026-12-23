@@ -6,7 +6,7 @@
 
 ![The palette generator with five colors, their scales and a contrast table](docs/images/palette.png)
 
-- **Palette generator.** Press space, lock the colors you like, or start from your brand color. Every color comes with a 50-950 scale and a contrast check.
+- **Palette generator.** Press space, lock the colors you like, or start from your brand color or a photo (it never leaves your browser). Every color comes with a 50-950 scale and a contrast check.
 - **388 hand-made CSS gradients.** Search, filter, copy as CSS or Tailwind CSS v4.
 - **Gradient generator.** Linear, radial, or conic, up to 10 colors, with smooth OKLCH blending and a link you can share.
 - **Search by color.** Pick a color in the gallery and the closest of 388 gradients come first.
