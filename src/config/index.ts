@@ -11,6 +11,7 @@ export {
 	getGeneratorGradientPath,
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
+	getGeneratorThemePath,
 	getGeneratorPresetsPath,
 	getGradientPath,
 	getMcpPath,

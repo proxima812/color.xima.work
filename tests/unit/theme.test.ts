@@ -54,4 +54,12 @@ describe("theme", () => {
 		expect(tailwind).toContain("--primary: oklch(");
 		expect(JSON.parse(formatTheme(theme, "json"))).toEqual(theme);
 	});
+
+	test("shadcn/ui output colors the sidebar in both themes, plain CSS stays without it", () => {
+		const theme = createTheme("#7c3aed");
+		const code = formatTheme(theme, "tailwind");
+		expect(code.match(/--sidebar: var\(--card\);/g)).toHaveLength(2);
+		expect(code).toContain("--color-sidebar-ring: var(--sidebar-ring);");
+		expect(formatTheme(theme, "css")).not.toContain("sidebar");
+	});
 });

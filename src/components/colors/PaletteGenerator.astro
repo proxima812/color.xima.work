@@ -1,5 +1,5 @@
 ---
-import { getGeneratorGradientPath, getGeneratorMeshPath } from "@/config";
+import { getGeneratorGradientPath, getGeneratorMeshPath, getGeneratorThemePath } from "@/config";
 import {
 	bestTextColor,
 	createPalette,
@@ -223,6 +223,10 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 				<a class={ghostButton} data-palette-mesh href={getGeneratorMeshPath()}>
 					<Icon name="mdi:blur" class="h-4 w-4" aria-hidden="true" />
 					Make a mesh
+				</a>
+				<a class={ghostButton} data-palette-theme href={getGeneratorThemePath()}>
+					<Icon name="mdi:theme-light-dark" class="h-4 w-4" aria-hidden="true" />
+					Make a theme
 				</a>
 			</div>
 		</div>
@@ -493,6 +497,8 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 			`/generator/mesh/?seed=${encodeURIComponent(state.colors.join(","))}`;
 		find<HTMLAnchorElement>("[data-palette-gradient]").href =
 			`/generator/gradient/?colors=${encodePalette(state.colors)}`;
+		find<HTMLAnchorElement>("[data-palette-theme]").href =
+			`/generator/theme/?color=${mostVivid(state.colors).slice(1)}`;
 		syncUrl();
 	}
 

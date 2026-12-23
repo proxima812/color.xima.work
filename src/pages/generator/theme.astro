@@ -1,0 +1,13 @@
+---
+import { ThemeGenerator } from "@/components/colors";
+import { getGeneratorThemePath } from "@/config";
+import { BaseLayout } from "@/layouts";
+---
+
+<BaseLayout
+	title="shadcn/ui theme generator - color.xima"
+	description="Turn one brand color into a light and dark shadcn/ui theme. Live preview, WCAG AA text contrast, copy-ready CSS variables for Tailwind CSS v4."
+	canonicalPath={getGeneratorThemePath()}
+>
+	<ThemeGenerator />
+</BaseLayout>

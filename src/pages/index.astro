@@ -10,13 +10,15 @@ import {
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
 	getGeneratorPresetsPath,
+	getGeneratorThemePath,
 	getMcpPath,
+	getPantonePath,
 	getPicksPath,
 	getRandomPath,
 } from "@/config";
-import { buildColorCards, picks, tagOrder, type TagId } from "@/data";
+import { buildColorCards, pantoneYears, picks, tagOrder, type TagId } from "@/data";
 import { BaseLayout } from "@/layouts";
-import { createPalette, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
+import { createPalette, createTheme, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 
@@ -27,6 +29,7 @@ const showcase = cards.filter(
 	(card) => !card.tags.includes("transparent") && !card.tags.includes("border"),
 );
 const palette = createPalette("#7c3aed");
+const theme = createTheme("#7c3aed");
 const gradient = gradientStyle(DEFAULT_GRADIENT).backgroundImage;
 const swatch = (index: number) => showcase[index % showcase.length].className;
 
@@ -82,6 +85,14 @@ const sections = [
 		swatches: [],
 	},
 	{
+		title: "Theme generator",
+		description: "Turn one brand color into a light and dark shadcn/ui theme with readable text everywhere.",
+		href: getGeneratorThemePath(),
+		icon: "mdi:theme-light-dark",
+		preview: "theme" as const,
+		swatches: [],
+	},
+	{
 		title: "Presets generator",
 		description: "Open any catalog gradient, preview it as a block or as gradient text, and copy Tailwind, CSS3, or React.",
 		href: getGeneratorPresetsPath(),
@@ -106,12 +117,30 @@ const sections = [
 		swatches: [swatch(148)],
 	},
 	{
+		title: "Find by color",
+		description: "Pick any color and the closest gradients in the gallery move to the top.",
+		href: `${getCardsPath()}?color=7c3aed`,
+		icon: "mdi:eyedropper",
+		preview: "palette" as const,
+		colors: ["#dc2626", "#f97316", "#facc15", "#22c55e", "#0ea5e9", "#7c3aed"],
+		swatches: [],
+	},
+	{
 		title: "Picks",
 		description: `${picks.length} hand-curated sets grouped by the job: hero backgrounds, card accents, buttons, dark UI, pastels.`,
 		href: getPicksPath(),
 		icon: "mdi:star-outline",
 		preview: "swatches" as const,
 		swatches: picks[0].classNames.slice(0, 4),
+	},
+	{
+		title: "Pantone",
+		description: `Every Pantone Color of the Year, from ${pantoneYears[0].year} back to ${pantoneYears[pantoneYears.length - 1].year}, with hex codes and a gradient for each.`,
+		href: getPantonePath(),
+		icon: "mdi:calendar-star",
+		preview: "palette" as const,
+		colors: pantoneYears.slice(0, 6).map((entry) => entry.hex),
+		swatches: [],
 	},
 	{
 		title: "MCP for AI agents",
@@ -191,7 +220,7 @@ const sections = [
 				Pick one, or generate your own
 			</h2>
 			<p class="text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-				One catalog feeds everything on the site: the gallery, five generators, curated picks,
+				One catalog feeds everything on the site: the gallery, six generators, curated picks,
 				and the favorites you keep locally.
 			</p>
 		</header>
@@ -209,13 +238,24 @@ const sections = [
 						)}
 						{section.preview === "palette" && (
 							<div class={`${previewClass} flex overflow-hidden`} aria-hidden="true">
-								{palette.map((hex) => (
+								{(section.colors ?? palette).map((hex) => (
 									<div class="flex-1" style={`background-color:${hex}`} />
 								))}
 							</div>
 						)}
 						{section.preview === "gradient" && (
 							<div class={previewClass} style={`background-image:${gradient}`} aria-hidden="true" />
+						)}
+						{section.preview === "theme" && (
+							<div class={`grid grid-cols-2 overflow-hidden ${previewClass}`} aria-hidden="true">
+								{[theme.light, theme.dark].map((colors) => (
+									<div class="flex flex-col justify-center gap-2 px-4" style={`background:${colors.background}`}>
+										<span class="h-2 w-3/4 rounded-full" style={`background:${colors.foreground}`} />
+										<span class="h-2 w-1/2 rounded-full" style={`background:${colors["muted-foreground"]}`} />
+										<span class="mt-1 h-5 w-14 rounded-lg" style={`background:${colors.primary}`} />
+									</div>
+								))}
+							</div>
 						)}
 						{section.preview === "single" && (
 							<div class={`${section.swatches[0]} ${previewClass}`} aria-hidden="true" />

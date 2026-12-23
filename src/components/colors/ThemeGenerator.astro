@@ -1,0 +1,323 @@
+---
+import { createTheme, THEME_FORMATS, THEME_TOKENS, type ThemeFormat } from "@/lib/color";
+import { Icon } from "astro-icon/components";
+
+// Rendered on the server, so the page shows a real theme before the script runs.
+const brand = "#7c3aed";
+const theme = createTheme(brand);
+const styleOf = (mode: "light" | "dark") =>
+	THEME_TOKENS.map((token) => `--t-${token}:${theme[mode][token]}`).join(";");
+
+const formatLabels: Record<ThemeFormat, string> = { tailwind: "shadcn/ui", css: "CSS", json: "JSON" };
+const formats = [...THEME_FORMATS].sort((a, b) => Number(b === "tailwind") - Number(a === "tailwind"));
+
+const ghostButton =
+	"inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100";
+const solidButton =
+	"inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-zinc-950 font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100";
+
+// The preview is a picture of an interface, so its parts are plain elements, not controls.
+const bars = [45, 70, 55, 90, 65];
+const colorGroups = [
+	["background", "card", "secondary", "muted", "accent", "border", "input"],
+	["primary", "link", "ring", "destructive", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5"],
+] as const;
+---
+
+<section class="space-y-8" data-theme-generator>
+	<header class="space-y-4">
+		<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Generator</p>
+		<h1 class="max-w-3xl text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">
+			Turn one color into a theme
+		</h1>
+		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+			Pick your brand color and get matching light and dark themes for shadcn/ui and Tailwind CSS v4. All text passes WCAG
+			AA.
+		</p>
+	</header>
+
+	<div class="space-y-4">
+		<form class="flex flex-wrap items-center gap-2" data-theme-form>
+			<input
+				type="color"
+				value={brand}
+				class="h-9 w-12 cursor-pointer rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-950"
+				data-theme-picker
+				aria-label="Pick a brand color"
+			/>
+			<input
+				value={brand}
+				class="h-9 w-40 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
+				autocomplete="off"
+				spellcheck="false"
+				data-theme-brand
+				aria-label="Brand color, for example #7c3aed"
+				aria-describedby="theme-brand-error"
+			/>
+			<button type="button" class={ghostButton} data-theme-random>
+				<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
+				Random
+			</button>
+			<label class="inline-flex h-9 cursor-pointer items-center gap-2 px-2 text-sm text-zinc-600 dark:text-zinc-300">
+				<input type="checkbox" class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" data-theme-neutral />
+				Plain grays
+			</label>
+			<button type="button" class={`${ghostButton} sm:ml-auto`} data-theme-share>
+				<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
+				<span data-theme-share-label>Copy link</span>
+			</button>
+		</form>
+		<p id="theme-brand-error" class="text-sm text-zinc-600 dark:text-zinc-300" role="alert" data-theme-error hidden></p>
+
+		<div class="grid gap-4 md:grid-cols-2">
+			{
+				(["light", "dark"] as const).map((mode) => (
+					<div
+						class="min-w-0 space-y-5 rounded-xl border border-(--t-border) bg-(--t-background) p-5 text-(--t-foreground)"
+						style={styleOf(mode)}
+						data-theme-preview={mode}
+						role="img"
+						aria-label={`Sample interface in the ${mode} theme`}
+					>
+						<div class="flex items-center justify-between text-sm">
+							<span class="font-semibold">Acme</span>
+							<span class="flex gap-4 text-(--t-muted-foreground)">
+								<span>Product</span>
+								<span class="text-(--t-link) underline underline-offset-4">Pricing</span>
+							</span>
+						</div>
+						<div class="space-y-2">
+							<p class="text-2xl font-semibold tracking-tight">Ship it this week</p>
+							<p class="text-sm leading-6 text-(--t-muted-foreground)">
+								Plan the work, see who is stuck, and send one update everyone reads.
+							</p>
+						</div>
+						<div class="flex flex-wrap gap-2 text-sm font-medium">
+							<span class="rounded-xl bg-(--t-primary) px-3.5 py-2 text-(--t-primary-foreground)">Start free</span>
+							<span class="rounded-xl bg-(--t-secondary) px-3.5 py-2 text-(--t-secondary-foreground)">Book a demo</span>
+							<span class="rounded-xl bg-(--t-destructive) px-3.5 py-2 text-(--t-destructive-foreground)">Delete</span>
+						</div>
+						<div class="space-y-4 rounded-xl border border-(--t-border) bg-(--t-card) p-4 text-(--t-card-foreground)">
+							<div class="flex items-center justify-between">
+								<span class="text-sm font-semibold">Weekly report</span>
+								<span class="rounded-lg bg-(--t-accent) px-2 py-1 text-xs font-medium text-(--t-accent-foreground)">New</span>
+							</div>
+							<div class="flex h-20 items-end gap-2">
+								{bars.map((height, index) => (
+									<span class="flex-1 rounded-md" style={`height:${height}%;background:var(--t-chart-${index + 1})`} />
+								))}
+							</div>
+							<div class="rounded-xl border border-(--t-input) px-3 py-2 text-sm text-(--t-muted-foreground) outline-2 outline-offset-2 outline-(--t-ring)">
+								you@example.com
+							</div>
+						</div>
+					</div>
+				))
+			}
+		</div>
+		<p class="text-sm text-zinc-500 dark:text-zinc-400" data-theme-note aria-live="polite"></p>
+	</div>
+
+	<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+		<div class="min-w-0 space-y-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div
+					class="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 text-xs font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+					role="group"
+					aria-label="Code format"
+				>
+					{
+						formats.map((format, index) => (
+							<button
+								type="button"
+								class="cursor-pointer rounded-xl px-2.5 py-1.5 transition focus-visible:outline-2 focus-visible:outline-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 dark:focus-visible:outline-zinc-100 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-950"
+								data-theme-format={format}
+								aria-pressed={index === 0 ? "true" : "false"}
+							>
+								{formatLabels[format]}
+							</button>
+						))
+					}
+				</div>
+				<button type="button" class={`${solidButton} px-3 py-2 text-xs`} data-theme-copy>
+					<Icon name="mdi:content-copy" aria-hidden="true" />
+					<span data-theme-copy-label>Copy</span>
+				</button>
+			</div>
+			<div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600 dark:text-zinc-300">
+				<label class="inline-flex cursor-pointer items-center gap-2">
+					<input type="checkbox" class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" data-theme-oklch />
+					Use oklch()
+				</label>
+				<label class="inline-flex cursor-pointer items-center gap-2">
+					<input type="checkbox" class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" data-theme-media />
+					Follow the system instead of a .dark class
+				</label>
+			</div>
+			<pre
+				class="max-h-96 overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs leading-6 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+				tabindex="0"
+				aria-label="Theme code"><code data-theme-code /></pre>
+			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-theme-hint></p>
+		</div>
+
+		<div class="min-w-0 space-y-4 self-start rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+			<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Colors</h2>
+			<table class="w-full text-left text-xs text-zinc-600 dark:text-zinc-300">
+				<thead class="text-zinc-500 dark:text-zinc-400">
+					<tr><th class="py-1 font-medium">Token</th><th class="py-1 font-medium">Light</th><th class="py-1 font-medium">Dark</th></tr>
+				</thead>
+				<tbody>
+					{
+						colorGroups.flat().map((token) => (
+							<tr>
+								<th scope="row" class="py-1 pr-2 font-medium">{token}</th>
+								{(["light", "dark"] as const).map((mode) => (
+									<td class="py-1">
+										<button
+											type="button"
+											class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg tabular-nums focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+											data-theme-token={token}
+											data-theme-mode={mode}
+											aria-label={`Copy ${token}, ${mode}`}
+										>
+											<span class="h-4 w-4 shrink-0 rounded-md ring-1 ring-black/10 dark:ring-white/15" style={`background:${theme[mode][token]}`} data-token-color />
+											<span data-token-hex>{theme[mode][token]}</span>
+										</button>
+									</td>
+								))}
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { createTheme, formatTheme, randomPalette, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+
+	const root = document.querySelector<HTMLElement>("[data-theme-generator]")!;
+	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+	const findAll = <T extends HTMLElement>(selector: string) => Array.from(root.querySelectorAll<T>(selector));
+
+	const picker = find<HTMLInputElement>("[data-theme-picker]");
+	const brandInput = find<HTMLInputElement>("[data-theme-brand]");
+	const error = find("[data-theme-error]");
+	const neutralToggle = find<HTMLInputElement>("[data-theme-neutral]");
+	const oklchToggle = find<HTMLInputElement>("[data-theme-oklch]");
+	const mediaToggle = find<HTMLInputElement>("[data-theme-media]");
+	const formatButtons = findAll<HTMLButtonElement>("[data-theme-format]");
+	const code = find("[data-theme-code]");
+
+	const hints: Record<ThemeFormat, string> = {
+		tailwind: "Paste at the end of your global CSS file. It replaces the colors shadcn/ui created, sidebar included, and leaves the rest alone.",
+		css: "Works in any project. Use var(--primary) for buttons and var(--link) for text links.",
+		json: "For design tools and scripts.",
+	};
+
+	const params = new URLSearchParams(window.location.search);
+	let brand = toHex(params.get("color") ?? "") ?? picker.value;
+	let format: ThemeFormat = "tailwind";
+	let urlTimer: number | undefined;
+	neutralToggle.checked = params.get("neutral") === "gray";
+
+	function currentUrl(): string {
+		const url = new URL(window.location.href);
+		url.search = "";
+		url.searchParams.set("color", brand.slice(1));
+		if (neutralToggle.checked) url.searchParams.set("neutral", "gray");
+		return url.toString();
+	}
+
+	function render() {
+		const theme = createTheme(brand, neutralToggle.checked ? "gray" : "tinted");
+		for (const mode of ["light", "dark"] as const) {
+			const preview = find(`[data-theme-preview=${mode}]`);
+			for (const token of THEME_TOKENS) preview.style.setProperty(`--t-${token}`, theme[mode][token]);
+		}
+		findAll("[data-theme-token]").forEach((button) => {
+			const hex = theme[button.dataset.themeMode as "light" | "dark"][button.dataset.themeToken as ThemeToken];
+			button.querySelector<HTMLElement>("[data-token-color]")!.style.background = hex;
+			button.querySelector("[data-token-hex]")!.textContent = hex;
+		});
+		code.textContent = formatTheme(theme, format, {
+			notation: oklchToggle.checked ? "oklch" : "hex",
+			darkMode: mediaToggle.checked ? "media" : "class",
+		});
+		formatButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.themeFormat === format)));
+		// JSON always holds plain hex for both themes.
+		oklchToggle.disabled = mediaToggle.disabled = format === "json";
+		find("[data-theme-hint]").textContent = hints[format];
+		find("[data-theme-note]").textContent =
+			theme.dark.primary === theme.light.primary
+				? ""
+				: `${brand} would disappear on a dark page, so the dark theme uses ${theme.dark.primary} for buttons.`;
+		picker.value = brand;
+
+		window.clearTimeout(urlTimer);
+		urlTimer = window.setTimeout(() => window.history.replaceState(null, "", currentUrl()), 200);
+	}
+
+	function setBrand(color: string) {
+		brand = color;
+		brandInput.value = color;
+		brandInput.setAttribute("aria-invalid", "false");
+		error.hidden = true;
+		render();
+	}
+
+	picker.addEventListener("input", () => setBrand(picker.value));
+	// A finished color applies while typing; the text itself is left alone.
+	brandInput.addEventListener("input", () => {
+		const color = toHex(brandInput.value);
+		if (!color) return;
+		brand = color;
+		brandInput.setAttribute("aria-invalid", "false");
+		error.hidden = true;
+		render();
+	});
+	function finishTyping() {
+		const color = toHex(brandInput.value);
+		if (color) return setBrand(color);
+		brandInput.setAttribute("aria-invalid", "true");
+		error.textContent = "That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.";
+		error.hidden = false;
+	}
+	brandInput.addEventListener("change", finishTyping);
+	find("[data-theme-form]").addEventListener("submit", (event) => {
+		event.preventDefault();
+		finishTyping();
+	});
+	find("[data-theme-random]").addEventListener("click", () => {
+		const colors = randomPalette({ size: 5 });
+		setBrand(colors[Math.floor(Math.random() * colors.length)]);
+	});
+
+	formatButtons.forEach((button) => {
+		button.addEventListener("click", () => {
+			format = button.dataset.themeFormat as ThemeFormat;
+			render();
+		});
+	});
+	for (const toggle of [neutralToggle, oklchToggle, mediaToggle]) toggle.addEventListener("change", render);
+
+	find("[data-theme-copy]").addEventListener("click", async () => {
+		if (await copyText(code.textContent ?? "")) flashLabel(find("[data-theme-copy-label]"));
+	});
+	find("[data-theme-share]").addEventListener("click", async () => {
+		if (await copyText(currentUrl())) flashLabel(find("[data-theme-share-label]"), "Link copied");
+	});
+	findAll("[data-theme-token]").forEach((button) => {
+		const label = button.querySelector<HTMLElement>("[data-token-hex]")!;
+		button.addEventListener("click", async () => {
+			const token = button.dataset.themeToken as ThemeToken;
+			const hex = createTheme(brand, neutralToggle.checked ? "gray" : "tinted")[button.dataset.themeMode as "light" | "dark"][token];
+			if (await copyText(hex)) flashLabel(label);
+		});
+	});
+
+	setBrand(brand);
+</script>

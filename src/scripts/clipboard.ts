@@ -16,17 +16,18 @@ export async function copyText(value: string): Promise<boolean> {
 	}
 }
 
-const timers = new WeakMap<HTMLElement, { text: string; timer: number }>();
+const timers = new WeakMap<HTMLElement, { text: string; message: string; timer: number }>();
 
 /** Shows `message` in place of a label for a moment, then restores the original text. */
 export function flashLabel(label: HTMLElement, message = "Copied"): void {
 	const running = timers.get(label);
 	if (running) window.clearTimeout(running.timer);
-	const text = running?.text ?? label.textContent ?? "";
+	const text = running && label.textContent === running.message ? running.text : (label.textContent ?? "");
 	label.textContent = message;
 	const timer = window.setTimeout(() => {
-		label.textContent = text;
+		// The page may have put a newer text here meanwhile, which must stay.
+		if (label.textContent === message) label.textContent = text;
 		timers.delete(label);
 	}, 1400);
-	timers.set(label, { text, timer });
+	timers.set(label, { text, message, timer });
 }

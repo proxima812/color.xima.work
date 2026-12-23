@@ -159,6 +159,18 @@ export function createTheme(brand: string, neutral: Neutral = "tinted"): Theme {
 	};
 }
 
+/** shadcn/ui colors its sidebar separately. These follow the main tokens, so one theme covers it too. */
+const SIDEBAR_ALIASES: ReadonlyArray<readonly [name: string, source: ThemeToken]> = [
+	["sidebar", "card"],
+	["sidebar-foreground", "card-foreground"],
+	["sidebar-primary", "primary"],
+	["sidebar-primary-foreground", "primary-foreground"],
+	["sidebar-accent", "accent"],
+	["sidebar-accent-foreground", "accent-foreground"],
+	["sidebar-border", "border"],
+	["sidebar-ring", "ring"],
+];
+
 export const THEME_FORMATS = ["css", "tailwind", "json"] as const;
 export type ThemeFormat = (typeof THEME_FORMATS)[number];
 
@@ -180,9 +192,12 @@ export function formatTheme(
 	if (format === "json") return JSON.stringify(theme, null, 2);
 
 	const variables = (colors: ThemeColors, indent: string) =>
-		THEME_TOKENS.map(
-			(token) => `${indent}--${token}: ${notation === "oklch" ? formatOklch(colors[token]) : colors[token]};`,
-		).join("\n");
+		[
+			...THEME_TOKENS.map(
+				(token) => `${indent}--${token}: ${notation === "oklch" ? formatOklch(colors[token]) : colors[token]};`,
+			),
+			...(format === "tailwind" ? SIDEBAR_ALIASES.map(([name, source]) => `${indent}--${name}: var(--${source});`) : []),
+		].join("\n");
 	const light = `:root {\n  color-scheme: light;\n  --radius: 0.75rem;\n${variables(theme.light, "  ")}\n}`;
 	const dark =
 		darkMode === "media"
@@ -191,6 +206,8 @@ export function formatTheme(
 	if (format === "css") return `${light}\n\n${dark}`;
 
 	const variant = darkMode === "class" ? "@custom-variant dark (&:is(.dark *));\n\n" : "";
-	const inline = THEME_TOKENS.map((token) => `  --color-${token}: var(--${token});`).join("\n");
+	const inline = [...THEME_TOKENS, ...SIDEBAR_ALIASES.map(([name]) => name)]
+		.map((name) => `  --color-${name}: var(--${name});`)
+		.join("\n");
 	return `${variant}${light}\n\n${dark}\n\n@theme inline {\n  --radius-lg: var(--radius);\n${inline}\n}`;
 }

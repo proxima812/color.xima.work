@@ -7,15 +7,17 @@ import {
 	getGeneratorPalettePath,
 	getGeneratorPath,
 	getGeneratorPresetsPath,
+	getGeneratorThemePath,
 } from "@/config";
 import { buildColorCards } from "@/data";
 import { BaseLayout } from "@/layouts";
-import { createPalette, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
+import { createPalette, createTheme, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 
 const cards = buildColorCards(await getCollection("colors"));
 const presetClass = cards[0]?.className ?? "";
 const palette = createPalette("#7c3aed");
+const theme = createTheme("#7c3aed");
 const gradient = gradientStyle(DEFAULT_GRADIENT).backgroundImage;
 
 const previewClass = "h-28 w-full rounded-xl border border-black/5 shadow-sm dark:border-white/10";
@@ -35,6 +37,13 @@ const generators = [
 		href: getGeneratorGradientPath(),
 		icon: "mdi:gradient-horizontal",
 		preview: "gradient" as const,
+	},
+	{
+		title: "Theme",
+		description: "Turn one brand color into a light and dark shadcn/ui theme with readable text everywhere.",
+		href: getGeneratorThemePath(),
+		icon: "mdi:theme-light-dark",
+		preview: "theme" as const,
 	},
 	{
 		title: "Presets",
@@ -92,6 +101,17 @@ const generators = [
 						)}
 						{generator.preview === "gradient" && (
 							<div class={previewClass} style={`background-image:${gradient}`} aria-hidden="true" />
+						)}
+						{generator.preview === "theme" && (
+							<div class={`grid grid-cols-2 overflow-hidden ${previewClass}`} aria-hidden="true">
+								{[theme.light, theme.dark].map((colors) => (
+									<div class="flex flex-col justify-center gap-2 px-4" style={`background:${colors.background}`}>
+										<span class="h-2 w-3/4 rounded-full" style={`background:${colors.foreground}`} />
+										<span class="h-2 w-1/2 rounded-full" style={`background:${colors["muted-foreground"]}`} />
+										<span class="mt-1 h-5 w-14 rounded-lg" style={`background:${colors.primary}`} />
+									</div>
+								))}
+							</div>
 						)}
 						{generator.preview === "preset" && <div class={`${presetClass} ${previewClass}`} aria-hidden="true" />}
 						{generator.preview === "mesh" && (
