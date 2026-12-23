@@ -161,7 +161,7 @@ const textAnimations = [
 			</div>
 			<label class="mb-3 block px-1">
 				<span class="sr-only">Search gradients</span>
-				<input class="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600" type="search" placeholder="Search by name or tag" data-gradient-search autocomplete="off" spellcheck="false" />
+				<input class="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600" type="search" placeholder="Search by color, mood, name, or #hex" data-gradient-search autocomplete="off" spellcheck="false" />
 			</label>
 			<div class="grid max-h-[42rem] gap-2 overflow-auto pr-1">
 				{
@@ -243,6 +243,8 @@ const textAnimations = [
 <script is:inline type="application/json" id="gradient-generator-data" set:html={JSON.stringify(items)}></script>
 
 <script>
+	import { searchPicker } from "@/scripts/gradient-picker";
+
 	interface GeneratorItem {
 		name: string;
 		className: string;
@@ -292,7 +294,6 @@ const textAnimations = [
 	let activeTextSize: "sm" | "md" | "lg" = "md";
 	let activeTextWeight: "medium" | "semibold" | "bold" = "semibold";
 	let activeTextAnimation: "none" | "pan" | "pulse" | "rise" = "none";
-	let query = "";
 
 	const formatLabels = {
 		tailwind: "Tailwind",
@@ -475,19 +476,6 @@ const textAnimations = [
 		if (syncUrl) updateUrl();
 	}
 
-	function renderSearch() {
-		let visibleCount = 0;
-		optionButtons?.forEach((button) => {
-			const item = items[Number(button.dataset.index ?? 0)];
-			const haystack = `${item?.name ?? ""} ${item?.tags?.join(" ") ?? ""}`.toLowerCase();
-			const visible = !query || haystack.includes(query);
-			button.hidden = !visible;
-			if (visible) visibleCount += 1;
-		});
-		if (gradientCount) gradientCount.textContent = String(visibleCount);
-		if (emptyState) emptyState.classList.toggle("hidden", visibleCount > 0);
-	}
-
 	async function copyText(value: string) {
 		try {
 			await navigator.clipboard.writeText(value);
@@ -541,10 +529,9 @@ const textAnimations = [
 		render();
 	});
 
-	searchInput?.addEventListener("input", () => {
-		query = searchInput.value.trim().toLowerCase();
-		renderSearch();
-	});
+	if (searchInput && optionButtons && gradientCount && emptyState) {
+		searchPicker({ input: searchInput, options: [...optionButtons], count: gradientCount, empty: emptyState });
+	}
 
 	textInput?.addEventListener("input", () => render());
 	textSizeSelect?.addEventListener("change", () => {
@@ -572,5 +559,4 @@ const textAnimations = [
 
 	initFromUrl();
 	render(false);
-	renderSearch();
 </script>

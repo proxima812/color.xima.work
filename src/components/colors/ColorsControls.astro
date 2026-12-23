@@ -53,7 +53,7 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 <script>
 	import { gradientColorDistance } from "@/data/gradient-colors";
 	import { toHex } from "@/lib/color";
-	import { loadIndex, type CatalogIndex } from "@/scripts/catalog";
+	import { loadIndex, typedColor, type CatalogIndex } from "@/scripts/catalog";
 
 		const root = document.getElementById("colors-gallery-root");
 		const searchInput = root?.querySelector<HTMLInputElement>("[data-search-input]");
@@ -80,11 +80,6 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 		if (index) return;
 		index = await loadIndex();
 		colorsById = new Map(index.items.map((item) => [item.id, item.colors]));
-	}
-
-	/** A color typed into the search box, such as #7c3aed or rgb(124 58 237). Words stay a text search. */
-	function typedColor(term: string): string | null {
-		return /^(#|rgb|hsl|oklch)/.test(term) ? toHex(term) : null;
 	}
 
 	/**
