@@ -67,7 +67,11 @@ const sliders = [
 					<Icon name="mdi:swap-horizontal" class="h-4 w-4" aria-hidden="true" />
 					Reverse
 				</button>
-				<button type="button" class={`${ghostButton} sm:ml-auto`} data-builder-share>
+				<button type="button" class={`${ghostButton} sm:ml-auto`} data-builder-png>
+					<Icon name="mdi:download" class="h-4 w-4" aria-hidden="true" />
+					<span data-builder-png-label>PNG image</span>
+				</button>
+				<button type="button" class={ghostButton} data-builder-share>
 					<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
 					<span data-builder-share-label>Copy link</span>
 				</button>
@@ -217,6 +221,7 @@ const sliders = [
 		type GradientType,
 	} from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
+	import { renderBackground, saveFile, toPng } from "@/scripts/image";
 
 	const root = document.querySelector<HTMLElement>("[data-gradient-builder]")!;
 	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -346,6 +351,18 @@ const sliders = [
 	});
 	find("[data-builder-copy]").addEventListener("click", async () => {
 		if (await copyText(codeElement.textContent ?? "")) flashLabel(find("[data-builder-copy-label]"));
+	});
+	find("[data-builder-png]").addEventListener("click", async () => {
+		const label = find("[data-builder-png-label]");
+		// The preview's shape, so circles and corners land where they are on screen.
+		const [width, height] = [2560, 1600];
+		try {
+			const image = await renderBackground(gradientStyle(spec), width, height);
+			saveFile(await toPng(image, width, height), `gradient-${spec.type}.png`);
+			flashLabel(label, "Saved");
+		} catch {
+			flashLabel(label, "Not supported here");
+		}
 	});
 	find("[data-builder-share]").addEventListener("click", async () => {
 		if (await copyText(currentUrl())) flashLabel(find("[data-builder-share-label]"), "Link copied");

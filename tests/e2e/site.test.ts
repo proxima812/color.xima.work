@@ -197,6 +197,33 @@ describe("color blindness", () => {
 	});
 });
 
+describe("gradient as an image", () => {
+	const corner = async (page: Page, selector: string) => {
+		const [file] = await Promise.all([page.waitForEvent("download"), page.click(selector)]);
+		const base64 = Buffer.from(await Bun.file((await file.path())!).arrayBuffer()).toString("base64");
+		return page.evaluate(async (data) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${data}`;
+			await image.decode();
+			const canvas = document.createElement("canvas");
+			canvas.width = image.width;
+			canvas.height = image.height;
+			const context = canvas.getContext("2d")!;
+			context.drawImage(image, 0, 0);
+			return [image.width, image.height, ...context.getImageData(1, 1, 1, 1).data];
+		}, base64);
+	};
+
+	test("the gradient and mesh generators download a PNG in their colors", async () => {
+		const { page } = await site.open("/generator/gradient/?type=linear&angle=90&colors=ff0000-0000ff");
+		expect(await corner(page, "[data-builder-png]")).toEqual([2560, 1600, 255, 0, 0, 255]);
+		await page.goto(`${site.url}/generator/mesh/`);
+		const [width, height, , , , alpha] = await corner(page, "[data-mesh-png]");
+		expect([width, height, alpha]).toEqual([2000, 2000, 255]);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("Pantone", () => {
 	test("a color of the year opens as a palette and as a theme", async () => {
 		const { page } = await site.open("/pantone/");
