@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import {
+	getGeneratorGradientPath,
 	getGeneratorInstagramPath,
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
@@ -9,12 +10,13 @@ import {
 } from "@/config";
 import { buildColorCards } from "@/data";
 import { BaseLayout } from "@/layouts";
-import { createPalette } from "@/lib/color";
+import { createPalette, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 
 const cards = buildColorCards(await getCollection("colors"));
 const presetClass = cards[0]?.className ?? "";
 const palette = createPalette("#7c3aed");
+const gradient = gradientStyle(DEFAULT_GRADIENT).backgroundImage;
 
 const previewClass = "h-28 w-full rounded-xl border border-black/5 shadow-sm dark:border-white/10";
 
@@ -26,6 +28,13 @@ const generators = [
 		href: getGeneratorPalettePath(),
 		icon: "mdi:palette",
 		preview: "palette" as const,
+	},
+	{
+		title: "Gradient",
+		description: "Build a linear, radial, or conic gradient from up to 10 colors and copy CSS, Tailwind, or React.",
+		href: getGeneratorGradientPath(),
+		icon: "mdi:gradient-horizontal",
+		preview: "gradient" as const,
 	},
 	{
 		title: "Presets",
@@ -53,7 +62,7 @@ const generators = [
 
 <BaseLayout
 	title="Generator - color.xima"
-	description="Choose a generator: create a color palette, pick a catalog gradient, or place your own points and build a custom mesh gradient."
+	description="Choose a generator: create a color palette, build a CSS gradient or a mesh, or start from a catalog gradient."
 	canonicalPath={getGeneratorPath()}
 >
 	<section class="space-y-8">
@@ -63,12 +72,11 @@ const generators = [
 				Choose a generator
 			</h1>
 			<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-				Create a color palette, start from a catalog gradient, or build your own from scratch with a mesh of
-				color points.
+				Create a color palette, start from a catalog gradient, or build your own from scratch.
 			</p>
 		</header>
 
-		<div class="grid gap-6 sm:grid-cols-2">
+		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 			{
 				generators.map((generator) => (
 					<a
@@ -81,6 +89,9 @@ const generators = [
 									<div class="flex-1" style={`background-color:${hex}`} />
 								))}
 							</div>
+						)}
+						{generator.preview === "gradient" && (
+							<div class={previewClass} style={`background-image:${gradient}`} aria-hidden="true" />
 						)}
 						{generator.preview === "preset" && <div class={`${presetClass} ${previewClass}`} aria-hidden="true" />}
 						{generator.preview === "mesh" && (

@@ -1,4 +1,5 @@
 ---
+import { getGeneratorGradientPath, getGeneratorMeshPath } from "@/config";
 import {
 	bestTextColor,
 	createPalette,
@@ -209,10 +210,16 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 				}
 			</div>
 			<p class="min-h-5 text-sm font-medium text-zinc-600 dark:text-zinc-300" data-scale-note aria-live="polite"></p>
-			<a class={`${ghostButton} w-fit`} data-palette-mesh href="/generator/mesh/">
-				<Icon name="mdi:blur" class="h-4 w-4" aria-hidden="true" />
-				Turn into a mesh gradient
-			</a>
+			<div class="flex flex-wrap gap-2">
+				<a class={ghostButton} data-palette-gradient href={getGeneratorGradientPath()}>
+					<Icon name="mdi:gradient-horizontal" class="h-4 w-4" aria-hidden="true" />
+					Make a gradient
+				</a>
+				<a class={ghostButton} data-palette-mesh href={getGeneratorMeshPath()}>
+					<Icon name="mdi:blur" class="h-4 w-4" aria-hidden="true" />
+					Make a mesh
+				</a>
+			</div>
 		</div>
 	</div>
 
@@ -447,6 +454,8 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 		addButton.disabled = state.colors.length >= MAX_PALETTE_SIZE;
 		find<HTMLAnchorElement>("[data-palette-mesh]").href =
 			`/generator/mesh/?seed=${encodeURIComponent(state.colors.join(","))}`;
+		find<HTMLAnchorElement>("[data-palette-gradient]").href =
+			`/generator/gradient/?colors=${encodePalette(state.colors)}`;
 		syncUrl();
 	}
 

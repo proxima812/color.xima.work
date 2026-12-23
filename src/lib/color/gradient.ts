@@ -1,5 +1,5 @@
-import { requireColor, rgbToHex } from "./convert";
-import type { Random } from "./palette";
+import { mixColors, requireColor, rgbToHex, toHex } from "./convert";
+import { decodePalette, type Random } from "./palette";
 
 export const GRADIENT_TYPES = ["linear", "radial", "conic"] as const;
 export type GradientType = (typeof GRADIENT_TYPES)[number];
@@ -56,6 +56,66 @@ function round(value: number): number {
 export function evenStops(colors: readonly string[]): GradientStop[] {
 	const last = Math.max(1, colors.length - 1);
 	return colors.map((color, index) => ({ color, position: round((index / last) * 100) }));
+}
+
+export const MIN_STOPS = 2;
+export const MAX_STOPS = 10;
+
+export const DEFAULT_GRADIENT: GradientSpec = {
+	type: "linear",
+	stops: evenStops(["#7c3aed", "#ec4899", "#fdba74"]),
+	angle: 135,
+	x: 50,
+	y: 50,
+	space: "srgb",
+};
+
+/** The color between two stops, for adding a stop without a visible jump. */
+export function colorAt(stops: readonly GradientStop[], position: number): string {
+	const sorted = [...stops].sort((a, b) => a.position - b.position);
+	const after = sorted.findIndex((stop) => stop.position >= position);
+	if (after === -1) return hex(sorted[sorted.length - 1].color);
+	if (after === 0) return hex(sorted[0].color);
+	const from = sorted[after - 1];
+	const to = sorted[after];
+	return mixColors(from.color, to.color, (position - from.position) / (to.position - from.position));
+}
+
+/** A gradient as URL parameters: `type=linear&angle=135&stops=7c3aed.0-fdba74.100`. */
+export function encodeGradient(spec: GradientSpec): string {
+	const params = new URLSearchParams({ type: spec.type });
+	if (spec.type !== "radial") params.set("angle", String(round(spec.angle)));
+	if (spec.type !== "linear") {
+		params.set("x", String(round(spec.x)));
+		params.set("y", String(round(spec.y)));
+	}
+	if (spec.space !== "srgb") params.set("space", spec.space);
+	params.set("stops", spec.stops.map(({ color, position }) => `${hex(color).slice(1)}.${Math.round(position)}`).join("-"));
+	return params.toString();
+}
+
+/** Reads {@link encodeGradient} output, or `colors=` from a palette. Anything unusable becomes the default. */
+export function decodeGradient(search: string): GradientSpec {
+	const params = new URLSearchParams(search);
+	const number = (name: "angle" | "x" | "y", max: number) => {
+		const value = params.get(name);
+		const parsed = Number(value);
+		return value && Number.isFinite(parsed) ? Math.min(max, Math.max(0, parsed)) : DEFAULT_GRADIENT[name];
+	};
+	const stops = (params.get("stops") ?? "").split("-").map((part) => {
+		const match = part.match(/^([0-9a-f]{6})\.(\d{1,3})$/i);
+		return match && Number(match[2]) <= 100 ? { color: toHex(match[1])!, position: Number(match[2]) } : null;
+	});
+	const valid = stops.length >= MIN_STOPS && stops.length <= MAX_STOPS && stops.every((stop) => stop !== null);
+	const palette = decodePalette(params.get("colors"));
+	return {
+		type: GRADIENT_TYPES.find((type) => type === params.get("type")) ?? DEFAULT_GRADIENT.type,
+		stops: valid ? (stops as GradientStop[]) : palette ? evenStops(palette) : DEFAULT_GRADIENT.stops,
+		angle: number("angle", 360),
+		x: number("x", 100),
+		y: number("y", 100),
+		space: GRADIENT_SPACES.find((space) => space === params.get("space")) ?? DEFAULT_GRADIENT.space,
+	};
 }
 
 export function gradientStyle(spec: GradientSpec): BackgroundStyle {

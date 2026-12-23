@@ -10,6 +10,7 @@ import {
 	createRandom,
 	createScale,
 	createTheme,
+	encodeGradient,
 	encodePalette,
 	ensureContrast,
 	evenStops,
@@ -323,8 +324,11 @@ export function createServer(): McpServer {
 					`Seed: ${seed}. Another seed moves the blobs.`,
 				);
 			}
-			const style = gradientStyle({ type, angle, space, x: 50, y: 50, stops: evenStops(colors) });
-			return text(codeBlock(CODE_LANGUAGES[format], formatBackground(style, format, className)));
+			const spec = { type, angle, space, x: 50, y: 50, stops: evenStops(colors) };
+			return text(
+				codeBlock(CODE_LANGUAGES[format], formatBackground(gradientStyle(spec), format, className)),
+				`Edit in the browser: ${SITE_URL}/generator/gradient/?${encodeGradient(spec)}`,
+			);
 		},
 	);
 

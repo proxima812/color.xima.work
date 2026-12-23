@@ -190,7 +190,7 @@ The shell is one centred column: `mx-auto w-full max-w-5xl px-5 py-12` on `<main
 - **Footer:** `fixed inset-x-0 bottom-5 z-50`, a centred `px-5 py-2` blurred pill. It floats over content permanently.
 - **Gallery grid:** `grid grid-cols-1 md:grid-cols-2 gap-16` (`ColorsGrid`). The 4rem gutter is the deliberate breathing room between specimens; it is larger than any padding value in the system.
 - **Card internals:** stacked on mobile, `sm:grid-cols-[8.5rem_minmax(0,1fr)]` from the `sm` breakpoint — a fixed 8.5rem preview column beside a fluid meta column.
-- **Generator:** `lg:grid-cols-[minmax(0,1fr)_18rem]` — fluid preview beside a fixed 18rem control rail.
+- **Generator:** `lg:grid-cols-[minmax(0,1fr)_18rem]` — fluid preview beside a fixed 18rem control rail (20rem in the gradient generator, whose rail holds stop rows).
 - **Search overlay:** `mt-24`, `w-[calc(100%-2.5rem)] max-w-xl`, results capped at `max-h-80 overflow-auto`.
 - **Landing showcase band:** the one full-bleed element in the system. `src/pages/index.astro` breaks the shell with `relative left-1/2 w-screen -translate-x-1/2`; `<body>` carries `overflow-x-clip` so the 100vw band never produces a horizontal scrollbar (`clip`, not `hidden`, so the sticky header keeps sticking to the viewport).
 - **Breakpoints:** Tailwind defaults, used sparingly (`sm`, `md`, `lg`, `xl`). Only `md` changes the gallery column count.

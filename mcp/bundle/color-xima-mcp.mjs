@@ -26361,72 +26361,6 @@ ${entries.map(({ name, value }) => `  --color-${name}: ${value};`).join(`
       return JSON.stringify(Object.fromEntries(entries.map(({ name, hex }) => [name, hex])), null, 2);
   }
 }
-// src/lib/color/gradient.ts
-var GRADIENT_TYPES = ["linear", "radial", "conic"];
-var GRADIENT_SPACES = ["srgb", "oklab", "oklch"];
-var CODE_FORMATS = ["css", "tailwind", "react"];
-var hex = (color) => rgbToHex(requireColor(color));
-function round2(value) {
-  return Math.round(value * 10) / 10;
-}
-function evenStops(colors) {
-  const last = Math.max(1, colors.length - 1);
-  return colors.map((color, index) => ({ color, position: round2(index / last * 100) }));
-}
-function gradientStyle(spec) {
-  const stops = [...spec.stops].sort((a, b) => a.position - b.position).map(({ color, position }) => `${hex(color)} ${round2(position)}%`).join(", ");
-  const space = spec.space === "srgb" ? "" : ` in ${spec.space}`;
-  const angle = `${round2(spec.angle)}deg`;
-  const center = `at ${round2(spec.x)}% ${round2(spec.y)}%`;
-  const prelude = {
-    linear: `${angle}${space}`,
-    radial: `circle ${center}${space}`,
-    conic: `from ${angle} ${center}${space}`
-  }[spec.type];
-  return { backgroundImage: `${spec.type}-gradient(${prelude}, ${stops})` };
-}
-function meshStyle({ points, base, spread }) {
-  return {
-    backgroundColor: hex(base),
-    backgroundImage: points.map(({ x, y, color }) => `radial-gradient(circle at ${round2(x)}% ${round2(y)}%, ${hex(color)}, transparent ${round2(spread)}%)`).join(", ")
-  };
-}
-function scatterMeshPoints(colors, random) {
-  const turn = random() * 360;
-  return colors.map((color, index) => {
-    const angle = (turn + 360 * index / colors.length + (random() - 0.5) * 30) * Math.PI / 180;
-    const radius = 32 + random() * 16;
-    return { color, x: Math.round(50 + Math.cos(angle) * radius), y: Math.round(50 + Math.sin(angle) * radius) };
-  });
-}
-function arbitrary(value) {
-  return value.replace(/,\s+/g, ",").replace(/\s+/g, "_");
-}
-function formatBackground(style, format, className = "gradient") {
-  const { backgroundColor, backgroundImage } = style;
-  switch (format) {
-    case "css": {
-      const layers = backgroundImage.split(/,\s+(?=[a-z-]+-gradient\()/);
-      const image = layers.length > 1 ? `
-    ${layers.join(`,
-    `)}` : ` ${backgroundImage}`;
-      const color = backgroundColor ? `  background-color: ${backgroundColor};
-` : "";
-      return `.${className} {
-${color}  background-image:${image};
-}`;
-    }
-    case "tailwind":
-      return [backgroundColor && `bg-[${backgroundColor}]`, `bg-[${arbitrary(backgroundImage)}]`].filter(Boolean).join(" ");
-    case "react": {
-      const color = backgroundColor ? `  backgroundColor: "${backgroundColor}",
-` : "";
-      return `{
-${color}  backgroundImage: "${backgroundImage}",
-}`;
-    }
-  }
-}
 // src/lib/color/palette.ts
 var HARMONIES = [
   "analogous",
@@ -26514,13 +26448,101 @@ function randomPalette(options = {}) {
   const h = normalizeHue(hue);
   const l = 0.42 + random() * 0.36;
   const palette = createPalette(oklchToHex({ l, c: maxChroma(l, h) * vividness, h }), harmony, size);
-  return palette.map((hex2, index) => {
+  return palette.map((hex, index) => {
     const kept = locked[index];
-    return kept ? rgbToHex(requireColor(kept)) : hex2;
+    return kept ? rgbToHex(requireColor(kept)) : hex;
   });
 }
 function encodePalette(colors) {
   return colors.map((color) => rgbToHex(requireColor(color)).slice(1)).join("-");
+}
+
+// src/lib/color/gradient.ts
+var GRADIENT_TYPES = ["linear", "radial", "conic"];
+var GRADIENT_SPACES = ["srgb", "oklab", "oklch"];
+var CODE_FORMATS = ["css", "tailwind", "react"];
+var hex = (color) => rgbToHex(requireColor(color));
+function round2(value) {
+  return Math.round(value * 10) / 10;
+}
+function evenStops(colors) {
+  const last = Math.max(1, colors.length - 1);
+  return colors.map((color, index) => ({ color, position: round2(index / last * 100) }));
+}
+var DEFAULT_GRADIENT = {
+  type: "linear",
+  stops: evenStops(["#7c3aed", "#ec4899", "#fdba74"]),
+  angle: 135,
+  x: 50,
+  y: 50,
+  space: "srgb"
+};
+function encodeGradient(spec) {
+  const params = new URLSearchParams({ type: spec.type });
+  if (spec.type !== "radial")
+    params.set("angle", String(round2(spec.angle)));
+  if (spec.type !== "linear") {
+    params.set("x", String(round2(spec.x)));
+    params.set("y", String(round2(spec.y)));
+  }
+  if (spec.space !== "srgb")
+    params.set("space", spec.space);
+  params.set("stops", spec.stops.map(({ color, position }) => `${hex(color).slice(1)}.${Math.round(position)}`).join("-"));
+  return params.toString();
+}
+function gradientStyle(spec) {
+  const stops = [...spec.stops].sort((a, b) => a.position - b.position).map(({ color, position }) => `${hex(color)} ${round2(position)}%`).join(", ");
+  const space = spec.space === "srgb" ? "" : ` in ${spec.space}`;
+  const angle = `${round2(spec.angle)}deg`;
+  const center = `at ${round2(spec.x)}% ${round2(spec.y)}%`;
+  const prelude = {
+    linear: `${angle}${space}`,
+    radial: `circle ${center}${space}`,
+    conic: `from ${angle} ${center}${space}`
+  }[spec.type];
+  return { backgroundImage: `${spec.type}-gradient(${prelude}, ${stops})` };
+}
+function meshStyle({ points, base, spread }) {
+  return {
+    backgroundColor: hex(base),
+    backgroundImage: points.map(({ x, y, color }) => `radial-gradient(circle at ${round2(x)}% ${round2(y)}%, ${hex(color)}, transparent ${round2(spread)}%)`).join(", ")
+  };
+}
+function scatterMeshPoints(colors, random) {
+  const turn = random() * 360;
+  return colors.map((color, index) => {
+    const angle = (turn + 360 * index / colors.length + (random() - 0.5) * 30) * Math.PI / 180;
+    const radius = 32 + random() * 16;
+    return { color, x: Math.round(50 + Math.cos(angle) * radius), y: Math.round(50 + Math.sin(angle) * radius) };
+  });
+}
+function arbitrary(value) {
+  return value.replace(/,\s+/g, ",").replace(/\s+/g, "_");
+}
+function formatBackground(style, format, className = "gradient") {
+  const { backgroundColor, backgroundImage } = style;
+  switch (format) {
+    case "css": {
+      const layers = backgroundImage.split(/,\s+(?=[a-z-]+-gradient\()/);
+      const image = layers.length > 1 ? `
+    ${layers.join(`,
+    `)}` : ` ${backgroundImage}`;
+      const color = backgroundColor ? `  background-color: ${backgroundColor};
+` : "";
+      return `.${className} {
+${color}  background-image:${image};
+}`;
+    }
+    case "tailwind":
+      return [backgroundColor && `bg-[${backgroundColor}]`, `bg-[${arbitrary(backgroundImage)}]`].filter(Boolean).join(" ");
+    case "react": {
+      const color = backgroundColor ? `  backgroundColor: "${backgroundColor}",
+` : "";
+      return `{
+${color}  backgroundImage: "${backgroundImage}",
+}`;
+    }
+  }
 }
 // src/lib/color/scale.ts
 var SCALE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
@@ -30710,11 +30732,11 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     const className = slugifyTokenName(name);
     if (type === "mesh") {
       const points = scatterMeshPoints(colors, createRandom(seed));
-      const style2 = meshStyle({ points, base: background ?? colors[0], spread: 60 });
-      return text(codeBlock(CODE_LANGUAGES[format], formatBackground(style2, format, className)), `Seed: ${seed}. Another seed moves the blobs.`);
+      const style = meshStyle({ points, base: background ?? colors[0], spread: 60 });
+      return text(codeBlock(CODE_LANGUAGES[format], formatBackground(style, format, className)), `Seed: ${seed}. Another seed moves the blobs.`);
     }
-    const style = gradientStyle({ type, angle, space, x: 50, y: 50, stops: evenStops(colors) });
-    return text(codeBlock(CODE_LANGUAGES[format], formatBackground(style, format, className)));
+    const spec = { type, angle, space, x: 50, y: 50, stops: evenStops(colors) };
+    return text(codeBlock(CODE_LANGUAGES[format], formatBackground(gradientStyle(spec), format, className)), `Edit in the browser: ${SITE_URL}/generator/gradient/?${encodeGradient(spec)}`);
   });
   const neutralInput = _enum(NEUTRALS).default("tinted").describe("tinted gives greys a hint of the brand color, gray keeps them pure");
   server.registerTool("create_theme", {
