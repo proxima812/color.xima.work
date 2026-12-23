@@ -24,11 +24,21 @@ const exportFormats = [
 		<div class="min-w-0 space-y-5 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Preview</h2>
-				<p class="hidden text-xs font-medium text-zinc-500 dark:text-zinc-400" data-mesh-hint>Maximum 10 points</p>
+				<div class="flex items-center gap-3">
+					<p class="hidden text-xs font-medium text-zinc-500 dark:text-zinc-400" data-mesh-hint>Maximum 10 points</p>
+					<button
+						type="button"
+						class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900"
+						data-mesh-share
+					>
+						<Icon name="mdi:link-variant" aria-hidden="true" />
+						<span data-mesh-share-label>Copy link</span>
+					</button>
+				</div>
 			</div>
 
 			<div
-				class="relative aspect-square w-full touch-none overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800"
+				class="relative aspect-square w-full overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800"
 				data-mesh-preview
 			>
 				<div class="absolute inset-0" data-mesh-handles></div>
@@ -116,7 +126,7 @@ const exportFormats = [
 					type="range"
 					min="40"
 					max="90"
-					step="5"
+					step="1"
 					value="65"
 					class="w-full accent-zinc-900 dark:accent-zinc-100"
 					data-mesh-blob
@@ -158,6 +168,9 @@ const exportFormats = [
 </section>
 
 <script>
+	import { decodeMesh, encodeMesh, randomPalette } from "@/lib/color";
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+
 	interface Point {
 		id: number;
 		x: number;
@@ -233,15 +246,25 @@ const exportFormats = [
 		});
 	}
 
+	const linked = decodeMesh(window.location.search);
 	const seedColors = parseSeedColors();
-	const startingPoints = seedColors ? buildPointsFromSeed(seedColors) : DEFAULT_POINTS;
+	const startingPoints: Point[] =
+		linked?.points.map((point, index) => ({ ...point, id: index + 1 })) ??
+		(seedColors ? buildPointsFromSeed(seedColors) : DEFAULT_POINTS);
 
 	let points: Point[] = startingPoints.map((point) => ({ ...point }));
-	let baseColor = DEFAULT_BASE_COLOR;
-	let blobSize = DEFAULT_BLOB_SIZE;
+	let baseColor = linked?.base ?? DEFAULT_BASE_COLOR;
+	let blobSize = linked?.spread ?? DEFAULT_BLOB_SIZE;
 	let nextId = startingPoints.length + 1;
 	let activeFormat: ExportFormat = "css";
 	let hintTimeout: number | undefined;
+	let urlTimer: number | undefined;
+
+	function currentUrl(): string {
+		const url = new URL(window.location.href);
+		url.search = encodeMesh({ points, base: baseColor, spread: blobSize });
+		return url.toString();
+	}
 
 	function clamp(value: number, min: number, max: number): number {
 		return Math.min(max, Math.max(min, value));
@@ -306,6 +329,10 @@ const exportFormats = [
 			const codeElement = root?.querySelector<HTMLElement>(`[data-mesh-code="${format}"]`);
 			if (codeElement) codeElement.textContent = getSnippet(format);
 		}
+
+		// Browsers throttle replaceState, and dragging fires far faster than that.
+		window.clearTimeout(urlTimer);
+		urlTimer = window.setTimeout(() => window.history.replaceState(null, "", currentUrl()), 200);
 	}
 
 	function nudgeHandlePosition(handle: HTMLElement, point: Point) {
@@ -369,26 +396,14 @@ const exportFormats = [
 		renderStructure();
 	}
 
-	function hslToHex(h: number, s: number, l: number): string {
-		const hue = ((h % 360) + 360) % 360;
-		const saturation = s / 100;
-		const lightness = l / 100;
-		const k = (n: number) => (n + hue / 30) % 12;
-		const a = saturation * Math.min(lightness, 1 - lightness);
-		const f = (n: number) => lightness - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-		const toHex = (n: number) =>
-			Math.round(f(n) * 255)
-				.toString(16)
-				.padStart(2, "0");
-		return `#${toHex(0)}${toHex(8)}${toHex(4)}`;
-	}
-
 	function randomizePoints() {
-		points = points.map((point) => ({
+		// One palette, so the colors belong together. It needs two or more, even for a single point.
+		const colors = randomPalette({ size: Math.max(2, points.length) });
+		points = points.map((point, index) => ({
 			...point,
 			x: Math.round(clamp(point.x + (Math.random() * 10 - 5), 0, 100)),
 			y: Math.round(clamp(point.y + (Math.random() * 10 - 5), 0, 100)),
-			color: hslToHex(Math.round(Math.random() * 360), 72, 58),
+			color: colors[index],
 		}));
 		renderStructure();
 	}
@@ -511,23 +526,6 @@ const exportFormats = [
 		});
 	}
 
-	async function copyText(value: string): Promise<boolean> {
-		try {
-			await navigator.clipboard.writeText(value);
-			return true;
-		} catch {
-			const textarea = document.createElement("textarea");
-			textarea.value = value;
-			textarea.style.position = "fixed";
-			textarea.style.left = "-9999px";
-			document.body.appendChild(textarea);
-			textarea.select();
-			const ok = document.execCommand("copy");
-			document.body.removeChild(textarea);
-			return ok;
-		}
-	}
-
 	preview?.addEventListener("click", (event) => {
 		// The handles layer covers the whole canvas, so only clicks on a handle are excluded.
 		if (event.target instanceof Element && event.target.closest("[data-point-handle]")) return;
@@ -555,6 +553,10 @@ const exportFormats = [
 
 	randomizeButton?.addEventListener("click", randomizePoints);
 	resetButton?.addEventListener("click", resetToDefaults);
+	root?.querySelector("[data-mesh-share]")?.addEventListener("click", async () => {
+		const label = root.querySelector<HTMLElement>("[data-mesh-share-label]");
+		if (label && (await copyText(currentUrl()))) flashLabel(label, "Link copied");
+	});
 
 	tabButtons?.forEach((button) => {
 		button.addEventListener("click", () => {

@@ -26512,6 +26512,13 @@ function meshStyle({ points, base, spread }) {
     backgroundImage: points.map(({ x, y, color }) => `radial-gradient(circle at ${round2(x)}% ${round2(y)}%, ${hex(color)}, transparent ${round2(spread)}%)`).join(", ")
   };
 }
+function encodeMesh({ points, base, spread }) {
+  return new URLSearchParams({
+    base: hex(base).slice(1),
+    spread: String(Math.round(spread)),
+    points: points.map(({ color, x, y }) => [hex(color).slice(1), Math.round(x), Math.round(y)].join(".")).join("-")
+  }).toString();
+}
 function scatterMeshPoints(colors, random) {
   const turn = random() * 360;
   return colors.map((color, index) => {
@@ -31163,8 +31170,8 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     const className = slugifyTokenName(name);
     if (type === "mesh") {
       const points = scatterMeshPoints(colors, createRandom(seed));
-      const style = meshStyle({ points, base: background ?? colors[0], spread: 60 });
-      return text(codeBlock(CODE_LANGUAGES[format], formatBackground(style, format, className)), `Seed: ${seed}. Another seed moves the blobs.`);
+      const mesh = { points, base: background ?? colors[0], spread: 60 };
+      return text(codeBlock(CODE_LANGUAGES[format], formatBackground(meshStyle(mesh), format, className)), `Seed: ${seed}. Another seed moves the blobs. Edit in the browser: ${SITE_URL}/generator/mesh/?${encodeMesh(mesh)}`);
     }
     const spec = { type, angle, space, x: 50, y: 50, stops: evenStops(colors) };
     return text(codeBlock(CODE_LANGUAGES[format], formatBackground(gradientStyle(spec), format, className)), `Edit in the browser: ${SITE_URL}/generator/gradient/?${encodeGradient(spec)}`);

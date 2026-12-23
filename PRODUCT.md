@@ -49,7 +49,7 @@ Routes (all prerendered, `output: "static"`):
 - `/generator/gradient/` — linear, radial, or conic gradient from 2-10 stops: angle, center, sRGB / OKLab / OKLCH blending, random colors, CSS / Tailwind / React code, state in the URL. `?colors=` accepts a palette.
 - `/generator/theme/` — light and dark shadcn/ui theme from one brand color (`?color=7c3aed`, `&neutral=gray`): two live interface samples, every token with copy, output for shadcn/ui, plain CSS, or JSON.
 - `/generator/presets/` — block and text generator for catalog gradients.
-- `/generator/mesh/` — custom mesh gradient from color points.
+- `/generator/mesh/` — custom mesh gradient from color points, with its state in the URL.
 - `/generator/instagram/` — gradient framed at Instagram size, exported as PNG.
 - `/mcp/` — how to connect the MCP server: download, per-app setup, example prompts, tool list (`src/data/mcp.ts`, kept in step with the server by a test).
 - `/daily/` — deterministic gradient of the day (redirect page).

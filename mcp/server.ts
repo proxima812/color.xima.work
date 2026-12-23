@@ -11,6 +11,7 @@ import {
 	createScale,
 	createTheme,
 	encodeGradient,
+	encodeMesh,
 	encodePalette,
 	ensureContrast,
 	evenStops,
@@ -318,10 +319,10 @@ export function createServer(): McpServer {
 			const className = slugifyTokenName(name);
 			if (type === "mesh") {
 				const points = scatterMeshPoints(colors, createRandom(seed));
-				const style = meshStyle({ points, base: background ?? colors[0], spread: 60 });
+				const mesh = { points, base: background ?? colors[0], spread: 60 };
 				return text(
-					codeBlock(CODE_LANGUAGES[format], formatBackground(style, format, className)),
-					`Seed: ${seed}. Another seed moves the blobs.`,
+					codeBlock(CODE_LANGUAGES[format], formatBackground(meshStyle(mesh), format, className)),
+					`Seed: ${seed}. Another seed moves the blobs. Edit in the browser: ${SITE_URL}/generator/mesh/?${encodeMesh(mesh)}`,
 				);
 			}
 			const spec = { type, angle, space, x: 50, y: 50, stops: evenStops(colors) };

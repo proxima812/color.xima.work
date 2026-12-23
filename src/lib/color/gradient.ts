@@ -146,6 +146,36 @@ export function meshStyle({ points, base, spread }: MeshSpec): BackgroundStyle {
 	};
 }
 
+/** The range the mesh editor offers; links outside it are clamped. */
+export const MESH_SPREAD = { min: 40, max: 90 } as const;
+
+/** A mesh as URL parameters: `base=18181b&spread=65&points=7c3aed.28.32-22d3ee.72.68`. */
+export function encodeMesh({ points, base, spread }: MeshSpec): string {
+	return new URLSearchParams({
+		base: hex(base).slice(1),
+		spread: String(Math.round(spread)),
+		points: points.map(({ color, x, y }) => [hex(color).slice(1), Math.round(x), Math.round(y)].join(".")).join("-"),
+	}).toString();
+}
+
+/** Reads {@link encodeMesh} output, or null when there is no usable mesh in it. */
+export function decodeMesh(search: string): MeshSpec | null {
+	const params = new URLSearchParams(search);
+	const points = (params.get("points") ?? "").split("-").map((part) => {
+		const match = part.match(/^([0-9a-f]{6})\.(\d{1,3})\.(\d{1,3})$/i);
+		if (!match || Number(match[2]) > 100 || Number(match[3]) > 100) return null;
+		return { color: hex(match[1]), x: Number(match[2]), y: Number(match[3]) };
+	});
+	const base = toHex(params.get("base") ?? "");
+	if (!base || points.length > MAX_STOPS || points.some((point) => point === null)) return null;
+	const spread = Number(params.get("spread")) || 65;
+	return {
+		points: points as MeshPoint[],
+		base,
+		spread: Math.min(MESH_SPREAD.max, Math.max(MESH_SPREAD.min, spread)),
+	};
+}
+
 /** Spreads colors around the box so that no two points sit on top of each other. */
 export function scatterMeshPoints(colors: readonly string[], random: Random): MeshPoint[] {
 	const turn = random() * 360;
