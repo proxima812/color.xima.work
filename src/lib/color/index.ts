@@ -8,3 +8,4 @@ export * from "./export";
 export * from "./gradient";
 export * from "./palette";
 export * from "./scale";
+export * from "./theme";

@@ -9,6 +9,7 @@ import {
 	createPalette,
 	createRandom,
 	createScale,
+	createTheme,
 	encodePalette,
 	ensureContrast,
 	evenStops,
@@ -17,6 +18,7 @@ import {
 	formatOklch,
 	formatRatio,
 	formatRgb,
+	formatTheme,
 	formatTokens,
 	GRADIENT_SPACES,
 	GRADIENT_TYPES,
@@ -26,12 +28,14 @@ import {
 	meshStyle,
 	MIN_PALETTE_SIZE,
 	nearestColorName,
+	NEUTRALS,
 	paletteTokens,
 	randomPalette,
 	requireColor,
 	rgbToHex,
 	scatterMeshPoints,
 	slugifyTokenName,
+	THEME_FORMATS,
 	TOKEN_FORMATS,
 	type CodeFormat,
 	type TokenFormat,
@@ -39,6 +43,7 @@ import {
 import * as z from "zod/v4";
 import packageJson from "../package.json" with { type: "json" };
 import { catalog, getGradient, listCollections, searchCatalog, SITE_URL, type CatalogGradient } from "./catalog";
+import { createStarterSite } from "./starter-site";
 
 const GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"] as const;
 type GradientFormat = (typeof GRADIENT_FORMATS)[number];
@@ -47,6 +52,7 @@ const INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradi
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
 For colors, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+To build a site: create_theme gives light and dark design tokens from one brand color (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
 
@@ -320,6 +326,126 @@ export function createServer(): McpServer {
 			const style = gradientStyle({ type, angle, space, x: 50, y: 50, stops: evenStops(colors) });
 			return text(codeBlock(CODE_LANGUAGES[format], formatBackground(style, format, className)));
 		},
+	);
+
+	const neutralInput = z
+		.enum(NEUTRALS)
+		.default("tinted")
+		.describe("tinted gives greys a hint of the brand color, gray keeps them pure");
+
+	server.registerTool(
+		"create_theme",
+		{
+			title: "Create a light and dark theme",
+			description:
+				"Turn one brand color into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
+			inputSchema: z.object({
+				brand: colorInput.describe("Becomes --primary, unchanged in light mode"),
+				neutral: neutralInput,
+				format: z
+					.enum(THEME_FORMATS)
+					.default("css")
+					.describe("css for plain variables, tailwind for shadcn/ui or Tailwind CSS v4 projects, json for anything else"),
+				notation: notationInput,
+				dark_mode: z
+					.enum(["class", "media"])
+					.default("class")
+					.describe("class switches with .dark on <html>, media follows the operating system"),
+			}),
+			annotations: readOnly,
+		},
+		({ brand, neutral, format, notation, dark_mode }) => {
+			const theme = createTheme(brand, neutral);
+			const code = formatTheme(theme, format, { notation, darkMode: dark_mode });
+			const lightened = theme.dark.primary !== theme.light.primary;
+			return text(
+				codeBlock(format === "json" ? "json" : "css", code),
+				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
+					lightened ? ` In dark mode primary is ${theme.dark.primary}, because the brand color would disappear there.` : ""
+				}`,
+			);
+		},
+	);
+
+	server.registerTool(
+		"create_starter_site",
+		{
+			title: "Create a starter site",
+			description:
+				"Get a complete one-file landing page (HTML and CSS, no build step) in a theme made from the brand color, with a gradient visual. Write real copy for the person's project in the arguments, save the result as index.html, and open it in a browser.",
+			inputSchema: z.object({
+				name: z.string().min(1).describe("Project name"),
+				headline: z.string().min(1).describe("What it does, in one short sentence"),
+				tagline: z.string().min(1).describe("One or two sentences that support the headline"),
+				brand: colorInput,
+				action: z.string().default("See how it works").describe("Button label"),
+				features: z
+					.array(z.object({ title: z.string().min(1), text: z.string().min(1) }))
+					.min(1)
+					.max(9)
+					.describe("Real features of the project. Do not invent numbers, customers or quotes"),
+				gradient: z
+					.string()
+					.optional()
+					.describe("Catalog gradient name for the visual. Leave out for a mesh made from the brand color"),
+				neutral: neutralInput,
+				seed: seedInput,
+			}),
+			annotations: readOnly,
+		},
+		({ brand, gradient, neutral, seed = newSeed(), ...copy }) => {
+			let heroBackground: string;
+			if (gradient) {
+				// The rule body without its selector line and closing brace.
+				heroBackground = getGradient(gradient)
+					.snippets.css.split("\n")
+					.slice(1, -1)
+					.map((line) => line.trim())
+					.join("\n");
+			} else {
+				const colors = createPalette(brand, "analogous", 5).slice(1);
+				const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: toHexStrict(brand), spread: 60 });
+				heroBackground = `background-color: ${style.backgroundColor};\nbackground-image: ${style.backgroundImage};`;
+			}
+			const html = createStarterSite({ ...copy, theme: createTheme(brand, neutral), heroBackground });
+			return text(
+				codeBlock("html", html.trimEnd()),
+				"Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media).",
+			);
+		},
+	);
+
+	server.registerPrompt(
+		"build_site",
+		{
+			title: "Build a site from a color",
+			description: "Pick colors together, then get a working page you can keep editing.",
+			argsSchema: z.object({
+				project: z.string().describe("What the site is about"),
+				color: z.string().optional().describe("Brand color, if you have one"),
+			}),
+		},
+		({ project, color }) => ({
+			messages: [
+				{
+					role: "user" as const,
+					content: {
+						type: "text" as const,
+						text: `Help me build a website: ${project}
+
+Work with me step by step, using the color-xima tools:
+1. ${
+							color
+								? `My brand color is ${color}. Call generate_palette with it and show me the preview link.`
+								: "I have no brand color yet. Call generate_palette three times without a base, show me the three preview links with one line on the mood of each, and let me choose."
+						}
+2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
+3. Call create_starter_site with copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.
+4. Save it as index.html, open it, and ask me what to change. Check any new text and background pair with check_contrast.`,
+					},
+				},
+			],
+		}),
 	);
 
 	return server;

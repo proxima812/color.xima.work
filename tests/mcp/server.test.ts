@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/client";
-import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { getGradientsCssText } from "@/data/css-snippets";
 import { contrastRatio, decodePalette, hexToOklch } from "@/lib/color";
 
@@ -41,6 +41,20 @@ describe("server", () => {
 		}
 	});
 });
+
+test("COLOR_XIMA_URL moves preview links to a local site", async () => {
+	const local = new Client({ name: "test", version: "1.0.0" });
+	await local.connect(
+		new StdioClientTransport({
+			command: "bun",
+			args: [path.join(root, "mcp/index.ts")],
+			env: { ...getDefaultEnvironment(), COLOR_XIMA_URL: "http://localhost:4321/" },
+		}),
+	);
+	const result = await local.callTool({ name: "generate_palette", arguments: { base: "#7c3aed" } });
+	expect(JSON.stringify(result.content)).toContain("http://localhost:4321/generator/palette/?colors=");
+	await local.close();
+}, 20_000);
 
 describe("catalog tools", () => {
 	test("search by words, tag and limit", async () => {
@@ -171,5 +185,52 @@ describe("color tools", () => {
 		const bad = await call("create_scale", { color: "brandish" });
 		expect(bad.isError).toBe(true);
 		expect(bad.text).toContain("is not a color");
+	});
+});
+
+describe("site tools", () => {
+	const site = {
+		name: "Acme <Tools>",
+		headline: "Sharpen every blade",
+		tagline: 'A "simple" whetstone & guide.',
+		brand: "#7c3aed",
+		features: [{ title: "Fast", text: "Two minutes per knife." }],
+	};
+	const htmlOf = (text: string) => text.match(/```html\n([\s\S]*?)\n```/)![1];
+
+	test("theme", async () => {
+		const { text } = await call("create_theme", { brand: "#1e1b4b", format: "tailwind" });
+		expect(text).toContain("--primary: #1e1b4b;");
+		expect(text).toContain("--color-primary: var(--primary);");
+		expect(text).toContain("In dark mode primary is #");
+		expect((await call("create_theme", { brand: "#7c3aed", dark_mode: "media" })).text).toContain("prefers-color-scheme: dark");
+	});
+
+	test("starter site escapes copy and is self-contained", async () => {
+		const { text } = await call("create_starter_site", { ...site, seed: 1 });
+		const html = htmlOf(text);
+		expect(html).toStartWith("<!doctype html>");
+		expect(html).toContain("<title>Acme &lt;Tools&gt;</title>");
+		expect(html).toContain('content="A &quot;simple&quot; whetstone &amp; guide."');
+		expect(html).not.toMatch(/https?:/);
+	});
+
+	test("starter site takes a catalog gradient, and rejects an unknown one", async () => {
+		const { text } = await call("create_starter_site", { ...site, gradient: "glow-siri-halo" });
+		const { text: gradient } = await call("get_gradient", { name: "glow-siri-halo" });
+		const firstStop = gradient.match(/radial-gradient\([^#]*#[0-9a-fA-F]{6}|rgba\([^)]*\)/)![0];
+		expect(htmlOf(text)).toContain(firstStop.trim().split("\n")[0]);
+		expect((await call("create_starter_site", { ...site, gradient: "nope" })).isError).toBe(true);
+	});
+
+	test("the build_site prompt adapts to a known color", async () => {
+		const { prompts } = await client.listPrompts();
+		expect(prompts.map((prompt) => prompt.name)).toContain("build_site");
+		const textOf = async (args: Record<string, string>) => {
+			const { messages } = await client.getPrompt({ name: "build_site", arguments: args });
+			return (messages[0].content as { text: string }).text;
+		};
+		expect(await textOf({ project: "a bakery", color: "tomato" })).toContain("My brand color is tomato");
+		expect(await textOf({ project: "a bakery" })).toContain("no brand color yet");
 	});
 });
