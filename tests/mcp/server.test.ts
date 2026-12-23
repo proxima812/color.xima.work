@@ -96,6 +96,13 @@ describe("catalog tools", () => {
 		expect(conic.every((name) => name.startsWith("conic-"))).toBe(true);
 	});
 
+	test("ready palettes by business, with an edit link", async () => {
+		const { text } = await call("search_palettes", { query: "bakery", limit: 2 });
+		expect(text).toContain("Bakery morning (warm)");
+		expect(text).toContain("/generator/palette/?colors=3b2314-a4501f-e8a24c-f6d9a8-fff8ec");
+		expect((await call("search_palettes", { query: "zzzzqqq" })).text).toContain("generate_palette");
+	});
+
 	test("search by color finds gradients by what they look like", async () => {
 		const { text } = await call("search_gradients", { colors: ["#4f46e5"], limit: 5 });
 		expect(text).toContain("#4f46e5");

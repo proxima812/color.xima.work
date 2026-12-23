@@ -68,6 +68,10 @@ export function getPickPath(slug: string): string {
 	return normalizePath(`/picks/${slug}/`);
 }
 
+export function getPalettesPath(): string {
+	return normalizePath("/palettes/");
+}
+
 export function getPantonePath(): string {
 	return normalizePath("/pantone/");
 }

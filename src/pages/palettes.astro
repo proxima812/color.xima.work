@@ -1,0 +1,190 @@
+---
+import { getGeneratorPalettePath, getPalettesPath } from "@/config";
+import { paletteMoods, paletteTitle, readyPalettes } from "@/data/palettes";
+import { BaseLayout } from "@/layouts";
+import { encodePalette } from "@/lib/color";
+import { Icon } from "astro-icon/components";
+
+const chip =
+	"inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs text-zinc-700 capitalize transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400 dark:focus-visible:outline-zinc-100 dark:aria-pressed:border-zinc-50 dark:aria-pressed:bg-zinc-50 dark:aria-pressed:text-zinc-900";
+const iconButton =
+	"inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100";
+---
+
+<BaseLayout
+	title="Color palettes for websites - color.xima"
+	description={`${readyPalettes.length} ready color palettes for websites and brands, each with a text color, accents and a background. Search by mood, business or color, then edit and copy as CSS or Tailwind.`}
+	canonicalPath={getPalettesPath()}
+>
+	<section class="space-y-8" data-ready-palettes>
+		<header class="space-y-4">
+			<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Palettes</p>
+			<h1 class="max-w-3xl text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">
+				Ready color palettes
+			</h1>
+			<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+				Five colors each: one for text, one for the background, and accents in between. Open one to change it and copy
+				it as CSS or Tailwind.
+			</p>
+		</header>
+
+		<div class="space-y-4">
+			<div class="relative">
+				<Icon
+					name="mdi:magnify"
+					class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400"
+					aria-hidden="true"
+				/>
+				<input
+					type="search"
+					placeholder="Bakery, wedding, ocean, or #hex"
+					aria-label="Search palettes by business, mood, or color"
+					aria-controls="palettes-list"
+					autocomplete="off"
+					spellcheck="false"
+					class="w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-4 text-zinc-700 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:ring-4 focus:ring-zinc-500/10 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:placeholder:text-zinc-500"
+					data-palettes-search
+				/>
+			</div>
+			<div class="flex flex-wrap gap-2" role="group" aria-label="Mood">
+				<button type="button" class={chip} data-palettes-mood="" aria-pressed="true">All</button>
+				{
+					paletteMoods.map((mood) => (
+						<button type="button" class={chip} data-palettes-mood={mood} aria-pressed="false">
+							{mood}
+						</button>
+					))
+				}
+			</div>
+			<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400" aria-live="polite" data-palettes-count>
+				{readyPalettes.length} palettes
+			</p>
+		</div>
+
+		<ul id="palettes-list" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-palettes-list>
+			{
+				readyPalettes.map(({ name, picks, colors }) => {
+					const code = encodePalette(colors);
+					const title = paletteTitle(name);
+					return (
+						<li
+							class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+							data-palette-name={name}
+						>
+							<a
+								href={`${getGeneratorPalettePath()}?colors=${code}`}
+								class="group block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+							>
+								<span class="flex h-28" aria-hidden="true">
+									{colors.map((hex) => (
+										<span class="flex-1" style={`background:${hex}`} />
+									))}
+								</span>
+								<span class="block px-4 pt-4">
+									<span class="block font-medium text-zinc-900 group-hover:underline group-hover:underline-offset-4 dark:text-zinc-100">
+										{title}
+									</span>
+									<span class="mt-0.5 block text-sm text-zinc-500 dark:text-zinc-400">{picks.join(", ")}</span>
+								</span>
+							</a>
+							<div class="flex items-center gap-1 px-2 py-2">
+								<button
+									type="button"
+									class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl px-2 text-sm text-zinc-500 transition hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100"
+									data-palettes-copy={colors.join(", ")}
+								>
+									<Icon name="mdi:content-copy" class="h-4 w-4" aria-hidden="true" />
+									<span>Copy hex</span>
+									<span class="sr-only">of {title}</span>
+								</button>
+								<button
+									type="button"
+									class={`${iconButton} group ml-auto`}
+									data-palettes-save={code}
+									aria-label={`Save ${title}`}
+									aria-pressed="false"
+								>
+									<Icon name="mdi:heart-outline" class="h-4 w-4 group-aria-pressed:hidden" aria-hidden="true" />
+									<Icon name="mdi:heart" class="hidden h-4 w-4 group-aria-pressed:block" aria-hidden="true" />
+								</button>
+							</div>
+						</li>
+					);
+				})
+			}
+		</ul>
+		<p class="py-10 text-center text-sm text-zinc-500 dark:text-zinc-400" data-palettes-empty hidden>
+			No palette fits. <a
+				href={getGeneratorPalettePath()}
+				class="font-medium text-zinc-900 underline underline-offset-4 dark:text-zinc-100">Generate your own</a
+			>.
+		</p>
+	</section>
+</BaseLayout>
+
+<script>
+	import { paletteMoods, searchPalettes } from "@/data/palettes";
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+	import { isPaletteSaved, togglePalette } from "@/scripts/favorites";
+
+	const root = document.querySelector<HTMLElement>("[data-ready-palettes]")!;
+	const input = root.querySelector<HTMLInputElement>("[data-palettes-search]")!;
+	const list = root.querySelector<HTMLElement>("[data-palettes-list]")!;
+	const moodButtons = root.querySelectorAll<HTMLButtonElement>("[data-palettes-mood]");
+	const cards = new Map(
+		Array.from(list.children, (card) => [(card as HTMLElement).dataset.paletteName!, card as HTMLElement]),
+	);
+
+	const params = new URLSearchParams(window.location.search);
+	let mood = paletteMoods.find((item) => item === params.get("mood"));
+	input.value = params.get("q") ?? "";
+
+	function render() {
+		const query = input.value.trim();
+		const found = searchPalettes({ query, mood });
+		for (const card of cards.values()) card.hidden = true;
+		for (const { name } of found) {
+			const card = cards.get(name)!;
+			card.hidden = false;
+			// Moved, not only shown, so the tab order follows the ranking.
+			list.append(card);
+		}
+		for (const button of moodButtons) button.setAttribute("aria-pressed", String(button.dataset.palettesMood === (mood ?? "")));
+		root.querySelector("[data-palettes-count]")!.textContent =
+			found.length === 1 ? "1 palette" : `${found.length} palettes`;
+		root.querySelector<HTMLElement>("[data-palettes-empty]")!.hidden = found.length > 0;
+
+		const url = new URL(window.location.href);
+		url.search = "";
+		if (query) url.searchParams.set("q", query);
+		if (mood) url.searchParams.set("mood", mood);
+		if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+	}
+
+	input.addEventListener("input", render);
+	for (const button of moodButtons) {
+		button.addEventListener("click", () => {
+			mood = paletteMoods.find((item) => item === button.dataset.palettesMood);
+			render();
+		});
+	}
+
+	list.addEventListener("click", async (event) => {
+		const button = (event.target as Element).closest<HTMLButtonElement>("button");
+		if (button?.dataset.palettesSave) {
+			button.setAttribute("aria-pressed", String(togglePalette(button.dataset.palettesSave)));
+		} else if (button?.dataset.palettesCopy && (await copyText(button.dataset.palettesCopy))) {
+			flashLabel(button.querySelector("span")!);
+		}
+	});
+
+	function showSaved() {
+		for (const button of list.querySelectorAll<HTMLButtonElement>("[data-palettes-save]")) {
+			button.setAttribute("aria-pressed", String(isPaletteSaved(button.dataset.palettesSave!)));
+		}
+	}
+
+	// A page restored by Back keeps old hearts after a palette was saved elsewhere.
+	window.addEventListener("pageshow", showSaved);
+	render();
+</script>

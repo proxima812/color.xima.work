@@ -23,6 +23,7 @@ const routes = [
 	"/generator/mesh/",
 	"/generator/instagram/",
 	"/mcp/",
+	"/palettes/",
 	"/pantone/",
 	"/picks/",
 	"/picks/dark-ui/",
@@ -192,6 +193,35 @@ describe("color blindness", () => {
 		expect(await note("deuteranopia")).toContain("#d62728 and #2ca02c");
 		expect(await note("tritanopia")).toBe("No colors merge.");
 		expect(await page.locator("[data-palette-vision=protanopia] [data-vision-strip] > *").count()).toBe(3);
+		await page.context().close();
+	});
+});
+
+describe("ready palettes", () => {
+	test("search, mood and the link narrow the list; copy and save work", async () => {
+		const { page } = await site.open("/palettes/");
+		const names = () => page.locator("[data-palette-name]:visible").evaluateAll((cards) => cards.map((card) => (card as HTMLElement).dataset.paletteName));
+		const all = (await names()).length;
+		expect(all).toBeGreaterThan(50);
+
+		await page.fill("[data-palettes-search]", "bakery");
+		expect((await names())[0]).toBe("bakery-morning");
+		expect(new URL(page.url()).search).toBe("?q=bakery");
+		await page.click("[data-palettes-copy]:visible >> nth=0");
+		expect(await readClipboard(page)).toBe("#3b2314, #a4501f, #e8a24c, #f6d9a8, #fff8ec");
+		await page.click("[data-palettes-save]:visible >> nth=0");
+
+		await page.click("[data-palettes-mood=dark]");
+		await page.fill("[data-palettes-search]", "");
+		expect((await names()).length).toBe(8);
+		await page.reload();
+		expect((await names()).length).toBe(8);
+
+		await page.goto(`${site.url}/palettes/?q=zzzz`);
+		expect(await page.locator("[data-palettes-empty]").isVisible()).toBe(true);
+		await page.goto(`${site.url}/favorites/`);
+		await page.click("[data-saved-palettes-list] a");
+		await page.waitForURL("**/generator/palette/?colors=3b2314-a4501f-e8a24c-f6d9a8-fff8ec");
 		await page.context().close();
 	});
 });

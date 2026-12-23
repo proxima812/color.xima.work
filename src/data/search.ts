@@ -17,6 +17,8 @@ export interface GradientSearch {
 	tone?: "light" | "dark";
 	/** Drop partial matches when at least one gradient matches every word. */
 	everyWord?: boolean;
+	/** Read "dark" and "light" as ordinary words. By default they filter by lightness. */
+	plainTone?: boolean;
 }
 
 /** Words that say nothing about which gradient fits. */
@@ -108,10 +110,12 @@ function textScore(item: SearchableGradient, word: string): number {
  */
 export function rankGradients<T extends SearchableGradient>(
 	items: readonly T[],
-	{ query = "", colors: wanted = [], tag, tone, everyWord = false }: GradientSearch,
+	{ query = "", colors: wanted = [], tag, tone, everyWord = false, plainTone = false }: GradientSearch,
 ): T[] {
 	const words = query.toLowerCase().split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
-	const wordTone = words.find((word) => word === "dark" || word === "light") as "dark" | "light" | undefined;
+	const wordTone = plainTone
+		? undefined
+		: (words.find((word) => word === "dark" || word === "light") as "dark" | "light" | undefined);
 	const rest = words.filter((word) => word !== wordTone);
 	const targetTone = tone ?? wordTone;
 	const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
