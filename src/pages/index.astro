@@ -5,6 +5,7 @@ import {
 	getCollectionPath,
 	getDailyPath,
 	getFavoritesPath,
+	getGeneratorGradientPath,
 	getGeneratorInstagramPath,
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
@@ -15,7 +16,7 @@ import {
 } from "@/config";
 import { buildColorCards, picks, tagOrder, type TagId } from "@/data";
 import { BaseLayout } from "@/layouts";
-import { createPalette } from "@/lib/color";
+import { createPalette, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 
@@ -26,6 +27,7 @@ const showcase = cards.filter(
 	(card) => !card.tags.includes("transparent") && !card.tags.includes("border"),
 );
 const palette = createPalette("#7c3aed");
+const gradient = gradientStyle(DEFAULT_GRADIENT).backgroundImage;
 const swatch = (index: number) => showcase[index % showcase.length].className;
 
 const tagLabels: Record<TagId, string> = {
@@ -69,6 +71,14 @@ const sections = [
 		href: getGeneratorPalettePath(),
 		icon: "mdi:palette",
 		preview: "palette" as const,
+		swatches: [],
+	},
+	{
+		title: "Gradient generator",
+		description: "Build a linear, radial, or conic gradient from up to 10 colors, with smooth OKLCH blending.",
+		href: getGeneratorGradientPath(),
+		icon: "mdi:gradient-horizontal",
+		preview: "gradient" as const,
 		swatches: [],
 	},
 	{
@@ -181,7 +191,7 @@ const sections = [
 				Pick one, or generate your own
 			</h2>
 			<p class="text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-				One catalog feeds everything on the site: the gallery, four generators, curated picks,
+				One catalog feeds everything on the site: the gallery, five generators, curated picks,
 				and the favorites you keep locally.
 			</p>
 		</header>
@@ -203,6 +213,9 @@ const sections = [
 									<div class="flex-1" style={`background-color:${hex}`} />
 								))}
 							</div>
+						)}
+						{section.preview === "gradient" && (
+							<div class={previewClass} style={`background-image:${gradient}`} aria-hidden="true" />
 						)}
 						{section.preview === "single" && (
 							<div class={`${section.swatches[0]} ${previewClass}`} aria-hidden="true" />

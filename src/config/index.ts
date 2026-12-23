@@ -8,6 +8,7 @@ export {
 	getFavoritesPath,
 	getGeneratorPath,
 	getGeneratorInstagramPath,
+	getGeneratorGradientPath,
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
 	getGeneratorPresetsPath,

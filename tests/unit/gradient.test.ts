@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import {
+	colorAt,
 	createRandom,
+	decodeGradient,
+	DEFAULT_GRADIENT,
+	encodeGradient,
 	evenStops,
 	formatBackground,
 	gradientStyle,
@@ -52,5 +56,31 @@ describe("gradient builder", () => {
 		expect(css.match(/radial-gradient\(/g)).toHaveLength(3);
 		expect(css).toContain("background-color: #18181b;");
 		expect(css.split("\n")).toHaveLength(7);
+	});
+
+	test("a link round-trips every type", () => {
+		for (const type of ["linear", "radial", "conic"] as const) {
+			const original: GradientSpec = { ...spec, type, x: type === "linear" ? 50 : 20, angle: type === "radial" ? 135 : 40, space: "oklch", stops: evenStops(["#7c3aed", "#22d3ee"]) };
+			expect(decodeGradient(encodeGradient(original))).toEqual(original);
+		}
+	});
+
+	test("a link takes a palette, and junk becomes the default", () => {
+		expect(decodeGradient("colors=111111-ffffff").stops).toEqual(evenStops(["#111111", "#ffffff"]));
+		for (const junk of ["", "stops=zz.0-111111.50", "stops=111111.0", "stops=111111.0-222222.900", "type=evil&angle=NaN&x=&space=lab"]) {
+			expect(decodeGradient(junk)).toEqual(DEFAULT_GRADIENT);
+		}
+		expect(decodeGradient("angle=9999&x=-5")).toMatchObject({ angle: 360, x: 0 });
+	});
+
+	test("colorAt reads between, on and outside the stops", () => {
+		const stops = [
+			{ color: "#ffffff", position: 80 },
+			{ color: "#000000", position: 20 },
+		];
+		expect(colorAt(stops, 0)).toBe("#000000");
+		expect(colorAt(stops, 20)).toBe("#000000");
+		expect(colorAt(stops, 100)).toBe("#ffffff");
+		expect(colorAt(stops, 50)).toMatch(/^#([0-9a-f]{2})\1\1$/);
 	});
 });

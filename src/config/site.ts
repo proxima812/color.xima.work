@@ -34,6 +34,10 @@ export function getGeneratorMeshPath(): string {
 	return normalizePath("/generator/mesh/");
 }
 
+export function getGeneratorGradientPath(): string {
+	return normalizePath("/generator/gradient/");
+}
+
 export function getGeneratorPalettePath(): string {
 	return normalizePath("/generator/palette/");
 }

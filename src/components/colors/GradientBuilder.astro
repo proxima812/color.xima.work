@@ -1,0 +1,367 @@
+---
+import {
+	CODE_FORMATS,
+	DEFAULT_GRADIENT,
+	formatBackground,
+	GRADIENT_SPACES,
+	GRADIENT_TYPES,
+	gradientStyle,
+	MAX_STOPS,
+	type CodeFormat,
+	type GradientSpace,
+	type GradientType,
+} from "@/lib/color";
+import { Icon } from "astro-icon/components";
+import CopyFormatIcon from "./CopyFormatIcon.astro";
+
+// Rendered on the server, so the page shows the default gradient before the script runs.
+const initial = DEFAULT_GRADIENT;
+const style = gradientStyle(initial);
+const slots = Array.from({ length: MAX_STOPS }, (_, index) => initial.stops[index] ?? null);
+
+const typeLabels: Record<GradientType, string> = { linear: "Linear", radial: "Radial", conic: "Conic" };
+const formatLabels: Record<CodeFormat, string> = { css: "CSS3", tailwind: "Tailwind", react: "React" };
+const spaceLabels: Record<GradientSpace, string> = {
+	srgb: "Standard (sRGB)",
+	oklab: "Smooth (OKLab)",
+	oklch: "Vivid (OKLCH)",
+};
+
+const segment =
+	"cursor-pointer rounded-xl px-2.5 py-1.5 transition focus-visible:outline-2 focus-visible:outline-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 dark:focus-visible:outline-zinc-100 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-950";
+const segmentTrack =
+	"inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 text-xs font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400";
+const ghostButton =
+	"inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100";
+const solidButton =
+	"inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-zinc-950 font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100";
+const rangeClass = "w-full accent-zinc-900 dark:accent-zinc-100";
+const sliderLabel = "flex items-center justify-between text-sm font-medium text-zinc-600 dark:text-zinc-300";
+
+const sliders = [
+	["angle", "Angle", 360, "°"],
+	["x", "Center X", 100, "%"],
+	["y", "Center Y", 100, "%"],
+] as const;
+---
+
+<section class="space-y-8" data-gradient-builder>
+	<header class="space-y-4">
+		<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Generator</p>
+		<h1 class="max-w-3xl text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">
+			Build a CSS gradient
+		</h1>
+		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+			Linear, radial, or conic, with up to {MAX_STOPS} colors. Press space or tap Random for new ones.
+		</p>
+	</header>
+
+	<div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+		<div class="min-w-0 space-y-5">
+			<div class="flex flex-wrap items-center gap-2">
+				<button type="button" class={`${solidButton} h-9 px-4 text-sm`} data-builder-random aria-keyshortcuts="Space">
+					<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
+					Random
+				</button>
+				<button type="button" class={ghostButton} data-builder-reverse>
+					<Icon name="mdi:swap-horizontal" class="h-4 w-4" aria-hidden="true" />
+					Reverse
+				</button>
+				<button type="button" class={`${ghostButton} sm:ml-auto`} data-builder-share>
+					<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
+					<span data-builder-share-label>Copy link</span>
+				</button>
+			</div>
+
+			<div
+				class="aspect-[16/10] w-full rounded-xl border border-black/5 bg-origin-border dark:border-white/10"
+				style={`background-image:${style.backgroundImage}`}
+				data-builder-preview
+				role="img"
+				aria-label="Gradient preview"
+			>
+			</div>
+
+			<div class="min-w-0 space-y-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<div class={segmentTrack} role="group" aria-label="Code format">
+						{
+							CODE_FORMATS.map((format, index) => (
+								<button
+									type="button"
+									class={`${segment} inline-flex items-center gap-1.5`}
+									data-builder-format={format}
+									aria-pressed={index === 0 ? "true" : "false"}
+								>
+									<CopyFormatIcon format={format} />
+									{formatLabels[format]}
+								</button>
+							))
+						}
+					</div>
+					<button type="button" class={`${solidButton} px-3 py-2 text-xs`} data-builder-copy>
+						<Icon name="mdi:content-copy" aria-hidden="true" />
+						<span data-builder-copy-label>Copy</span>
+					</button>
+				</div>
+				<pre
+					class="max-h-64 overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs leading-6 whitespace-pre-wrap break-words text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+					tabindex="0"
+					aria-label="Gradient code"><code data-builder-code>{formatBackground(style, "css")}</code></pre>
+			</div>
+		</div>
+
+		<aside class="min-w-0 space-y-5 self-start rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+			<div class={segmentTrack} role="group" aria-label="Gradient type">
+				{
+					GRADIENT_TYPES.map((type) => (
+						<button type="button" class={segment} data-builder-type={type} aria-pressed={type === initial.type ? "true" : "false"}>
+							{typeLabels[type]}
+						</button>
+					))
+				}
+			</div>
+
+			{
+				sliders.map(([name, label, max, unit]) => (
+					<label class="block space-y-2" data-builder-slider={name} hidden={name !== "angle"}>
+						<span class={sliderLabel}>
+							<span>{label}</span>
+							<span>
+								<span data-slider-value>{initial[name]}</span>
+								{unit}
+							</span>
+						</span>
+						<input type="range" min="0" max={max} step="1" value={initial[name]} class={rangeClass} />
+					</label>
+				))
+			}
+
+			<label class="block space-y-2">
+				<span class={sliderLabel}>Color blending</span>
+				<select
+					class="h-9 w-full cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus-visible:outline-zinc-100"
+					data-builder-space
+				>
+					{GRADIENT_SPACES.map((space) => <option value={space}>{spaceLabels[space]}</option>)}
+				</select>
+				<span class="block text-xs leading-5 text-zinc-500 dark:text-zinc-400" data-builder-space-note hidden>
+					Needs Chrome 111, Safari 16.2, Firefox 127, or newer. Older browsers show no gradient, so keep a
+					background color behind it.
+				</span>
+			</label>
+
+			<div class="space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+				<div class="flex items-center justify-between">
+					<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Colors</h2>
+					<span class="text-xs text-zinc-500 dark:text-zinc-400" data-builder-count></span>
+				</div>
+				<ul class="space-y-2">
+					{
+						slots.map((stop, index) => (
+							<li
+								class="flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1.5 dark:border-zinc-800 dark:bg-zinc-950"
+								hidden={!stop}
+								data-builder-stop={index}
+							>
+								<input
+									type="color"
+									value={stop?.color ?? "#000000"}
+									class="h-8 w-10 shrink-0 cursor-pointer rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900"
+									data-stop-color
+									aria-label={`Color ${index + 1}`}
+								/>
+								<input
+									type="range"
+									min="0"
+									max="100"
+									value={stop?.position ?? 0}
+									class={`${rangeClass} min-w-0`}
+									data-stop-position
+									aria-label={`Position of color ${index + 1}, percent`}
+								/>
+								<span class="w-9 shrink-0 text-right text-xs tabular-nums text-zinc-500 dark:text-zinc-400" data-stop-value />
+								<button
+									type="button"
+									class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-zinc-500 transition hover:bg-zinc-200 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-100"
+									data-stop-remove
+									aria-label={`Remove color ${index + 1}`}
+								>
+									<Icon name="mdi:close" class="h-4 w-4" aria-hidden="true" />
+								</button>
+							</li>
+						))
+					}
+				</ul>
+				<button type="button" class={`${ghostButton} w-full`} data-builder-add>
+					<Icon name="mdi:plus" class="h-4 w-4" aria-hidden="true" />
+					Add color
+				</button>
+			</div>
+		</aside>
+	</div>
+</section>
+
+<script>
+	import {
+		colorAt,
+		decodeGradient,
+		encodeGradient,
+		formatBackground,
+		gradientStyle,
+		MAX_STOPS,
+		MIN_STOPS,
+		randomPalette,
+		type CodeFormat,
+		type GradientSpace,
+		type GradientType,
+	} from "@/lib/color";
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+
+	const root = document.querySelector<HTMLElement>("[data-gradient-builder]")!;
+	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+	const findAll = <T extends HTMLElement>(selector: string) => Array.from(root.querySelectorAll<T>(selector));
+
+	const preview = find("[data-builder-preview]");
+	const codeElement = find("[data-builder-code]");
+	const spaceSelect = find<HTMLSelectElement>("[data-builder-space]");
+	const addButton = find<HTMLButtonElement>("[data-builder-add]");
+	const typeButtons = findAll<HTMLButtonElement>("[data-builder-type]");
+	const formatButtons = findAll<HTMLButtonElement>("[data-builder-format]");
+	const rows = findAll("[data-builder-stop]");
+	const sliders = findAll("[data-builder-slider]");
+
+	let spec = decodeGradient(window.location.search);
+	let format: CodeFormat = "css";
+	let urlTimer: number | undefined;
+
+	function currentUrl(): string {
+		const url = new URL(window.location.href);
+		url.search = encodeGradient(spec);
+		return url.toString();
+	}
+
+	function render() {
+		const style = gradientStyle(spec);
+		preview.style.backgroundImage = style.backgroundImage;
+		codeElement.textContent = formatBackground(style, format);
+
+		typeButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.builderType === spec.type)));
+		formatButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.builderFormat === format)));
+		spaceSelect.value = spec.space;
+		find("[data-builder-space-note]").hidden = spec.space === "srgb";
+
+		sliders.forEach((slider) => {
+			const name = slider.dataset.builderSlider as "angle" | "x" | "y";
+			slider.hidden = name === "angle" ? spec.type === "radial" : spec.type === "linear";
+			slider.querySelector("input")!.value = String(spec[name]);
+			slider.querySelector("[data-slider-value]")!.textContent = String(spec[name]);
+		});
+
+		rows.forEach((row, index) => {
+			const stop = spec.stops[index];
+			row.hidden = !stop;
+			if (!stop) return;
+			row.querySelector<HTMLInputElement>("[data-stop-color]")!.value = stop.color;
+			row.querySelector<HTMLInputElement>("[data-stop-position]")!.value = String(stop.position);
+			row.querySelector("[data-stop-value]")!.textContent = `${Math.round(stop.position)}%`;
+			row.querySelector<HTMLButtonElement>("[data-stop-remove]")!.disabled = spec.stops.length <= MIN_STOPS;
+		});
+		find("[data-builder-count]").textContent = `${spec.stops.length} / ${MAX_STOPS}`;
+		addButton.disabled = spec.stops.length >= MAX_STOPS;
+
+		// Browsers throttle replaceState, and a slider fires far faster than that.
+		window.clearTimeout(urlTimer);
+		urlTimer = window.setTimeout(() => window.history.replaceState(null, "", currentUrl()), 200);
+	}
+
+	function randomize() {
+		const colors = randomPalette({ size: spec.stops.length });
+		spec = { ...spec, stops: spec.stops.map((stop, index) => ({ ...stop, color: colors[index] })) };
+		render();
+	}
+
+	/** A new stop goes in the middle of the widest gap and takes the color already there. */
+	function addStop() {
+		if (spec.stops.length >= MAX_STOPS) return;
+		const sorted = [...spec.stops].sort((a, b) => a.position - b.position);
+		let index = 1;
+		for (let i = 2; i < sorted.length; i += 1) {
+			if (sorted[i].position - sorted[i - 1].position > sorted[index].position - sorted[index - 1].position) index = i;
+		}
+		const position = Math.round((sorted[index - 1].position + sorted[index].position) / 2);
+		spec = { ...spec, stops: sorted.toSpliced(index, 0, { color: colorAt(sorted, position), position }) };
+		render();
+	}
+
+	rows.forEach((row, index) => {
+		const update = (patch: { color?: string; position?: number }) => {
+			spec = { ...spec, stops: spec.stops.map((stop, i) => (i === index ? { ...stop, ...patch } : stop)) };
+			render();
+		};
+		row.querySelector<HTMLInputElement>("[data-stop-color]")!.addEventListener("input", (event) => {
+			update({ color: (event.currentTarget as HTMLInputElement).value });
+		});
+		row.querySelector<HTMLInputElement>("[data-stop-position]")!.addEventListener("input", (event) => {
+			update({ position: Number((event.currentTarget as HTMLInputElement).value) });
+		});
+		row.querySelector("[data-stop-remove]")!.addEventListener("click", () => {
+			if (spec.stops.length <= MIN_STOPS) return;
+			spec = { ...spec, stops: spec.stops.filter((_, i) => i !== index) };
+			render();
+		});
+	});
+
+	sliders.forEach((slider) => {
+		slider.querySelector("input")!.addEventListener("input", (event) => {
+			spec = { ...spec, [slider.dataset.builderSlider!]: Number((event.currentTarget as HTMLInputElement).value) };
+			render();
+		});
+	});
+
+	typeButtons.forEach((button) => {
+		button.addEventListener("click", () => {
+			spec = { ...spec, type: button.dataset.builderType as GradientType };
+			render();
+		});
+	});
+	formatButtons.forEach((button) => {
+		button.addEventListener("click", () => {
+			format = button.dataset.builderFormat as CodeFormat;
+			render();
+		});
+	});
+	spaceSelect.addEventListener("change", () => {
+		spec = { ...spec, space: spaceSelect.value as GradientSpace };
+		render();
+	});
+	addButton.addEventListener("click", addStop);
+	find("[data-builder-random]").addEventListener("click", randomize);
+	find("[data-builder-reverse]").addEventListener("click", () => {
+		spec = {
+			...spec,
+			stops: spec.stops.map((stop) => ({ ...stop, position: 100 - stop.position })).reverse(),
+		};
+		render();
+	});
+	find("[data-builder-copy]").addEventListener("click", async () => {
+		if (await copyText(codeElement.textContent ?? "")) flashLabel(find("[data-builder-copy-label]"));
+	});
+	find("[data-builder-share]").addEventListener("click", async () => {
+		if (await copyText(currentUrl())) flashLabel(find("[data-builder-share-label]"), "Link copied");
+	});
+
+	// Same rule as the palette page: a mouse click must not leave space bound to the clicked button.
+	root.addEventListener("click", (event) => {
+		if (event.detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+	});
+	document.addEventListener("keydown", (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		if (event.code !== "Space" || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+		if (target?.closest("input, select, textarea, button, a, [role=dialog]")) return;
+		event.preventDefault();
+		randomize();
+	});
+
+	render();
+</script>

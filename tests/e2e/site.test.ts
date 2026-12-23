@@ -15,6 +15,7 @@ const routes = [
 	"/collection/mesh/",
 	"/gradient/glow-siri-halo/",
 	"/generator/",
+	"/generator/gradient/",
 	"/generator/palette/",
 	"/generator/presets/",
 	"/generator/mesh/",
@@ -118,6 +119,64 @@ describe("search overlay", () => {
 		await page.fill("[data-search-overlay] [data-search-input]", "siri-halo");
 		await page.locator("[data-search-results] a").first().click();
 		await page.waitForURL(/\/gradient\/glow-siri-halo\/$/);
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("gradient generator", () => {
+	const imageOf = (page: Page) =>
+		page.locator("[data-builder-preview]").evaluate((element) => getComputedStyle(element).backgroundImage);
+	const setRange = (page: Page, selector: string, value: number) =>
+		page.locator(selector).evaluate((input, next) => {
+			(input as HTMLInputElement).value = String(next);
+			input.dispatchEvent(new Event("input", { bubbles: true }));
+		}, value);
+
+	test("type, angle, blending and stops change the preview and the code", async () => {
+		const { page, errors } = await site.open("/generator/gradient/");
+		await setRange(page, "[data-builder-slider=angle] input", 90);
+		expect(await page.textContent("[data-builder-code]")).toContain("linear-gradient(90deg, ");
+		await page.click("[data-builder-type=conic]");
+		await setRange(page, "[data-builder-slider=x] input", 20);
+		await page.selectOption("[data-builder-space]", "oklch");
+		expect(await page.textContent("[data-builder-code]")).toContain("conic-gradient(from 90deg at 20% 50% in oklch, ");
+		expect(await imageOf(page)).toStartWith("conic-gradient(");
+		await page.click("[data-builder-type=radial]");
+		expect(await page.locator("[data-builder-slider=angle]").isVisible()).toBe(false);
+		await setRange(page, "[data-builder-stop='1'] [data-stop-position]", 10);
+		expect(await page.textContent("[data-builder-code]")).toContain("#ec4899 10%");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("adds up to 10 and removes down to 2 stops", async () => {
+		const { page } = await site.open("/generator/gradient/");
+		for (let i = 0; i < 7; i += 1) await page.click("[data-builder-add]");
+		expect(await page.textContent("[data-builder-count]")).toBe("10 / 10");
+		expect(await page.locator("[data-builder-add]").isDisabled()).toBe(true);
+		for (let i = 0; i < 8; i += 1) await page.locator("[data-stop-remove]").first().click();
+		expect(await page.textContent("[data-builder-count]")).toBe("2 / 10");
+		await page.context().close();
+	}, 20_000);
+
+	test("space changes the colors, and the link reopens the result", async () => {
+		const { page } = await site.open("/generator/gradient/");
+		const before = await imageOf(page);
+		await page.keyboard.press("Space");
+		const after = await imageOf(page);
+		expect(after).not.toBe(before);
+		await page.click("[data-builder-share]");
+		await page.getByText("Link copied").waitFor();
+		await page.goto(await readClipboard(page));
+		expect(await imageOf(page)).toBe(after);
+		await page.context().close();
+	}, 20_000);
+
+	test("opens a palette", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-ff0000-eeeeee");
+		await page.click("[data-palette-gradient]");
+		await page.waitForURL(/\/generator\/gradient\//);
+		expect(await page.textContent("[data-builder-code]")).toContain("#111111 0%, #ff0000 50%, #eeeeee 100%");
 		await page.context().close();
 	}, 20_000);
 });
