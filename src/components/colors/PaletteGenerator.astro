@@ -63,10 +63,10 @@ const VISION_LABELS: Record<VisionType, string> = {
 				<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
 				Generate
 			</button>
-			<button type="button" class={ghostButton} data-palette-undo aria-label="Undo" disabled>
+			<button type="button" class={`${ghostButton} px-2.5`} data-palette-undo aria-label="Undo" disabled>
 				<Icon name="mdi:undo" class="h-4 w-4" aria-hidden="true" />
 			</button>
-			<button type="button" class={ghostButton} data-palette-redo aria-label="Redo" disabled>
+			<button type="button" class={`${ghostButton} px-2.5`} data-palette-redo aria-label="Redo" disabled>
 				<Icon name="mdi:redo" class="h-4 w-4" aria-hidden="true" />
 			</button>
 			<select
@@ -85,8 +85,8 @@ const VISION_LABELS: Record<VisionType, string> = {
 				<label class="sr-only" for="palette-base">Start from a color</label>
 				<input
 					id="palette-base"
-					class="h-9 w-40 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
-					placeholder="Your color, #7c3aed"
+					class="h-9 w-32 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
+					placeholder="Color, #7c3aed"
 					autocomplete="off"
 					spellcheck="false"
 					data-palette-base
@@ -96,10 +96,20 @@ const VISION_LABELS: Record<VisionType, string> = {
 			</form>
 			<label class={`${ghostButton} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-zinc-900 dark:has-focus-visible:outline-zinc-100`}>
 				<Icon name="mdi:image-outline" class="h-4 w-4" aria-hidden="true" />
-				From image
-				<input type="file" accept="image/*" class="sr-only" data-palette-image />
+				Image
+				<input type="file" accept="image/*" class="sr-only" data-palette-image aria-label="Start from an image" />
 			</label>
-			<button type="button" class={`${ghostButton} sm:ml-auto`} data-palette-share>
+			<button
+				type="button"
+				class={`${ghostButton} group sm:ml-auto`}
+				data-palette-save
+				aria-pressed="false"
+			>
+				<Icon name="mdi:heart-outline" class="h-4 w-4 group-aria-pressed:hidden" aria-hidden="true" />
+				<Icon name="mdi:heart" class="hidden h-4 w-4 group-aria-pressed:block" aria-hidden="true" />
+				<span data-palette-save-label>Save</span>
+			</button>
+			<button type="button" class={ghostButton} data-palette-share>
 				<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
 				<span data-palette-share-label>Copy link</span>
 			</button>
@@ -319,6 +329,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		type VisionType,
 	} from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
+	import { isPaletteSaved, togglePalette } from "@/scripts/favorites";
 
 	interface State {
 		colors: string[];
@@ -550,7 +561,19 @@ const VISION_LABELS: Record<VisionType, string> = {
 		}
 	}
 
+	const saveButton = find<HTMLButtonElement>("[data-palette-save]");
+	function renderSaved() {
+		const saved = isPaletteSaved(encodePalette(state.colors));
+		saveButton.setAttribute("aria-pressed", String(saved));
+		find("[data-palette-save-label]").textContent = saved ? "Saved" : "Save";
+	}
+	saveButton.addEventListener("click", () => {
+		togglePalette(encodePalette(state.colors));
+		renderSaved();
+	});
+
 	function render() {
+		renderSaved();
 		renderSwatches();
 		renderScales();
 		renderExport();

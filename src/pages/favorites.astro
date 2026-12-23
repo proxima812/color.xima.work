@@ -1,29 +1,51 @@
 ---
 import { getCollection } from "astro:content";
 import { ColorsGrid } from "@/components/colors";
-import { getCardsPath, getFavoritesPath } from "@/config";
+import { getCardsPath, getFavoritesPath, getGeneratorPalettePath } from "@/config";
 import { buildColorCards } from "@/data";
 import { BaseLayout } from "@/layouts";
+import { Icon } from "astro-icon/components";
 
 export const prerender = true;
 
 const cards = buildColorCards(await getCollection("colors"));
+
+const linkButton =
+	"inline-flex h-9 cursor-pointer items-center rounded-xl border border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-50";
 ---
 
 <BaseLayout
 	title="Favorites - color.xima"
-	description="Gradients you've saved from color.xima.work, kept locally in this browser."
+	description="Gradients and palettes you've saved from color.xima.work, kept locally in this browser."
 	canonicalPath={getFavoritesPath()}
 	noindex
 >
 	<section class="space-y-8">
 		<header class="space-y-3">
 			<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Favorites</p>
-			<h1 class="text-5xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Your saved gradients</h1>
+			<h1 class="text-5xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Your saved colors</h1>
 			<p class="text-lg text-zinc-500 dark:text-zinc-400">
-				Saved locally in this browser — tap the heart on any gradient to add it here.
+				Saved locally in this browser — tap the heart on any gradient, or Save in the palette generator.
 			</p>
 		</header>
+		<section class="space-y-4" data-saved-palettes hidden>
+			<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Palettes</h2>
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-saved-palettes-list></ul>
+		</section>
+		<template data-saved-palette-template>
+			<li class="flex items-center gap-2">
+				<a
+					class="flex h-16 min-w-0 flex-1 overflow-hidden rounded-xl ring-1 ring-black/5 transition hover:ring-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:ring-white/10 dark:hover:ring-zinc-500 dark:focus-visible:outline-zinc-100"
+				></a>
+				<button
+					type="button"
+					class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+				>
+					<Icon name="mdi:heart" class="h-4 w-4" aria-hidden="true" />
+				</button>
+			</li>
+		</template>
+		<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50" data-saved-gradients-title hidden>Gradients</h2>
 		<div id="colors-gallery-root" data-favorites-root>
 			<ColorsGrid items={cards} />
 			<div
@@ -34,26 +56,60 @@ const cards = buildColorCards(await getCollection("colors"));
 				<div class="space-y-1">
 					<p class="text-sm font-medium text-zinc-900 dark:text-zinc-100">No favorites yet</p>
 					<p class="text-sm text-zinc-500 dark:text-zinc-400">
-						Browse the catalog and tap the heart on any gradient.
+						Save a gradient from the catalog, or a palette from the generator.
 					</p>
 				</div>
-				<a
-					href={getCardsPath()}
-					class="inline-flex h-9 cursor-pointer items-center rounded-xl border border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
-				>
-					Browse the catalog
-				</a>
+				<div class="flex flex-wrap justify-center gap-2">
+					<a href={getCardsPath()} class={linkButton}>Browse the catalog</a>
+					<a href={getGeneratorPalettePath()} class={linkButton}>Generate a palette</a>
+				</div>
 			</div>
 		</div>
 	</section>
 </BaseLayout>
 
 <script>
-	import { FAVORITES_EVENT, getFavoriteSlugs } from "@/scripts/favorites";
+	import { getGeneratorPalettePath } from "@/config";
+	import { decodePalette } from "@/lib/color";
+	import { FAVORITES_EVENT, getFavoriteSlugs, getSavedPalettes, togglePalette } from "@/scripts/favorites";
 
 	const root = document.querySelector("[data-favorites-root]");
 	const items = root?.querySelectorAll<HTMLElement>("[data-color-item]");
 	const emptyState = root?.querySelector<HTMLElement>("[data-favorites-empty]");
+
+	const palettes = document.querySelector<HTMLElement>("[data-saved-palettes]");
+	const paletteList = document.querySelector("[data-saved-palettes-list]");
+	const paletteTemplate = document.querySelector<HTMLTemplateElement>("[data-saved-palette-template]");
+	const gradientsTitle = document.querySelector<HTMLElement>("[data-saved-gradients-title]");
+
+	/** Newest first. Returns how many there are. */
+	function renderPalettes(): number {
+		if (!palettes || !paletteList || !paletteTemplate) return 0;
+		const saved = getSavedPalettes().toReversed();
+		paletteList.replaceChildren(
+			...saved.map((palette) => {
+				const item = paletteTemplate.content.cloneNode(true) as DocumentFragment;
+				const colors = decodePalette(palette) ?? [];
+				const link = item.querySelector("a")!;
+				link.href = `${getGeneratorPalettePath()}?colors=${palette}`;
+				link.setAttribute("aria-label", `Open palette ${colors.join(", ")}`);
+				link.append(
+					...colors.map((color) => {
+						const strip = document.createElement("span");
+						strip.className = "flex-1";
+						strip.style.backgroundColor = color;
+						return strip;
+					}),
+				);
+				const remove = item.querySelector("button")!;
+				remove.setAttribute("aria-label", `Remove palette ${colors.join(", ")}`);
+				remove.addEventListener("click", () => togglePalette(palette));
+				return item;
+			}),
+		);
+		palettes.hidden = saved.length === 0;
+		return saved.length;
+	}
 
 	function applyFavoritesFilter() {
 		if (!items) return;
@@ -67,7 +123,9 @@ const cards = buildColorCards(await getCollection("colors"));
 			if (visible) visibleCount += 1;
 		});
 
-		if (emptyState) emptyState.hidden = visibleCount > 0;
+		const paletteCount = renderPalettes();
+		if (gradientsTitle) gradientsTitle.hidden = paletteCount === 0 || visibleCount === 0;
+		if (emptyState) emptyState.hidden = visibleCount + paletteCount > 0;
 	}
 
 	applyFavoritesFilter();

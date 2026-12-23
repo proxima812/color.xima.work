@@ -196,6 +196,30 @@ describe("color blindness", () => {
 	});
 });
 
+describe("saved palettes", () => {
+	test("a palette saved in the generator opens from Favorites and can be removed", async () => {
+		const { page } = await site.open("/generator/palette/?colors=1a1a40-d62728-ffe9c9");
+		const save = page.locator("[data-palette-save]");
+		await save.click();
+		expect(await save.getAttribute("aria-pressed")).toBe("true");
+		await page.click("[data-palette-generate]");
+		expect(await save.getAttribute("aria-pressed")).toBe("false");
+
+		await page.goto(`${site.url}/favorites/`);
+		expect(await page.locator("[data-favorites-empty]").isVisible()).toBe(false);
+		expect((await page.locator("[data-favorites-count]").textContent())!.trim()).toBe("1");
+		await page.click("[data-saved-palettes-list] a");
+		await page.waitForURL("**/generator/palette/?colors=1a1a40-d62728-ffe9c9");
+		expect(await save.getAttribute("aria-pressed")).toBe("true");
+
+		await page.goBack();
+		await page.click("[data-saved-palettes-list] button");
+		await page.locator("[data-favorites-empty]").waitFor();
+		expect(await page.locator("[data-saved-palettes-list] li").count()).toBe(0);
+		await page.context().close();
+	});
+});
+
 describe("stars badge", () => {
 	test("shows no placeholder when GitHub does not answer", async () => {
 		const { page } = await site.open("/mcp/");
