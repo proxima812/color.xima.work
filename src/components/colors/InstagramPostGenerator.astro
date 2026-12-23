@@ -515,6 +515,8 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 <script is:inline type="application/json" id="instagram-generator-data" set:html={JSON.stringify(items)}></script>
 
 <script>
+	import { readableTextColor, rgbToHex } from "@/lib/color";
+
 	interface CatalogItem {
 		slug: string;
 		name: string;
@@ -692,6 +694,9 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 	let textFontSizePx = DEFAULT_TEXT_SIZE;
 	let textWeight: TextWeight = "bold";
 	let textColor = DEFAULT_TEXT_COLOR;
+	// Follows the background until someone picks a color.
+	let textColorIsAuto = true;
+	let textColorRun = 0;
 
 	let meshPoints: MeshPoint[] = DEFAULT_POINTS.map((point) => ({ ...point }));
 	let meshBaseColor = DEFAULT_BASE_COLOR;
@@ -724,6 +729,59 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 			return { backgroundImage: buildMeshBackgroundImage(), backgroundColor: meshBaseColor };
 		}
 		return { backgroundImage: "none", backgroundColor: solidColor };
+	}
+
+	/** The card's fill as an image, so a canvas can draw it. */
+	async function renderFill(width: number, height: number): Promise<HTMLImageElement> {
+		const fill = getCardFill();
+		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+			<foreignObject width="100%" height="100%">
+				<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;background-image:${fill.backgroundImage};background-color:${fill.backgroundColor};"></div>
+			</foreignObject>
+		</svg>`;
+		const img = new Image();
+		img.src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
+		await new Promise((resolve, reject) => {
+			img.onload = resolve;
+			img.onerror = reject;
+		});
+		return img;
+	}
+
+	/** Colors behind the text: the third of the card it sits in, sampled from the real rendering. */
+	async function sampleBehindText(): Promise<string[]> {
+		const size = 24;
+		const canvas = document.createElement("canvas");
+		canvas.width = size;
+		canvas.height = size;
+		const ctx = canvas.getContext("2d", { willReadFrequently: true });
+		if (!ctx) return [];
+		ctx.fillStyle = outerColor;
+		ctx.fillRect(0, 0, size, size);
+		const { width, height } = FORMATS[activeFormat];
+		ctx.drawImage(await renderFill(width, height), 0, 0, size, size);
+		const { h, v } = POSITIONS[textPosition];
+		const left = h === "right" ? size / 3 : 0;
+		const top = v === "top" ? 0 : v === "middle" ? size / 3 : (size / 3) * 2;
+		const { data } = ctx.getImageData(left, top, h === "center" ? size : (size / 3) * 2, size / 3);
+		return Array.from({ length: data.length / 4 }, (_, i) =>
+			rgbToHex({ r: data[i * 4] / 255, g: data[i * 4 + 1] / 255, b: data[i * 4 + 2] / 255 }),
+		);
+	}
+
+	async function updateAutoTextColor() {
+		if (!textColorIsAuto || !textEnabled) return;
+		textColorRun += 1;
+		const run = textColorRun;
+		try {
+			const color = readableTextColor(await sampleBehindText());
+			if (run !== textColorRun || !textColorIsAuto) return;
+			textColor = color;
+			if (textPreviewContent) textPreviewContent.style.color = color;
+			if (textColorInput) textColorInput.value = color;
+		} catch {
+			// A browser that will not read the canvas keeps the last color.
+		}
 	}
 
 	/** Ratio between the live preview's rendered pixel width and the real export width, so px-based
@@ -786,6 +844,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 				textPreviewContent.style.color = textColor;
 			}
 		}
+		void updateAutoTextColor();
 
 		formatButtons?.forEach((button) => {
 			button.setAttribute("aria-selected", button.dataset.instagramFormat === activeFormat ? "true" : "false");
@@ -939,6 +998,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 	});
 
 	textColorInput?.addEventListener("input", () => {
+		textColorIsAuto = false;
 		textColor = textColorInput.value;
 		renderMainPreview();
 	});
@@ -1279,19 +1339,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 			ctx.restore();
 		}
 
-		const fill = getCardFill();
-		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${cardHeight}">
-			<foreignObject width="100%" height="100%">
-				<div xmlns="http://www.w3.org/1999/xhtml" style="width:${cardWidth}px;height:${cardHeight}px;background-image:${fill.backgroundImage};background-color:${fill.backgroundColor};"></div>
-			</foreignObject>
-		</svg>`;
-		const dataUrl = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
-		const img = new Image();
-		img.src = dataUrl;
-		await new Promise((resolve, reject) => {
-			img.onload = resolve;
-			img.onerror = reject;
-		});
+		const img = await renderFill(cardWidth, cardHeight);
 
 		ctx.save();
 		ctx.beginPath();

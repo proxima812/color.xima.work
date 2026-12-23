@@ -23,6 +23,7 @@ import {
 	oklchToHex,
 	paletteTokens,
 	randomPalette,
+	readableTextColor,
 	toHex,
 } from "@/lib/color";
 
@@ -104,6 +105,13 @@ describe("contrast", () => {
 				expect(contrastRatio(fixed, background)).toBeGreaterThanOrEqual(4.5);
 			}
 		}
+	});
+});
+
+describe("text over many colors", () => {
+	test("follows the majority", () => {
+		expect(readableTextColor(["#ffffff", "#ffe4c4", "#000000"])).toBe("#09090b");
+		expect(readableTextColor(["#0f172a", "#1e1b4b", "#ffffff"])).toBe("#ffffff");
 	});
 });
 

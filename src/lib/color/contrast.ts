@@ -33,6 +33,12 @@ export function bestTextColor(background: string, dark = "#09090b", light = "#ff
 	return contrastRatio(background, dark) >= contrastRatio(background, light) ? dark : light;
 }
 
+/** Near-black or white for text over many colors: whichever stays readable on more of them. */
+export function readableTextColor(backgrounds: readonly string[], dark = "#09090b", light = "#ffffff"): string {
+	const votes = backgrounds.filter((background) => bestTextColor(background, dark, light) === dark).length;
+	return votes * 2 >= backgrounds.length ? dark : light;
+}
+
 /**
  * The closest color to `foreground` that reaches `target` contrast on `background`, found by moving
  * lightness only. Falls back to black or white when the hue cannot get there.
