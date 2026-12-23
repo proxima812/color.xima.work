@@ -43,4 +43,21 @@ describe("gradient catalog", () => {
 		const missing = picks.flatMap((pick) => pick.classNames.filter((name) => !known.has(name)));
 		expect(missing).toEqual([]);
 	});
+
+	test("flags have the right bands in the right direction", () => {
+		const css = (name: string) => snippets[`radial-flag-${name}`].css.replace(/\s+/g, " ");
+		// These seven were wrong once: a missing hoist band, border line, disc or cross, or a turned flag.
+		expect(css("benin")).toContain("linear-gradient(90deg, #008751 40%, transparent 40%), linear-gradient(180deg, #FCD116 50%, #E8122D 50%)");
+		expect(css("guinea-bissau")).toContain("linear-gradient(90deg, #CE1126 33.333%, transparent 33.333%), linear-gradient(180deg, #FCD116 50%");
+		expect(css("madagascar")).toContain("linear-gradient(90deg, #FFFFFF 33.333%, transparent 33.333%), linear-gradient(180deg, #FC3D32 50%");
+		expect(css("cameroon")).toContain("linear-gradient(90deg, #007A5E 33.333%, #CE1126 33.333% 66.667%, #FCD116 66.667%)");
+		expect(css("botswana")).toMatch(/#6DA9D2 [^,]+, #FFFFFF [^,]+, #000000 [^,]+, #FFFFFF [^,]+, #6DA9D2/);
+		expect(css("niger")).toContain("radial-gradient(circle");
+		expect(css("georgia").match(/#FF0000, #FF0000/g)).toHaveLength(10);
+
+		const flags = colors.filter((color) => color.name.startsWith("flag-"));
+		expect(flags).toHaveLength(49);
+		// Without it the first color shows up again as a line under the opposite border.
+		expect(flags.filter((flag) => !snippets[flag.className].css.includes("background-origin: border-box"))).toEqual([]);
+	});
 });

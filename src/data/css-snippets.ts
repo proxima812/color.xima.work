@@ -89,6 +89,10 @@ function toTailwindClass(property: string, value: string): string[] {
 			return [`bg-[${arbitraryValue}]`];
 		case "background-size":
 			return [`bg-size-[${arbitraryValue}]`];
+		case "background-origin":
+			return value === "border-box" ? ["bg-origin-border"] : [`[background-origin:${arbitraryValue}]`];
+		case "background-repeat":
+			return value === "no-repeat" ? ["bg-no-repeat"] : [`[background-repeat:${arbitraryValue}]`];
 		case "background-blend-mode":
 			return [`[background-blend-mode:${arbitraryValue}]`];
 		case "border":
