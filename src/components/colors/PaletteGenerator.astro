@@ -44,8 +44,8 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 			Generate a color palette
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-			Press space or tap Generate for a new palette, lock the colors you like, or start from your brand color. Copy it as
-			CSS, Tailwind, SCSS, or JSON.
+			Press space or tap Generate for a new palette, lock the colors you like, or start from your brand color or an
+			image. Copy it as CSS, Tailwind, SCSS, or JSON.
 		</p>
 	</header>
 
@@ -69,15 +69,15 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 				<option value="">Any harmony</option>
 				{HARMONIES.map((harmony) => <option value={harmony}>{harmonyLabel(harmony)}</option>)}
 			</select>
-			<button type="button" class={ghostButton} data-palette-add>
+			<button type="button" class={ghostButton} data-palette-add aria-label="Add color">
 				<Icon name="mdi:plus" class="h-4 w-4" aria-hidden="true" />
-				Add color
+				Add
 			</button>
 			<form class="flex items-center gap-2" data-palette-base-form>
 				<label class="sr-only" for="palette-base">Start from a color</label>
 				<input
 					id="palette-base"
-					class="h-9 w-44 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
+					class="h-9 w-40 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
 					placeholder="Your color, #7c3aed"
 					autocomplete="off"
 					spellcheck="false"
@@ -86,6 +86,11 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 				/>
 				<button type="submit" class={ghostButton}>Use</button>
 			</form>
+			<label class={`${ghostButton} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-zinc-900 dark:has-focus-visible:outline-zinc-100`}>
+				<Icon name="mdi:image-outline" class="h-4 w-4" aria-hidden="true" />
+				From image
+				<input type="file" accept="image/*" class="sr-only" data-palette-image />
+			</label>
 			<button type="button" class={`${ghostButton} sm:ml-auto`} data-palette-share>
 				<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
 				<span data-palette-share-label>Copy link</span>
@@ -245,6 +250,7 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 		createScale,
 		decodePalette,
 		encodePalette,
+		extractPalette,
 		formatRatio,
 		formatTokens,
 		HARMONIES,
@@ -341,13 +347,44 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 		event.preventDefault();
 		const base = toHex(baseInput.value);
 		baseInput.setAttribute("aria-invalid", base ? "false" : "true");
-		baseError.hidden = Boolean(base);
-		if (!base) {
-			baseError.textContent = "That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.";
-			return;
-		}
+		if (!base) return showError("That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.");
+		showError("");
 		const colors = createPalette(base, selectedHarmony(), state.colors.length);
 		commit({ colors, locked: colors.map((color) => color === base) });
+	}
+
+	function showError(message: string) {
+		baseError.textContent = message;
+		baseError.hidden = !message;
+	}
+
+	/** Reads the image in this tab. Nothing is uploaded. */
+	async function useImage(file: File) {
+		const url = URL.createObjectURL(file);
+		try {
+			const image = new Image();
+			image.src = url;
+			await image.decode();
+			// 160px keeps every color that matters and stays instant for a 50 MP photo. An SVG may report no size.
+			const { naturalWidth: width = 0, naturalHeight: height = 0 } = image;
+			const scale = Math.min(1, 160 / Math.max(width, height, 1));
+			const canvas = document.createElement("canvas");
+			canvas.width = Math.max(1, Math.round((width || 160) * scale));
+			canvas.height = Math.max(1, Math.round((height || 160) * scale));
+			const context = canvas.getContext("2d", { willReadFrequently: true })!;
+			context.drawImage(image, 0, 0, canvas.width, canvas.height);
+			const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+			const colors = extractPalette(data, state.colors.length);
+			if (!colors) return showError("That image is fully transparent, so it has no colors to pick.");
+			showError("");
+			baseInput.setAttribute("aria-invalid", "false");
+			commit({ colors, locked: colors.map(() => false) });
+			status.textContent = `Palette from image: ${colors.join(", ")}`;
+		} catch {
+			showError("This browser cannot read that file as an image. Try a PNG, JPG, WebP, or SVG.");
+		} finally {
+			URL.revokeObjectURL(url);
+		}
 	}
 
 	function syncUrl() {
@@ -503,6 +540,27 @@ const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
 	find("[data-palette-generate]").addEventListener("click", generate);
 	harmonySelect.addEventListener("change", applyHarmony);
 	find<HTMLFormElement>("[data-palette-base-form]").addEventListener("submit", useBaseColor);
+
+	const imageInput = find<HTMLInputElement>("[data-palette-image]");
+	imageInput.addEventListener("change", () => {
+		const file = imageInput.files?.[0];
+		// Cleared so the same file can be picked twice.
+		imageInput.value = "";
+		if (file) void useImage(file);
+	});
+	document.addEventListener("dragover", (event) => {
+		if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+	});
+	document.addEventListener("drop", (event) => {
+		const file = event.dataTransfer?.files[0];
+		if (!file) return;
+		event.preventDefault();
+		void useImage(file);
+	});
+	document.addEventListener("paste", (event) => {
+		const file = Array.from(event.clipboardData?.files ?? []).find(({ type }) => type.startsWith("image/"));
+		if (file) void useImage(file);
+	});
 
 	addButton.addEventListener("click", () => {
 		if (state.colors.length >= MAX_PALETTE_SIZE) return;
