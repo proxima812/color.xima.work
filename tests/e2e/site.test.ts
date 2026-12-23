@@ -222,6 +222,31 @@ describe("gallery color search", () => {
 	}, 20_000);
 });
 
+describe("gradient page", () => {
+	test("colors copy, similar gradients link on, and a linear gradient opens for editing as it is", async () => {
+		const { page, errors } = await site.open("/gradient/flag-colombia/");
+		await page.click("[data-detail-color='#003087']");
+		await page.getByText("Copied").waitFor();
+		expect(await readClipboard(page)).toBe("#003087");
+		await page.getByRole("link", { name: "Edit gradient" }).click();
+		await page.waitForURL(/\/generator\/gradient\//);
+		expect(await page.textContent("[data-builder-code]")).toContain(
+			"linear-gradient(180deg, #ffcd00 50%, #003087 50%, #003087 75%, #c8102e 75%)",
+		);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("suggests six others, never itself, a flag or a see-through one", async () => {
+		const { page } = await site.open("/gradient/glow-siri-halo/");
+		const links = page.locator("section", { hasText: "Similar gradients" }).locator("li a");
+		const names = (await links.allInnerTexts()).map((name) => name.trim());
+		expect(new Set(names).size).toBe(6);
+		expect(names.some((name) => name === "glow-siri-halo" || /^(flag|transparent)-/.test(name))).toBe(false);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("search by words", () => {
 	test("a color or mood word finds gradients that look like it, best first", async () => {
 		const { page } = await site.open("/cards/");
