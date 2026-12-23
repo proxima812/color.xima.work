@@ -377,7 +377,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 					<input
 						class="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600"
 						type="search"
-						placeholder="Search by name or tag"
+						placeholder="Search by color, mood, name, or #hex"
 						data-instagram-catalog-search
 						autocomplete="off"
 						spellcheck="false"
@@ -516,6 +516,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 
 <script>
 	import { readableTextColor, rgbToHex } from "@/lib/color";
+	import { searchPicker } from "@/scripts/gradient-picker";
 
 	interface CatalogItem {
 		slug: string;
@@ -678,7 +679,6 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 	let activeCatalogIndex = 0;
 	let paddingPx = DEFAULT_PADDING;
 	let outerColor = DEFAULT_OUTER_COLOR;
-	let catalogQuery = "";
 	let solidColor = DEFAULT_SOLID_COLOR;
 
 	let cornerRadiusPx = DEFAULT_RADIUS;
@@ -1006,19 +1006,6 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 	window.addEventListener("resize", () => renderMainPreview());
 
 	// ── Catalog panel ───────────────────────────────────────────
-	function renderCatalogSearch() {
-		let visibleCount = 0;
-		catalogOptions?.forEach((button) => {
-			const item = catalogItems[Number(button.dataset.index ?? 0)];
-			const haystack = `${item?.name ?? ""} ${item?.tags?.join(" ") ?? ""}`.toLowerCase();
-			const visible = !catalogQuery || haystack.includes(catalogQuery);
-			button.hidden = !visible;
-			if (visible) visibleCount += 1;
-		});
-		if (catalogCount) catalogCount.textContent = String(visibleCount);
-		if (catalogEmpty) catalogEmpty.classList.toggle("hidden", visibleCount > 0);
-	}
-
 	catalogOptions?.forEach((button) => {
 		button.addEventListener("click", () => {
 			activeCatalogIndex = Number(button.dataset.index ?? 0);
@@ -1029,10 +1016,9 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 		});
 	});
 
-	catalogSearch?.addEventListener("input", () => {
-		catalogQuery = catalogSearch.value.trim().toLowerCase();
-		renderCatalogSearch();
-	});
+	if (catalogSearch && catalogOptions && catalogCount && catalogEmpty) {
+		searchPicker({ input: catalogSearch, options: [...catalogOptions], count: catalogCount, empty: catalogEmpty });
+	}
 
 	// ── Mesh point editor (adapted from the standalone mesh generator) ──
 	function nudgeHandlePosition(handle: HTMLElement, point: MeshPoint) {
@@ -1494,6 +1480,5 @@ ${textMarkup}
 
 	renderMainPreview();
 	renderSource();
-	renderCatalogSearch();
 	renderMeshStructure();
 </script>

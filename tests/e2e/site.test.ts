@@ -196,6 +196,39 @@ describe("color blindness", () => {
 	});
 });
 
+describe("search in the generators and the header", () => {
+	for (const [route, input, option] of [
+		["/generator/presets/", "[data-gradient-search]", "[data-gradient-option]"],
+		["/generator/instagram/", "[data-instagram-catalog-search]", "[data-instagram-catalog-option]"],
+	]) {
+		test(`${route} finds words and colors, and an empty box restores the list`, async () => {
+			const { page } = await site.open(route);
+			const first = (text: string) => page.locator(`${option}:visible`).first().filter({ hasText: text }).waitFor();
+			await page.fill(input, "ocean");
+			await first("ocean");
+			expect(await page.locator(`${option}:visible`).count()).toBeGreaterThan(10);
+			await page.fill(input, "#ff0000");
+			await page.waitForFunction((selector) => document.querySelectorAll(`${selector}:not([hidden])`).length > 300, option);
+			await page.fill(input, "");
+			await first("glow-titanium-desert");
+			await page.click(`${option}:visible >> nth=1`);
+			expect(await page.locator(`${option}[aria-pressed=true]`).textContent()).toContain("glow-siri-halo");
+			await page.context().close();
+		});
+	}
+
+	test("the header search shows the gradient and takes a color", async () => {
+		const { page } = await site.open("/generator/");
+		await page.keyboard.press("Control+k");
+		await page.fill("[data-search-overlay] [data-search-input]", "#7c3aed");
+		const result = page.locator("[data-search-results] a").first();
+		await result.waitFor();
+		const image = await result.locator("span").first().evaluate((node) => getComputedStyle(node).backgroundImage);
+		expect(image).toContain("gradient(");
+		await page.context().close();
+	});
+});
+
 describe("Instagram post", () => {
 	test("the headline follows the background until a color is picked", async () => {
 		const { page } = await site.open("/generator/instagram/");

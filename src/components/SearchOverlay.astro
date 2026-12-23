@@ -70,7 +70,8 @@
 			.map(
 				(item) => `
 					<a class="flex items-center justify-between gap-4 rounded-xl px-3 py-2 text-sm transition hover:bg-zinc-100 dark:hover:bg-zinc-900" href="${item.url}">
-						<span class="min-w-0">
+						<span class="${item.className} h-10 w-14 shrink-0 rounded-xl border border-black/5 bg-origin-border" aria-hidden="true"></span>
+						<span class="min-w-0 flex-1">
 							<span class="block truncate font-medium text-zinc-900 dark:text-zinc-100">${escapeHtml(item.name)}</span>
 							<span class="block truncate text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(item.tags.join(", "))}</span>
 						</span>

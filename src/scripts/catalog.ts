@@ -1,5 +1,7 @@
 import type Fuse from "fuse.js";
+import { gradientColorDistance } from "@/data/gradient-colors";
 import { rankGradients } from "@/data/search";
+import { toHex } from "@/lib/color";
 
 export interface CatalogItem {
 	id: string;
@@ -40,8 +42,13 @@ export const loadSnippets = once<CardSnippets>("/data/snippets.json");
 
 export interface CatalogIndex {
 	items: CatalogItem[];
-	/** Best first. Words are ranked like in the MCP server; typos and ids fall back to fuzzy matching. */
+	/** Best first. A color such as #7c3aed puts the closest gradients first. Words are ranked like in the MCP server; typos and ids fall back to fuzzy matching. */
 	search(query: string): CatalogItem[];
+}
+
+/** A color typed into a search box, such as #7c3aed or rgb(124 58 237). Words stay a text search. */
+export function typedColor(term: string): string | null {
+	return /^(#|rgb|hsl|oklch)/i.test(term) ? toHex(term) : null;
 }
 
 export async function loadIndex(): Promise<CatalogIndex> {
@@ -60,6 +67,11 @@ export async function loadIndex(): Promise<CatalogIndex> {
 	return {
 		items,
 		search(query) {
+			const color = typedColor(query);
+			if (color) {
+				const distance = new Map(items.map((item) => [item, gradientColorDistance(item.colors, [color])]));
+				return items.toSorted((a, b) => distance.get(a)! - distance.get(b)!);
+			}
 			const ranked = rankGradients(items, { query, everyWord: true });
 			return ranked.length ? ranked : fuse.search(query).map(({ item }) => item);
 		},
