@@ -1526,6 +1526,9 @@ var require_src = __commonJS((exports) => {
   };
 });
 
+// mcp/index.ts
+import { fileURLToPath } from "node:url";
+
 // node_modules/@modelcontextprotocol/server/dist/chunk-DW13PfO2.mjs
 var __create2 = Object.create;
 var __defProp2 = Object.defineProperty;
@@ -23010,818 +23013,6 @@ function serveStdio(factory, options = {}) {
 function toError(value) {
   return value instanceof Error ? value : new Error(String(value));
 }
-
-// node_modules/@modelcontextprotocol/server/dist/index.mjs
-var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
-
-// src/data/picks.ts
-var picks = [
-  {
-    slug: "hero-backgrounds",
-    title: "Hero backgrounds",
-    description: "Bold, saturated glows built to fill a full-bleed hero section and hold attention.",
-    classNames: [
-      "radial-glow-aurora-cyan",
-      "radial-glow-violet-pulse",
-      "radial-glow-ember-rose",
-      "radial-glow-fuchsia-nova",
-      "radial-glow-sunset-lava",
-      "radial-glow-cobalt-beam",
-      "radial-glow-mint-plasma",
-      "radial-glow-orchid-flash",
-      "radial-glow-nebula-orchid",
-      "radial-glow-galactic-berry",
-      "radial-glow-zenith-gold",
-      "radial-glow-comet-cyan"
-    ]
-  },
-  {
-    slug: "card-panel-accents",
-    title: "Card & panel accents",
-    description: "Quiet glass tints with an inset highlight — built to sit behind text, not compete with it.",
-    classNames: [
-      "radial-border-mist-silver",
-      "radial-border-frost-blue",
-      "radial-border-velvet-lilac",
-      "radial-border-mint-glass",
-      "radial-border-peach-cream",
-      "radial-border-rose-quartz",
-      "radial-border-amber-haze",
-      "radial-border-sky-pearl",
-      "radial-border-slate-smoke",
-      "radial-border-plum-ice"
-    ]
-  },
-  {
-    slug: "buttons-badges",
-    title: "Buttons & badges",
-    description: "Simple two- and three-stop linear sweeps that stay punchy and legible at small sizes.",
-    classNames: [
-      "radial-linear-aurora-path",
-      "radial-linear-coral-breeze",
-      "radial-linear-indigo-slide",
-      "radial-linear-emerald-rise",
-      "radial-linear-sky-tilt",
-      "radial-linear-magenta-drift",
-      "radial-linear-amber-wash",
-      "radial-linear-emerald-beam",
-      "radial-linear-arctic-glow",
-      "radial-linear-pink-rush",
-      "radial-linear-abyss-cobalt",
-      "radial-linear-coral-tide",
-      "radial-linear-terracotta-dune",
-      "radial-linear-red-horizon"
-    ]
-  },
-  {
-    slug: "dark-ui",
-    title: "Dark UI",
-    description: "The catalog's genuinely dark, low-key gradients — the few that read clean against a near-black shell.",
-    classNames: [
-      "radial-glass-dark",
-      "radial-mesh-midnight-plasma",
-      "radial-glow-plasma-orbit",
-      "radial-glow-cosmos-velvet",
-      "radial-glow-eclipse-blue",
-      "radial-glow-deep-space-teal",
-      "radial-masc-iron-moss",
-      "radial-masc-tungsten-noir",
-      "radial-masc-gunmetal-rain",
-      "radial-masc-navy-signal",
-      "radial-glow-obsidian-royal",
-      "radial-masc-carbon-steel"
-    ]
-  },
-  {
-    slug: "soft-pastel",
-    title: "Soft & pastel",
-    description: "Muted, blurred glass tones for editorial layouts that want gentleness over saturation.",
-    classNames: [
-      "radial-neutral-soft",
-      "radial-cool-milk",
-      "radial-blue-haze",
-      "radial-violet-mist",
-      "radial-green-fog",
-      "radial-glass-soft",
-      "radial-dawn-mint",
-      "radial-aurora-lav",
-      "radial-citrus-calm",
-      "radial-nebula-blush",
-      "radial-cosmic-teal",
-      "radial-rose-gold",
-      "radial-hero-elegant"
-    ]
-  },
-  {
-    slug: "metal-and-glass",
-    title: "Metal & glass",
-    description: "Brushed metal sheens, titanium finishes and real frosted glass — surfaces borrowed from hardware, not from a hue wheel.",
-    classNames: [
-      "radial-conic-brushed-titanium",
-      "radial-conic-champagne-sheen",
-      "radial-conic-chrome-mirror",
-      "radial-conic-cobalt-satin",
-      "radial-conic-rose-metal",
-      "radial-conic-obsidian-sheen",
-      "radial-linear-titanium-natural",
-      "radial-masc-arctic-titanium",
-      "radial-transparent-liquid-glass",
-      "radial-transparent-frost-titanium",
-      "radial-transparent-smoked-quartz",
-      "radial-transparent-onyx-veil"
-    ]
-  },
-  {
-    slug: "device-palettes",
-    title: "Device palettes",
-    description: "Colourways lifted from phone and desktop hardware — desert titanium, porcelain, silverblue, obsidian — plus the assistant glows that ship with them.",
-    classNames: [
-      "radial-glow-titanium-desert",
-      "radial-glow-siri-halo",
-      "radial-glow-gemini-spark",
-      "radial-glow-porcelain-blush",
-      "radial-glow-obsidian-royal",
-      "radial-mesh-titanium-blue",
-      "radial-mesh-pixel-porcelain",
-      "radial-mesh-sonoma-dusk",
-      "radial-mesh-monterey-fog",
-      "radial-mesh-sequoia-bloom",
-      "radial-linear-midnight-mercury",
-      "radial-radial-obsidian-core"
-    ]
-  },
-  {
-    slug: "material-textures",
-    title: "Material textures",
-    description: "Woven, milled and printed surfaces: carbon twill, suiting pinstripe, guilloche dial, vinyl groove, linen and film grain.",
-    classNames: [
-      "radial-repeating-linear-carbon-weave",
-      "radial-repeating-linear-pinstripe-navy",
-      "radial-repeating-conic-guilloche-gold",
-      "radial-repeating-radial-vinyl-groove",
-      "radial-repeating-linear-linen-warp",
-      "radial-repeating-linear-corduroy-sand",
-      "radial-noise-overlay-linen-warm",
-      "radial-noise-overlay-graphite-fine",
-      "radial-noise-overlay-sand-print",
-      "radial-noise-overlay-emerald-velvet",
-      "radial-masc-indigo-selvedge",
-      "radial-multi-stop-sandstone-strata"
-    ]
-  }
-];
-
-// src/data/tags.ts
-var tagOrder = [
-  "glow",
-  "mesh",
-  "linear",
-  "radial",
-  "conic",
-  "repeating",
-  "multi-stop",
-  "transparent",
-  "border",
-  "noise",
-  "femme",
-  "masc",
-  "flag",
-  "other"
-];
-function getCardTags(name) {
-  if (name.startsWith("flag-"))
-    return ["flag"];
-  if (name.startsWith("femme-"))
-    return ["femme"];
-  if (name.startsWith("masc-"))
-    return ["masc"];
-  if (name.startsWith("noise-overlay-"))
-    return ["noise"];
-  if (name.startsWith("mesh-neo-") || name.startsWith("mesh-"))
-    return ["mesh"];
-  if (name.startsWith("multi-stop-"))
-    return ["multi-stop"];
-  if (name.startsWith("repeating-"))
-    return ["repeating"];
-  if (name.startsWith("transparent-"))
-    return ["transparent"];
-  if (name.startsWith("glow-"))
-    return ["glow"];
-  if (name.startsWith("border-"))
-    return ["border"];
-  if (name.startsWith("linear-"))
-    return ["linear"];
-  if (name.startsWith("radial-"))
-    return ["radial"];
-  if (name.startsWith("conic-"))
-    return ["conic"];
-  return ["other"];
-}
-
-// src/lib/color/named.ts
-var PACKED = "aliceblue:f0f8ff,antiquewhite:faebd7,aqua:00ffff,aquamarine:7fffd4,azure:f0ffff,beige:f5f5dc,bisque:ffe4c4,black:000000,blanchedalmond:ffebcd,blue:0000ff,blueviolet:8a2be2,brown:a52a2a,burlywood:deb887,cadetblue:5f9ea0,chartreuse:7fff00,chocolate:d2691e,coral:ff7f50,cornflowerblue:6495ed,cornsilk:fff8dc,crimson:dc143c,cyan:00ffff,darkblue:00008b,darkcyan:008b8b,darkgoldenrod:b8860b,darkgray:a9a9a9,darkgreen:006400,darkgrey:a9a9a9,darkkhaki:bdb76b,darkmagenta:8b008b,darkolivegreen:556b2f,darkorange:ff8c00,darkorchid:9932cc,darkred:8b0000,darksalmon:e9967a,darkseagreen:8fbc8f,darkslateblue:483d8b,darkslategray:2f4f4f,darkslategrey:2f4f4f,darkturquoise:00ced1,darkviolet:9400d3,deeppink:ff1493,deepskyblue:00bfff,dimgray:696969,dimgrey:696969,dodgerblue:1e90ff,firebrick:b22222,floralwhite:fffaf0,forestgreen:228b22,fuchsia:ff00ff,gainsboro:dcdcdc,ghostwhite:f8f8ff,gold:ffd700,goldenrod:daa520,gray:808080,green:008000,greenyellow:adff2f,grey:808080,honeydew:f0fff0,hotpink:ff69b4,indianred:cd5c5c,indigo:4b0082,ivory:fffff0,khaki:f0e68c,lavender:e6e6fa,lavenderblush:fff0f5,lawngreen:7cfc00,lemonchiffon:fffacd,lightblue:add8e6,lightcoral:f08080,lightcyan:e0ffff,lightgoldenrodyellow:fafad2,lightgray:d3d3d3,lightgreen:90ee90,lightgrey:d3d3d3,lightpink:ffb6c1,lightsalmon:ffa07a,lightseagreen:20b2aa,lightskyblue:87cefa,lightslategray:778899,lightslategrey:778899,lightsteelblue:b0c4de,lightyellow:ffffe0,lime:00ff00,limegreen:32cd32,linen:faf0e6,magenta:ff00ff,maroon:800000,mediumaquamarine:66cdaa,mediumblue:0000cd,mediumorchid:ba55d3,mediumpurple:9370db,mediumseagreen:3cb371,mediumslateblue:7b68ee,mediumspringgreen:00fa9a,mediumturquoise:48d1cc,mediumvioletred:c71585,midnightblue:191970,mintcream:f5fffa,mistyrose:ffe4e1,moccasin:ffe4b5,navajowhite:ffdead,navy:000080,oldlace:fdf5e6,olive:808000,olivedrab:6b8e23,orange:ffa500,orangered:ff4500,orchid:da70d6,palegoldenrod:eee8aa,palegreen:98fb98,paleturquoise:afeeee,palevioletred:db7093,papayawhip:ffefd5,peachpuff:ffdab9,peru:cd853f,pink:ffc0cb,plum:dda0dd,powderblue:b0e0e6,purple:800080,rebeccapurple:663399,red:ff0000,rosybrown:bc8f8f,royalblue:4169e1,saddlebrown:8b4513,salmon:fa8072,sandybrown:f4a460,seagreen:2e8b57,seashell:fff5ee,sienna:a0522d,silver:c0c0c0,skyblue:87ceeb,slateblue:6a5acd,slategray:708090,slategrey:708090,snow:fffafa,springgreen:00ff7f,steelblue:4682b4,tan:d2b48c,teal:008080,thistle:d8bfd8,tomato:ff6347,turquoise:40e0d0,violet:ee82ee,wheat:f5deb3,white:ffffff,whitesmoke:f5f5f5,yellow:ffff00,yellowgreen:9acd32";
-var CSS_COLOR_NAMES = new Map(PACKED.split(",").map((entry) => {
-  const [name, hex] = entry.split(":");
-  return [name, `#${hex}`];
-}));
-
-// src/lib/color/convert.ts
-var ACHROMATIC = 0.0005;
-function clamp01(value) {
-  return Math.min(1, Math.max(0, value));
-}
-function normalizeHue(hue) {
-  return (hue % 360 + 360) % 360;
-}
-function toLinear(channel) {
-  const abs = Math.abs(channel);
-  return abs <= 0.04045 ? channel / 12.92 : Math.sign(channel) * ((abs + 0.055) / 1.055) ** 2.4;
-}
-function fromLinear(channel) {
-  const abs = Math.abs(channel);
-  return abs <= 0.0031308 ? channel * 12.92 : Math.sign(channel) * (1.055 * abs ** (1 / 2.4) - 0.055);
-}
-function rgbToOklab({ r, g, b }) {
-  const lr = toLinear(r);
-  const lg = toLinear(g);
-  const lb = toLinear(b);
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
-  ];
-}
-function rgbToOklch(rgb) {
-  const [l, a, b] = rgbToOklab(rgb);
-  const c = Math.hypot(a, b);
-  if (c < ACHROMATIC)
-    return { l: clamp01(l), c: 0, h: 0 };
-  return { l: clamp01(l), c, h: normalizeHue(Math.atan2(b, a) * 180 / Math.PI) };
-}
-function oklchToRawRgb({ l, c, h }) {
-  const radians = h * Math.PI / 180;
-  const a = c * Math.cos(radians);
-  const b = c * Math.sin(radians);
-  const lp = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const mp = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const sp = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  return {
-    r: fromLinear(4.0767416621 * lp - 3.3077115913 * mp + 0.2309699292 * sp),
-    g: fromLinear(-1.2684380046 * lp + 2.6097574011 * mp - 0.3413193965 * sp),
-    b: fromLinear(-0.0041960863 * lp - 0.7034186147 * mp + 1.707614701 * sp)
-  };
-}
-function inGamut({ r, g, b }) {
-  const slack = 0.0001;
-  return [r, g, b].every((channel) => channel >= -slack && channel <= 1 + slack);
-}
-function maxChroma(l, h) {
-  if (l <= 0 || l >= 1)
-    return 0;
-  let low = 0;
-  let high = 0.4;
-  for (let step = 0;step < 20; step += 1) {
-    const middle = (low + high) / 2;
-    if (inGamut(oklchToRawRgb({ l, c: middle, h })))
-      low = middle;
-    else
-      high = middle;
-  }
-  return low;
-}
-function oklchToRgb(color) {
-  const l = clamp01(color.l);
-  let rgb = oklchToRawRgb({ ...color, l });
-  if (!inGamut(rgb))
-    rgb = oklchToRawRgb({ l, c: maxChroma(l, color.h), h: color.h });
-  return { r: clamp01(rgb.r), g: clamp01(rgb.g), b: clamp01(rgb.b) };
-}
-function rgbToHex({ r, g, b }) {
-  return `#${[r, g, b].map((channel) => Math.round(clamp01(channel) * 255).toString(16).padStart(2, "0")).join("")}`;
-}
-function oklchToHex(color) {
-  return rgbToHex(oklchToRgb(color));
-}
-function hslToRgb(h, s, l) {
-  const a = s * Math.min(l, 1 - l);
-  const channel = (n) => {
-    const k = (n + normalizeHue(h) / 30) % 12;
-    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-  };
-  return { r: channel(0), g: channel(8), b: channel(4) };
-}
-function parseHex(hex) {
-  if (!/^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(hex))
-    return null;
-  const full = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join("") : hex;
-  const channel = (start) => Number.parseInt(full.slice(start, start + 2), 16) / 255;
-  return { r: channel(0), g: channel(2), b: channel(4) };
-}
-function parseChannel(token, divisor, percentBase = 1) {
-  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%?$/.test(token))
-    return null;
-  const value = Number.parseFloat(token);
-  return token.endsWith("%") ? value / 100 * percentBase : value / divisor;
-}
-function parseHueToken(token) {
-  const match = token.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(deg|turn|rad|grad)?$/);
-  if (!match)
-    return null;
-  const factor = { deg: 1, turn: 360, rad: 180 / Math.PI, grad: 0.9 }[match[2] ?? "deg"] ?? 1;
-  return Number.parseFloat(match[1]) * factor;
-}
-function parseColor(input) {
-  const text = input.trim().toLowerCase();
-  const named = CSS_COLOR_NAMES.get(text);
-  if (named)
-    return parseHex(named.slice(1));
-  const hex = parseHex(text.replace(/^#/, ""));
-  if (hex)
-    return hex;
-  const match = text.match(/^(rgba?|hsla?|oklch)\((.+)\)$/);
-  if (!match)
-    return null;
-  const tokens = match[2].split("/")[0].split(/[\s,]+/).filter(Boolean);
-  if (tokens.length < 3 || tokens.length > 4)
-    return null;
-  if (match[1].startsWith("rgb")) {
-    const [r, g, b] = tokens.map((token) => parseChannel(token, 255));
-    if (r === null || g === null || b === null)
-      return null;
-    return { r: clamp01(r), g: clamp01(g), b: clamp01(b) };
-  }
-  if (match[1].startsWith("hsl")) {
-    const h2 = parseHueToken(tokens[0]);
-    const s = parseChannel(tokens[1], 100);
-    const l2 = parseChannel(tokens[2], 100);
-    if (h2 === null || s === null || l2 === null)
-      return null;
-    return hslToRgb(h2, clamp01(s), clamp01(l2));
-  }
-  const l = parseChannel(tokens[0], 1);
-  const c = parseChannel(tokens[1], 1, 0.4);
-  const h = parseHueToken(tokens[2]);
-  if (l === null || c === null || h === null)
-    return null;
-  return oklchToRgb({ l, c: Math.max(0, c), h: normalizeHue(h) });
-}
-function toHex(input) {
-  const rgb = parseColor(input);
-  return rgb && rgbToHex(rgb);
-}
-function requireColor(input) {
-  const rgb = parseColor(input);
-  if (!rgb) {
-    throw new Error(`"${input}" is not a color. Use hex (#7c3aed), rgb(), hsl(), oklch() or a CSS color name.`);
-  }
-  return rgb;
-}
-function hexToOklch(input) {
-  return rgbToOklch(requireColor(input));
-}
-function trim(value, digits) {
-  return String(Number(value.toFixed(digits)));
-}
-function formatRgb(input) {
-  const { r, g, b } = requireColor(input);
-  return `rgb(${[r, g, b].map((channel) => Math.round(channel * 255)).join(" ")})`;
-}
-function formatHsl(input) {
-  const { r, g, b } = requireColor(input);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  const l = (max + min) / 2;
-  let h = 0;
-  if (delta > 0) {
-    if (max === r)
-      h = (g - b) / delta % 6;
-    else if (max === g)
-      h = (b - r) / delta + 2;
-    else
-      h = (r - g) / delta + 4;
-  }
-  const s = delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
-  return `hsl(${Math.round(normalizeHue(h * 60)) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
-}
-function formatOklch(input) {
-  const { l, c, h } = hexToOklch(input);
-  return `oklch(${trim(l * 100, 2)}% ${trim(c, 4)} ${trim(h, 2)})`;
-}
-function colorDistance(a, b) {
-  const first = rgbToOklab(requireColor(a));
-  const second = rgbToOklab(requireColor(b));
-  return Math.hypot(first[0] - second[0], first[1] - second[1], first[2] - second[2]);
-}
-function nearestColorName(input) {
-  let best = "";
-  let bestDistance = Number.POSITIVE_INFINITY;
-  for (const [name, hex] of CSS_COLOR_NAMES) {
-    const distance = colorDistance(input, hex);
-    if (distance < bestDistance) {
-      best = name;
-      bestDistance = distance;
-    }
-  }
-  return best;
-}
-
-// src/lib/color/contrast.ts
-function relativeLuminance(input) {
-  const { r, g, b } = requireColor(input);
-  const [lr, lg, lb] = [r, g, b].map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
-}
-function contrastRatio(a, b) {
-  const [high, low] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
-}
-function contrastLevel(ratio) {
-  if (ratio >= 7)
-    return "AAA";
-  if (ratio >= 4.5)
-    return "AA";
-  if (ratio >= 3)
-    return "AA large";
-  return "fail";
-}
-function formatRatio(ratio) {
-  return `${(Math.floor(ratio * 100) / 100).toFixed(2)}:1`;
-}
-function bestTextColor(background, dark = "#09090b", light = "#ffffff") {
-  return contrastRatio(background, dark) >= contrastRatio(background, light) ? dark : light;
-}
-function ensureContrast(foreground, background, target = 4.5) {
-  const start = rgbToHex(requireColor(foreground));
-  if (contrastRatio(start, background) >= target)
-    return start;
-  const color = hexToOklch(start);
-  for (let offset = 0.005;offset <= 1; offset += 0.005) {
-    for (const l of [color.l - offset, color.l + offset]) {
-      if (l < 0 || l > 1)
-        continue;
-      const candidate = oklchToHex({ ...color, l });
-      if (contrastRatio(candidate, background) >= target)
-        return candidate;
-    }
-  }
-  return bestTextColor(background, "#000000", "#ffffff");
-}
-// src/lib/color/export.ts
-var TOKEN_FORMATS = ["css", "tailwind", "scss", "json"];
-function slugifyTokenName(name) {
-  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "color";
-}
-function paletteTokens(colors, prefix = "palette") {
-  const name = slugifyTokenName(prefix);
-  return colors.map((hex, index) => ({ name: `${name}-${index + 1}`, hex }));
-}
-function formatTokens(tokens, format, { notation = "hex" } = {}) {
-  const entries = tokens.map(({ name, hex }) => {
-    const value = rgbToHex(requireColor(hex));
-    return { name: slugifyTokenName(name), hex: value, value: notation === "oklch" ? formatOklch(value) : value };
-  });
-  switch (format) {
-    case "css":
-      return `:root {
-${entries.map(({ name, value }) => `  --${name}: ${value};`).join(`
-`)}
-}`;
-    case "tailwind":
-      return `@theme {
-${entries.map(({ name, value }) => `  --color-${name}: ${value};`).join(`
-`)}
-}`;
-    case "scss":
-      return entries.map(({ name, value }) => `$${name}: ${value};`).join(`
-`);
-    case "json":
-      return JSON.stringify(Object.fromEntries(entries.map(({ name, hex }) => [name, hex])), null, 2);
-  }
-}
-// src/lib/color/gradient.ts
-var GRADIENT_TYPES = ["linear", "radial", "conic"];
-var GRADIENT_SPACES = ["srgb", "oklab", "oklch"];
-var CODE_FORMATS = ["css", "tailwind", "react"];
-var hex = (color) => rgbToHex(requireColor(color));
-function round(value) {
-  return Math.round(value * 10) / 10;
-}
-function evenStops(colors) {
-  const last = Math.max(1, colors.length - 1);
-  return colors.map((color, index) => ({ color, position: round(index / last * 100) }));
-}
-function gradientStyle(spec) {
-  const stops = [...spec.stops].sort((a, b) => a.position - b.position).map(({ color, position }) => `${hex(color)} ${round(position)}%`).join(", ");
-  const space = spec.space === "srgb" ? "" : ` in ${spec.space}`;
-  const angle = `${round(spec.angle)}deg`;
-  const center = `at ${round(spec.x)}% ${round(spec.y)}%`;
-  const prelude = {
-    linear: `${angle}${space}`,
-    radial: `circle ${center}${space}`,
-    conic: `from ${angle} ${center}${space}`
-  }[spec.type];
-  return { backgroundImage: `${spec.type}-gradient(${prelude}, ${stops})` };
-}
-function meshStyle({ points, base, spread }) {
-  return {
-    backgroundColor: hex(base),
-    backgroundImage: points.map(({ x, y, color }) => `radial-gradient(circle at ${round(x)}% ${round(y)}%, ${hex(color)}, transparent ${round(spread)}%)`).join(", ")
-  };
-}
-function scatterMeshPoints(colors, random) {
-  const turn = random() * 360;
-  return colors.map((color, index) => {
-    const angle = (turn + 360 * index / colors.length + (random() - 0.5) * 30) * Math.PI / 180;
-    const radius = 32 + random() * 16;
-    return { color, x: Math.round(50 + Math.cos(angle) * radius), y: Math.round(50 + Math.sin(angle) * radius) };
-  });
-}
-function arbitrary(value) {
-  return value.replace(/,\s+/g, ",").replace(/\s+/g, "_");
-}
-function formatBackground(style, format, className = "gradient") {
-  const { backgroundColor, backgroundImage } = style;
-  switch (format) {
-    case "css": {
-      const layers = backgroundImage.split(/,\s+(?=[a-z-]+-gradient\()/);
-      const image = layers.length > 1 ? `
-    ${layers.join(`,
-    `)}` : ` ${backgroundImage}`;
-      const color = backgroundColor ? `  background-color: ${backgroundColor};
-` : "";
-      return `.${className} {
-${color}  background-image:${image};
-}`;
-    }
-    case "tailwind":
-      return [backgroundColor && `bg-[${backgroundColor}]`, `bg-[${arbitrary(backgroundImage)}]`].filter(Boolean).join(" ");
-    case "react": {
-      const color = backgroundColor ? `  backgroundColor: "${backgroundColor}",
-` : "";
-      return `{
-${color}  backgroundImage: "${backgroundImage}",
-}`;
-    }
-  }
-}
-// src/lib/color/palette.ts
-var HARMONIES = [
-  "analogous",
-  "monochromatic",
-  "complementary",
-  "split-complementary",
-  "triadic",
-  "tetradic"
-];
-var HUE_OFFSETS = {
-  analogous: [0, 25, -25, 50, -50],
-  monochromatic: [0],
-  complementary: [0, 180],
-  "split-complementary": [0, 150, 210],
-  triadic: [0, 120, 240],
-  tetradic: [0, 90, 180, 270]
-};
-var MIN_PALETTE_SIZE = 2;
-var MAX_PALETTE_SIZE = 10;
-var DEFAULT_PALETTE_SIZE = 5;
-var DARKEST = 0.27;
-var LIGHTEST = 0.94;
-function purestLightness(hue) {
-  let best = 0;
-  let bestChroma = -1;
-  for (let l = 0.3;l < 0.99; l += 0.03) {
-    const chroma = maxChroma(l, hue);
-    if (chroma > bestChroma) {
-      best = l;
-      bestChroma = chroma;
-    }
-  }
-  return best;
-}
-function clampSize(size) {
-  return Math.min(MAX_PALETTE_SIZE, Math.max(MIN_PALETTE_SIZE, Math.round(size)));
-}
-function createPalette(base, harmony = "analogous", size = DEFAULT_PALETTE_SIZE) {
-  const count = clampSize(size);
-  const baseHex = rgbToHex(requireColor(base));
-  const color = hexToOklch(baseHex);
-  const limit = maxChroma(color.l, color.h);
-  const vividness = limit > 0 ? Math.min(1, color.c / limit) : 0;
-  const slots = Array.from({ length: count }, (_, index) => DARKEST + (LIGHTEST - DARKEST) * index / (count - 1));
-  const baseSlot = slots.reduce((best, l, index) => Math.abs(l - color.l) < Math.abs(slots[best] - color.l) ? index : best, 0);
-  const offsets = HUE_OFFSETS[harmony];
-  const hues = slots.filter((_, index) => index !== baseSlot).map((_, index) => normalizeHue(color.h + offsets[(index + 1) % offsets.length])).map((hue) => ({ hue, lightness: purestLightness(hue) })).sort((a, b) => a.lightness - b.lightness).map(({ hue }) => hue);
-  return slots.map((slotLightness, index) => {
-    if (index === baseSlot)
-      return baseHex;
-    const shifted = index < baseSlot ? Math.min(slotLightness, color.l - 0.03) : Math.max(slotLightness, color.l + 0.03);
-    const l = Math.min(0.985, Math.max(0.12, shifted));
-    const h = hues[index < baseSlot ? index : index - 1];
-    const strength = index === 0 || index === count - 1 ? 0.6 : 0.95;
-    return oklchToHex({ l, c: maxChroma(l, h) * vividness * strength, h });
-  });
-}
-function createRandom(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = state + 1831565813 >>> 0;
-    let t = state;
-    t = Math.imul(t ^ t >>> 15, t | 1);
-    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-function randomPalette(options = {}) {
-  const { size = DEFAULT_PALETTE_SIZE, locked = [], random = Math.random } = options;
-  const harmony = options.harmony ?? HARMONIES[Math.floor(random() * HARMONIES.length)];
-  const anchor = locked.find((entry) => Boolean(entry));
-  let hue = random() * 360;
-  let vividness = 0.45 + random() * 0.55;
-  if (anchor) {
-    const color = hexToOklch(anchor);
-    const limit = maxChroma(color.l, color.h);
-    if (color.c > 0.01) {
-      const offsets = HUE_OFFSETS[harmony];
-      hue = color.h + offsets[Math.floor(random() * offsets.length)] + (random() - 0.5) * 16;
-      vividness = Math.min(1, Math.max(0.12, color.c / limit * (0.8 + random() * 0.4)));
-    } else {
-      vividness *= 0.5;
-    }
-  }
-  const h = normalizeHue(hue);
-  const l = 0.42 + random() * 0.36;
-  const palette = createPalette(oklchToHex({ l, c: maxChroma(l, h) * vividness, h }), harmony, size);
-  return palette.map((hex2, index) => {
-    const kept = locked[index];
-    return kept ? rgbToHex(requireColor(kept)) : hex2;
-  });
-}
-function encodePalette(colors) {
-  return colors.map((color) => rgbToHex(requireColor(color)).slice(1)).join("-");
-}
-// src/lib/color/scale.ts
-var SCALE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
-var LIGHTNESS = [0.977, 0.948, 0.896, 0.822, 0.734, 0.645, 0.56, 0.48, 0.405, 0.335, 0.245];
-function createScale(input) {
-  const baseHex = rgbToHex(requireColor(input));
-  const base = hexToOklch(baseHex);
-  const last = LIGHTNESS.length - 1;
-  const anchor = LIGHTNESS.reduce((best, l, index) => Math.abs(l - base.l) < Math.abs(LIGHTNESS[best] - base.l) ? index : best, 0);
-  return SCALE_STEPS.map((step, index) => {
-    if (index === anchor)
-      return { step, hex: baseHex, base: true };
-    const end = LIGHTNESS[index < anchor ? 0 : last];
-    const l = end + (LIGHTNESS[index] - end) * (base.l - end) / (LIGHTNESS[anchor] - end || 1);
-    const fade = index < anchor ? ((1 - l) / Math.max(1 - base.l, 0.001)) ** 0.85 : (l / Math.max(base.l, 0.001)) ** 0.7;
-    return { step, hex: oklchToHex({ l, c: base.c * Math.min(fade, 1), h: base.h }), base: false };
-  });
-}
-// src/lib/color/theme.ts
-var THEME_TOKENS = [
-  "background",
-  "foreground",
-  "card",
-  "card-foreground",
-  "popover",
-  "popover-foreground",
-  "primary",
-  "primary-foreground",
-  "secondary",
-  "secondary-foreground",
-  "muted",
-  "muted-foreground",
-  "accent",
-  "accent-foreground",
-  "destructive",
-  "destructive-foreground",
-  "border",
-  "input",
-  "ring",
-  "link",
-  "chart-1",
-  "chart-2",
-  "chart-3",
-  "chart-4",
-  "chart-5"
-];
-var NEUTRALS = ["tinted", "gray"];
-var CHART_HUES = [0, 65, 150, 215, 290];
-function readableOn(color, backgrounds, target = 4.5) {
-  return backgrounds.reduce((current, background) => ensureContrast(current, background, target), color);
-}
-function textOn(background) {
-  return ensureContrast(bestTextColor(background), background);
-}
-function createTheme(brand, neutral = "tinted") {
-  const primary = rgbToHex(requireColor(brand));
-  const { c, h } = hexToOklch(primary);
-  const tint = neutral === "tinted" ? Math.min(1, c / 0.1) : 0;
-  const grey = (l, chroma) => oklchToHex({ l, c: chroma * tint, h });
-  const accent = Math.min(c, 0.12);
-  const charts = (l) => CHART_HUES.map((offset) => oklchToHex({ l, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }));
-  const build2 = (tokens) => ({
-    background: tokens.background,
-    foreground: tokens.foreground,
-    card: tokens.card,
-    "card-foreground": tokens.foreground,
-    popover: tokens.card,
-    "popover-foreground": tokens.foreground,
-    primary: tokens.primary,
-    "primary-foreground": textOn(tokens.primary),
-    secondary: tokens.secondary,
-    "secondary-foreground": tokens.foreground,
-    muted: tokens.muted,
-    "muted-foreground": readableOn(tokens.mutedText, [tokens.muted, tokens.background, tokens.card]),
-    accent: tokens.accent,
-    "accent-foreground": readableOn(tokens.accentText, [tokens.accent]),
-    destructive: tokens.destructive,
-    "destructive-foreground": textOn(tokens.destructive),
-    border: tokens.border,
-    input: tokens.input,
-    ring: readableOn(primary, [tokens.background, tokens.card], 3),
-    link: readableOn(primary, [tokens.background, tokens.card]),
-    "chart-1": tokens.charts[0],
-    "chart-2": tokens.charts[1],
-    "chart-3": tokens.charts[2],
-    "chart-4": tokens.charts[3],
-    "chart-5": tokens.charts[4]
-  });
-  const darkBackground = grey(0.16, 0.012);
-  return {
-    light: build2({
-      background: grey(0.99, 0.003),
-      foreground: grey(0.18, 0.02),
-      card: "#ffffff",
-      secondary: grey(0.955, 0.008),
-      muted: grey(0.965, 0.006),
-      mutedText: grey(0.52, 0.02),
-      accent: oklchToHex({ l: 0.945, c: accent * 0.3, h }),
-      accentText: oklchToHex({ l: 0.35, c: accent, h }),
-      border: grey(0.915, 0.008),
-      input: grey(0.87, 0.01),
-      primary,
-      destructive: "#dc2626",
-      charts: charts(0.6)
-    }),
-    dark: build2({
-      background: darkBackground,
-      foreground: grey(0.97, 0.004),
-      card: grey(0.205, 0.014),
-      secondary: grey(0.275, 0.016),
-      muted: grey(0.25, 0.014),
-      mutedText: grey(0.71, 0.018),
-      accent: oklchToHex({ l: 0.31, c: accent * 0.45, h }),
-      accentText: oklchToHex({ l: 0.92, c: accent * 0.4, h }),
-      border: grey(0.29, 0.014),
-      input: grey(0.34, 0.016),
-      primary: ensureContrast(primary, darkBackground, 3),
-      destructive: "#ef4444",
-      charts: charts(0.7)
-    })
-  };
-}
-var THEME_FORMATS = ["css", "tailwind", "json"];
-function formatTheme(theme, format, { notation = "hex", darkMode = "class" } = {}) {
-  if (format === "json")
-    return JSON.stringify(theme, null, 2);
-  const variables = (colors, indent) => THEME_TOKENS.map((token) => `${indent}--${token}: ${notation === "oklch" ? formatOklch(colors[token]) : colors[token]};`).join(`
-`);
-  const light = `:root {
-  color-scheme: light;
-  --radius: 0.75rem;
-${variables(theme.light, "  ")}
-}`;
-  const dark = darkMode === "media" ? `@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-${variables(theme.dark, "    ")}
-  }
-}` : `.dark {
-  color-scheme: dark;
-${variables(theme.dark, "  ")}
-}`;
-  if (format === "css")
-    return `${light}
-
-${dark}`;
-  const variant = darkMode === "class" ? `@custom-variant dark (&:is(.dark *));
-
-` : "";
-  const inline = THEME_TOKENS.map((token) => `  --color-${token}: var(--${token});`).join(`
-`);
-  return `${variant}${light}
-
-${dark}
-
-@theme inline {
-  --radius-lg: var(--radius);
-${inline}
-}`;
-}
 // package.json
 var package_default = {
   name: "ximacolor",
@@ -26351,10 +25542,10 @@ function parseNumber(token) {
   const value = Number.parseFloat(token);
   return Number.isFinite(value) ? value : null;
 }
-function parseChannel2(token, scale2) {
+function parseChannel(token, scale) {
   if (token.endsWith("%")) {
     const percent = parseNumber(token);
-    return percent === null ? null : percent / 100 * scale2;
+    return percent === null ? null : percent / 100 * scale;
   }
   return parseNumber(token);
 }
@@ -26395,22 +25586,22 @@ function parseCssColor(raw) {
     return NAMED_COLORS[token];
   const hexMatch = token.match(/^#([0-9a-f]{3,8})$/);
   if (hexMatch) {
-    const hex2 = hexMatch[1];
+    const hex = hexMatch[1];
     const expand = (part) => Number.parseInt(part.repeat(2), 16);
-    if (hex2.length === 3 || hex2.length === 4) {
+    if (hex.length === 3 || hex.length === 4) {
       return {
-        r: expand(hex2[0]),
-        g: expand(hex2[1]),
-        b: expand(hex2[2]),
-        a: hex2.length === 4 ? expand(hex2[3]) / 255 : 1
+        r: expand(hex[0]),
+        g: expand(hex[1]),
+        b: expand(hex[2]),
+        a: hex.length === 4 ? expand(hex[3]) / 255 : 1
       };
     }
-    if (hex2.length === 6 || hex2.length === 8) {
+    if (hex.length === 6 || hex.length === 8) {
       return {
-        r: Number.parseInt(hex2.slice(0, 2), 16),
-        g: Number.parseInt(hex2.slice(2, 4), 16),
-        b: Number.parseInt(hex2.slice(4, 6), 16),
-        a: hex2.length === 8 ? Number.parseInt(hex2.slice(6, 8), 16) / 255 : 1
+        r: Number.parseInt(hex.slice(0, 2), 16),
+        g: Number.parseInt(hex.slice(2, 4), 16),
+        b: Number.parseInt(hex.slice(4, 6), 16),
+        a: hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) / 255 : 1
       };
     }
     return null;
@@ -26427,13 +25618,13 @@ function parseCssColor(raw) {
     return null;
   let alpha = 1;
   if (alphaToken !== undefined) {
-    const parsed = parseChannel2(alphaToken, 1);
+    const parsed = parseChannel(alphaToken, 1);
     if (parsed === null)
       return null;
     alpha = Math.min(1, Math.max(0, parsed));
   }
   if (name === "rgb" || name === "rgba") {
-    const rgb = channels.map((channel) => parseChannel2(channel, 255));
+    const rgb = channels.map((channel) => parseChannel(channel, 255));
     if (rgb.some((channel) => channel === null))
       return null;
     return {
@@ -26445,8 +25636,8 @@ function parseCssColor(raw) {
   }
   if (name === "hsl" || name === "hsla") {
     const hue = parseNumber(channels[0]);
-    const saturation = parseChannel2(channels[1], 1);
-    const lightness = parseChannel2(channels[2], 1);
+    const saturation = parseChannel(channels[1], 1);
+    const lightness = parseChannel(channels[2], 1);
     if (hue === null || saturation === null || lightness === null)
       return null;
     return hslToRgba(hue, saturation, lightness, alpha);
@@ -26615,7 +25806,7 @@ function parseGradientSpec(declarations) {
     stops: resolveStopPositions(stops)
   };
 }
-function round2(value, digits = 3) {
+function round(value, digits = 3) {
   const rounded = Number.parseFloat(value.toFixed(digits));
   return Object.is(rounded, -0) ? "0" : String(rounded);
 }
@@ -26641,14 +25832,14 @@ var SWIFT_UNIT_POINTS = {
   "1,1": ".bottomTrailing"
 };
 function toSwiftUnitPoint(point) {
-  const named = SWIFT_UNIT_POINTS[`${round2(point.x)},${round2(point.y)}`];
-  return named ?? `UnitPoint(x: ${round2(point.x)}, y: ${round2(point.y)})`;
+  const named = SWIFT_UNIT_POINTS[`${round(point.x)},${round(point.y)}`];
+  return named ?? `UnitPoint(x: ${round(point.x)}, y: ${round(point.y)})`;
 }
 function toSwiftColor(color) {
-  return `Color(red: ${round2(color.r / 255)}, green: ${round2(color.g / 255)}, blue: ${round2(color.b / 255)}, opacity: ${round2(color.a)})`;
+  return `Color(red: ${round(color.r / 255)}, green: ${round(color.g / 255)}, blue: ${round(color.b / 255)}, opacity: ${round(color.a)})`;
 }
 function toSwiftStops(stops, indent) {
-  return stops.map((stop) => `${indent}.init(color: ${toSwiftColor(stop.color)}, location: ${round2(stop.position)}),`).join(`
+  return stops.map((stop) => `${indent}.init(color: ${toSwiftColor(stop.color)}, location: ${round(stop.position)}),`).join(`
 `);
 }
 var FLUTTER_ALIGNMENTS = {
@@ -26665,8 +25856,8 @@ var FLUTTER_ALIGNMENTS = {
 function toFlutterAlignment(point) {
   const x = point.x * 2 - 1;
   const y = point.y * 2 - 1;
-  const named = FLUTTER_ALIGNMENTS[`${round2(x)},${round2(y)}`];
-  return named ?? `Alignment(${round2(x)}, ${round2(y)})`;
+  const named = FLUTTER_ALIGNMENTS[`${round(x)},${round(y)}`];
+  return named ?? `Alignment(${round(x)}, ${round(y)})`;
 }
 function toFlutterColor(color) {
   const channel = (value) => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0").toUpperCase();
@@ -26708,7 +25899,7 @@ function buildSwiftUiSnippet(spec, sourceLayer, omitted) {
     "        ]),",
     `        center: ${toSwiftUnitPoint({ x: spec.centerX, y: spec.centerY })},`,
     "        startRadius: 0,",
-    `        endRadius: min(proxy.size.width, proxy.size.height) * ${round2(spec.radius)}`,
+    `        endRadius: min(proxy.size.width, proxy.size.height) * ${round(spec.radius)}`,
     "    )",
     "}"
   ].join(`
@@ -26721,7 +25912,7 @@ function buildFlutterSnippet(spec, sourceLayer, omitted) {
   }
   const colors = spec.stops.map((stop) => `    ${toFlutterColor(stop.color)},`).join(`
 `);
-  const stops = spec.stops.map((stop) => round2(stop.position)).join(", ");
+  const stops = spec.stops.map((stop) => round(stop.position)).join(", ");
   if (spec.kind === "linear") {
     const { start, end } = angleToUnitPoints(spec.angle);
     if (spec.angle % 90 !== 0) {
@@ -26745,7 +25936,7 @@ function buildFlutterSnippet(spec, sourceLayer, omitted) {
     ...header,
     "const RadialGradient(",
     `  center: ${toFlutterAlignment({ x: spec.centerX, y: spec.centerY })},`,
-    `  radius: ${round2(spec.radius)},`,
+    `  radius: ${round(spec.radius)},`,
     "  colors: [",
     colors,
     "  ],",
@@ -26882,10 +26073,614 @@ function getPalette(name) {
 function getDescription(name, id) {
   const usage = usages[(id * 3 + 1) % usages.length];
   const type = getTypeLabel(name);
-  const palette2 = getPalette(name);
-  return clamp(`${type} with ${palette2} palette, optimized ${usage}.`, "for modern UI");
+  const palette = getPalette(name);
+  return clamp(`${type} with ${palette} palette, optimized ${usage}.`, "for modern UI");
 }
 
+// src/lib/color/named.ts
+var PACKED = "aliceblue:f0f8ff,antiquewhite:faebd7,aqua:00ffff,aquamarine:7fffd4,azure:f0ffff,beige:f5f5dc,bisque:ffe4c4,black:000000,blanchedalmond:ffebcd,blue:0000ff,blueviolet:8a2be2,brown:a52a2a,burlywood:deb887,cadetblue:5f9ea0,chartreuse:7fff00,chocolate:d2691e,coral:ff7f50,cornflowerblue:6495ed,cornsilk:fff8dc,crimson:dc143c,cyan:00ffff,darkblue:00008b,darkcyan:008b8b,darkgoldenrod:b8860b,darkgray:a9a9a9,darkgreen:006400,darkgrey:a9a9a9,darkkhaki:bdb76b,darkmagenta:8b008b,darkolivegreen:556b2f,darkorange:ff8c00,darkorchid:9932cc,darkred:8b0000,darksalmon:e9967a,darkseagreen:8fbc8f,darkslateblue:483d8b,darkslategray:2f4f4f,darkslategrey:2f4f4f,darkturquoise:00ced1,darkviolet:9400d3,deeppink:ff1493,deepskyblue:00bfff,dimgray:696969,dimgrey:696969,dodgerblue:1e90ff,firebrick:b22222,floralwhite:fffaf0,forestgreen:228b22,fuchsia:ff00ff,gainsboro:dcdcdc,ghostwhite:f8f8ff,gold:ffd700,goldenrod:daa520,gray:808080,green:008000,greenyellow:adff2f,grey:808080,honeydew:f0fff0,hotpink:ff69b4,indianred:cd5c5c,indigo:4b0082,ivory:fffff0,khaki:f0e68c,lavender:e6e6fa,lavenderblush:fff0f5,lawngreen:7cfc00,lemonchiffon:fffacd,lightblue:add8e6,lightcoral:f08080,lightcyan:e0ffff,lightgoldenrodyellow:fafad2,lightgray:d3d3d3,lightgreen:90ee90,lightgrey:d3d3d3,lightpink:ffb6c1,lightsalmon:ffa07a,lightseagreen:20b2aa,lightskyblue:87cefa,lightslategray:778899,lightslategrey:778899,lightsteelblue:b0c4de,lightyellow:ffffe0,lime:00ff00,limegreen:32cd32,linen:faf0e6,magenta:ff00ff,maroon:800000,mediumaquamarine:66cdaa,mediumblue:0000cd,mediumorchid:ba55d3,mediumpurple:9370db,mediumseagreen:3cb371,mediumslateblue:7b68ee,mediumspringgreen:00fa9a,mediumturquoise:48d1cc,mediumvioletred:c71585,midnightblue:191970,mintcream:f5fffa,mistyrose:ffe4e1,moccasin:ffe4b5,navajowhite:ffdead,navy:000080,oldlace:fdf5e6,olive:808000,olivedrab:6b8e23,orange:ffa500,orangered:ff4500,orchid:da70d6,palegoldenrod:eee8aa,palegreen:98fb98,paleturquoise:afeeee,palevioletred:db7093,papayawhip:ffefd5,peachpuff:ffdab9,peru:cd853f,pink:ffc0cb,plum:dda0dd,powderblue:b0e0e6,purple:800080,rebeccapurple:663399,red:ff0000,rosybrown:bc8f8f,royalblue:4169e1,saddlebrown:8b4513,salmon:fa8072,sandybrown:f4a460,seagreen:2e8b57,seashell:fff5ee,sienna:a0522d,silver:c0c0c0,skyblue:87ceeb,slateblue:6a5acd,slategray:708090,slategrey:708090,snow:fffafa,springgreen:00ff7f,steelblue:4682b4,tan:d2b48c,teal:008080,thistle:d8bfd8,tomato:ff6347,turquoise:40e0d0,violet:ee82ee,wheat:f5deb3,white:ffffff,whitesmoke:f5f5f5,yellow:ffff00,yellowgreen:9acd32";
+var CSS_COLOR_NAMES = new Map(PACKED.split(",").map((entry) => {
+  const [name, hex] = entry.split(":");
+  return [name, `#${hex}`];
+}));
+
+// src/lib/color/convert.ts
+var ACHROMATIC = 0.0005;
+function clamp01(value) {
+  return Math.min(1, Math.max(0, value));
+}
+function normalizeHue(hue) {
+  return (hue % 360 + 360) % 360;
+}
+function toLinear(channel) {
+  const abs = Math.abs(channel);
+  return abs <= 0.04045 ? channel / 12.92 : Math.sign(channel) * ((abs + 0.055) / 1.055) ** 2.4;
+}
+function fromLinear(channel) {
+  const abs = Math.abs(channel);
+  return abs <= 0.0031308 ? channel * 12.92 : Math.sign(channel) * (1.055 * abs ** (1 / 2.4) - 0.055);
+}
+function rgbToOklab({ r, g, b }) {
+  const lr = toLinear(r);
+  const lg = toLinear(g);
+  const lb = toLinear(b);
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  ];
+}
+function rgbToOklch(rgb) {
+  const [l, a, b] = rgbToOklab(rgb);
+  const c = Math.hypot(a, b);
+  if (c < ACHROMATIC)
+    return { l: clamp01(l), c: 0, h: 0 };
+  return { l: clamp01(l), c, h: normalizeHue(Math.atan2(b, a) * 180 / Math.PI) };
+}
+function oklchToRawRgb({ l, c, h }) {
+  const radians = h * Math.PI / 180;
+  const a = c * Math.cos(radians);
+  const b = c * Math.sin(radians);
+  const lp = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const mp = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const sp = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return {
+    r: fromLinear(4.0767416621 * lp - 3.3077115913 * mp + 0.2309699292 * sp),
+    g: fromLinear(-1.2684380046 * lp + 2.6097574011 * mp - 0.3413193965 * sp),
+    b: fromLinear(-0.0041960863 * lp - 0.7034186147 * mp + 1.707614701 * sp)
+  };
+}
+function inGamut({ r, g, b }) {
+  const slack = 0.0001;
+  return [r, g, b].every((channel) => channel >= -slack && channel <= 1 + slack);
+}
+function maxChroma(l, h) {
+  if (l <= 0 || l >= 1)
+    return 0;
+  let low = 0;
+  let high = 0.4;
+  for (let step = 0;step < 20; step += 1) {
+    const middle = (low + high) / 2;
+    if (inGamut(oklchToRawRgb({ l, c: middle, h })))
+      low = middle;
+    else
+      high = middle;
+  }
+  return low;
+}
+function oklchToRgb(color) {
+  const l = clamp01(color.l);
+  let rgb = oklchToRawRgb({ ...color, l });
+  if (!inGamut(rgb))
+    rgb = oklchToRawRgb({ l, c: maxChroma(l, color.h), h: color.h });
+  return { r: clamp01(rgb.r), g: clamp01(rgb.g), b: clamp01(rgb.b) };
+}
+function rgbToHex({ r, g, b }) {
+  return `#${[r, g, b].map((channel) => Math.round(clamp01(channel) * 255).toString(16).padStart(2, "0")).join("")}`;
+}
+function oklchToHex(color) {
+  return rgbToHex(oklchToRgb(color));
+}
+function hslToRgb(h, s, l) {
+  const a = s * Math.min(l, 1 - l);
+  const channel = (n) => {
+    const k = (n + normalizeHue(h) / 30) % 12;
+    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  return { r: channel(0), g: channel(8), b: channel(4) };
+}
+function parseHex(hex) {
+  if (!/^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(hex))
+    return null;
+  const full = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join("") : hex;
+  const channel = (start) => Number.parseInt(full.slice(start, start + 2), 16) / 255;
+  return { r: channel(0), g: channel(2), b: channel(4) };
+}
+function parseChannel2(token, divisor, percentBase = 1) {
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%?$/.test(token))
+    return null;
+  const value = Number.parseFloat(token);
+  return token.endsWith("%") ? value / 100 * percentBase : value / divisor;
+}
+function parseHueToken(token) {
+  const match = token.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(deg|turn|rad|grad)?$/);
+  if (!match)
+    return null;
+  const factor = { deg: 1, turn: 360, rad: 180 / Math.PI, grad: 0.9 }[match[2] ?? "deg"] ?? 1;
+  return Number.parseFloat(match[1]) * factor;
+}
+function parseColor(input) {
+  const text = input.trim().toLowerCase();
+  const named = CSS_COLOR_NAMES.get(text);
+  if (named)
+    return parseHex(named.slice(1));
+  const hex = parseHex(text.replace(/^#/, ""));
+  if (hex)
+    return hex;
+  const match = text.match(/^(rgba?|hsla?|oklch)\((.+)\)$/);
+  if (!match)
+    return null;
+  const tokens = match[2].split("/")[0].split(/[\s,]+/).filter(Boolean);
+  if (tokens.length < 3 || tokens.length > 4)
+    return null;
+  if (match[1].startsWith("rgb")) {
+    const [r, g, b] = tokens.map((token) => parseChannel2(token, 255));
+    if (r === null || g === null || b === null)
+      return null;
+    return { r: clamp01(r), g: clamp01(g), b: clamp01(b) };
+  }
+  if (match[1].startsWith("hsl")) {
+    const h2 = parseHueToken(tokens[0]);
+    const s = parseChannel2(tokens[1], 100);
+    const l2 = parseChannel2(tokens[2], 100);
+    if (h2 === null || s === null || l2 === null)
+      return null;
+    return hslToRgb(h2, clamp01(s), clamp01(l2));
+  }
+  const l = parseChannel2(tokens[0], 1);
+  const c = parseChannel2(tokens[1], 1, 0.4);
+  const h = parseHueToken(tokens[2]);
+  if (l === null || c === null || h === null)
+    return null;
+  return oklchToRgb({ l, c: Math.max(0, c), h: normalizeHue(h) });
+}
+function toHex(input) {
+  const rgb = parseColor(input);
+  return rgb && rgbToHex(rgb);
+}
+function requireColor(input) {
+  const rgb = parseColor(input);
+  if (!rgb) {
+    throw new Error(`"${input}" is not a color. Use hex (#7c3aed), rgb(), hsl(), oklch() or a CSS color name.`);
+  }
+  return rgb;
+}
+function hexToOklch(input) {
+  return rgbToOklch(requireColor(input));
+}
+function trim(value, digits) {
+  return String(Number(value.toFixed(digits)));
+}
+function formatRgb(input) {
+  const { r, g, b } = requireColor(input);
+  return `rgb(${[r, g, b].map((channel) => Math.round(channel * 255)).join(" ")})`;
+}
+function formatHsl(input) {
+  const { r, g, b } = requireColor(input);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  const l = (max + min) / 2;
+  let h = 0;
+  if (delta > 0) {
+    if (max === r)
+      h = (g - b) / delta % 6;
+    else if (max === g)
+      h = (b - r) / delta + 2;
+    else
+      h = (r - g) / delta + 4;
+  }
+  const s = delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+  return `hsl(${Math.round(normalizeHue(h * 60)) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
+}
+function formatOklch(input) {
+  const { l, c, h } = hexToOklch(input);
+  return `oklch(${trim(l * 100, 2)}% ${trim(c, 4)} ${trim(h, 2)})`;
+}
+function colorDistance(a, b) {
+  const first = rgbToOklab(requireColor(a));
+  const second = rgbToOklab(requireColor(b));
+  return Math.hypot(first[0] - second[0], first[1] - second[1], first[2] - second[2]);
+}
+function nearestColorName(input) {
+  let best = "";
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const [name, hex] of CSS_COLOR_NAMES) {
+    const distance = colorDistance(input, hex);
+    if (distance < bestDistance) {
+      best = name;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+// src/lib/color/contrast.ts
+function relativeLuminance(input) {
+  const { r, g, b } = requireColor(input);
+  const [lr, lg, lb] = [r, g, b].map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+function contrastRatio(a, b) {
+  const [high, low] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+function contrastLevel(ratio) {
+  if (ratio >= 7)
+    return "AAA";
+  if (ratio >= 4.5)
+    return "AA";
+  if (ratio >= 3)
+    return "AA large";
+  return "fail";
+}
+function formatRatio(ratio) {
+  return `${(Math.floor(ratio * 100) / 100).toFixed(2)}:1`;
+}
+function bestTextColor(background, dark = "#09090b", light = "#ffffff") {
+  return contrastRatio(background, dark) >= contrastRatio(background, light) ? dark : light;
+}
+function ensureContrast(foreground, background, target = 4.5) {
+  const start = rgbToHex(requireColor(foreground));
+  if (contrastRatio(start, background) >= target)
+    return start;
+  const color = hexToOklch(start);
+  for (let offset = 0.005;offset <= 1; offset += 0.005) {
+    for (const l of [color.l - offset, color.l + offset]) {
+      if (l < 0 || l > 1)
+        continue;
+      const candidate = oklchToHex({ ...color, l });
+      if (contrastRatio(candidate, background) >= target)
+        return candidate;
+    }
+  }
+  return bestTextColor(background, "#000000", "#ffffff");
+}
+// src/lib/color/export.ts
+var TOKEN_FORMATS = ["css", "tailwind", "scss", "json"];
+function slugifyTokenName(name) {
+  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "color";
+}
+function paletteTokens(colors, prefix = "palette") {
+  const name = slugifyTokenName(prefix);
+  return colors.map((hex, index) => ({ name: `${name}-${index + 1}`, hex }));
+}
+function formatTokens(tokens, format, { notation = "hex" } = {}) {
+  const entries = tokens.map(({ name, hex }) => {
+    const value = rgbToHex(requireColor(hex));
+    return { name: slugifyTokenName(name), hex: value, value: notation === "oklch" ? formatOklch(value) : value };
+  });
+  switch (format) {
+    case "css":
+      return `:root {
+${entries.map(({ name, value }) => `  --${name}: ${value};`).join(`
+`)}
+}`;
+    case "tailwind":
+      return `@theme {
+${entries.map(({ name, value }) => `  --color-${name}: ${value};`).join(`
+`)}
+}`;
+    case "scss":
+      return entries.map(({ name, value }) => `$${name}: ${value};`).join(`
+`);
+    case "json":
+      return JSON.stringify(Object.fromEntries(entries.map(({ name, hex }) => [name, hex])), null, 2);
+  }
+}
+// src/lib/color/gradient.ts
+var GRADIENT_TYPES = ["linear", "radial", "conic"];
+var GRADIENT_SPACES = ["srgb", "oklab", "oklch"];
+var CODE_FORMATS = ["css", "tailwind", "react"];
+var hex = (color) => rgbToHex(requireColor(color));
+function round2(value) {
+  return Math.round(value * 10) / 10;
+}
+function evenStops(colors) {
+  const last = Math.max(1, colors.length - 1);
+  return colors.map((color, index) => ({ color, position: round2(index / last * 100) }));
+}
+function gradientStyle(spec) {
+  const stops = [...spec.stops].sort((a, b) => a.position - b.position).map(({ color, position }) => `${hex(color)} ${round2(position)}%`).join(", ");
+  const space = spec.space === "srgb" ? "" : ` in ${spec.space}`;
+  const angle = `${round2(spec.angle)}deg`;
+  const center = `at ${round2(spec.x)}% ${round2(spec.y)}%`;
+  const prelude = {
+    linear: `${angle}${space}`,
+    radial: `circle ${center}${space}`,
+    conic: `from ${angle} ${center}${space}`
+  }[spec.type];
+  return { backgroundImage: `${spec.type}-gradient(${prelude}, ${stops})` };
+}
+function meshStyle({ points, base, spread }) {
+  return {
+    backgroundColor: hex(base),
+    backgroundImage: points.map(({ x, y, color }) => `radial-gradient(circle at ${round2(x)}% ${round2(y)}%, ${hex(color)}, transparent ${round2(spread)}%)`).join(", ")
+  };
+}
+function scatterMeshPoints(colors, random) {
+  const turn = random() * 360;
+  return colors.map((color, index) => {
+    const angle = (turn + 360 * index / colors.length + (random() - 0.5) * 30) * Math.PI / 180;
+    const radius = 32 + random() * 16;
+    return { color, x: Math.round(50 + Math.cos(angle) * radius), y: Math.round(50 + Math.sin(angle) * radius) };
+  });
+}
+function arbitrary(value) {
+  return value.replace(/,\s+/g, ",").replace(/\s+/g, "_");
+}
+function formatBackground(style, format, className = "gradient") {
+  const { backgroundColor, backgroundImage } = style;
+  switch (format) {
+    case "css": {
+      const layers = backgroundImage.split(/,\s+(?=[a-z-]+-gradient\()/);
+      const image = layers.length > 1 ? `
+    ${layers.join(`,
+    `)}` : ` ${backgroundImage}`;
+      const color = backgroundColor ? `  background-color: ${backgroundColor};
+` : "";
+      return `.${className} {
+${color}  background-image:${image};
+}`;
+    }
+    case "tailwind":
+      return [backgroundColor && `bg-[${backgroundColor}]`, `bg-[${arbitrary(backgroundImage)}]`].filter(Boolean).join(" ");
+    case "react": {
+      const color = backgroundColor ? `  backgroundColor: "${backgroundColor}",
+` : "";
+      return `{
+${color}  backgroundImage: "${backgroundImage}",
+}`;
+    }
+  }
+}
+// src/lib/color/palette.ts
+var HARMONIES = [
+  "analogous",
+  "monochromatic",
+  "complementary",
+  "split-complementary",
+  "triadic",
+  "tetradic"
+];
+var HUE_OFFSETS = {
+  analogous: [0, 25, -25, 50, -50],
+  monochromatic: [0],
+  complementary: [0, 180],
+  "split-complementary": [0, 150, 210],
+  triadic: [0, 120, 240],
+  tetradic: [0, 90, 180, 270]
+};
+var MIN_PALETTE_SIZE = 2;
+var MAX_PALETTE_SIZE = 10;
+var DEFAULT_PALETTE_SIZE = 5;
+var DARKEST = 0.27;
+var LIGHTEST = 0.94;
+function purestLightness(hue) {
+  let best = 0;
+  let bestChroma = -1;
+  for (let l = 0.3;l < 0.99; l += 0.03) {
+    const chroma = maxChroma(l, hue);
+    if (chroma > bestChroma) {
+      best = l;
+      bestChroma = chroma;
+    }
+  }
+  return best;
+}
+function clampSize(size) {
+  return Math.min(MAX_PALETTE_SIZE, Math.max(MIN_PALETTE_SIZE, Math.round(size)));
+}
+function createPalette(base, harmony = "analogous", size = DEFAULT_PALETTE_SIZE) {
+  const count = clampSize(size);
+  const baseHex = rgbToHex(requireColor(base));
+  const color = hexToOklch(baseHex);
+  const limit = maxChroma(color.l, color.h);
+  const vividness = limit > 0 ? Math.min(1, color.c / limit) : 0;
+  const slots = Array.from({ length: count }, (_, index) => DARKEST + (LIGHTEST - DARKEST) * index / (count - 1));
+  const baseSlot = slots.reduce((best, l, index) => Math.abs(l - color.l) < Math.abs(slots[best] - color.l) ? index : best, 0);
+  const offsets = HUE_OFFSETS[harmony];
+  const hues = slots.filter((_, index) => index !== baseSlot).map((_, index) => normalizeHue(color.h + offsets[(index + 1) % offsets.length])).map((hue) => ({ hue, lightness: purestLightness(hue) })).sort((a, b) => a.lightness - b.lightness).map(({ hue }) => hue);
+  return slots.map((slotLightness, index) => {
+    if (index === baseSlot)
+      return baseHex;
+    const shifted = index < baseSlot ? Math.min(slotLightness, color.l - 0.03) : Math.max(slotLightness, color.l + 0.03);
+    const l = Math.min(0.985, Math.max(0.12, shifted));
+    const h = hues[index < baseSlot ? index : index - 1];
+    const strength = index === 0 || index === count - 1 ? 0.6 : 0.95;
+    return oklchToHex({ l, c: maxChroma(l, h) * vividness * strength, h });
+  });
+}
+function createRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = state + 1831565813 >>> 0;
+    let t = state;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function randomPalette(options = {}) {
+  const { size = DEFAULT_PALETTE_SIZE, locked = [], random = Math.random } = options;
+  const harmony = options.harmony ?? HARMONIES[Math.floor(random() * HARMONIES.length)];
+  const anchor = locked.find((entry) => Boolean(entry));
+  let hue = random() * 360;
+  let vividness = 0.45 + random() * 0.55;
+  if (anchor) {
+    const color = hexToOklch(anchor);
+    const limit = maxChroma(color.l, color.h);
+    if (color.c > 0.01) {
+      const offsets = HUE_OFFSETS[harmony];
+      hue = color.h + offsets[Math.floor(random() * offsets.length)] + (random() - 0.5) * 16;
+      vividness = Math.min(1, Math.max(0.12, color.c / limit * (0.8 + random() * 0.4)));
+    } else {
+      vividness *= 0.5;
+    }
+  }
+  const h = normalizeHue(hue);
+  const l = 0.42 + random() * 0.36;
+  const palette = createPalette(oklchToHex({ l, c: maxChroma(l, h) * vividness, h }), harmony, size);
+  return palette.map((hex2, index) => {
+    const kept = locked[index];
+    return kept ? rgbToHex(requireColor(kept)) : hex2;
+  });
+}
+function encodePalette(colors) {
+  return colors.map((color) => rgbToHex(requireColor(color)).slice(1)).join("-");
+}
+// src/lib/color/scale.ts
+var SCALE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+var LIGHTNESS = [0.977, 0.948, 0.896, 0.822, 0.734, 0.645, 0.56, 0.48, 0.405, 0.335, 0.245];
+function createScale(input) {
+  const baseHex = rgbToHex(requireColor(input));
+  const base = hexToOklch(baseHex);
+  const last = LIGHTNESS.length - 1;
+  const anchor = LIGHTNESS.reduce((best, l, index) => Math.abs(l - base.l) < Math.abs(LIGHTNESS[best] - base.l) ? index : best, 0);
+  return SCALE_STEPS.map((step, index) => {
+    if (index === anchor)
+      return { step, hex: baseHex, base: true };
+    const end = LIGHTNESS[index < anchor ? 0 : last];
+    const l = end + (LIGHTNESS[index] - end) * (base.l - end) / (LIGHTNESS[anchor] - end || 1);
+    const fade = index < anchor ? ((1 - l) / Math.max(1 - base.l, 0.001)) ** 0.85 : (l / Math.max(base.l, 0.001)) ** 0.7;
+    return { step, hex: oklchToHex({ l, c: base.c * Math.min(fade, 1), h: base.h }), base: false };
+  });
+}
+// src/lib/color/theme.ts
+var THEME_TOKENS = [
+  "background",
+  "foreground",
+  "card",
+  "card-foreground",
+  "popover",
+  "popover-foreground",
+  "primary",
+  "primary-foreground",
+  "secondary",
+  "secondary-foreground",
+  "muted",
+  "muted-foreground",
+  "accent",
+  "accent-foreground",
+  "destructive",
+  "destructive-foreground",
+  "border",
+  "input",
+  "ring",
+  "link",
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5"
+];
+var NEUTRALS = ["tinted", "gray"];
+var CHART_HUES = [0, 65, 150, 215, 290];
+function readableOn(color, backgrounds, target = 4.5) {
+  return backgrounds.reduce((current, background) => ensureContrast(current, background, target), color);
+}
+function textOn(background) {
+  return ensureContrast(bestTextColor(background), background);
+}
+function createTheme(brand, neutral = "tinted") {
+  const primary = rgbToHex(requireColor(brand));
+  const { c, h } = hexToOklch(primary);
+  const tint = neutral === "tinted" ? Math.min(1, c / 0.1) : 0;
+  const grey = (l, chroma) => oklchToHex({ l, c: chroma * tint, h });
+  const accent = Math.min(c, 0.12);
+  const charts = (l) => CHART_HUES.map((offset) => oklchToHex({ l, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }));
+  const build2 = (tokens) => ({
+    background: tokens.background,
+    foreground: tokens.foreground,
+    card: tokens.card,
+    "card-foreground": tokens.foreground,
+    popover: tokens.card,
+    "popover-foreground": tokens.foreground,
+    primary: tokens.primary,
+    "primary-foreground": textOn(tokens.primary),
+    secondary: tokens.secondary,
+    "secondary-foreground": tokens.foreground,
+    muted: tokens.muted,
+    "muted-foreground": readableOn(tokens.mutedText, [tokens.muted, tokens.background, tokens.card]),
+    accent: tokens.accent,
+    "accent-foreground": readableOn(tokens.accentText, [tokens.accent]),
+    destructive: tokens.destructive,
+    "destructive-foreground": textOn(tokens.destructive),
+    border: tokens.border,
+    input: tokens.input,
+    ring: readableOn(primary, [tokens.background, tokens.card], 3),
+    link: readableOn(primary, [tokens.background, tokens.card]),
+    "chart-1": tokens.charts[0],
+    "chart-2": tokens.charts[1],
+    "chart-3": tokens.charts[2],
+    "chart-4": tokens.charts[3],
+    "chart-5": tokens.charts[4]
+  });
+  const darkBackground = grey(0.16, 0.012);
+  return {
+    light: build2({
+      background: grey(0.99, 0.003),
+      foreground: grey(0.18, 0.02),
+      card: "#ffffff",
+      secondary: grey(0.955, 0.008),
+      muted: grey(0.965, 0.006),
+      mutedText: grey(0.52, 0.02),
+      accent: oklchToHex({ l: 0.945, c: accent * 0.3, h }),
+      accentText: oklchToHex({ l: 0.35, c: accent, h }),
+      border: grey(0.915, 0.008),
+      input: grey(0.87, 0.01),
+      primary,
+      destructive: "#dc2626",
+      charts: charts(0.6)
+    }),
+    dark: build2({
+      background: darkBackground,
+      foreground: grey(0.97, 0.004),
+      card: grey(0.205, 0.014),
+      secondary: grey(0.275, 0.016),
+      muted: grey(0.25, 0.014),
+      mutedText: grey(0.71, 0.018),
+      accent: oklchToHex({ l: 0.31, c: accent * 0.45, h }),
+      accentText: oklchToHex({ l: 0.92, c: accent * 0.4, h }),
+      border: grey(0.29, 0.014),
+      input: grey(0.34, 0.016),
+      primary: ensureContrast(primary, darkBackground, 3),
+      destructive: "#ef4444",
+      charts: charts(0.7)
+    })
+  };
+}
+var THEME_FORMATS = ["css", "tailwind", "json"];
+function formatTheme(theme, format, { notation = "hex", darkMode = "class" } = {}) {
+  if (format === "json")
+    return JSON.stringify(theme, null, 2);
+  const variables = (colors, indent) => THEME_TOKENS.map((token) => `${indent}--${token}: ${notation === "oklch" ? formatOklch(colors[token]) : colors[token]};`).join(`
+`);
+  const light = `:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+${variables(theme.light, "  ")}
+}`;
+  const dark = darkMode === "media" ? `@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+${variables(theme.dark, "    ")}
+  }
+}` : `.dark {
+  color-scheme: dark;
+${variables(theme.dark, "  ")}
+}`;
+  if (format === "css")
+    return `${light}
+
+${dark}`;
+  const variant = darkMode === "class" ? `@custom-variant dark (&:is(.dark *));
+
+` : "";
+  const inline = THEME_TOKENS.map((token) => `  --color-${token}: var(--${token});`).join(`
+`);
+  return `${variant}${light}
+
+${dark}
+
+@theme inline {
+  --radius-lg: var(--radius);
+${inline}
+}`;
+}
 // src/data/gradient-colors.ts
 var MIN_ALPHA = 0.2;
 var SAME_COLOR = 0.06;
@@ -26932,6 +26727,210 @@ function gradientLightness(colors) {
   if (colors.length === 0)
     return 0.5;
   return colors.reduce((sum, color) => sum + hexToOklch(color).l, 0) / colors.length;
+}
+
+// src/data/picks.ts
+var picks = [
+  {
+    slug: "hero-backgrounds",
+    title: "Hero backgrounds",
+    description: "Bold, saturated glows built to fill a full-bleed hero section and hold attention.",
+    classNames: [
+      "radial-glow-aurora-cyan",
+      "radial-glow-violet-pulse",
+      "radial-glow-ember-rose",
+      "radial-glow-fuchsia-nova",
+      "radial-glow-sunset-lava",
+      "radial-glow-cobalt-beam",
+      "radial-glow-mint-plasma",
+      "radial-glow-orchid-flash",
+      "radial-glow-nebula-orchid",
+      "radial-glow-galactic-berry",
+      "radial-glow-zenith-gold",
+      "radial-glow-comet-cyan"
+    ]
+  },
+  {
+    slug: "card-panel-accents",
+    title: "Card & panel accents",
+    description: "Quiet glass tints with an inset highlight — built to sit behind text, not compete with it.",
+    classNames: [
+      "radial-border-mist-silver",
+      "radial-border-frost-blue",
+      "radial-border-velvet-lilac",
+      "radial-border-mint-glass",
+      "radial-border-peach-cream",
+      "radial-border-rose-quartz",
+      "radial-border-amber-haze",
+      "radial-border-sky-pearl",
+      "radial-border-slate-smoke",
+      "radial-border-plum-ice"
+    ]
+  },
+  {
+    slug: "buttons-badges",
+    title: "Buttons & badges",
+    description: "Simple two- and three-stop linear sweeps that stay punchy and legible at small sizes.",
+    classNames: [
+      "radial-linear-aurora-path",
+      "radial-linear-coral-breeze",
+      "radial-linear-indigo-slide",
+      "radial-linear-emerald-rise",
+      "radial-linear-sky-tilt",
+      "radial-linear-magenta-drift",
+      "radial-linear-amber-wash",
+      "radial-linear-emerald-beam",
+      "radial-linear-arctic-glow",
+      "radial-linear-pink-rush",
+      "radial-linear-abyss-cobalt",
+      "radial-linear-coral-tide",
+      "radial-linear-terracotta-dune",
+      "radial-linear-red-horizon"
+    ]
+  },
+  {
+    slug: "dark-ui",
+    title: "Dark UI",
+    description: "The catalog's genuinely dark, low-key gradients — the few that read clean against a near-black shell.",
+    classNames: [
+      "radial-glass-dark",
+      "radial-mesh-midnight-plasma",
+      "radial-glow-plasma-orbit",
+      "radial-glow-cosmos-velvet",
+      "radial-glow-eclipse-blue",
+      "radial-glow-deep-space-teal",
+      "radial-masc-iron-moss",
+      "radial-masc-tungsten-noir",
+      "radial-masc-gunmetal-rain",
+      "radial-masc-navy-signal",
+      "radial-glow-obsidian-royal",
+      "radial-masc-carbon-steel"
+    ]
+  },
+  {
+    slug: "soft-pastel",
+    title: "Soft & pastel",
+    description: "Muted, blurred glass tones for editorial layouts that want gentleness over saturation.",
+    classNames: [
+      "radial-neutral-soft",
+      "radial-cool-milk",
+      "radial-blue-haze",
+      "radial-violet-mist",
+      "radial-green-fog",
+      "radial-glass-soft",
+      "radial-dawn-mint",
+      "radial-aurora-lav",
+      "radial-citrus-calm",
+      "radial-nebula-blush",
+      "radial-cosmic-teal",
+      "radial-rose-gold",
+      "radial-hero-elegant"
+    ]
+  },
+  {
+    slug: "metal-and-glass",
+    title: "Metal & glass",
+    description: "Brushed metal sheens, titanium finishes and real frosted glass — surfaces borrowed from hardware, not from a hue wheel.",
+    classNames: [
+      "radial-conic-brushed-titanium",
+      "radial-conic-champagne-sheen",
+      "radial-conic-chrome-mirror",
+      "radial-conic-cobalt-satin",
+      "radial-conic-rose-metal",
+      "radial-conic-obsidian-sheen",
+      "radial-linear-titanium-natural",
+      "radial-masc-arctic-titanium",
+      "radial-transparent-liquid-glass",
+      "radial-transparent-frost-titanium",
+      "radial-transparent-smoked-quartz",
+      "radial-transparent-onyx-veil"
+    ]
+  },
+  {
+    slug: "device-palettes",
+    title: "Device palettes",
+    description: "Colourways lifted from phone and desktop hardware — desert titanium, porcelain, silverblue, obsidian — plus the assistant glows that ship with them.",
+    classNames: [
+      "radial-glow-titanium-desert",
+      "radial-glow-siri-halo",
+      "radial-glow-gemini-spark",
+      "radial-glow-porcelain-blush",
+      "radial-glow-obsidian-royal",
+      "radial-mesh-titanium-blue",
+      "radial-mesh-pixel-porcelain",
+      "radial-mesh-sonoma-dusk",
+      "radial-mesh-monterey-fog",
+      "radial-mesh-sequoia-bloom",
+      "radial-linear-midnight-mercury",
+      "radial-radial-obsidian-core"
+    ]
+  },
+  {
+    slug: "material-textures",
+    title: "Material textures",
+    description: "Woven, milled and printed surfaces: carbon twill, suiting pinstripe, guilloche dial, vinyl groove, linen and film grain.",
+    classNames: [
+      "radial-repeating-linear-carbon-weave",
+      "radial-repeating-linear-pinstripe-navy",
+      "radial-repeating-conic-guilloche-gold",
+      "radial-repeating-radial-vinyl-groove",
+      "radial-repeating-linear-linen-warp",
+      "radial-repeating-linear-corduroy-sand",
+      "radial-noise-overlay-linen-warm",
+      "radial-noise-overlay-graphite-fine",
+      "radial-noise-overlay-sand-print",
+      "radial-noise-overlay-emerald-velvet",
+      "radial-masc-indigo-selvedge",
+      "radial-multi-stop-sandstone-strata"
+    ]
+  }
+];
+
+// src/data/tags.ts
+var tagOrder = [
+  "glow",
+  "mesh",
+  "linear",
+  "radial",
+  "conic",
+  "repeating",
+  "multi-stop",
+  "transparent",
+  "border",
+  "noise",
+  "femme",
+  "masc",
+  "flag",
+  "other"
+];
+function getCardTags(name) {
+  if (name.startsWith("flag-"))
+    return ["flag"];
+  if (name.startsWith("femme-"))
+    return ["femme"];
+  if (name.startsWith("masc-"))
+    return ["masc"];
+  if (name.startsWith("noise-overlay-"))
+    return ["noise"];
+  if (name.startsWith("mesh-neo-") || name.startsWith("mesh-"))
+    return ["mesh"];
+  if (name.startsWith("multi-stop-"))
+    return ["multi-stop"];
+  if (name.startsWith("repeating-"))
+    return ["repeating"];
+  if (name.startsWith("transparent-"))
+    return ["transparent"];
+  if (name.startsWith("glow-"))
+    return ["glow"];
+  if (name.startsWith("border-"))
+    return ["border"];
+  if (name.startsWith("linear-"))
+    return ["linear"];
+  if (name.startsWith("radial-"))
+    return ["radial"];
+  if (name.startsWith("conic-"))
+    return ["conic"];
+  return ["other"];
 }
 
 // src/styles/gradients.css
@@ -30427,6 +30426,9 @@ function listCollections() {
   });
 }
 
+// node_modules/@modelcontextprotocol/server/dist/index.mjs
+var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
+
 // mcp/starter-site.ts
 function escapeHtml(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -30790,4 +30792,24 @@ Work with me step by step, using the color-xima tools:
 }
 
 // mcp/index.ts
-serveStdio(createServer, { onerror: (error2) => console.error(`[color-xima] ${error2.message}`) });
+function clientConfig() {
+  const server = { command: process.execPath, args: [fileURLToPath(import.meta.url)] };
+  return JSON.stringify({ mcpServers: { "color-xima": server } }, null, 2);
+}
+var HELP = `color.xima MCP server ${package_default.version}
+
+Your editor or AI app starts this program by itself. To connect it:
+  Claude Code      claude mcp add -s user color-xima -- node "${fileURLToPath(import.meta.url)}"
+  Codex            codex mcp add color-xima -- node "${fileURLToPath(import.meta.url)}"
+  Everything else  run this file with --config and paste the result into the app's MCP settings
+
+Guide: ${SITE_URL}/mcp/`;
+if (process.argv.includes("--config")) {
+  console.log(clientConfig());
+} else if (process.argv.includes("--version")) {
+  console.log(package_default.version);
+} else if (process.argv.includes("--help") || process.stdin.isTTY) {
+  console.log(HELP);
+} else {
+  serveStdio(createServer, { onerror: (error2) => console.error(`[color-xima] ${error2.message}`) });
+}

@@ -39,7 +39,7 @@ Everything else follows from that: the catalogue is a real stylesheet (`src/styl
 
 Routes (all prerendered, `output: "static"`):
 
-- `/` — landing: centred hero (count eyebrow, title, one-line description, primary link to `/cards/` and secondary link to `/generator/palette/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, seven section cards (gallery, palette generator, presets generator, mesh generator, Instagram post, picks, favorites), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
+- `/` — landing: centred hero (count eyebrow, title, one-line description, primary link to `/cards/` and secondary link to `/generator/palette/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, eight section cards (gallery, palette generator, presets generator, mesh generator, Instagram post, picks, MCP, favorites), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
 - `/cards/` — full gallery of all gradient cards, with in-page search and tag filters.
 - `/gradient/[slug]/` — detail page per gradient.
 - `/collection/[tag]/` — one page per tag from `tagOrder`.
@@ -48,6 +48,7 @@ Routes (all prerendered, `output: "static"`):
 - `/generator/presets/` — block and text generator for catalog gradients.
 - `/generator/mesh/` — custom mesh gradient from color points.
 - `/generator/instagram/` — gradient framed at Instagram size, exported as PNG.
+- `/mcp/` — how to connect the MCP server: download, per-app setup, example prompts, tool list (`src/data/mcp.ts`, kept in step with the server by a test).
 - `/daily/` — deterministic gradient of the day (redirect page).
 - `/random/` — random gradient (redirect page, `noindex`).
 - `/robots.txt` — robots policy with sitemap link.
@@ -73,7 +74,7 @@ Search:
 
 Constraints:
 
-- Static Astro 5 build, Vercel deployment, Bun as package manager. No server runtime, database, auth, or analytics in the repository.
+- Static Astro 7 build, Vercel deployment, Bun as package manager. No server runtime, database, auth, or analytics in the repository.
 - Client JavaScript is deliberately small: inline scripts for theme, header behaviour, copy, and redirects; bundled scripts only for Fuse.js search and the generator.
 - SEO is first-class: canonical URLs, sitemap, robots, per-page titles/descriptions, OG and Twitter metadata with a shared default image (`/og-default.jpg`, overridable per page via the layout's `ogImage` prop). Route behaviour, slugs, class names, and canonicals are load-bearing.
 - All visible UI copy is English.

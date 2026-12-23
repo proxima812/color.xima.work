@@ -9,6 +9,7 @@ import {
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
 	getGeneratorPresetsPath,
+	getMcpPath,
 	getPicksPath,
 	getRandomPath,
 } from "@/config";
@@ -101,6 +102,15 @@ const sections = [
 		icon: "mdi:star-outline",
 		preview: "swatches" as const,
 		swatches: picks[0].classNames.slice(0, 4),
+	},
+	{
+		title: "MCP for AI agents",
+		description:
+			"Connect Claude, Codex, Cursor, or VS Code and ask for palettes, gradients, or a starter site in plain words.",
+		href: getMcpPath(),
+		icon: "mdi:console",
+		preview: "single" as const,
+		swatches: [swatch(60)],
 	},
 	{
 		title: "Favorites",

@@ -65,3 +65,7 @@ export function getPickPath(slug: string): string {
 export function getPantonePath(): string {
 	return normalizePath("/pantone/");
 }
+
+export function getMcpPath(): string {
+	return normalizePath("/mcp/");
+}

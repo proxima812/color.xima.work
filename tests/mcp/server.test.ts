@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+import { mcpTools } from "@/data/mcp";
 import { getGradientsCssText } from "@/data/css-snippets";
 import { contrastRatio, decodePalette, hexToOklch } from "@/lib/color";
 
@@ -36,8 +37,11 @@ describe("server", () => {
 		expect(client.getServerVersion()?.name).toBe("color-xima");
 		expect(client.getInstructions()).toContain("search_gradients");
 		const { tools } = await client.listTools();
-		expect(tools.length).toBeGreaterThan(0);
+		// The site and the README describe exactly these.
+		expect(mcpTools.map((tool) => tool.name).sort()).toEqual(tools.map((tool) => tool.name).sort() as never);
+		const readme = await Bun.file(path.join(root, "README.md")).text();
 		for (const tool of tools) {
+			expect(readme).toContain(`| \`${tool.name}\` |`);
 			expect(tool.title, tool.name).toBeTruthy();
 			expect(tool.description, tool.name).toBeTruthy();
 		}
@@ -69,6 +73,18 @@ test("the bundle works on plain Node, alone in an empty folder", async () => {
 	expect((await bundled.callTool(args)).content).toEqual((await client.callTool(args)).content);
 	await bundled.close();
 	await rm(folder, { recursive: true });
+}, 20_000);
+
+test("--config prints settings that start the server", async () => {
+	const file = path.join(root, "mcp/bundle/color-xima-mcp.mjs");
+	const printed = Bun.spawnSync(["node", file, "--config"], { cwd: "/" }).stdout.toString();
+	const { command, args } = JSON.parse(printed).mcpServers["color-xima"];
+	expect(path.isAbsolute(command)).toBe(true);
+	expect(args).toEqual([file]);
+	const configured = new Client({ name: "test", version: "1.0.0" });
+	await configured.connect(new StdioClientTransport({ command, args, env: {} }));
+	expect(configured.getServerVersion()?.name).toBe("color-xima");
+	await configured.close();
 }, 20_000);
 
 describe("catalog tools", () => {

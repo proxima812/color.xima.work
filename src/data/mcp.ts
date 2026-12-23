@@ -1,0 +1,23 @@
+/** What the `/mcp/` page and README say about the server in `mcp/`. A test keeps the tool list in step with it. */
+export const MCP_BUNDLE_URL =
+	"https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima-mcp.mjs";
+
+export const mcpTools = [
+	{ name: "search_gradients", text: "Finds catalog gradients by words, by color, or by light and dark." },
+	{ name: "get_gradient", text: "Gives the code as CSS, Tailwind, React, SCSS, SwiftUI, or Flutter." },
+	{ name: "list_collections", text: "Lists gradient families and the hand-made picks." },
+	{ name: "generate_palette", text: "Makes a palette from your brand color, or a random one, with a link to edit it here." },
+	{ name: "create_scale", text: "Turns one color into a 50-950 scale." },
+	{ name: "check_contrast", text: "Checks text against its background and suggests a color that passes." },
+	{ name: "convert_color", text: "Converts between hex, rgb, hsl, and oklch." },
+	{ name: "create_gradient", text: "Builds a linear, radial, conic, or mesh gradient from any colors." },
+	{ name: "create_theme", text: "Makes a light and dark theme with shadcn/ui variable names." },
+	{ name: "create_starter_site", text: "Writes a complete landing page in your colors, as one HTML file." },
+] as const;
+
+export const mcpPrompts = [
+	"Use color-xima. I am building a site for my bakery and have no colors yet. Show me three palettes with links and let me choose.",
+	"Use color-xima to make a light and dark theme from #0f766e for my shadcn/ui project, and put it in my CSS.",
+	"Find a dark gradient with purple and blue for my hero section and add it as a Tailwind class.",
+	"Check every text color in this file against its background, and fix the ones that are hard to read.",
+] as const;

@@ -1,0 +1,139 @@
+---
+import CommandLine from "@/components/CommandLine.astro";
+import { getGeneratorPalettePath, getMcpPath } from "@/config";
+import { MCP_BUNDLE_URL, mcpPrompts, mcpTools } from "@/data/mcp";
+import { BaseLayout } from "@/layouts";
+import { Icon } from "astro-icon/components";
+
+const file = "~/.color-xima/mcp.mjs";
+
+const downloads = [
+	{
+		label: "macOS and Linux",
+		code: `mkdir -p ~/.color-xima && curl -fsSL ${MCP_BUNDLE_URL} -o ${file}`,
+	},
+	{
+		label: "Windows PowerShell",
+		code: `mkdir -Force "$HOME\\.color-xima" | Out-Null; Invoke-WebRequest ${MCP_BUNDLE_URL} -OutFile "$HOME\\.color-xima\\mcp.mjs"`,
+	},
+];
+
+const clients = [
+	{ label: "Claude Code", code: `claude mcp add -s user color-xima -- node ${file}` },
+	{ label: "Codex", code: `codex mcp add color-xima -- node ${file}` },
+	{ label: "Claude Desktop, Cursor, VS Code", code: `node ${file} --config` },
+];
+
+const configFiles = [
+	["Claude Desktop", "Settings, Developer, Edit Config"],
+	["Cursor", "~/.cursor/mcp.json"],
+	["VS Code", "~/.copilot/mcp-config.json"],
+] as const;
+
+const stepTitle = "text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50";
+const bodyText = "max-w-2xl text-base leading-relaxed text-zinc-500 dark:text-zinc-400";
+const inlineLink =
+	"font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition hover:decoration-zinc-900 dark:text-zinc-100 dark:decoration-zinc-600 dark:hover:decoration-zinc-300";
+const code = "rounded-sm bg-zinc-100 px-1 py-0.5 text-sm text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200";
+---
+
+<BaseLayout
+	title="MCP server for AI agents - color.xima"
+	description="Connect Claude, Codex, Cursor, or VS Code to color.xima: search gradients, generate palettes and themes, check contrast, and get a starter site from one color."
+	canonicalPath={getMcpPath()}
+>
+	<div class="space-y-14" data-mcp-page>
+		<header class="space-y-4">
+			<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">MCP server</p>
+			<h1 class="max-w-3xl text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">
+				Pick colors with your AI agent
+			</h1>
+			<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+				Connect color.xima once, then ask for palettes, gradients, or a whole starter site in plain words. It
+				runs on your computer, needs no account, and is free.
+			</p>
+		</header>
+
+		<section class="space-y-4">
+			<h2 class={stepTitle}>1. Download the server</h2>
+			<p class={bodyText}>
+				One file. You need{" "}<a class={inlineLink} href="https://nodejs.org" target="_blank" rel="noreferrer noopener">Node.js 20 or newer</a>.
+				Run the command again later to update.
+			</p>
+			{downloads.map((entry) => <CommandLine {...entry} />)}
+		</section>
+
+		<section class="space-y-4">
+			<h2 class={stepTitle}>2. Connect your app</h2>
+			{clients.map((entry) => <CommandLine {...entry} />)}
+			<p class={bodyText}>
+				The last command prints a settings block with the right paths for your computer. Paste it into the app's
+				MCP settings, then restart the app. If the file already lists other servers, add only the
+				<code class={code}>color-xima</code> entry.
+			</p>
+			<dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+				{
+					configFiles.map(([app, place]) => (
+						<>
+							<dt class="font-medium text-zinc-900 dark:text-zinc-100">{app}</dt>
+							<dd class="mb-2 text-zinc-500 sm:mb-0 dark:text-zinc-400">{place}</dd>
+						</>
+					))
+				}
+			</dl>
+		</section>
+
+		<section class="space-y-4">
+			<h2 class={stepTitle}>3. Ask for something</h2>
+			<p class={bodyText}>
+				Copy one of these, or say it your own way. Palettes come back with a link that opens them in the{" "}
+				<a class={inlineLink} href={getGeneratorPalettePath()}>palette generator</a>, so you can keep tuning by eye.
+			</p>
+			<ul class="grid gap-3 sm:grid-cols-2">
+				{
+					mcpPrompts.map((prompt) => (
+						<li class="flex flex-col items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+							<p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{prompt}</p>
+							<button
+								type="button"
+								class="-ml-2 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-100"
+								data-copy-text={prompt}
+								aria-label={`Copy prompt: ${prompt}`}
+							>
+								<Icon name="mdi:content-copy" aria-hidden="true" />
+								<span data-copy-label>Copy</span>
+							</button>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="space-y-4">
+			<h2 class={stepTitle}>What it can do</h2>
+			<dl class="divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+				{
+					mcpTools.map((tool) => (
+						<div class="grid gap-1 py-3 sm:grid-cols-[14rem_1fr] sm:gap-6">
+							<dt class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+								<code>{tool.name}</code>
+							</dt>
+							<dd class="text-sm text-zinc-500 dark:text-zinc-400">{tool.text}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</section>
+	</div>
+</BaseLayout>
+
+<script>
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+
+	document.querySelectorAll<HTMLButtonElement>("[data-copy-text]").forEach((button) => {
+		button.addEventListener("click", async () => {
+			const label = button.querySelector<HTMLElement>("[data-copy-label]");
+			if ((await copyText(button.dataset.copyText ?? "")) && label) flashLabel(label);
+		});
+	});
+</script>
