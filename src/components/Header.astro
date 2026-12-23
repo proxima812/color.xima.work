@@ -4,6 +4,10 @@ import { HeaderBehavior, HeaderSearch } from "@/components/header";
 import { getCardsPath, getFavoritesPath, getGeneratorPath, getPantonePath, getRandomPath } from "@/config";
 import { Icon } from "astro-icon/components";
 import Logotype from "./logotype.astro";
+
+// Square icon buttons below `md`; 2rem wide under 360px so all of them fit a 320px screen.
+const navLinkClass =
+	"inline-flex h-9 w-8 items-center justify-center gap-1.5 min-[360px]:w-9 md:w-auto rounded-xl border border-zinc-200 bg-white/70 md:px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50";
 ---
 
 <header
@@ -11,35 +15,37 @@ import Logotype from "./logotype.astro";
 	data-header-shell
 >
 	<div
-		class="bg-white/50 dark:bg-black/50 backdrop-blur-lg px-5 py-2.5 rounded-xl"
+		class="bg-white/50 dark:bg-black/50 backdrop-blur-lg px-3 py-2.5 rounded-xl sm:px-5"
 		data-header-surface
 	>
 		<div class="flex justify-between items-center">
 			<div class="flex items-center gap-2">
 				<Logotype />
-				<span class="h-5 w-px bg-zinc-200 dark:bg-zinc-800" aria-hidden="true"></span>
-				<GithubStarsBadge owner="proxima812" repo="color.xima.work" />
+				<div class="hidden items-center gap-2 min-[420px]:flex">
+					<span class="h-5 w-px bg-zinc-200 dark:bg-zinc-800" aria-hidden="true"></span>
+					<GithubStarsBadge owner="proxima812" repo="color.xima.work" />
+				</div>
 			</div>
-			<div class="flex items-center gap-2">
+			<div class="flex items-center gap-1 sm:gap-2">
 				<a
 					href={getCardsPath()}
-					class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
+					class={navLinkClass}
 					aria-label="Browse all colors"
 				>
 					<Icon name="mdi:palette-swatch-outline" class="h-4 w-4" aria-hidden="true" />
-					<span class="hidden sm:inline">Colors</span>
+					<span class="hidden md:inline">Colors</span>
 				</a>
 				<a
 					href={getGeneratorPath()}
-					class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
+					class={navLinkClass}
 					aria-label="Open gradient generator"
 				>
 					<Icon name="mdi:palette-outline" class="h-4 w-4" aria-hidden="true" />
-					<span class="hidden sm:inline">Generator</span>
+					<span class="hidden md:inline">Generator</span>
 				</a>
 				<a
 					href={getPantonePath()}
-					class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
+					class={navLinkClass}
 					aria-label="Pantone Color of the Year"
 				>
 					<Icon name="mdi:calendar-star-outline" class="h-4 w-4" aria-hidden="true" />
@@ -47,15 +53,15 @@ import Logotype from "./logotype.astro";
 				</a>
 				<a
 					href={getRandomPath()}
-					class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
+					class={navLinkClass}
 					aria-label="Open random gradient"
 				>
 					<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
-					<span class="hidden sm:inline">Random</span>
+					<span class="hidden md:inline">Random</span>
 				</a>
 				<a
 					href={getFavoritesPath()}
-					class="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white/70 text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
+					class="relative inline-flex h-9 w-8 min-[360px]:w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white/70 text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
 					aria-label="Favorites"
 				>
 					<Icon name="mdi:heart-outline" class="h-4 w-4" aria-hidden="true" />

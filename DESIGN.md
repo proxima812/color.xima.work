@@ -264,7 +264,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Navigation (header)
 
-- Floating blurred bar; left cluster is logotype + a `h-5 w-px bg-zinc-200` divider + GitHub stars badge, right cluster is Generator, Random, search trigger, theme toggle — all as ghost pills with `gap-2`. Labels collapse to icons below `sm` (`hidden sm:inline`).
+- Floating blurred bar; left cluster is logotype + a `h-5 w-px bg-zinc-200` divider + GitHub stars badge, right cluster is Generator, Random, search trigger, theme toggle — all as ghost pills with `gap-2`. Labels collapse to icons below `md` (`hidden md:inline`), where the pills become `w-9` squares (`w-8` under 360px); the stars badge is hidden under 420px. Every page must fit 320px without sideways scroll.
 - **Scroll behaviour** (`HeaderBehavior.astro`): past 96px the surface becomes more opaque and gains a shadow; scrolling down more than 10px hides it (translate up, `opacity: 0`, `blur(6px)`, `pointer-events: none`), scrolling up more than 8px brings it back.
 
 ### Search overlay
