@@ -25467,6 +25467,10 @@ function toTailwindClass(property, value) {
       return [`bg-[${arbitraryValue}]`];
     case "background-size":
       return [`bg-size-[${arbitraryValue}]`];
+    case "background-origin":
+      return value === "border-box" ? ["bg-origin-border"] : [`[background-origin:${arbitraryValue}]`];
+    case "background-repeat":
+      return value === "no-repeat" ? ["bg-no-repeat"] : [`[background-repeat:${arbitraryValue}]`];
     case "background-blend-mode":
       return [`[background-blend-mode:${arbitraryValue}]`];
     case "border":
@@ -29257,277 +29261,345 @@ var gradients_default = `@layer utilities {
 
 /* flag 1: Armenia */
 .radial-flag-armenia {
-  background-image: linear-gradient(180deg, #D90012 33.750%, #0033A0 33.750% 67.500%, #F2A800 67.500%);
+  background-image: linear-gradient(180deg, #D90012 33.333%, #0033A0 33.333% 66.667%, #F2A800 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 2: Austria */
 .radial-flag-austria {
-  background-image: linear-gradient(180deg, #C8102E 33.750%, #FFFFFF 33.750% 68.750%, #C8102E 68.750%);
+  background-image: linear-gradient(180deg, #C8102E 33.333%, #FFFFFF 33.333% 66.667%, #C8102E 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 3: Belgium */
 .radial-flag-belgium {
-  background-image: linear-gradient(90deg, #000000 35.000%, #FDDA25 35.000% 66.667%, #EF3340 66.667%);
+  background-image: linear-gradient(90deg, #000000 33.333%, #FDDA25 33.333% 66.667%, #EF3340 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 4: Benin */
 .radial-flag-benin {
-  background-image: linear-gradient(180deg, #FCD116 52.500%, #E8122D 52.500%);
+  background-image:
+    linear-gradient(90deg, #008751 40%, transparent 40%),
+    linear-gradient(180deg, #FCD116 50%, #E8122D 50%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 5: Bolivia */
 .radial-flag-bolivia {
-  background-image: linear-gradient(180deg, #D32011 33.750%, #F1E53D 33.750% 67.500%, #00702D 67.500%);
+  background-image: linear-gradient(180deg, #D32011 33.333%, #F1E53D 33.333% 66.667%, #00702D 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 6: Botswana */
 .radial-flag-botswana {
-  background-image: linear-gradient(180deg, #6DA9D2 42.500%, #000000 42.500% 63.750%, #6DA9D2 63.750%);
+  background-image: linear-gradient(180deg, #6DA9D2 37.5%, #FFFFFF 37.5% 41.667%, #000000 41.667% 58.333%, #FFFFFF 58.333% 62.5%, #6DA9D2 62.5%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 7: Bulgaria */
 .radial-flag-bulgaria {
-  background-image: linear-gradient(180deg, #FFFFFF 35.000%, #00966E 35.000% 68.750%, #D62612 68.750%);
+  background-image: linear-gradient(180deg, #FFFFFF 33.333%, #00966E 33.333% 66.667%, #D62612 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 8: Burkina Faso */
 .radial-flag-burkina-faso {
-  background-image: linear-gradient(180deg, #EF2B2D 52.500%, #009E49 52.500%);
+  background-image: linear-gradient(180deg, #EF2B2D 50%, #009E49 50%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 9: Cameroon */
 .radial-flag-cameroon {
-  background-image: linear-gradient(180deg, #007A5E 45.000%, #FCD116 45.000% 56.250%, #007A5E 56.250%);
+  background-image: linear-gradient(90deg, #007A5E 33.333%, #CE1126 33.333% 66.667%, #FCD116 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 10: Chad */
 .radial-flag-chad {
-  background-image: linear-gradient(90deg, #002664 35.000%, #FECB00 35.000% 66.667%, #C60C30 66.667%);
+  background-image: linear-gradient(90deg, #002664 33.333%, #FECB00 33.333% 66.667%, #C60C30 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 11: Colombia */
 .radial-flag-colombia {
-  background-image: linear-gradient(180deg, #FFCD00 51.250%, #003087 51.250% 77.500%, #C8102E 77.500%);
+  background-image: linear-gradient(180deg, #FFCD00 50%, #003087 50% 75%, #C8102E 75%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 12: Croatia */
 .radial-flag-croatia {
-  background-image: linear-gradient(180deg, #FF0000 33.750%, #FFFFFF 33.750% 67.500%, #171796 67.500%);
+  background-image: linear-gradient(180deg, #FF0000 33.333%, #FFFFFF 33.333% 66.667%, #171796 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 13: Estonia */
 .radial-flag-estonia {
-  background-image: linear-gradient(180deg, #0072CE 33.750%, #000000 33.750% 67.500%, #FFFFFF 67.500%);
+  background-image: linear-gradient(180deg, #0072CE 33.333%, #000000 33.333% 66.667%, #FFFFFF 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 14: France */
 .radial-flag-france {
-  background-image: linear-gradient(90deg, #002654 34.167%, #FFFFFF 34.167% 68.333%, #CE1126 68.333%);
+  background-image: linear-gradient(90deg, #002654 33.333%, #FFFFFF 33.333% 66.667%, #CE1126 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 15: Gabon */
 .radial-flag-gabon {
-  background-image: linear-gradient(180deg, #009E60 35.000%, #FCD116 35.000% 68.750%, #3A75C4 68.750%);
+  background-image: linear-gradient(180deg, #009E60 33.333%, #FCD116 33.333% 66.667%, #3A75C4 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 16: Georgia */
 .radial-flag-georgia {
-  background-image: linear-gradient(180deg, #FFFFFF 41.250%, #FF0000 41.250% 60.000%, #FFFFFF 60.000%);
+  background-image:
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000),
+    linear-gradient(#FF0000, #FF0000);
+  background-color: #FFFFFF;
+  background-position: 50% 50%, 50% 50%, 18.519% 18.421%, 20.69% 14.706%, 81.481% 18.421%, 79.31% 14.706%, 18.519% 81.579%, 20.69% 85.294%, 81.481% 81.579%, 79.31% 85.294%;
+  background-repeat: no-repeat;
+  background-size: 100% 20%, 13.333% 100%, 10% 5%, 3.333% 15%, 10% 5%, 3.333% 15%, 10% 5%, 3.333% 15%, 10% 5%, 3.333% 15%;
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 17: Germany */
 .radial-flag-germany {
-  background-image: linear-gradient(180deg, #000000 35.000%, #DD0000 35.000% 68.750%, #FFCE00 68.750%);
+  background-image: linear-gradient(180deg, #000000 33.333%, #DD0000 33.333% 66.667%, #FFCE00 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 18: Guinea */
 .radial-flag-guinea {
-  background-image: linear-gradient(90deg, #CE1126 35.000%, #FCD116 35.000% 66.667%, #009460 66.667%);
+  background-image: linear-gradient(90deg, #CE1126 33.333%, #FCD116 33.333% 66.667%, #009460 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 19: Guinea-Bissau */
 .radial-flag-guinea-bissau {
-  background-image: linear-gradient(180deg, #FCD116 50.000%, #009E49 50.000%);
+  background-image:
+    linear-gradient(90deg, #CE1126 33.333%, transparent 33.333%),
+    linear-gradient(180deg, #FCD116 50%, #009E49 50%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 20: Hungary */
 .radial-flag-hungary {
-  background-image: linear-gradient(180deg, #CE2939 33.750%, #FFFFFF 33.750% 67.500%, #477050 67.500%);
+  background-image: linear-gradient(180deg, #CE2939 33.333%, #FFFFFF 33.333% 66.667%, #477050 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 21: Indonesia */
 .radial-flag-indonesia {
-  background-image: linear-gradient(180deg, #FF0000 51.250%, #FFFFFF 51.250%);
+  background-image: linear-gradient(180deg, #FF0000 50%, #FFFFFF 50%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 22: Ireland */
 .radial-flag-ireland {
-  background-image: linear-gradient(90deg, #169B62 34.167%, #FFFFFF 34.167% 68.333%, #FF883E 68.333%);
+  background-image: linear-gradient(90deg, #169B62 33.333%, #FFFFFF 33.333% 66.667%, #FF883E 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 23: Italy */
 .radial-flag-italy {
-  background-image: linear-gradient(90deg, #009246 34.167%, #FFFFFF 34.167% 68.333%, #CE2B37 68.333%);
+  background-image: linear-gradient(90deg, #009246 33.333%, #FFFFFF 33.333% 66.667%, #CE2B37 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 24: Latvia */
 .radial-flag-latvia {
-  background-image: linear-gradient(180deg, #9D2235 40.000%, #FFFFFF 40.000% 60.000%, #9D2235 60.000%);
+  background-image: linear-gradient(180deg, #9D2235 40%, #FFFFFF 40% 60%, #9D2235 60%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 25: Lithuania */
 .radial-flag-lithuania {
-  background-image: linear-gradient(180deg, #FDB913 33.750%, #006A44 33.750% 68.750%, #C1272D 68.750%);
+  background-image: linear-gradient(180deg, #FDB913 33.333%, #006A44 33.333% 66.667%, #C1272D 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 26: Luxembourg */
 .radial-flag-luxembourg {
-  background-image: linear-gradient(180deg, #ED2939 33.750%, #FFFFFF 33.750% 68.750%, #00A1DE 68.750%);
+  background-image: linear-gradient(180deg, #ED2939 33.333%, #FFFFFF 33.333% 66.667%, #00A1DE 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 27: Madagascar */
 .radial-flag-madagascar {
-  background-image: linear-gradient(180deg, #FC3D32 52.500%, #007E3A 52.500%);
+  background-image:
+    linear-gradient(90deg, #FFFFFF 33.333%, transparent 33.333%),
+    linear-gradient(180deg, #FC3D32 50%, #007E3A 50%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 28: Mali */
 .radial-flag-mali {
-  background-image: linear-gradient(90deg, #14B53A 35.000%, #FCD116 35.000% 68.333%, #CE1126 68.333%);
+  background-image: linear-gradient(90deg, #14B53A 33.333%, #FCD116 33.333% 66.667%, #CE1126 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 29: Mauritius */
 .radial-flag-mauritius {
-  background-image: linear-gradient(180deg, #EA2839 27.500%, #1B206D 27.500% 48.750%, #FFD500 48.750% 75.000%, #00A551 75.000%);
+  background-image: linear-gradient(180deg, #EA2839 25%, #1B206D 25% 50%, #FFD500 50% 75%, #00A551 75%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 30: Moldova */
 .radial-flag-moldova {
-  background-image: linear-gradient(90deg, #0046AE 32.500%, #E5BD0B 32.500% 68.333%, #CC092F 68.333%);
+  background-image: linear-gradient(90deg, #0046AE 33.333%, #E5BD0B 33.333% 66.667%, #CC092F 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 31: Monaco */
 .radial-flag-monaco {
-  background-image: linear-gradient(180deg, #CE1126 51.250%, #FFFFFF 51.250%);
+  background-image: linear-gradient(180deg, #CE1126 50%, #FFFFFF 50%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 32: Netherlands */
 .radial-flag-netherlands {
-  background-image: linear-gradient(180deg, #AE1C28 33.750%, #FFFFFF 33.750% 68.750%, #21468B 68.750%);
+  background-image: linear-gradient(180deg, #AE1C28 33.333%, #FFFFFF 33.333% 66.667%, #21468B 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 33: Niger */
 .radial-flag-niger {
-  background-image: linear-gradient(180deg, #E05206 33.750%, #F8FCF8 33.750% 66.250%, #0DB02B 66.250%);
+  background-image:
+    radial-gradient(circle closest-side at 50% 50%, #E05206 28%, transparent 29%),
+    linear-gradient(180deg, #E05206 33.333%, #F8FCF8 33.333% 66.667%, #0DB02B 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 34: Nigeria */
 .radial-flag-nigeria {
-  background-image: linear-gradient(90deg, #008751 34.167%, #FFFFFF 34.167% 68.333%, #008751 68.333%);
+  background-image: linear-gradient(90deg, #008751 33.333%, #FFFFFF 33.333% 66.667%, #008751 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 35: Paraguay */
 .radial-flag-paraguay {
-  background-image: linear-gradient(180deg, #D52B1E 35.000%, #FFFFFF 35.000% 66.250%, #0038A8 66.250%);
+  background-image: linear-gradient(180deg, #D52B1E 33.333%, #FFFFFF 33.333% 66.667%, #0038A8 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 36: Peru */
 .radial-flag-peru {
-  background-image: linear-gradient(90deg, #D91023 34.167%, #FFFFFF 34.167% 68.333%, #D91023 68.333%);
+  background-image: linear-gradient(90deg, #D91023 33.333%, #FFFFFF 33.333% 66.667%, #D91023 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 37: Poland */
 .radial-flag-poland {
-  background-image: linear-gradient(180deg, #FFFFFF 52.500%, #DC143C 52.500%);
+  background-image: linear-gradient(180deg, #FFFFFF 50%, #DC143C 50%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 38: Romania */
 .radial-flag-romania {
-  background-image: linear-gradient(90deg, #002B7F 35.000%, #FCD116 35.000% 66.667%, #CE1126 66.667%);
+  background-image: linear-gradient(90deg, #002B7F 33.333%, #FCD116 33.333% 66.667%, #CE1126 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 39: Russia */
 .radial-flag-russia {
-  background-image: linear-gradient(180deg, #FFFFFF 35.000%, #0039A6 35.000% 68.750%, #D52B1E 68.750%);
+  background-image: linear-gradient(180deg, #FFFFFF 33.333%, #0039A6 33.333% 66.667%, #D52B1E 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 40: Serbia */
 .radial-flag-serbia {
-  background-image: linear-gradient(180deg, #C6363C 33.750%, #0C4076 33.750% 67.500%, #FFFFFF 67.500%);
+  background-image: linear-gradient(180deg, #C6363C 33.333%, #0C4076 33.333% 66.667%, #FFFFFF 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 41: Sierra Leone */
 .radial-flag-sierra-leone {
-  background-image: linear-gradient(180deg, #1EB53A 33.750%, #FFFFFF 33.750% 68.750%, #0072C6 68.750%);
+  background-image: linear-gradient(180deg, #1EB53A 33.333%, #FFFFFF 33.333% 66.667%, #0072C6 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 42: Slovakia */
 .radial-flag-slovakia {
-  background-image: linear-gradient(180deg, #FFFFFF 33.750%, #295EA8 33.750% 68.750%, #EE1C25 68.750%);
+  background-image: linear-gradient(180deg, #FFFFFF 33.333%, #295EA8 33.333% 66.667%, #EE1C25 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 43: Slovenia */
 .radial-flag-slovenia {
-  background-image: linear-gradient(180deg, #FFFFFF 33.750%, #0000FF 33.750% 67.500%, #FF0000 67.500%);
+  background-image: linear-gradient(180deg, #FFFFFF 33.333%, #0000FF 33.333% 66.667%, #FF0000 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 44: Thailand */
 .radial-flag-thailand {
-  background-image: linear-gradient(180deg, #A51931 18.750%, #F4F5F8 18.750% 33.750%, #2D2A4A 33.750% 68.750%, #F4F5F8 68.750% 86.250%, #A51931 86.250%);
+  background-image: linear-gradient(180deg, #A51931 16.667%, #F4F5F8 16.667% 33.333%, #2D2A4A 33.333% 66.667%, #F4F5F8 66.667% 83.333%, #A51931 83.333%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 45: Ukraine */
 .radial-flag-ukraine {
-  background-image: linear-gradient(180deg, #005BBB 52.500%, #FFD500 52.500%);
+  background-image: linear-gradient(180deg, #005BBB 50%, #FFD500 50%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 /* flag 46: Yemen */
 .radial-flag-yemen {
-  background-image: linear-gradient(180deg, #CE1126 33.750%, #FFFFFF 33.750% 67.500%, #000000 67.500%);
+  background-image: linear-gradient(180deg, #CE1126 33.333%, #FFFFFF 33.333% 66.667%, #000000 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
@@ -30328,6 +30400,7 @@ var gradients_default = `@layer utilities {
 
 .radial-flag-cote-divoire {
   background-image: linear-gradient(90deg, #F77F00 33.333%, #FFFFFF 33.333% 66.667%, #009E60 66.667%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
@@ -30335,6 +30408,7 @@ var gradients_default = `@layer utilities {
   background-image: linear-gradient(180deg,
     #002B7F 16.667%, #FFFFFF 16.667% 33.333%, #CE1126 33.333% 66.667%,
     #FFFFFF 66.667% 83.333%, #002B7F 83.333%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
@@ -30342,6 +30416,7 @@ var gradients_default = `@layer utilities {
   background-image: linear-gradient(180deg,
     #CE1126 30.556%, #FFFFFF 30.556% 36.111%, #0C1C8C 36.111% 63.889%,
     #FFFFFF 63.889% 69.444%, #3A7728 69.444%);
+  background-origin: border-box;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 `;
