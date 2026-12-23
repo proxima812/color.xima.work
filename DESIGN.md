@@ -1,6 +1,6 @@
 ---
 name: color.xima.work
-description: A neutral zinc shell built to disappear behind 465 CSS gradients.
+description: A neutral zinc shell built to disappear behind 388 CSS gradients.
 colors:
   page-light: "oklch(98.5% 0 0)"
   page-dark: "oklch(14.1% 0.005 285.823)"
@@ -112,7 +112,7 @@ components:
 
 **Creative North Star: "The Neutral Vitrine"**
 
-The site is a display case. 465 gradients supply every saturated pixel on screen; the interface supplies glass, hairlines, and labels. The entire chrome is built from one neutral ramp (Tailwind's `zinc`), one radius (`rounded-xl`, 0.75rem), one border weight (1px), and one type family (the system sans stack — no webfont is loaded anywhere in the project). Nothing in the shell competes for attention, because whatever the shell colours, the visitor will read as part of a gradient.
+The site is a display case. 388 gradients supply every saturated pixel on screen; the interface supplies glass, hairlines, and labels. The entire chrome is built from one neutral ramp (Tailwind's `zinc`), one radius (`rounded-xl`, 0.75rem), one border weight (1px), and one type family (the system sans stack — no webfont is loaded anywhere in the project). Nothing in the shell competes for attention, because whatever the shell colours, the visitor will read as part of a gradient.
 
 Density is moderate and scan-first. The gallery is a two-column grid with a large 4rem gutter (`gap-16`), so each gradient reads as an isolated specimen rather than a tile in a mosaic. Controls are compact: 2.25rem-high pill buttons, 0.75rem chips, 0.875rem body text. Surfaces are flat and translucent — `bg-white/70` over `bg-zinc-50` in light, `bg-zinc-900/70` over `bg-zinc-950` in dark — with `backdrop-blur` on the floating header, footer, and search overlay. Depth comes from hairline borders and translucency, almost never from shadow.
 
@@ -285,7 +285,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 These are invariants of this specific site, each verifiable in the code cited above. Follow them even when a general design heuristic suggests otherwise.
 
-**The Vitrine Rule.** The gradients are the content; the interface is the frame. Every chrome colour in the codebase is zinc, black/white at low alpha, or one of the two documented blue exceptions. A tinted or branded UI palette would put the frame in competition with 465 saturated specimens and make the catalogue harder to judge.
+**The Vitrine Rule.** The gradients are the content; the interface is the frame. Every chrome colour in the codebase is zinc, black/white at low alpha, or one of the two documented blue exceptions. A tinted or branded UI palette would put the frame in competition with 388 saturated specimens and make the catalogue harder to judge.
 
 **The No-Gradient-Chrome Rule.** No decorative gradient anywhere in the UI — not in buttons, headers, badges, page backgrounds, dividers, or headline text. Evidence: `src/styles/gradients.css` is imported purely as a catalogue of `@layer utilities` classes applied to preview elements; no component in `src/components/` applies a gradient class to a control or a container. A gradient in the chrome reads as a specimen and corrupts the comparison the visitor came to make.
 

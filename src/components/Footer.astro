@@ -1,5 +1,5 @@
 ---
-import { getCardsPath, getCollectionPath, getPickPath } from "@/config";
+import { getCardsPath, getCollectionPath, getGeneratorPalettePath, getMcpPath, getPickPath } from "@/config";
 import { picks, tagOrder, type TagId } from "@/data";
 import Logotype from "./logotype.astro";
 
@@ -35,7 +35,7 @@ const year = new Date().getFullYear();
 					<span class="text-sm font-semibold tracking-tight">color.xima</span>
 				</a>
 				<p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-					Gradients that vibe for modern UI, cards, hero sections, copy-ready CSS, and Tailwind classes.
+					Color palettes and gradients that vibe, as copy-ready CSS and Tailwind classes.
 				</p>
 			</div>
 			<div class="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-12">
@@ -76,6 +76,16 @@ const year = new Date().getFullYear();
 								class={linkClass}
 							>
 								All gradients
+							</a>
+						</li>
+						<li>
+							<a href={getGeneratorPalettePath()} class={linkClass}>
+								Palette generator
+							</a>
+						</li>
+						<li>
+							<a href={getMcpPath()} class={linkClass}>
+								MCP server
 							</a>
 						</li>
 						<li>

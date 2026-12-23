@@ -1,128 +1,99 @@
 # color.xima.work
 
-A fast gradient gallery for modern UI work.
+**Color palettes and gradients you can copy, or ask your AI agent for.**
 
-[Live Site](https://color.xima.work) · [Repository](https://github.com/proxima812/color.xima.work) · [Issues](https://github.com/proxima812/color.xima.work/issues)
+[Live site](https://color.xima.work) · [Connect an AI agent](#use-it-from-your-ai-agent) · [Issues](https://github.com/proxima812/color.xima.work/issues)
 
-![Astro](https://img.shields.io/badge/Astro-5-111827?style=flat-square&logo=astro)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-111827?style=flat-square&logo=tailwindcss)
-![Static](https://img.shields.io/badge/Output-static-111827?style=flat-square)
-![Vercel](https://img.shields.io/badge/Deploy-Vercel-111827?style=flat-square&logo=vercel)
+![The palette generator with five colors, their scales and a contrast table](docs/images/palette.png)
 
-`color.xima.work` is a curated collection of CSS gradients for designers and frontend developers. Browse visually, search with fuzzy matching, filter by style, open detail pages, and copy production-ready snippets in CSS3 or Tailwind CSS v4 format.
+- **Palette generator.** Press space, lock the colors you like, or start from your brand color. Every color comes with a 50-950 scale and a contrast check.
+- **388 hand-made CSS gradients.** Search, filter, copy as CSS or Tailwind CSS v4.
+- **Mesh, preset and Instagram generators.** Build your own, download a PNG.
+- **MCP server.** Claude, Codex, Cursor and VS Code can pick colors, make a light and dark theme, and write a starter site.
 
-## Highlights
+Free, open source, no account, no tracking.
 
-- Curated gradient cards for hero sections, surfaces, cards, banners, and UI accents.
-- Color palette generator: spacebar, locks, harmonies, contrast table, 50-950 scales, shareable links.
-- Smart search powered by Fuse.js.
-- Copy formats for both CSS3 and Tailwind CSS v4.
-- Detail pages, category collections, daily/random redirects, and a gradient generator.
-- Static Astro output with sitemap, robots.txt, canonical URLs, and a generated static OG image.
-- Minimal runtime, Bun-first local workflow, Vercel deployment.
+## Use it from your AI agent
 
-## Quick Start
+You need Node.js 20 or newer. Download the server, it is one file:
+
+```bash
+mkdir -p ~/.color-xima && curl -fsSL https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima-mcp.mjs -o ~/.color-xima/mcp.mjs
+```
+
+Connect it:
+
+```bash
+# Claude Code
+claude mcp add -s user color-xima -- node ~/.color-xima/mcp.mjs
+
+# Codex
+codex mcp add color-xima -- node ~/.color-xima/mcp.mjs
+
+# Claude Desktop, Cursor, VS Code: prints a settings block to paste
+node ~/.color-xima/mcp.mjs --config
+```
+
+Then ask in plain words:
+
+> I am building a site for my bakery and have no colors yet. Show me three palettes with links and let me choose.
+
+| Tool | What it does |
+| --- | --- |
+| `search_gradients` | Finds catalog gradients by words, by color, or by light and dark |
+| `get_gradient` | Gives the code as CSS, Tailwind, React, SCSS, SwiftUI or Flutter |
+| `list_collections` | Lists gradient families and hand-made picks |
+| `generate_palette` | Makes a palette from your brand color or a random one, with a link to edit it |
+| `create_scale` | Turns one color into a 50-950 scale |
+| `check_contrast` | Checks text against its background and suggests a color that passes |
+| `convert_color` | Converts between hex, rgb, hsl and oklch |
+| `create_gradient` | Builds a linear, radial, conic or mesh gradient from any colors |
+| `create_theme` | Makes a light and dark theme with shadcn/ui variable names |
+| `create_starter_site` | Writes a complete landing page in your colors, as one HTML file |
+
+The server also has a `build_site` prompt that goes from "no colors yet" to a working page step by step.
+
+## Run it locally
+
+Needs [Bun](https://bun.sh).
 
 ```bash
 bun install
 bun run dev
 ```
 
-Open `http://localhost:4321`.
+Open `http://localhost:4321`. To make the MCP server link to your local copy, set `COLOR_XIMA_URL=http://localhost:4321` in its environment.
 
-Production commands:
+| Command | What it does |
+| --- | --- |
+| `bun run check` | Types and Astro diagnostics |
+| `bun run test` | Unit tests and MCP server tests |
+| `bun run build` | Builds the site into `dist/` |
+| `bun run test:e2e` | Drives `dist/` in your installed Chrome |
+| `bun run mcp:build` | Rebuilds the one-file MCP server; run it after changing colors, gradients or tools |
+| `bun run og` | Redraws the social preview image |
 
-```bash
-bun run build
-bun run preview
-```
+CI runs all the checks on every pull request.
 
-Checks (all of them run in CI on every pull request):
+## How it is built
 
-```bash
-bun run check      # types and Astro diagnostics
-bun run test       # unit tests
-bun run build
-bun run test:e2e   # drives dist/ with your installed Chrome
-```
-
-## Stack
+A static [Astro](https://astro.build) site with Tailwind CSS v4 and very little client JavaScript.
 
 ```text
-Astro 5
-Astro content collections
-Tailwind CSS v4
-Fuse.js
-astro-seo
-astro-icon
-@astrojs/sitemap
-@astrojs/vercel
+src/styles/gradients.css   the gradients; every snippet is read from here
+src/data/                  catalog, tags, picks, snippet formats
+src/lib/color/             color engine: OKLCH, palettes, scales, contrast, themes
+src/components/, src/pages/  the site
+mcp/                       MCP server on top of the same catalog and engine
+tests/                     unit, mcp and e2e
 ```
 
-## Project Structure
-
-```text
-src/
-  components/colors/   gallery, cards, search, filters, copy controls
-  components/header/   search and theme controls
-  config/              site and SEO settings
-  data/                gradient source, tags, descriptions, copy snippets
-  layouts/             shared page shell
-  lib/color/           color engine: OKLCH, palettes, scales, contrast, exports
-  pages/               gallery, detail, collection, generator, redirects, robots
-  styles/              global styles and gradient utilities
-```
-
-## Routes
-
-```text
-/                         main gallery
-/cards/                   all copy-ready gradient cards
-/gradient/[slug]/         gradient detail page
-/collection/[tag]/        filtered collection page
-/generator/               all generators
-/generator/palette/       color palette generator
-/generator/presets/       catalog gradients as blocks and text
-/generator/mesh/          mesh gradient builder
-/generator/instagram/     Instagram-sized PNG export
-/daily/                   daily gradient redirect
-/random/                  random gradient redirect
-/robots.txt               robots policy with sitemap link
-```
-
-## Copy Formats
-
-Every gradient can be copied as a classic CSS class:
-
-```css
-.radial-glow-aurora-cyan {
-  background-image: radial-gradient(...);
-  border: 1px solid rgba(...);
-  box-shadow: ...;
-}
-```
-
-Or as Tailwind CSS v4 arbitrary utilities:
-
-```text
-bg-[radial-gradient(...)] border border-solid border-[rgba(...)] shadow-[...]
-```
-
-## Development Notes
-
-- Package manager: `bun`
-- Site URL: `https://color.xima.work`
-- Output mode: static
-- Deployment target: Vercel
-- Gradient collection loader: `src/content.config.ts` reads `src/data/colors.json`
-- Social preview: one static image at `public/og-default.jpg`, regenerate it with `bun run og`
+Previews and copied code never drift apart: both come from the same stylesheet rule or the same engine function.
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep changes focused, preserve the existing Astro/Tailwind structure, and avoid broad UI rewrites unless they are part of the proposed change.
+Issues and pull requests are welcome. A new gradient needs a rule in `src/styles/gradients.css` and an entry in `src/data/colors.json`; the tests tell you if something is missing. Please keep each pull request to one change.
 
 ## License
 
-The code in this repository is released under the [MIT License](LICENSE).
-
-The gradient CSS snippets themselves are public domain (CC0). Use them freely in any project, including commercial work, with no attribution required.
+Code: [MIT](LICENSE). The gradients themselves are public domain (CC0): use them anywhere, including commercial work, with no attribution.

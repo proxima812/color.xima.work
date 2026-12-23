@@ -12,6 +12,7 @@ export {
 	getGeneratorPalettePath,
 	getGeneratorPresetsPath,
 	getGradientPath,
+	getMcpPath,
 	normalizePath,
 	getPantonePath,
 	getPickPath,

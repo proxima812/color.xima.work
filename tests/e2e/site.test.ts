@@ -19,6 +19,7 @@ const routes = [
 	"/generator/presets/",
 	"/generator/mesh/",
 	"/generator/instagram/",
+	"/mcp/",
 	"/pantone/",
 	"/picks/",
 	"/picks/dark-ui/",
@@ -117,6 +118,17 @@ describe("search overlay", () => {
 		await page.fill("[data-search-overlay] [data-search-input]", "siri-halo");
 		await page.locator("[data-search-results] a").first().click();
 		await page.waitForURL(/\/gradient\/glow-siri-halo\/$/);
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("mcp page", () => {
+	test("copies the commands it shows", async () => {
+		const { page } = await site.open("/mcp/");
+		const button = page.locator("[data-copy-text]").first();
+		await button.click();
+		await button.getByText("Copied").waitFor();
+		expect(await readClipboard(page)).toBe((await page.locator("[data-mcp-page] pre").first().textContent())!);
 		await page.context().close();
 	}, 20_000);
 });

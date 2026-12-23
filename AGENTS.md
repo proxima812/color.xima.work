@@ -6,7 +6,7 @@
 
 ## Stack
 
-- Astro 5 with static output and Vercel adapter.
+- Astro 7 with static output, deployed on Vercel.
 - Tailwind CSS v4 through `@tailwindcss/vite`.
 - Astro components, TypeScript data/config files, and small client scripts.
 - Package manager: Bun.
