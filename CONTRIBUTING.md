@@ -53,7 +53,9 @@ bun run build
 bun run test:e2e
 ```
 
-CI runs the same commands. If you changed anything in `mcp/`, `src/lib/color/`, `src/data/` or `gradients.css`, run `bun run mcp:build` as well: CI fails when the bundle is out of date.
+CI runs the same commands, in Chrome. To test Safari's engine or Firefox, run `bunx playwright-core install webkit firefox` once, then `E2E_BROWSER=webkit bun run test:e2e`.
+
+If you changed anything in `mcp/`, `src/lib/color/`, `src/data/` or `gradients.css`, run `bun run mcp:build` as well: CI fails when the bundle is out of date.
 
 For interface changes, add a screenshot and read [DESIGN.md](DESIGN.md): the interface stays gray, so the gradients are the only color on the page. Color math belongs in `src/lib/color`, with a unit test.
 

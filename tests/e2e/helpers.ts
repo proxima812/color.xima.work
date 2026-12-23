@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright-core";
+import { chromium, firefox, webkit, type Browser, type BrowserContextOptions, type Page } from "playwright-core";
 
 const dist = path.resolve(import.meta.dir, "../../dist");
 
@@ -32,7 +32,9 @@ export async function startSite(): Promise<Site> {
 			return new Response((await notFound.exists()) ? notFound : "Not found", { status: 404 });
 		},
 	});
-	const browser = await chromium.launch({ channel: "chrome" });
+	// E2E_BROWSER=webkit or firefox needs `bunx playwright-core install webkit firefox` once.
+	const name = process.env.E2E_BROWSER ?? "chrome";
+	const browser = name === "chrome" ? await chromium.launch({ channel: "chrome" }) : await { webkit, firefox }[name]!.launch();
 	const url = `http://localhost:${server.port}`;
 
 	return {
@@ -41,9 +43,20 @@ export async function startSite(): Promise<Site> {
 		async open(route, options) {
 			const context = await browser.newContext({
 				viewport: { width: 1280, height: 900 },
-				permissions: ["clipboard-read", "clipboard-write"],
+				// Only Chrome asks before a page reads the clipboard.
+				...(name === "chrome" && { permissions: ["clipboard-read", "clipboard-write"] }),
 				...options,
 			});
+			if (name === "webkit") {
+				// Safari never lets a script read the clipboard, so remember what it agreed to write.
+				await context.addInitScript(() => {
+					const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+					navigator.clipboard.writeText = async (text) => {
+						await write(text);
+						(window as { copied?: string }).copied = text;
+					};
+				});
+			}
 			const page = await context.newPage();
 			const errors: string[] = [];
 			page.on("pageerror", (error) => errors.push(error.message));
@@ -63,5 +76,5 @@ export async function startSite(): Promise<Site> {
 }
 
 export function readClipboard(page: Page): Promise<string> {
-	return page.evaluate(() => navigator.clipboard.readText());
+	return page.evaluate(() => (window as { copied?: string }).copied ?? navigator.clipboard.readText());
 }
