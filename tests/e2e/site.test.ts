@@ -165,7 +165,8 @@ describe("palette from an image", () => {
 
 describe("gallery color search", () => {
 	const firstCard = (page: Page) => page.locator("[data-color-item]:visible").first().getAttribute("data-color-slug");
-	const count = (page: Page) => page.textContent("[data-colors-count]");
+	/** The search index arrives after the page, so the count is awaited, not read once. */
+	const countSays = (page: Page, pattern: RegExp) => page.locator("[data-colors-count]", { hasText: pattern }).waitFor();
 
 	test("a color puts the closest gradients first, survives reload, and clears", async () => {
 		const { page, errors } = await site.open("/cards/");
@@ -174,10 +175,11 @@ describe("gallery color search", () => {
 			input.value = "#dc2626";
 			input.dispatchEvent(new Event("change", { bubbles: true }));
 		});
-		expect(await count(page)).toContain("closest to #dc2626 first");
+		await countSays(page, /closest to #dc2626 first/);
 		const red = await firstCard(page);
 		expect(red).not.toBe(original);
 		await page.reload();
+		await countSays(page, /closest to #dc2626 first/);
 		expect(await firstCard(page)).toBe(red);
 		await page.click("[data-color-clear]");
 		expect(await firstCard(page)).toBe(original);
@@ -189,9 +191,39 @@ describe("gallery color search", () => {
 	test("a hex in the search box sorts, and a word still filters", async () => {
 		const { page } = await site.open("/cards/");
 		await page.fill("[data-colors-inline-search] [data-search-input]", "#dc2626");
-		expect(await count(page)).toMatch(/Showing (\d+) of \1 gradients, closest to #dc2626 first/);
+		await countSays(page, /Showing (\d+) of \1 gradients, closest to #dc2626 first/);
 		await page.fill("[data-colors-inline-search] [data-search-input]", "ocean");
-		expect(await count(page)).not.toContain("closest");
+		await countSays(page, /Showing \d+ of \d+ gradients$/);
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("data files", () => {
+	test("pages do not carry the catalog, and search explains a failed load, then recovers", async () => {
+		const { page } = await site.open("/mcp/");
+		expect(await page.content()).not.toContain("glow-siri-halo");
+		await page.route("**/data/catalog.json", (route) => route.abort());
+		await page.click("[data-search-open]");
+		const input = page.locator("[data-search-overlay] [data-search-input]");
+		await input.fill("siri");
+		await page.getByText("Search could not load").waitFor();
+		await page.unroute("**/data/catalog.json");
+		await input.fill("siri-halo");
+		await page.locator("[data-search-results] a[href='/gradient/glow-siri-halo/']").waitFor();
+		await page.context().close();
+	}, 20_000);
+
+	test("copy never claims success without the code", async () => {
+		const { page } = await site.open("/");
+		await page.route("**/data/snippets.json", (route) => route.abort());
+		await page.goto(`${site.url}/collection/mesh/`);
+		const button = page.locator("[data-copy-btn]").first();
+		await button.click();
+		await button.getByText("Try again").waitFor();
+		await page.unroute("**/data/snippets.json");
+		await button.click();
+		await button.getByText("Copied").waitFor();
+		expect(await readClipboard(page)).toStartWith("bg-[");
 		await page.context().close();
 	}, 20_000);
 });

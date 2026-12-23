@@ -71,7 +71,7 @@ Data and taxonomy:
 
 Search:
 
-- Fuse.js, client-side, over the full prerendered item list. `threshold: 0.36`, `ignoreLocation: true`, weighted keys: name, description, tags, className (plus visible id / id in the in-page variant).
+- Fuse.js, client-side, over `/data/catalog.json`, a prerendered file fetched when a search starts. Copy buttons on cards read `/data/snippets.json` the same way, so pages do not carry the catalog twice. `threshold: 0.36`, `ignoreLocation: true`, weighted keys: name, description, tags, className (plus visible id / id in the in-page variant).
 - Two search implementations exist, with different jobs. The overlay is mounted globally and navigates: a match links straight to a detail page. The in-page search + tag filter bar (`ColorsControls`) is rendered on `/cards/` (`showControls={true}`) and filters in place: it hides non-matching `[data-color-item]` cards, updates a "Showing N of 388 gradients" count, and reveals a "No gradients found" empty state with a "Clear filters" button when nothing matches. Search term and tag chip combine (AND). A picked color, or a hex typed into the field, reorders the cards by distance and hides nothing.
 
 Constraints:

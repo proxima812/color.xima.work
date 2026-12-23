@@ -8,7 +8,7 @@ const { count } = Astro.props;
 const countText = `More than ${count} blocks of colors`;
 ---
 
-<main class="mb-24">
+<header class="mb-24">
 	<h1
 		class="flex items-center gap-3 text-[56px] text-zinc-900 tracking-[-1.2px] font-semibold leading-15 dark:text-zinc-50"
 	>
@@ -28,4 +28,4 @@ const countText = `More than ${count} blocks of colors`;
 		<span>The blocks will be updated</span>
 	</div>
 	<slot />
-</main>
+</header>

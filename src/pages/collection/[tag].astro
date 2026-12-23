@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import { CategoryNav, ColorsGrid } from "@/components/colors";
 import { getCollectionPath } from "@/config";
-import { buildColorCards, buildCssSnippetMap, tagOrder, type TagId } from "@/data";
+import { buildColorCards, tagOrder, type TagId } from "@/data";
 import { BaseLayout } from "@/layouts";
 
 export function getStaticPaths() {
@@ -11,7 +11,6 @@ export function getStaticPaths() {
 
 const tag = Astro.params.tag as TagId;
 const cards = buildColorCards(await getCollection("colors")).filter((card) => card.tags.includes(tag));
-const cssSnippetMap = buildCssSnippetMap(cards.map((card) => card.className));
 ---
 
 <BaseLayout title={`${tag} gradients - color.xima`} description={`Curated ${tag} gradients for modern UI work.`} canonicalPath={getCollectionPath(tag)}>
@@ -23,7 +22,7 @@ const cssSnippetMap = buildCssSnippetMap(cards.map((card) => card.className));
 		</header>
 		<CategoryNav activeTag={tag} />
 		<div id="colors-gallery-root">
-			<ColorsGrid items={cards} cssSnippetMap={cssSnippetMap} />
+			<ColorsGrid items={cards} />
 		</div>
 	</section>
 </BaseLayout>

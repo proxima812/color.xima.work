@@ -1,5 +1,5 @@
 ---
-import type { CssSnippetFormats, TagId } from "@/data";
+import type { TagId } from "@/data";
 import ColorCard from "./ColorCard.astro";
 
 interface CardItem {
@@ -14,10 +14,9 @@ interface CardItem {
 
 interface Props {
 	items: CardItem[];
-	cssSnippetMap: Record<string, CssSnippetFormats>;
 }
 
-const { items, cssSnippetMap } = Astro.props;
+const { items } = Astro.props;
 ---
 
 <div
@@ -28,73 +27,44 @@ const { items, cssSnippetMap } = Astro.props;
 	{items.map((card) => <ColorCard {...card} />)}
 </div>
 
-<script is:inline define:vars={{ cssSnippetMap }}>
+<script>
+	import { loadSnippets } from "@/scripts/catalog";
+	import { copyText } from "@/scripts/clipboard";
+
 	const root = document.getElementById("colors-gallery-root");
-	const copyButtons = root?.querySelectorAll("[data-copy-btn]");
-	const formatButtons = root?.querySelectorAll("[data-copy-format]");
 
-	async function copyTextToClipboard(value) {
-		try {
-			await navigator.clipboard.writeText(value);
-			return true;
-		} catch {
-			const textarea = document.createElement("textarea");
-			textarea.value = value;
-			textarea.style.position = "fixed";
-			textarea.style.left = "-9999px";
-			document.body.appendChild(textarea);
-			textarea.select();
-			const ok = document.execCommand("copy");
-			document.body.removeChild(textarea);
-			return ok;
-		}
+	// Loaded before anyone clicks: Safari only allows a copy that follows the click at once.
+	const preload = () => void loadSnippets().catch(() => {});
+	if ("requestIdleCallback" in window) window.requestIdleCallback(preload, { timeout: 2000 });
+	else setTimeout(preload, 500);
+
+	async function copyCard(button: HTMLElement) {
+		const format = button.closest("[data-color-item]")?.getAttribute("data-copy-active-format") === "css" ? "css" : "tailwind";
+		const label = button.querySelector<HTMLElement>("[data-copy-label]");
+		const copied = await loadSnippets()
+			.then((snippets) => copyText(snippets[button.dataset.copyClass ?? ""][format]))
+			.catch(() => false);
+
+		if (copied) button.setAttribute("data-copy-state", "copied");
+		if (label) label.textContent = copied ? (label.dataset.copyCopied ?? "Copied") : "Try again";
+		window.setTimeout(() => {
+			button.removeAttribute("data-copy-state");
+			if (label) label.textContent = label.dataset.copyDefault ?? "Copy";
+		}, 1500);
 	}
 
-	if (copyButtons?.length) {
-		copyButtons.forEach((button) => {
-			button.addEventListener("click", async () => {
-				const className = button.getAttribute("data-copy-class");
-				if (!className) return;
+	root?.addEventListener("click", (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		const copyButton = target?.closest<HTMLElement>("[data-copy-btn]");
+		if (copyButton) return void copyCard(copyButton);
 
-				const card = button.closest("[data-color-item]");
-				const activeFormat = card?.getAttribute("data-copy-active-format");
-				const format = activeFormat === "css" || activeFormat === "react" ? activeFormat : "tailwind";
-				const value = cssSnippetMap[className]?.[format] ?? className;
-				const copied = await copyTextToClipboard(value);
-				if (!copied) return;
-
-				button.setAttribute("data-copy-state", "copied");
-				const labelEl = button.querySelector("[data-copy-label]");
-				if (labelEl) {
-					const copiedText = labelEl.getAttribute("data-copy-copied") || "Copied";
-					labelEl.textContent = copiedText;
-				}
-
-				window.setTimeout(() => {
-					button.removeAttribute("data-copy-state");
-					if (labelEl) {
-						const defaultText = labelEl.getAttribute("data-copy-default") || "Copy";
-						labelEl.textContent = defaultText;
-					}
-				}, 1500);
-			});
+		const formatButton = target?.closest("[data-copy-format]");
+		const card = formatButton?.closest("[data-color-item]");
+		const format = formatButton?.getAttribute("data-copy-format");
+		if (!card || !format) return;
+		card.setAttribute("data-copy-active-format", format);
+		card.querySelectorAll("[data-copy-format]").forEach((button) => {
+			button.setAttribute("aria-pressed", String(button.getAttribute("data-copy-format") === format));
 		});
-	}
-
-	if (formatButtons?.length) {
-		formatButtons.forEach((button) => {
-			button.addEventListener("click", () => {
-				const card = button.closest("[data-color-item]");
-				const format = button.getAttribute("data-copy-format");
-				if (!card || !format) return;
-				card.setAttribute("data-copy-active-format", format);
-				card.querySelectorAll("[data-copy-format]").forEach((formatButton) => {
-					formatButton.setAttribute(
-						"aria-pressed",
-						formatButton.getAttribute("data-copy-format") === format ? "true" : "false",
-					);
-				});
-			});
-		});
-	}
+	});
 </script>
