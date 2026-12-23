@@ -43,6 +43,7 @@ Routes (all prerendered, `output: "static"`):
 - `/cards/` — full gallery of all gradient cards, with in-page search, tag filters, and a color picker that puts the closest gradients first (`?color=7c3aed`).
 - `/gradient/[slug]/` — detail page per gradient.
 - `/collection/[tag]/` — one page per tag from `tagOrder`.
+- `404` — unknown addresses, noindex, links to the gallery, the palette generator, and a random gradient.
 - `/generator/` — hub linking every generator.
 - `/generator/palette/` — color palette generator: spacebar or button for a new palette, per-color lock, native color picker, six harmonies, start from a brand color or an image (picked, dropped or pasted; read in the browser, never uploaded), undo/redo, 50-950 scales, WCAG contrast table, CSS / Tailwind v4 / SCSS / JSON export, and a shareable `?colors=` URL. Hands its colors to the mesh generator through `?seed=`.
 - `/generator/gradient/` — linear, radial, or conic gradient from 2-10 stops: angle, center, sRGB / OKLab / OKLCH blending, random colors, CSS / Tailwind / React code, state in the URL. `?colors=` accepts a palette.

@@ -1,0 +1,34 @@
+---
+import { getCardsPath, getGeneratorPalettePath, getRandomPath } from "@/config";
+import { BaseLayout } from "@/layouts";
+
+const ghostButton =
+	"inline-flex h-11 items-center rounded-xl border border-zinc-200 bg-white px-5 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100";
+---
+
+<BaseLayout
+	title="Page not found - color.xima"
+	description="This page does not exist. Browse the gradient catalog or generate a palette instead."
+	canonicalPath="/404/"
+	noindex
+>
+	<section class="mx-auto max-w-2xl space-y-6 py-24 text-center">
+		<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">404</p>
+		<h1 class="text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">
+			This page does not exist
+		</h1>
+		<p class="text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+			The gradient may have been renamed or removed. The rest of the catalog is one click away.
+		</p>
+		<div class="flex flex-wrap justify-center gap-2">
+			<a
+				class="inline-flex h-11 items-center rounded-xl bg-zinc-950 px-5 text-sm font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100"
+				href={getCardsPath()}
+			>
+				Browse gradients
+			</a>
+			<a class={ghostButton} href={getGeneratorPalettePath()}>Generate a palette</a>
+			<a class={ghostButton} href={getRandomPath()}>Random gradient</a>
+		</div>
+	</section>
+</BaseLayout>
