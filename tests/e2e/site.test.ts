@@ -87,6 +87,21 @@ describe("small screens", () => {
 });
 
 describe("gallery", () => {
+	test("on a phone the first gradient is on the first screen and the filters are one row", async () => {
+		const { page } = await site.open("/cards/?tag=flag", { viewport: { width: 390, height: 844 } });
+		// A family from the link is scrolled into sight.
+		const chip = (await page.locator("[data-tag-filter=flag]").boundingBox())!;
+		expect(chip.x).toBeGreaterThanOrEqual(0);
+		expect(chip.x + chip.width).toBeLessThanOrEqual(390);
+		await page.goto(`${site.url}/cards/`);
+		expect(await page.textContent("h1")).toContain(`${colors.length} CSS gradients`);
+		const tops = await page.locator("[data-tag-filter]").evaluateAll((all) => all.map((button) => Math.round(button.getBoundingClientRect().top)));
+		expect(new Set(tops).size).toBe(1);
+		const preview = (await page.locator("[data-color-item] [aria-hidden=true]").first().boundingBox())!;
+		expect(preview.y + preview.height).toBeLessThan(844);
+		await page.context().close();
+	}, 20_000);
+
 	test("search narrows the grid and copy gives the active format", async () => {
 		const { page } = await site.open("/cards/");
 		await page.fill("#colors-gallery-root [data-search-input]", "siri-halo");
@@ -178,6 +193,98 @@ describe("search overlay", () => {
 		await page.waitForURL(/\/gradient\/glow-siri-halo\/$/);
 		await page.context().close();
 	}, 20_000);
+});
+
+describe("tools in the header search", () => {
+	test("a tool comes first and opens; a color search is left alone", async () => {
+		const { page, errors } = await site.open("/");
+		await page.click("[data-search-open]");
+		const input = page.locator("[data-search-overlay] [data-search-input]");
+		const links = page.locator("[data-search-results] a");
+		const hrefs = () => links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!));
+		await input.fill("mesh");
+		// Eight rows mean the gradients have arrived too.
+		await links.nth(7).waitFor();
+		expect((await hrefs())[0]).toBe("/generator/mesh/");
+		expect((await hrefs()).filter((href) => href.startsWith("/gradient/mesh-")).length).toBeGreaterThan(4);
+		await input.fill("dark green");
+		expect((await hrefs()).every((href) => /^\/(gradient|palettes)\/./.test(href))).toBe(true);
+		await input.fill("contrast");
+		await links.first().click();
+		await page.waitForURL("**/generator/contrast/");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("landing hero", () => {
+	const button = (page: Page, mode: string) =>
+		page.locator(`[data-hero-preview=${mode}] :text-is("Start free")`).evaluate((element) => getComputedStyle(element).backgroundColor);
+
+	test("a typed or picked color repaints both samples and opens its theme by keyboard", async () => {
+		const { page, errors } = await site.open("/");
+		const field = page.locator("[data-hero-color]");
+		await field.fill("nope");
+		await field.press("Enter");
+		expect(await page.locator("[data-hero-error]").isVisible()).toBe(true);
+		expect(new URL(page.url()).pathname).toBe("/");
+		await page.locator("[data-hero-picker]").fill("#2563eb");
+		expect(await field.inputValue()).toBe("#2563eb");
+		expect(await page.locator("[data-hero-error]").isVisible()).toBe(false);
+		await field.fill("#0f766e");
+		// The samples follow on the next frame.
+		await page.waitForFunction(() => document.querySelector<HTMLElement>("[data-hero-preview=dark]")!.style.getPropertyValue("--t-primary") === "#0f766e");
+		expect(await button(page, "light")).toBe("rgb(15, 118, 110)");
+		expect(await button(page, "dark")).toBe("rgb(15, 118, 110)");
+		await field.press("Enter");
+		await page.waitForURL("**/generator/theme/?color=*0f766e");
+		expect(await page.inputValue("[data-theme-brand]")).toBe("#0f766e");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("works as a plain form without JavaScript", async () => {
+		const { page } = await site.open("/", { javaScriptEnabled: false });
+		expect(await page.locator("[data-hero-picker]").isVisible()).toBe(false);
+		await page.fill("[data-hero-color]", "#0f766e");
+		await page.click("[data-hero-form] button");
+		await page.waitForURL("**/generator/theme/?color=%230f766e");
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("landing marquee", () => {
+	test("each row shows its own family, the one the caption links to", async () => {
+		const { page } = await site.open("/");
+		const rows = await page.locator(".marquee").evaluateAll((all) =>
+			all.map((row) => [...new Set([...row.querySelectorAll("a")].map((link) => link.getAttribute("href")!.split("/")[2]))]),
+		);
+		const families = ["linear", "conic", "mesh"];
+		expect(rows.length).toBe(families.length);
+		for (const [index, family] of families.entries()) {
+			expect(rows[index].length).toBe(12);
+			expect(rows[index].every((slug) => slug.startsWith(`${family}-`))).toBe(true);
+			expect(await page.locator(`p a[href="/collection/${family}/"]`).count()).toBe(1);
+		}
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("shortcut hint", () => {
+	const agents = {
+		Cmd: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+		Ctrl: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+	};
+	for (const [key, userAgent] of Object.entries(agents)) {
+		test(`says ${key} where that is the key, and leaves phones alone`, async () => {
+			const { page } = await site.open("/cards/", { userAgent });
+			const hints = page.locator("[data-shortcut-hint]");
+			expect(await hints.evaluateAll((all) => all.map((hint) => (hint as HTMLElement).innerText.replace(/\s+/g, "")))).toEqual([`${key}+K`, `${key}+K`]);
+			await page.setViewportSize({ width: 390, height: 844 });
+			expect(await page.locator("[data-shortcut-hint]:visible").count()).toBe(0);
+			await page.context().close();
+		}, 20_000);
+	}
 });
 
 describe("unknown address", () => {
@@ -861,6 +968,10 @@ describe("theme generator", () => {
 		const { page, errors } = await site.open("/generator/theme/?color=0f766e");
 		const command = page.locator("[data-shadcn-command]");
 		await command.getByText("./theme.json").waitFor();
+		// Right under the previews, before the code.
+		const topOf = async (selector: string) => (await page.locator(selector).boundingBox())!.y;
+		expect(await topOf("[data-shadcn-command]")).toBeGreaterThan(await topOf("[data-theme-preview=dark]"));
+		expect(await topOf("[data-shadcn-command]")).toBeLessThan(await topOf("[data-theme-copy]"));
 		await page.selectOption("[data-theme-radius]", "0");
 		const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-shadcn-file]")]);
 		expect(file.suggestedFilename()).toBe("theme.json");
@@ -1194,6 +1305,59 @@ describe("palette generator", () => {
 		await page.keyboard.press("Enter");
 		expect(await page.locator("[data-palette-base-error]").isVisible()).toBe(false);
 		expect(await colorsOf(page)).toContain("#ff6347");
+		await page.context().close();
+	}, 20_000);
+
+	test("the color a palette started from leads its theme, also after a reload and from Favorites", async () => {
+		const { page, errors } = await site.open("/generator/palette/");
+		const themePrimary = async () => {
+			await page.click("[data-palette-theme]");
+			await page.waitForURL("**/generator/theme/**");
+			const code = page.locator("[data-theme-code]");
+			await code.getByText("--primary").waitFor();
+			return (await code.textContent())!.match(/--primary: (#\w+)/)![1];
+		};
+		for (const brand of ["#0f766e", "#ff5a1f"]) {
+			await page.goto(`${site.url}/generator/palette/`);
+			await page.fill("[data-palette-base]", brand);
+			await page.keyboard.press("Enter");
+			// New colors around a locked one keep it in the lead.
+			await page.locator("body").press("Space");
+			await page.reload();
+			expect(await colorsOf(page)).toContain(brand);
+			await page.click("[data-palette-save]");
+			expect(await themePrimary()).toBe(brand);
+			await page.goto(`${site.url}/favorites/`);
+			await page.locator("[data-saved-palettes-list] a").first().click();
+			await page.waitForURL("**/generator/palette/**");
+			expect(await themePrimary()).toBe(brand);
+		}
+		await page.goto(`${site.url}/pantone/`);
+		await page.click("#y2023 a:has-text('Palette')");
+		await page.waitForURL("**/generator/palette/**");
+		expect(await themePrimary()).toBe("#bb2649");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 30_000);
+
+	test("locks choose the main color of a theme when no color started the palette", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-2a9d8f-e63946-eeeeee");
+		const lead = async () => new URL((await page.getAttribute("[data-palette-theme]", "href"))!, site.url).searchParams.get("color");
+		const lock = (index: number) => page.locator("[data-swatch-lock]").nth(index).click();
+		expect(await lead()).toBeNull();
+		await lock(3);
+		expect(await lead()).toBeNull();
+		await lock(1);
+		expect(await lead()).toBe("2a9d8f");
+		await lock(2);
+		expect(await lead()).toBe("e63946");
+		// Pasting a palette forgets the color before it.
+		await page.fill("[data-palette-base]", "#7c3aed");
+		await page.keyboard.press("Enter");
+		expect(await lead()).toBe("7c3aed");
+		await page.fill("[data-palette-base]", "tomato, navy");
+		await page.keyboard.press("Enter");
+		expect(await lead()).toBeNull();
 		await page.context().close();
 	}, 20_000);
 

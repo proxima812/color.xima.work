@@ -19,12 +19,6 @@ colors:
   focus-blue: "oklch(62.3% 0.214 259.815)"
   link-underline-blue: "oklch(70.7% 0.165 254.624)"
 typography:
-  display:
-    fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "3.5rem"
-    fontWeight: 600
-    lineHeight: "3.75rem"
-    letterSpacing: "-1.2px"
   headline:
     fontFamily: "ui-sans-serif, system-ui, sans-serif"
     fontSize: "3rem"
@@ -164,14 +158,13 @@ The interface has no primary accent. The *content* is the accent: the gradient c
 **Body Font:** ui-sans-serif, system-ui, sans-serif
 **Mono Font:** not defined
 
-This is the Tailwind v4 default stack, inherited by preflight. No `font-family` is declared in `src/styles/global.css` or in any component, and no font is self-hosted or linked. `font-sans` appears explicitly only on the `Cmd`/`K` keycaps. Code snippets on detail pages are rendered by Shiki (`github-light` / `github-dark`) inside a `text-xs leading-6` well and inherit the same sans stack.
+This is the Tailwind v4 default stack, inherited by preflight. No `font-family` is declared in `src/styles/global.css` or in any component, and no font is self-hosted or linked. `font-sans` appears explicitly only on the shortcut keycaps (`ShortcutHint`: `Cmd` on Apple devices, `Ctrl` elsewhere, chosen before the first paint). Code snippets on detail pages are rendered by Shiki (`github-light` / `github-dark`) inside a `text-xs leading-6` well and inherit the same sans stack.
 
 **Character:** neutral and unstyled by intent. Hierarchy is carried by size and weight (only `font-medium`, `font-semibold`, and three `font-bold` counters exist), never by a second family, and never by italics or uppercase display type. Two headings use uppercase micro-labels (`Esc`, `Open` in the search overlay) at 10–11px.
 
 ### Hierarchy
 
-- **Display** (600, `text-[56px]`, `leading-15` = 3.75rem, `tracking-[-1.2px]`): the gallery title in `ColorsHeader`. Only one instance.
-- **Headline** (600, `text-5xl` = 3rem, `sm:text-7xl` on the landing page, `md:text-6xl` in the generator, `tracking-tight`, `leading-none`): page `<h1>` on landing, detail, collection, and generator.
+- **Headline** (600, `text-5xl` = 3rem, `text-3xl` to `lg:text-6xl` on the landing page, `text-4xl` to `md:text-6xl` on `/cards/`, `md:text-6xl` in the generator, `tracking-tight`, `leading-none`): page `<h1>` on landing, detail, collection, and generator.
 - **Title** (600, `text-xl` = 1.25rem, `tracking-tight`): section headings such as "Copy styles".
 - **Lead** (400, `text-lg` = 1.125rem, `leading-relaxed`, `text-zinc-500`): the one-sentence description under a page heading; constrained to `max-w-xl` / `max-w-2xl`.
 - **Body** (500, `text-sm` = 0.875rem): the dominant size on the site (35 uses) — buttons, links, search results, card titles (`text-base` in one place).
@@ -189,12 +182,13 @@ The shell is one centred column: `mx-auto w-full max-w-5xl px-5 py-12` on `<main
 - **Header:** `sticky top-5 z-50 mb-10`, an inner surface at `px-5 py-2.5 rounded-xl` with `bg-white/50 dark:bg-black/50 backdrop-blur-lg`. It is a floating bar, not a full-bleed band.
 - **Footer:** in the normal flow, a `rounded-xl` panel at container width: name and one line on the left; Generators, Categories, Picks and Project as link columns (four from `md`, two below; the name moves above them below `lg`).
 - **Gallery grid:** `grid grid-cols-1 md:grid-cols-2 gap-16` (`ColorsGrid`). The 4rem gutter is the deliberate breathing room between specimens; it is larger than any padding value in the system.
+- **Gallery top on a phone:** heading, one line, search, color picker, one row of chips, count, and the first card all start inside 390x844.
 - **Card internals:** stacked on mobile, `sm:grid-cols-[8.5rem_minmax(0,1fr)]` from the `sm` breakpoint — a fixed 8.5rem preview column beside a fluid meta column.
 - **Generator:** `lg:grid-cols-[minmax(0,1fr)_18rem]` — fluid preview beside a fixed 18rem control rail (20rem in the gradient generator, whose rail holds stop rows).
 - **Search overlay:** `mt-24`, `w-[calc(100%-2.5rem)] max-w-xl`, results capped at `max-h-80 overflow-auto`.
 - **Landing showcase band:** the one full-bleed element in the system. `src/pages/index.astro` breaks the shell with `relative left-1/2 w-screen -translate-x-1/2`; `<body>` carries `overflow-x-clip` so the 100vw band never produces a horizontal scrollbar (`clip`, not `hidden`, so the sticky header keeps sticking to the viewport).
 - **Breakpoints:** Tailwind defaults, used sparingly (`sm`, `md`, `lg`, `xl`). Only `md` changes the gallery column count.
-- **Spacing rhythm:** the Tailwind 0.25rem scale. Repeating steps are `1.25rem` (page gutter, header padding), `1rem` (card and panel padding), `0.75rem`/`0.5rem` (control padding), `0.5rem` (chip gaps), `2rem` (section stacks), `3rem` (page top/bottom padding), `4rem` (grid gutter), `6rem` (`mb-24` under the gallery header).
+- **Spacing rhythm:** the Tailwind 0.25rem scale. Repeating steps are `1.25rem` (page gutter, header padding), `1rem` (card and panel padding), `0.75rem`/`0.5rem` (control padding), `0.5rem` (chip gaps), `2rem` (section stacks), `3rem` (page top/bottom padding), `4rem` (grid gutter).
 
 ## Elevation & Depth
 
@@ -232,6 +226,10 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 - **Format switch:** a segmented `inline-flex` in a `rounded-xl border bg-zinc-50 p-1` track; the active segment inverts to `aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50` (dark: `bg-zinc-100`/`text-zinc-950`). Default active format is Tailwind.
 - **Copy button:** ghost style (`border-zinc-200 bg-white`, hover `bg-zinc-50`), swaps icon and label to "Copied" via `data-copy-state=copied` for 1500ms, dimming to `opacity-70`.
 
+### Theme hero (landing only)
+
+`src/components/colors/ThemeHero.astro`. A brand color field and the page's one solid button, over two sample interfaces side by side at every width, light then dark. The samples are content, like a gradient preview: they take every color from `createTheme` through `--t-*` properties, while the field and buttons around them stay zinc. The field is one `h-11` box with a native color swatch inside; a wrong color gets a red border and one line of help.
+
 ### Gradient marquee (landing only)
 
 `src/components/colors/GradientMarquee.astro`, used once, on `/`.
@@ -240,7 +238,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 - **Rows:** `overflow: hidden` plus a `mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent)` so tiles melt into the page instead of being cut. `#000` there is a mask alpha stop, not a palette colour.
 - **Track:** each row holds its tile sequence twice inside two `.marquee-group` flex blocks and translates `-50%`; spacing lives on the tile (`mr-3 sm:mr-4`), never on the flex container, so the loop seam is exact.
 - **Tile:** `h-24 w-36 sm:h-28 sm:w-44 rounded-xl ring-1 ring-black/5 dark:ring-white/10`, links to `/gradient/[slug]/`, lifts `-translate-y-1` on hover, and reveals the gradient name in a `bg-black/45 backdrop-blur-md text-[11px]` pill on hover or `focus-visible`. The duplicate group is `aria-hidden` and `tabindex="-1"`.
-- **Selection:** one tag family per row — `linear`, then `border`, then `mesh` — up to 18 tiles each, strided across the family so the row samples it evenly. Families smaller than the viewport (linear has 14 entries, border 10) repeat their sequence until one group is wider than the screen; otherwise the `-50%` loop would expose a gap. The row order is also a tonal one: saturated sweeps, then quiet glass tints, then soft blends.
+- **Selection:** one tag family per row — `linear`, then `conic`, then `mesh`. Each row shows the 12 most colorful of its family, measured on `src/data/thumbs.json`, ordered so that neighbors differ in hue, and repeats them up to 18 tiles so that one group is wider than the screen. Nothing is random: every build picks the same tiles. Pale families such as `border` read as gray boxes at this size and stay out.
 
 ### Buttons
 
@@ -251,20 +249,20 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Chips and tags
 
-- **Filter chip** (`ColorTagFilters`): `rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs`, with an inline count badge (`h-4 min-w-4`, `text-[0.68rem]`, `font-bold`). Selected state is a full inversion — `aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50` (dark inverts to `zinc-50` on `zinc-900`) — plus the pressed shadow and a `-translate-y-px` lift on hover/focus-visible.
+- **Filter chip** (`ColorTagFilters`): `rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs`, with an inline count badge (`h-4 min-w-4`, `text-[0.68rem]`, `font-bold`). Selected state is a full inversion — `aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50` (dark inverts to `zinc-50` on `zinc-900`) — plus the pressed shadow and a `-translate-y-px` lift on hover/focus-visible. Below `sm` the chips are one row that scrolls sideways to the screen edge and fades out there; the mask is alpha, like the marquee's, not a painted gradient.
 - **Category link** (`CategoryNav`): same silhouette as a chip at `px-3 py-1.5 text-xs font-medium`; active state is `border-zinc-950 bg-zinc-950 text-white` with `aria-current="page"`.
 - **Tag pill** (detail header): outline only, `rounded-xl border border-zinc-200 px-3 py-1 text-xs`, linking to the collection page.
 
 ### Inputs
 
-- **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-24`, leading magnifier icon at `left-4`, trailing `Cmd`+`K` keycap button. Focus: `outline-none` replaced by `focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10` (dark: `zinc-500` equivalents). This is the only element in the system with a designed focus ring. Beside it sits the color picker, an `h-11` ghost label around a native color input, with an icon-only clear button once a color is picked.
+- **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-3 sm:pr-24`, leading magnifier icon at `left-4`, trailing keycap button from `sm` up (below it the placeholder needs the room). Focus: `outline-none` replaced by `focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10` (dark: `zinc-500` equivalents). This is the only element in the system with a designed focus ring. Beside it sits the color picker, an `h-11` ghost label around a native color input, with an icon-only clear button once a color is picked.
 - **Overlay search input:** borderless `bg-transparent text-sm outline-none` inside the dialog header; it relies on being autofocused when the overlay opens.
 - **Generator fields:** `rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm` textareas and `h-10` selects, each with a `text-sm font-medium text-zinc-600` label above; focus darkens the border to `zinc-400` (dark `zinc-600`).
 - **Error / disabled states:** not defined anywhere in the project.
 
 ### Navigation (header)
 
-- Floating blurred bar; left cluster is logotype + a `h-5 w-px bg-zinc-200` divider + GitHub stars badge, right cluster is Colors, Palette, Generator, Pantone, Favorites, and the search trigger — all as ghost pills with `gap-2`. Labels collapse to icons below `md` (`hidden md:inline`), where the pills become `w-9` squares (`w-8` under 360px); the stars badge is hidden under 420px. Every page must fit 320px without sideways scroll.
+- Floating blurred bar; left cluster is logotype + a `h-5 w-px bg-zinc-200` divider + GitHub stars badge, right cluster is Colors, Palette, Generator, Theme, Favorites, and the search trigger — all as ghost pills with `gap-2`. Labels collapse to icons below `md` (`hidden md:inline`), where the pills become `w-9` squares (`w-8` under 360px); the stars badge is hidden under 420px. Every page must fit 320px without sideways scroll.
 - **Scroll behaviour** (`HeaderBehavior.astro`): past 96px the surface becomes more opaque and gains a shadow; scrolling down more than 10px hides it (translate up, `opacity: 0`, `blur(6px)`, `pointer-events: none`), scrolling up more than 8px brings it back.
 
 ### Palette swatches
@@ -273,7 +271,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Search overlay
 
-`fixed inset-0 z-[100]`, backdrop `bg-white/45 backdrop-blur-md dark:bg-zinc-950/45`, panel `mt-24 max-w-xl rounded-xl border bg-white shadow-2xl` with `role="dialog" aria-modal="true"`. Header row: icon, input, `Esc` button. Results are up to 8 rows of `rounded-xl px-3 py-2` links (name + comma-joined tags + an "Open" micro-pill) with `hover:bg-zinc-100 dark:hover:bg-zinc-900`. Empty and idle states are centred `py-14 text-sm text-zinc-500` lines: "Type to search..." / "No gradients found". Opening the overlay adds `overflow-hidden` to `<html>`.
+`fixed inset-0 z-[100]`, backdrop `bg-white/45 backdrop-blur-md dark:bg-zinc-950/45`, panel `mt-24 max-w-xl rounded-xl border bg-white shadow-2xl` with `role="dialog" aria-modal="true"`. Header row: icon, input, `Esc` button. Results are up to 8 rows of `rounded-xl px-3 py-2` links (picture, name, comma-joined tags, an "Open" micro-pill) with `hover:bg-zinc-100 dark:hover:bg-zinc-900`; pages of the site come first and carry a hairline box with an arrow in place of a gradient. Empty and idle states are centred `py-14 text-sm text-zinc-500` lines: "Type to search..." / "Nothing found". Opening the overlay adds `overflow-hidden` to `<html>`.
 
 ### Code block (detail page)
 

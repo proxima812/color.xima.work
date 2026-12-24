@@ -385,6 +385,8 @@ const VISION_LABELS: Record<VisionType, string> = {
 	interface State {
 		colors: string[];
 		locked: boolean[];
+		/** The color this palette was started from. It may have left the palette since. */
+		start: string | null;
 	}
 
 	const root = document.querySelector<HTMLElement>("[data-palette-generator]")!;
@@ -418,7 +420,25 @@ const VISION_LABELS: Record<VisionType, string> = {
 		const colors =
 			decodePalette(params.get("colors")) ??
 			swatches.filter((swatch) => !swatch.hidden).map((swatch) => swatch.querySelector("[data-swatch-hex]")!.textContent!);
-		return { colors, locked: colors.map(() => false) };
+		return { colors, locked: colors.map(() => false), start: toHex(params.get("color") ?? "") };
+	}
+
+	/**
+	 * The color a theme should be built on: the one the palette was started from, else the most vivid locked
+	 * one. `null` when nothing points at a color, and the theme page then picks the best one itself.
+	 */
+	function leadColor(): string | null {
+		const { colors, locked, start } = state;
+		if (start && colors.includes(start)) return start;
+		// A locked gray is somebody's background or text, not a brand.
+		const kept = colors.filter((color, index) => locked[index] && hexToOklch(color).c >= 0.02);
+		return kept.length ? mostVivid(kept) : null;
+	}
+
+	/** The palette and its main color, as the end of a link. */
+	function paletteQuery(): string {
+		const lead = leadColor();
+		return `colors=${encodePalette(state.colors)}${lead ? `&color=${lead.slice(1)}` : ""}`;
 	}
 
 	function selectedHarmony(): Harmony | undefined {
@@ -492,7 +512,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		const harmony = selectedHarmony();
 		if (!harmony) return syncUrl();
 		if (state.locked.some(Boolean)) return generate();
-		commit({ ...state, colors: createPalette(mostVivid(state.colors), harmony, state.colors.length) });
+		commit({ ...state, colors: createPalette(leadColor() ?? mostVivid(state.colors), harmony, state.colors.length) });
 	}
 
 	/** Takes two or more colors from any text: a list, CSS, or a link from another palette tool. */
@@ -505,7 +525,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		showError(
 			found.length > colors.length ? `There were ${found.length} colors. These are the first ${colors.length}, the most a palette can hold.` : "",
 		);
-		commit({ colors, locked: colors.map(() => false) });
+		commit({ colors, locked: colors.map(() => false), start: null });
 		status.textContent = `Pasted palette: ${colors.join(", ")}`;
 		return true;
 	}
@@ -518,7 +538,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		if (!base) return showError("That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.");
 		showError("");
 		const colors = createPalette(base, selectedHarmony(), state.colors.length);
-		commit({ colors, locked: colors.map((color) => color === base) });
+		commit({ colors, locked: colors.map((color) => color === base), start: base });
 	}
 
 	function showError(message: string) {
@@ -546,7 +566,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 			if (!colors) return showError("That image is fully transparent, so it has no colors to pick.");
 			showError("");
 			baseInput.setAttribute("aria-invalid", "false");
-			commit({ colors, locked: colors.map(() => false) });
+			commit({ colors, locked: colors.map(() => false), start: null });
 			status.textContent = `Palette from image: ${colors.join(", ")}`;
 		} catch {
 			showError("This browser cannot read that file as an image. Try a PNG, JPG, WebP, or SVG.");
@@ -557,8 +577,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 
 	function syncUrl() {
 		const url = new URL(window.location.href);
-		url.search = "";
-		url.searchParams.set("colors", encodePalette(state.colors));
+		url.search = paletteQuery();
 		if (harmonySelect.value) url.searchParams.set("harmony", harmonySelect.value);
 		window.history.replaceState(null, "", url);
 	}
@@ -680,7 +699,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		find("[data-palette-save-label]").textContent = saved ? "Saved" : "Save";
 	}
 	saveButton.addEventListener("click", () => {
-		togglePalette(encodePalette(state.colors));
+		togglePalette(encodePalette(state.colors), leadColor());
 		renderSaved();
 	});
 
@@ -698,14 +717,19 @@ const VISION_LABELS: Record<VisionType, string> = {
 			`/generator/mesh/?seed=${encodeURIComponent(state.colors.join(","))}`;
 		find<HTMLAnchorElement>("[data-palette-gradient]").href =
 			`/generator/gradient/?colors=${encodePalette(state.colors)}`;
-		find<HTMLAnchorElement>("[data-palette-theme]").href =
-			`/generator/theme/?colors=${encodePalette(state.colors)}`;
+		renderLead();
+	}
+
+	/** A lock can change the main color, and the links have to follow. */
+	function renderLead() {
+		find<HTMLAnchorElement>("[data-palette-theme]").href = `/generator/theme/?${paletteQuery()}`;
 		syncUrl();
 	}
 
 	/** The palette with one color taken out and put back at another place, its lock included. */
 	function moved(from: number, to: number): State {
 		return {
+			...state,
 			colors: state.colors.toSpliced(from, 1).toSpliced(to, 0, state.colors[from]),
 			locked: state.locked.toSpliced(from, 1).toSpliced(to, 0, state.locked[from]),
 		};
@@ -713,6 +737,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 
 	swatches.forEach((swatch, index) => {
 		const replaceAt = (patch: { color?: string; locked?: boolean }): State => ({
+			...state,
 			colors: state.colors.map((color, i) => (i === index ? (patch.color ?? color) : color)),
 			locked: state.locked.map((locked, i) => (i === index ? (patch.locked ?? locked) : locked)),
 		});
@@ -726,6 +751,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 			// Locking is not worth an undo step of its own.
 			state = replaceAt({ locked: !state.locked[index] });
 			renderSwatches();
+			renderLead();
 		});
 
 		// The native picker fires `input` continuously; one drag must be one undo step.
@@ -785,6 +811,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		swatch.querySelector("[data-swatch-remove]")!.addEventListener("click", () => {
 			if (state.colors.length <= MIN_PALETTE_SIZE) return;
 			commit({
+				...state,
 				colors: state.colors.filter((_, i) => i !== index),
 				locked: state.locked.filter((_, i) => i !== index),
 			});
@@ -822,7 +849,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 	addButton.addEventListener("click", () => {
 		if (state.colors.length >= MAX_PALETTE_SIZE) return;
 		const { colors, index } = insertPaletteColor(state.colors);
-		commit({ colors, locked: state.locked.toSpliced(index, 0, false) });
+		commit({ ...state, colors, locked: state.locked.toSpliced(index, 0, false) });
 	});
 
 	function undo() {
