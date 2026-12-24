@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import { CategoryNav, ColorDetail } from "@/components/colors";
 import { getCollectionPath, getGradientPath } from "@/config";
-import { buildColorCards, buildCssSnippetMap, relatedCards } from "@/data";
+import { buildColorCards, buildCssSnippetMap, describeGradient, extractRuleColors, relatedCards } from "@/data";
 import { BaseLayout } from "@/layouts";
 
 export async function getStaticPaths() {
@@ -15,9 +15,10 @@ const cards = buildColorCards(await getCollection("colors"));
 const card = cards.find((item) => item.slug === slug);
 if (!card) return Astro.redirect("/");
 const snippets = buildCssSnippetMap([card.className])[card.className];
+const description = describeGradient(card.name, extractRuleColors(snippets.css));
 ---
 
-<BaseLayout title={`${card.name} - color.xima`} description={card.description} canonicalPath={getGradientPath(card.slug)}>
+<BaseLayout title={`${card.name} - color.xima`} description={description} canonicalPath={getGradientPath(card.slug)}>
 	<div class="mb-10">
 		<CategoryNav activeTag={card.tags[0]} />
 	</div>

@@ -1,5 +1,4 @@
 import type { CollectionEntry } from "astro:content";
-import { getDescription } from "./descriptions";
 import { getCardTags, type TagId } from "./tags";
 
 export interface ColorCardItem {
@@ -9,7 +8,6 @@ export interface ColorCardItem {
 	lowerName: string;
 	className: string;
 	tags: TagId[];
-	description: string;
 }
 
 export function buildColorCards(entries: CollectionEntry<"colors">[]): ColorCardItem[] {
@@ -22,6 +20,5 @@ export function buildColorCards(entries: CollectionEntry<"colors">[]): ColorCard
 			lowerName: entry.data.name.toLowerCase(),
 			className: entry.data.className,
 			tags: getCardTags(entry.data.name),
-			description: getDescription(entry.data.name, entry.data.index),
 		}));
 }

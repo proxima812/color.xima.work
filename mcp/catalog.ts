@@ -1,6 +1,6 @@
 import colors from "@/data/colors.json";
 import { buildCssSnippetMap, type CssSnippetFormats } from "@/data/css-snippets";
-import { getDescription } from "@/data/descriptions";
+import { describeGradient } from "@/data/descriptions";
 import { extractRuleColors } from "@/data/gradient-colors";
 import { picks } from "@/data/picks";
 import { rankGradients, type GradientSearch } from "@/data/search";
@@ -32,12 +32,12 @@ const snippets = buildCssSnippetMap(
 
 export const catalog: CatalogGradient[] = [...colors]
 	.sort((a, b) => a.index - b.index)
-	.map(({ name, className, index }) => ({
+	.map(({ name, className }) => ({
 		name,
 		className,
 		tag: getCardTags(name)[0],
 		picks: picks.filter((pick) => pick.classNames.includes(className)).map((pick) => pick.title),
-		description: getDescription(name, index),
+		description: describeGradient(name, extractRuleColors(snippets[className].css)),
 		colors: extractRuleColors(snippets[className].css),
 		url: `${SITE_URL}/gradient/${name}/`,
 		snippets: snippets[className],

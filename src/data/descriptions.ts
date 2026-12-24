@@ -1,70 +1,74 @@
-const skipTokens = new Set<string>([
-	"linear",
-	"radial",
-	"conic",
-	"repeating",
-	"multi",
-	"stop",
-	"transparent",
-	"mesh",
-	"neo",
-	"noise",
-	"overlay",
-	"femme",
-	"masc",
-	"border",
-	"glow",
-	"flag",
-]);
+import { hexToOklch } from "@/lib/color";
 
-const usages = ["for hero sections with contrast typography", "for product cards and pricing blocks", "for landing page background sections", "for accent CTA zones", "for marketing banners", "for dark dashboard layouts"] as const;
+/** Where each everyday hue ends, in OKLCH degrees. Past the last one it is pink again. */
+const HUES: ReadonlyArray<readonly [end: number, word: string]> = [
+	[10, "pink"],
+	[36, "red"],
+	[63, "orange"],
+	[82, "gold"],
+	[115, "yellow"],
+	[139, "lime"],
+	[172, "green"],
+	[200, "teal"],
+	[228, "cyan"],
+	[272, "blue"],
+	[286, "indigo"],
+	[299, "violet"],
+	[313, "purple"],
+	[336, "magenta"],
+	[360, "pink"],
+];
 
-const colorWords: Readonly<Record<string, string>> = { rose: "rose", mint: "mint", blue: "blue", violet: "violet", green: "green", gold: "gold", cobalt: "cobalt", amber: "amber", ocean: "ocean", night: "night", peach: "peach", coral: "coral", lime: "lime", teal: "teal", indigo: "indigo", berry: "berry", sunset: "sunset", arctic: "arctic", sky: "sky", ruby: "ruby", neon: "neon", smoke: "smoky", frost: "frost", plum: "plum" };
-
-function clamp(text: string, fallbackTail: string): string {
-	if (text.length < 20) return `${text} ${fallbackTail}`;
-	if (text.length <= 110) return text;
-	const cut = text.slice(0, 110);
-	const lastSpace = cut.lastIndexOf(" ");
-	return `${(lastSpace === -1 ? cut : cut.slice(0, Math.max(lastSpace, 20))).trimEnd()}.`;
+/** The plain word a person would use for a color. */
+export function colorWord(hex: string): string {
+	const { l, c, h } = hexToOklch(hex);
+	if (l > 0.96) return "white";
+	if (l < 0.2) return "black";
+	if (c < 0.035) return l > 0.9 ? "white" : l < 0.3 ? "black" : "gray";
+	const warm = h > 36 && h < 100;
+	if (warm && ((l < 0.6 && c < 0.13) || (l < 0.78 && c < 0.08))) return "brown";
+	if (warm && l > 0.78 && c < 0.08) return "beige";
+	// Light or dusty red is what people call pink.
+	if (h > 10 && h < 36 && (l > 0.75 || (l > 0.65 && c < 0.1))) return "pink";
+	return HUES.find(([end]) => h < end)?.[1] ?? "pink";
 }
 
-function getColorTokens(name: string): string[] {
-	return name
-		.split("-")
-		.filter((part) => !skipTokens.has(part))
-		.slice(0, 2);
+const NEUTRALS = new Set(["white", "gray", "black"]);
+
+const TYPES: ReadonlyArray<readonly [prefix: string, label: string]> = [
+	["mesh-", "mesh gradient"],
+	["glow-", "glow gradient"],
+	["linear-", "linear gradient"],
+	["radial-", "radial gradient"],
+	["conic-", "conic gradient"],
+	["repeating-", "repeating gradient"],
+	["multi-stop-", "multi-stop gradient"],
+	["transparent-", "translucent gradient"],
+	["border-", "gradient border"],
+	["noise-", "grainy gradient"],
+	["femme-", "soft gradient"],
+	["masc-", "bold gradient"],
+];
+
+function list(words: readonly string[]): string {
+	if (words.length < 3) return words.join(" and ");
+	return `${words.slice(0, -1).join(", ")}, and ${words[words.length - 1]}`;
 }
 
-function getTypeLabel(name: string): string {
-	if (name.startsWith("mesh-")) return "Mesh gradient";
-	if (name.startsWith("glow-")) return "Glow gradient";
-	if (name.startsWith("linear-")) return "Linear gradient";
-	if (name.startsWith("radial-")) return "Radial gradient";
-	if (name.startsWith("conic-")) return "Conic gradient";
-	if (name.startsWith("repeating-")) return "Repeating gradient";
-	if (name.startsWith("multi-stop-")) return "Multi-stop gradient";
-	if (name.startsWith("transparent-")) return "Semi-transparent gradient";
-	if (name.startsWith("border-")) return "Border gradient";
-	if (name.startsWith("noise-")) return "Grainy gradient";
-	if (name.startsWith("flag-")) return "Flag-inspired gradient";
-	if (name.startsWith("femme-")) return "Soft fashion gradient";
-	if (name.startsWith("masc-")) return "High-contrast industrial gradient";
-	return "Gradient";
-}
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 
-function getPalette(name: string): string {
-	const tokens = getColorTokens(name);
-	const translated = tokens.map((token) => colorWords[token]).filter(Boolean);
-	if (!translated.length) return "neutral palette";
-	if (translated.length === 1) return translated[0];
-	return `${translated[0]} + ${translated[1]}`;
-}
+/** One sentence on how the gradient looks, from its real colors, and one on what to do with it. */
+export function describeGradient(name: string, colors: readonly string[]): string {
+	const words = [...new Set(colors.map(colorWord))];
+	// Black and white only matter when there is little else to say.
+	const hues = words.filter((word) => !NEUTRALS.has(word));
+	const shown = (hues.length > 1 ? hues : [...hues, ...words.filter((word) => NEUTRALS.has(word))]).slice(0, 3);
+	const action = "Copy it as CSS, Tailwind, or React, or change its colors.";
 
-export function getDescription(name: string, id: number): string {
-	const usage = usages[(id * 3 + 1) % usages.length];
-	const type = getTypeLabel(name);
-	const palette = getPalette(name);
-
-	return clamp(`${type} with ${palette} palette, optimized ${usage}.`, "for modern UI");
+	if (name.startsWith("flag-")) {
+		const country = name.slice(5).split("-").map(capitalize).join(" ");
+		return `Gradient in the colors of the ${country} flag: ${list(words)}. ${action}`;
+	}
+	const type = TYPES.find(([prefix]) => name.startsWith(prefix))?.[1] ?? "gradient";
+	return `${capitalize(`${list(shown)} ${type}`.trim())}. ${action}`;
 }
