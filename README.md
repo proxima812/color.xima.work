@@ -30,6 +30,8 @@ Free, open source, no account, no tracking.
 claude plugin install color-xima --marketplace proxima812/color.xima.work
 ```
 
+To get new palettes and tools later, run `claude plugin update color-xima@color-xima` and restart Claude Code.
+
 **Everything else** needs Node.js 20 or newer. Download the server, it is one file:
 
 ```bash

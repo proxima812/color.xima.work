@@ -8,6 +8,8 @@ export const MCP_EXTENSION_URL =
 /** Adds the marketplace in `.claude-plugin/` and installs the plugin in `mcp/bundle/` from it. */
 export const CLAUDE_CODE_INSTALL =
 	"claude plugin install color-xima --marketplace proxima812/color.xima.work";
+/** The plugin has no version number, so every commit to main counts as an update. */
+export const CLAUDE_CODE_UPDATE = "claude plugin update color-xima@color-xima";
 
 export const mcpTools = [
 	{ name: "search_gradients", text: "Finds catalog gradients by words, by color, or by light and dark." },
