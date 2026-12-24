@@ -24,6 +24,12 @@ Free, open source, no account, no tracking.
 
 **Claude Desktop:** download [color-xima.mcpb](https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima.mcpb), open it, and press Install.
 
+**Claude Code** (needs Node.js 20 or newer):
+
+```bash
+claude plugin install color-xima --marketplace proxima812/color.xima.work
+```
+
 **Everything else** needs Node.js 20 or newer. Download the server, it is one file:
 
 ```bash
@@ -33,9 +39,6 @@ mkdir -p ~/.color-xima && curl -fsSL https://raw.githubusercontent.com/proxima81
 Connect it:
 
 ```bash
-# Claude Code
-claude mcp add -s user color-xima -- node ~/.color-xima/mcp.mjs
-
 # Codex
 codex mcp add color-xima -- node ~/.color-xima/mcp.mjs
 

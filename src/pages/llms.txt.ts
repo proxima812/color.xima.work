@@ -10,7 +10,7 @@ import {
 	getMcpPath,
 	getPalettesPath,
 } from "@/config";
-import { MCP_BUNDLE_URL, mcpTools } from "@/data/mcp";
+import { CLAUDE_CODE_INSTALL, MCP_BUNDLE_URL, mcpTools } from "@/data/mcp";
 import colors from "@/data/colors.json";
 import { readyPalettes } from "@/data/palettes";
 
@@ -26,6 +26,7 @@ If you can run an MCP server, connect the one from this project: it returns exac
 ## MCP server
 
 - [Setup](${url(getMcpPath())}): one file, runs locally on Node.js 20 or newer, no account
+- Claude Code: \`${CLAUDE_CODE_INSTALL}\`
 - [Server file](${MCP_BUNDLE_URL}): start it with \`node\`
 
 Tools:

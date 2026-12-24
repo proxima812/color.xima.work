@@ -5,6 +5,10 @@ export const MCP_BUNDLE_URL =
 export const MCP_EXTENSION_URL =
 	"https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima.mcpb";
 
+/** Adds the marketplace in `.claude-plugin/` and installs the plugin in `mcp/bundle/` from it. */
+export const CLAUDE_CODE_INSTALL =
+	"claude plugin install color-xima --marketplace proxima812/color.xima.work";
+
 export const mcpTools = [
 	{ name: "search_gradients", text: "Finds catalog gradients by words, by color, or by light and dark." },
 	{ name: "get_gradient", text: "Gives the code as CSS, Tailwind, React, SCSS, SwiftUI, or Flutter." },
