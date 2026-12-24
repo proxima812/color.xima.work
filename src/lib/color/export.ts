@@ -14,19 +14,19 @@ export interface FormatTokensOptions {
 	notation?: "hex" | "oklch";
 }
 
-export function slugifyTokenName(name: string): string {
+export function slugifyTokenName(name: string, fallback = "brand"): string {
 	return (
 		name
 			.trim()
 			.toLowerCase()
 			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/^-+|-+$/g, "") || "color"
+			.replace(/^-+|-+$/g, "") || fallback
 	);
 }
 
 /** Names palette colors `palette-1`, `palette-2`, ... */
 export function paletteTokens(colors: readonly string[], prefix = "palette"): ColorToken[] {
-	const name = slugifyTokenName(prefix);
+	const name = slugifyTokenName(prefix, "palette");
 	return colors.map((hex, index) => ({ name: `${name}-${index + 1}`, hex }));
 }
 

@@ -26126,6 +26126,15 @@ function toHex(input) {
   const rgb = parseColor(input);
   return rgb && rgbToHex(rgb);
 }
+function alphaOf(token) {
+  const hex = token.match(/^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
+  if (hex)
+    return Number.parseInt(hex[1] ? hex[1] + hex[1] : hex[2], 16) / 255;
+  const alpha = token.match(/^(?:rgba?|hsla?|oklch)\((?:.*\/\s*|(?:[^,]+,){3}\s*)([\d.]+)(%?)\s*\)$/i);
+  if (!alpha)
+    return 1;
+  return Number.parseFloat(alpha[1]) / (alpha[2] ? 100 : 1);
+}
 function requireColor(input) {
   const rgb = parseColor(input);
   if (!rgb) {
@@ -26205,6 +26214,11 @@ function contrastRatio(a, b) {
   const [high, low] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);
 }
+function blend(color, background, opacity) {
+  const [top, under] = [requireColor(color), requireColor(background)];
+  const mix = (channel) => top[channel] * opacity + under[channel] * (1 - opacity);
+  return rgbToHex({ r: mix("r"), g: mix("g"), b: mix("b") });
+}
 function contrastLevel(ratio) {
   if (ratio >= 7)
     return "AAA";
@@ -26238,11 +26252,11 @@ function ensureContrast(foreground, background, target = 4.5) {
 }
 // src/lib/color/export.ts
 var TOKEN_FORMATS = ["css", "tailwind", "scss", "json", "figma"];
-function slugifyTokenName(name) {
-  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "color";
+function slugifyTokenName(name, fallback = "brand") {
+  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || fallback;
 }
 function paletteTokens(colors, prefix = "palette") {
-  const name = slugifyTokenName(prefix);
+  const name = slugifyTokenName(prefix, "palette");
   return colors.map((hex, index) => ({ name: `${name}-${index + 1}`, hex }));
 }
 function designTokens(tokens) {
@@ -26826,15 +26840,6 @@ function describeGradient(name, colors) {
 // src/data/gradient-colors.ts
 var MIN_ALPHA = 0.2;
 var SAME_COLOR = 0.06;
-function alphaOf(token) {
-  const hex2 = token.match(/^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
-  if (hex2)
-    return Number.parseInt(hex2[1] ? hex2[1] + hex2[1] : hex2[2], 16) / 255;
-  const alpha = token.match(/^(?:rgba?|hsla?|oklch)\((?:.*\/\s*|(?:[^,]+,){3}\s*)([\d.]+)(%?)\s*\)$/i);
-  if (!alpha)
-    return 1;
-  return Number.parseFloat(alpha[1]) / (alpha[2] ? 100 : 1);
-}
 function extractRuleColors(css) {
   const backgrounds = css.match(/background(?:-image|-color)?\s*:[^;}]*/gi)?.join(" ") ?? "";
   const tokens = backgrounds.match(/#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|oklch)\([^()]*\)|\b(?:white|black)\b/gi) ?? [];
@@ -30968,7 +30973,7 @@ var catalog = [...colors_default].sort((a, b) => a.index - b.index).map(({ name,
 }));
 var byName = new Map(catalog.flatMap((item) => [[item.name, item], [item.className, item]]));
 function getGradient(name) {
-  const key = name.trim().toLowerCase().replace(/^\./, "");
+  const key = name.trim().toLowerCase().replace(/^\./, "").replace(/[\s_]+/g, "-");
   const found = byName.get(key);
   if (found)
     return found;
@@ -31508,9 +31513,14 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
       target: number2().min(1).max(21).default(4.5).describe("4.5 for body text, 3 for large text and icons, 7 for AAA")
     }),
     annotations: readOnly
-  }, ({ foreground, background, target }) => {
+  }, ({ foreground: written, background, target }) => {
+    if (alphaOf(background) < 1) {
+      throw new Error(`${background} is see-through, so its contrast depends on what is behind it. Give the solid color people see.`);
+    }
+    const opacity = alphaOf(written);
+    const foreground = opacity < 1 ? blend(written, background, opacity) : written;
     const ratio = contrastRatio(foreground, background);
-    const summary = `${toHexStrict(foreground)} on ${toHexStrict(background)}: ${formatRatio(ratio)}, WCAG ${contrastLevel(ratio)}.`;
+    const summary = `${opacity < 1 ? `${written} looks like ${foreground} here. ` : ""}${toHexStrict(foreground)} on ${toHexStrict(background)}: ${formatRatio(ratio)}, WCAG ${contrastLevel(ratio)}.`;
     const link = `See it with sample text: ${SITE_URL}/generator/contrast/?text=${toHexStrict(foreground).slice(1)}&background=${toHexStrict(background).slice(1)}`;
     if (ratio >= target)
       return text(`${summary} Passes ${target}:1.`, link);

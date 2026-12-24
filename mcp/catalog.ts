@@ -46,7 +46,7 @@ export const catalog: CatalogGradient[] = [...colors]
 const byName = new Map(catalog.flatMap((item) => [[item.name, item], [item.className, item]] as const));
 
 export function getGradient(name: string): CatalogGradient {
-	const key = name.trim().toLowerCase().replace(/^\./, "");
+	const key = name.trim().toLowerCase().replace(/^\./, "").replace(/[\s_]+/g, "-");
 	const found = byName.get(key);
 	if (found) return found;
 	const similar = searchCatalog({ query: key.replace(/-/g, " "), limit: 5 }).map((item) => item.name);
