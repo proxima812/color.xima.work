@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	blend,
 	contrastRatio,
 	createTheme,
 	formatTheme,
@@ -32,6 +33,17 @@ describe("theme", () => {
 			}
 		}
 		expect(failures).toEqual([]);
+	});
+
+	test("red text on a tint of itself is readable, the way shadcn/ui draws destructive buttons", () => {
+		for (const brand of brands) {
+			for (const [mode, theme] of Object.entries(createTheme(brand))) {
+				for (const surface of [theme.background, theme.card]) {
+					const tint = blend(theme.destructive, surface, mode === "light" ? 0.1 : 0.2);
+					expect(contrastRatio(theme.destructive, tint), `${brand} ${mode}`).toBeGreaterThanOrEqual(4.5);
+				}
+			}
+		}
 	});
 
 	test("a palette gives the page, the text and the accents, and stays readable", () => {

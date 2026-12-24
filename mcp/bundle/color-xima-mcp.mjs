@@ -26577,6 +26577,17 @@ function visiblePrimary(brand, mode, { background, foreground }) {
     return brand;
   return hexToOklch(brand).c < 0.02 ? foreground : ensureContrast(brand, background, 3);
 }
+function readableRed(red, mode, surfaces) {
+  const tint = mode === "light" ? 0.1 : 0.2;
+  const color = hexToOklch(red);
+  const step = mode === "light" ? -0.005 : 0.005;
+  for (let l = color.l;l > 0 && l < 1; l += step) {
+    const candidate = oklchToHex({ ...color, l });
+    if (surfaces.every((surface) => contrastRatio(candidate, blend(candidate, surface, tint)) >= 4.5))
+      return candidate;
+  }
+  return red;
+}
 function brandParts(primary, neutral) {
   const { c, h } = hexToOklch(primary);
   const tint = neutral === "tinted" ? Math.min(1, c / 0.1) : 0;
@@ -26647,6 +26658,7 @@ function createTheme(brand, neutral = "tinted", palette = []) {
   const build2 = (mode, destructive, chartLightness) => {
     const parts = neutral === "gray" ? plain[mode] : colored[mode];
     const { background, foreground, card } = parts;
+    const red = readableRed(destructive, mode, [background, card]);
     const modePrimary = visiblePrimary(primary, mode, parts);
     const derived = CHART_HUES.map((offset) => oklchToHex({ l: chartLightness, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }));
     const charts = usePalette ? [primary, ...accents, ...derived.slice(1)].map((color) => ensureContrast(color, card, 2)).slice(0, 5) : derived;
@@ -26665,8 +26677,8 @@ function createTheme(brand, neutral = "tinted", palette = []) {
       "muted-foreground": readableOn(parts.mutedText, [parts.muted, background, card]),
       accent: parts.accent,
       "accent-foreground": readableOn(parts.accentText, [parts.accent]),
-      destructive,
-      "destructive-foreground": textOn(destructive),
+      destructive: red,
+      "destructive-foreground": textOn(red),
       border: parts.border,
       input: parts.input,
       ring: readableOn(primary, [background, card], 3),
