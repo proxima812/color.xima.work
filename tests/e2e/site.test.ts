@@ -197,6 +197,22 @@ describe("color blindness", () => {
 	});
 });
 
+describe("Pantone", () => {
+	test("a color of the year opens as a palette and as a theme", async () => {
+		const { page } = await site.open("/pantone/");
+		await page.click("#y2023 a:has-text('Palette')");
+		await page.waitForURL("**/generator/palette/?colors=*bb2649*");
+		await page.goBack();
+		expect(await page.textContent("#y2021 dl")).toContain("#F5DF4D");
+		await page.click("#y2021 a:has-text('Palette')");
+		await page.waitForURL("**/generator/palette/?colors=*939597-f5df4d*");
+		await page.goBack();
+		await page.click("#y2023 a:has-text('Theme')");
+		await page.waitForURL("**/generator/theme/?color=bb2649");
+		await page.context().close();
+	});
+});
+
 describe("ready palettes", () => {
 	test("search, mood and the link narrow the list; copy and save work", async () => {
 		const { page } = await site.open("/palettes/");
