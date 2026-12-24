@@ -280,11 +280,18 @@ export function createServer(): McpServer {
 		{
 			title: "Generate a color palette",
 			description:
-				"Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser.",
+				"Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser. Ask for several options when the person has not decided yet.",
 			inputSchema: z.object({
 				base: colorInput.optional().describe("Brand or starting color; it stays in the palette unchanged"),
 				harmony: z.enum(HARMONIES).optional().describe("Defaults to analogous with a base, random without"),
 				size: z.number().int().min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).default(5),
+				options: z
+					.number()
+					.int()
+					.min(1)
+					.max(HARMONIES.length)
+					.default(1)
+					.describe("How many palettes to choose from. With a base color each one uses another harmony. Several come without tokens"),
 				seed: seedInput,
 				name: paletteNameInput,
 				format: tokenFormatInput,
@@ -292,7 +299,25 @@ export function createServer(): McpServer {
 			}),
 			annotations: readOnly,
 		},
-		({ base, harmony, size, seed = newSeed(), name, format, notation }) => {
+		({ base, harmony, size, options, seed = newSeed(), name, format, notation }) => {
+			if (options > 1) {
+				const harmonies = [...new Set([...(harmony ? [harmony] : []), ...HARMONIES])].slice(0, options);
+				const all = harmonies.map((kind, index) =>
+					base
+						? { colors: createPalette(base, kind, size), again: `harmony: ${kind}` }
+						: { colors: randomPalette({ size, harmony, random: createRandom(seed + index) }), again: `seed: ${seed + index}` },
+				);
+				// A grey has no hue to build a harmony on, so its options can be equal.
+				const different = all.filter(({ colors }, index) => all.findIndex((other) => `${other.colors}` === `${colors}`) === index);
+				return withPicture(
+					palettePicture(different.map(({ colors }) => colors)),
+					...different.map(
+						({ colors, again }, index) =>
+							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+					),
+					`For tokens of the chosen one, call again with its ${base ? "harmony" : "seed"} and without options.`,
+				);
+			}
 			const colors = base
 				? createPalette(base, harmony, size)
 				: randomPalette({ size, harmony, random: createRandom(seed) });
@@ -611,7 +636,7 @@ export function createServer(): McpServer {
 Work with me step by step, using the color-xima tools:
 1. ${
 							color
-								? `My brand color is ${color}. Call generate_palette with it and show me the preview link.`
+								? `My brand color is ${color}. Call generate_palette with it and options: 4, show me the picture and the links, and let me choose.`
 								: "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette. If I like one but want it warmer, lighter or calmer, use adjust_palette."
 						}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
