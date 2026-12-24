@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import {
+	getGeneratorContrastPath,
 	getGeneratorGradientPath,
 	getGeneratorInstagramPath,
 	getGeneratorMeshPath,
@@ -53,6 +54,13 @@ const generators = [
 		href: getGeneratorScalePath(),
 		icon: "mdi:gradient-vertical",
 		preview: "scale" as const,
+	},
+	{
+		title: "Contrast",
+		description: "Check whether text reads on its background, and take the closest color that passes WCAG.",
+		href: getGeneratorContrastPath(),
+		icon: "mdi:contrast-circle",
+		preview: "contrast" as const,
 	},
 	{
 		title: "Presets",
@@ -112,6 +120,15 @@ const generators = [
 							<div class={`${previewClass} flex flex-col overflow-hidden`} aria-hidden="true">
 								{scale.map(({ hex }) => (
 									<div class="flex-1" style={`background-color:${hex}`} />
+								))}
+							</div>
+						)}
+						{generator.preview === "contrast" && (
+							<div class={`${previewClass} grid grid-cols-2 overflow-hidden text-3xl font-semibold`} aria-hidden="true">
+								{["#8b5cf6", "#4c1d95"].map((color) => (
+									<div class="grid place-items-center bg-white" style={`color:${color}`}>
+										Aa
+									</div>
 								))}
 							</div>
 						)}
