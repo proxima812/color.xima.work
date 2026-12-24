@@ -76,13 +76,13 @@ const navLinkClass =
 <HeaderBehavior />
 
 <script>
-	import { FAVORITES_EVENT, getFavoriteSlugs } from "@/scripts/favorites";
+	import { FAVORITES_EVENT, getFavoriteSlugs, getSavedPalettes } from "@/scripts/favorites";
 
 	const countBadge = document.querySelector<HTMLElement>("[data-favorites-count]");
 
 	function updateFavoritesCount() {
 		if (!countBadge) return;
-		const count = getFavoriteSlugs().length;
+		const count = getFavoriteSlugs().length + getSavedPalettes().length;
 		if (count > 0) {
 			countBadge.textContent = count > 99 ? "99+" : String(count);
 			countBadge.classList.remove("hidden");
