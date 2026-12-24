@@ -72,3 +72,16 @@ function getTagLabel(tag: TagId) {
 		))
 	}
 </div>
+
+<script>
+	const row = document.querySelector<HTMLElement>("[data-tag-filters]");
+
+	// Below `sm` the row scrolls sideways, and Tab can reach a chip that is off screen or under the fade.
+	row?.addEventListener("focusin", (event) => {
+		const chip = event.target as HTMLElement;
+		// A click focuses too. Moving the chip then would take it from under the finger.
+		if (!chip.matches(":focus-visible")) return;
+		const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		chip.scrollIntoView({ inline: "center", block: "nearest", behavior: still ? "auto" : "smooth" });
+	});
+</script>

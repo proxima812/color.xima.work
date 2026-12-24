@@ -149,6 +149,23 @@ describe("gallery", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("on a phone Tab brings each filter into sight", async () => {
+		const { page } = await site.open("/cards/", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+		await page.focus("[data-tag-filter=all]");
+		const chips = await page.locator("[data-tag-filter]").count();
+		for (let position = 1; position < chips; position += 1) {
+			await page.keyboard.press("Tab");
+			const { left, right } = await page.evaluate(() => {
+				const { left, right } = document.activeElement!.getBoundingClientRect();
+				return { left, right };
+			});
+			expect(left).toBeGreaterThanOrEqual(0);
+			// The fade covers the last 56 pixels.
+			expect(Math.floor(right)).toBeLessThanOrEqual(390 - 56);
+		}
+		await page.context().close();
+	}, 20_000);
+
 	test("search narrows the grid and copy gives the active format", async () => {
 		const { page } = await site.open("/cards/");
 		await page.fill("#colors-gallery-root [data-search-input]", "siri-halo");
