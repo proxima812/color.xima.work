@@ -58,6 +58,7 @@ Routes (all prerendered, `output: "static"`):
 - `/daily/` — deterministic gradient of the day (redirect page).
 - `/random/` — random gradient (redirect page, `noindex`).
 - `/robots.txt` — robots policy with sitemap link.
+- `/llms.txt` — for AI agents that were given a link to the site: how to connect the MCP server, URL patterns that open each generator with colors in place, and the JSON data files.
 
 Color engine:
 
