@@ -184,6 +184,20 @@ describe("gallery", () => {
 		await context.close();
 	}, 20_000);
 
+	test("the format switch stays on one line inside its card", async () => {
+		const { page } = await site.open("/cards/");
+		for (const width of [320, 640, 768, 820, 1024]) {
+			await page.setViewportSize({ width, height: 900 });
+			const { height, spare } = await page.locator("[data-color-item]").first().evaluate((card) => {
+				const format = card.querySelector("[data-copy-format=tailwind]")!.getBoundingClientRect();
+				return { height: format.height, spare: card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight) - format.right };
+			});
+			expect(height, `${width}px`).toBeLessThan(30);
+			expect(spare, `${width}px`).toBeGreaterThanOrEqual(0);
+		}
+		await page.context().close();
+	}, 20_000);
+
 	test("on a phone Tab brings each filter into sight", async () => {
 		const { page } = await site.open("/cards/", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 		await page.focus("[data-tag-filter=all]");

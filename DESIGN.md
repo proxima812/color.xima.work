@@ -108,7 +108,7 @@ components:
 
 The site is a display case. 388 gradients supply every saturated pixel on screen; the interface supplies glass, hairlines, and labels. The entire chrome is built from one neutral ramp (Tailwind's `zinc`), one radius (`rounded-xl`, 0.75rem), one border weight (1px), and one type family (the system sans stack — no webfont is loaded anywhere in the project). Nothing in the shell competes for attention, because whatever the shell colours, the visitor will read as part of a gradient.
 
-Density is moderate and scan-first. The gallery is a two-column grid with a large 4rem gutter (`gap-16`), so each gradient reads as an isolated specimen rather than a tile in a mosaic. Controls are compact: 2.25rem-high pill buttons, 0.75rem chips, 0.875rem body text. Surfaces are flat and translucent — `bg-white/70` over `bg-zinc-50` in light, `bg-zinc-900/70` over `bg-zinc-950` in dark — with `backdrop-blur` on the floating header, footer, and search overlay. Depth comes from hairline borders and translucency, almost never from shadow.
+Density is moderate and scan-first. The gallery is a two-column grid with a large 4rem gutter (`gap-16`, 1.5rem on tablets), so each gradient reads as an isolated specimen rather than a tile in a mosaic. Controls are compact: 2.25rem-high pill buttons, 0.75rem chips, 0.875rem body text. Surfaces are flat and translucent — `bg-white/70` over `bg-zinc-50` in light, `bg-zinc-900/70` over `bg-zinc-950` in dark — with `backdrop-blur` on the floating header, footer, and search overlay. Depth comes from hairline borders and translucency, almost never from shadow.
 
 The site ships one theme: dark. `BaseLayout.astro` sets `class="dark"` on `<html>` and `color-scheme: dark`; there is no toggle and no stored preference. Components still author both sides through the `dark:` variant (`@custom-variant dark (&:where(.dark, .dark *))` in `src/styles/global.css`), so the light values below describe code that is kept in step but not shown to visitors.
 
@@ -181,7 +181,7 @@ The shell is one centred column: `mx-auto w-full max-w-5xl px-5 py-12` on `<main
 
 - **Header:** `sticky top-5 z-50 mb-10`, an inner surface at `px-5 py-2.5 rounded-xl` with `bg-white/50 dark:bg-black/50 backdrop-blur-lg`. It is a floating bar, not a full-bleed band.
 - **Footer:** in the normal flow, a `rounded-xl` panel at container width: name and one line on the left; Generators, Categories, Picks and Project as link columns (four from `md`, two below; the name moves above them below `lg`).
-- **Gallery grid:** `grid grid-cols-1 md:grid-cols-2 gap-16` (`ColorsGrid`). The 4rem gutter is the deliberate breathing room between specimens; it is larger than any padding value in the system.
+- **Gallery grid:** `grid grid-cols-1 md:grid-cols-2 gap-16 md:max-lg:gap-6` (`ColorsGrid`). Between `md` and `lg` two cards barely fit, so the gutter gives them its room there and the format switch drops its icons. The 4rem gutter is the deliberate breathing room between specimens; it is larger than any padding value in the system.
 - **Gallery top on a phone:** heading, one line, search, color picker, one row of chips, count, and the first card all start inside 390x844.
 - **Card internals:** stacked on mobile, `sm:grid-cols-[8.5rem_minmax(0,1fr)]` from the `sm` breakpoint — a fixed 8.5rem preview column beside a fluid meta column.
 - **Generator:** `lg:grid-cols-[minmax(0,1fr)_18rem]` — fluid preview beside a fixed 18rem control rail (20rem in the gradient generator, whose rail holds stop rows).
@@ -287,7 +287,7 @@ These are invariants of this specific site, each verifiable in the code cited ab
 
 **The No-Gradient-Chrome Rule.** No decorative gradient anywhere in the UI — not in buttons, headers, badges, page backgrounds, dividers, or headline text. Evidence: `src/styles/gradients.css` is imported purely as a catalogue of `@layer utilities` classes applied to preview elements; no component in `src/components/` applies a gradient class to a control or a container. A gradient in the chrome reads as a specimen and corrupts the comparison the visitor came to make.
 
-**The Gallery-First Rule.** Scanning density and copy speed outrank expression. Keep the two-column `gap-16` grid, the compact control sizes (`h-9` pills, `text-xs` chips, `text-sm` body), and the one-click copy path with its 1.5s "Copied" confirmation. Do not insert steps, modals, or reveal-on-hover behaviour between seeing a gradient and copying it.
+**The Gallery-First Rule.** Scanning density and copy speed outrank expression. Keep the two-column grid (`gap-16`, `gap-6` between `md` and `lg`), the compact control sizes (`h-9` pills, `text-xs` chips, `text-sm` body), and the one-click copy path with its 1.5s "Copied" confirmation. Do not insert steps, modals, or reveal-on-hover behaviour between seeing a gradient and copying it.
 
 **The Dark-Shell Rule.** Visitors only ever see dark, so judge every change there first. Keep writing the light value next to each `dark:` one, as the existing components do: it is what makes a light theme a small step instead of a rewrite.
 
