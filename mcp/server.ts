@@ -82,7 +82,7 @@ function summarize(item: CatalogGradient): string {
 	return lines.join("\n");
 }
 
-const TOKEN_LANGUAGES: Record<TokenFormat, string> = { css: "css", tailwind: "css", scss: "scss", json: "json" };
+const TOKEN_LANGUAGES: Record<TokenFormat, string> = { css: "css", tailwind: "css", scss: "scss", json: "json", figma: "json" };
 const CODE_LANGUAGES: Record<CodeFormat, string> = { css: "css", tailwind: "html", react: "js" };
 
 const colorInput = z.string().describe("Hex, rgb(), hsl(), oklch() or a CSS color name");
@@ -249,7 +249,7 @@ export function createServer(): McpServer {
 				size: z.number().int().min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).default(5),
 				seed: seedInput,
 				name: z.string().default("palette").describe("Token prefix, for example brand"),
-				format: z.enum(TOKEN_FORMATS).default("css"),
+				format: z.enum(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables"),
 				notation: notationInput,
 			}),
 			annotations: readOnly,
@@ -283,7 +283,7 @@ export function createServer(): McpServer {
 			inputSchema: z.object({
 				color: colorInput,
 				name: z.string().default("brand").describe("Token name, for example brand gives brand-500"),
-				format: z.enum(TOKEN_FORMATS).default("tailwind"),
+				format: z.enum(TOKEN_FORMATS).default("tailwind").describe("figma is a JSON file to import into Figma variables"),
 				notation: notationInput,
 			}),
 			annotations: readOnly,

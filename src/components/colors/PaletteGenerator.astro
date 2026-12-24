@@ -14,6 +14,7 @@ import {
 	type VisionType,
 } from "@/lib/color";
 import { Icon } from "astro-icon/components";
+import FigmaFiles from "./FigmaFiles.astro";
 
 // Rendered on the server so the page shows a real palette before the script runs.
 const initialColors = createPalette("#7c3aed", "analogous", DEFAULT_PALETTE_SIZE);
@@ -24,6 +25,7 @@ const formatLabels: Record<TokenFormat, string> = {
 	tailwind: "Tailwind v4",
 	scss: "SCSS",
 	json: "JSON",
+	figma: "Figma",
 };
 
 const harmonyLabel = (harmony: string) => harmony[0].toUpperCase() + harmony.slice(1);
@@ -60,7 +62,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
 			Press space or tap Generate for a new palette, lock the colors you like, or start from your brand color or an
-			image. Copy it as CSS, Tailwind, SCSS, or JSON. Or pick a{" "}
+			image. Copy it as CSS, Tailwind, or SCSS, or take it to Figma. Or pick a{" "}
 			<a
 				href={getPalettesPath()}
 				class="font-medium text-zinc-900 underline decoration-zinc-400 underline-offset-4 transition hover:decoration-current dark:text-zinc-100"
@@ -251,6 +253,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 				class="max-h-80 overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs leading-6 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
 				tabindex="0"
 				aria-label="Palette code"><code data-export-code /></pre>
+			<FigmaFiles files={["palette"]} note="In Figma, open Variables and import this file as a new collection." hidden />
 			<div class="flex flex-wrap items-center gap-2">
 				<button type="button" class={ghostButton} data-palette-download="png">
 					<Icon name="mdi:download" class="h-4 w-4" aria-hidden="true" />
@@ -586,6 +589,8 @@ const VISION_LABELS: Record<VisionType, string> = {
 		find("[data-export-code]").textContent = formatTokens(exportTokens(), exportFormat, {
 			notation: oklchToggle.checked ? "oklch" : "hex",
 		});
+		oklchToggle.disabled = exportFormat === "json" || exportFormat === "figma";
+		find("[data-figma-files]").hidden = exportFormat !== "figma";
 	}
 
 	function headerCell(hex: string, scope: "row" | "col"): HTMLTableCellElement {
@@ -836,6 +841,10 @@ const VISION_LABELS: Record<VisionType, string> = {
 	oklchToggle.addEventListener("change", renderExport);
 	find("[data-export-copy]").addEventListener("click", async () => {
 		if (await copyText(find("[data-export-code]").textContent ?? "")) flashLabel(find("[data-export-copy-label]"));
+	});
+
+	find("[data-figma-file]").addEventListener("click", () => {
+		saveFile(new Blob([formatTokens(exportTokens(), "figma")], { type: "application/json" }), "palette.json");
 	});
 
 	async function paletteBlob(format: string): Promise<Blob> {

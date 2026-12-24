@@ -26315,13 +26315,26 @@ function ensureContrast(foreground, background, target = 4.5) {
   return bestTextColor(background, "#000000", "#ffffff");
 }
 // src/lib/color/export.ts
-var TOKEN_FORMATS = ["css", "tailwind", "scss", "json"];
+var TOKEN_FORMATS = ["css", "tailwind", "scss", "json", "figma"];
 function slugifyTokenName(name) {
   return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "color";
 }
 function paletteTokens(colors, prefix = "palette") {
   const name = slugifyTokenName(prefix);
   return colors.map((hex, index) => ({ name: `${name}-${index + 1}`, hex }));
+}
+function designTokens(tokens) {
+  const root = {};
+  for (const { name, hex } of tokens) {
+    const [, group, step] = name.match(/^(.+)-(\d+)$/) ?? [];
+    const target = group ? root[group] ??= {} : root;
+    const { r, g, b } = requireColor(hex);
+    target[step ?? name] = {
+      $type: "color",
+      $value: { colorSpace: "srgb", components: [r, g, b].map((channel) => Number(channel.toFixed(4))), alpha: 1, hex }
+    };
+  }
+  return JSON.stringify(root, null, 2);
 }
 function formatTokens(tokens, format, { notation = "hex" } = {}) {
   const entries = tokens.map(({ name, hex }) => {
@@ -26342,6 +26355,8 @@ ${entries.map(({ name, value }) => `  --color-${name}: ${value};`).join(`
     case "scss":
       return entries.map(({ name, value }) => `$${name}: ${value};`).join(`
 `);
+    case "figma":
+      return designTokens(entries);
     case "json":
       return JSON.stringify(Object.fromEntries(entries.map(({ name, hex }) => [name, hex])), null, 2);
   }
@@ -31163,7 +31178,7 @@ function summarize(item) {
   return lines.join(`
 `);
 }
-var TOKEN_LANGUAGES = { css: "css", tailwind: "css", scss: "scss", json: "json" };
+var TOKEN_LANGUAGES = { css: "css", tailwind: "css", scss: "scss", json: "json", figma: "json" };
 var CODE_LANGUAGES = { css: "css", tailwind: "html", react: "js" };
 var colorInput = string2().describe("Hex, rgb(), hsl(), oklch() or a CSS color name");
 var notationInput = _enum(["hex", "oklch"]).default("hex").describe("How color values are written");
@@ -31270,7 +31285,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
       size: number2().int().min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).default(5),
       seed: seedInput,
       name: string2().default("palette").describe("Token prefix, for example brand"),
-      format: _enum(TOKEN_FORMATS).default("css"),
+      format: _enum(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables"),
       notation: notationInput
     }),
     annotations: readOnly
@@ -31287,7 +31302,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     inputSchema: object({
       color: colorInput,
       name: string2().default("brand").describe("Token name, for example brand gives brand-500"),
-      format: _enum(TOKEN_FORMATS).default("tailwind"),
+      format: _enum(TOKEN_FORMATS).default("tailwind").describe("figma is a JSON file to import into Figma variables"),
       notation: notationInput
     }),
     annotations: readOnly

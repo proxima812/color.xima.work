@@ -15,6 +15,7 @@
 - **56 ready palettes.** Type "bakery", "wedding" or "ocean", open one and make it yours.
 - **Search by color.** Pick a color in the gallery and the closest of 388 gradients come first.
 - **Mesh, preset and Instagram generators.** Build your own, download a PNG.
+- **Take it to Figma.** Palettes, scales and themes download as design tokens that Figma imports as variables.
 - **MCP server.** Claude, Codex, Cursor and VS Code can pick colors, make a light and dark theme, and write a starter site.
 
 Free, open source, no account, no tracking.
