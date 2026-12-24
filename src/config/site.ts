@@ -91,3 +91,12 @@ export function getPantonePath(): string {
 export function getMcpPath(): string {
 	return normalizePath("/mcp/");
 }
+
+/** Link preview pictures, made by `bun run og:pages`. */
+export function getGradientOgImage(slug: string): string {
+	return normalizePath(`/og/gradient/${slug}.jpg`);
+}
+
+export function getPaletteOgImage(name: string): string {
+	return normalizePath(`/og/palette/${name}.jpg`);
+}

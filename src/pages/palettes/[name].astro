@@ -1,6 +1,6 @@
 ---
 import CommandLine from "@/components/CommandLine.astro";
-import { getGeneratorPalettePath, getGeneratorThemePath, getPalettePath, getPalettesPath, SITE_URL } from "@/config";
+import { getGeneratorPalettePath, getGeneratorThemePath, getPaletteOgImage, getPalettePath, getPalettesPath, SITE_URL } from "@/config";
 import { agentPrompt } from "@/data/mcp";
 import { paletteTitle, readyPalettes, similarPalettes } from "@/data/palettes";
 import { BaseLayout } from "@/layouts";
@@ -40,6 +40,8 @@ const sectionTitle = "text-xl font-semibold tracking-tight text-zinc-950 dark:te
 	title={`${title} color palette - color.xima`}
 	description={`${article} ${tag} color palette for ${uses} projects: ${colors.join(", ")}. See it on a page, then copy it as CSS, Tailwind or a shadcn/ui theme.`}
 	canonicalPath={getPalettePath(name)}
+	ogImage={getPaletteOgImage(name)}
+	ogImageAlt={`${title} color palette: ${colors.join(", ")}`}
 >
 	<div class="space-y-12" data-palette-page>
 		<header class="space-y-6">

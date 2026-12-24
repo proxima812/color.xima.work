@@ -86,11 +86,12 @@ Constraints:
 
 - Static Astro 7 build, Vercel deployment, Bun as package manager. No server runtime, database, auth, or analytics in the repository.
 - Client JavaScript is deliberately small: inline scripts for header behaviour and redirects; bundled scripts for search, copy, favorites, and the generators.
-- SEO is first-class: canonical URLs, sitemap, robots, per-page titles/descriptions, OG and Twitter metadata with a shared default image (`/og-default.jpg`, overridable per page via the layout's `ogImage` prop). Route behaviour, slugs, class names, and canonicals are load-bearing.
+- SEO is first-class: canonical URLs, sitemap, robots, per-page titles/descriptions, OG and Twitter metadata with a 1200x630 picture: every gradient and ready palette has its own (`public/og/`), other pages share `/og-default.jpg` (overridable per page via the layout's `ogImage` and `ogImageAlt` props). Route behaviour, slugs, class names, and canonicals are load-bearing.
 - All visible UI copy is English.
 - The site is dark only: `class="dark"` is fixed on `<html>` in `BaseLayout.astro`. The toggle was removed on purpose in August 2026; components keep their light values.
 - Site URL is `https://color.xima.work`, overridable via `PUBLIC_SITE_URL`.
 - `public/og-default.jpg` is generated, not hand-made: `bun run og` (`scripts/generate-og.mjs`) renders it from the real `src/styles/gradients.css` with Playwright. Regenerate it rather than editing the image.
+- `public/og/` is generated too: `bun run og:pages` (`scripts/og-pages.ts`) makes the pictures that are missing or changed. They are committed because the build machines have no Chrome, and kept near 10 KB each because every plugin install clones the repository. A unit test fails when one is missing or stale.
 
 ## Brand Commitments
 

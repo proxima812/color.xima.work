@@ -45,6 +45,39 @@ describe("every page", () => {
 	}
 });
 
+describe("link previews", () => {
+	test("every page has a picture that exists, with its size and a description", async () => {
+		const pages = [...new Bun.Glob("**/*.html").scanSync("dist")];
+		const wrong: string[] = [];
+		const used = new Set<string>();
+		for (const file of pages) {
+			const html = await Bun.file(`dist/${file}`).text();
+			const meta = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+			const image = meta("og:image");
+			// Redirect pages have no head of their own.
+			if (!image) {
+				if (!html.includes('http-equiv="refresh"') && !/^(daily|random)\//.test(file)) wrong.push(`${file}: no og:image`);
+				continue;
+			}
+			const { pathname } = new URL(image);
+			used.add(pathname);
+			const complete =
+				meta("twitter:card") === "summary_large_image" &&
+				meta("twitter:image") === image &&
+				meta("og:image:width") === "1200" &&
+				meta("og:image:height") === "630" &&
+				meta("og:image:alt") &&
+				meta("twitter:image:alt") === meta("og:image:alt");
+			if (!complete) wrong.push(`${file}: incomplete metadata`);
+			if (!(await Bun.file(`dist${pathname}`).exists())) wrong.push(`${file}: ${pathname} is missing`);
+			const own = file.match(/^(gradient|palettes)\/([^/]+)\/index\.html$/);
+			if (own && pathname !== `/og/${own[1] === "palettes" ? "palette" : "gradient"}/${own[2]}.jpg`) wrong.push(`${file}: shares ${pathname}`);
+		}
+		expect(wrong).toEqual([]);
+		expect(used.size).toBe(colors.length + readyPalettes.length + 1);
+	});
+});
+
 describe("accessibility", () => {
 	test("axe finds nothing serious on any page", async () => {
 		const axe = await Bun.file(require.resolve("axe-core/axe.min.js")).text();
