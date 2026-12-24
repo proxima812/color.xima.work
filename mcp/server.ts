@@ -43,6 +43,7 @@ import {
 	requireColor,
 	rgbToHex,
 	scatterMeshPoints,
+	shadcnItem,
 	slugifyTokenName,
 	THEME_FORMATS,
 	TOKEN_FORMATS,
@@ -470,9 +471,11 @@ export function createServer(): McpServer {
 				neutral: neutralInput,
 				radius: radiusInput,
 				format: z
-					.enum(THEME_FORMATS)
+					.enum([...THEME_FORMATS, "shadcn"])
 					.default("css")
-					.describe("css for plain variables, tailwind for shadcn/ui or Tailwind CSS v4 projects, json for anything else"),
+					.describe(
+						"css for plain variables, shadcn for a shadcn/ui project (a file its CLI installs), tailwind to paste into shadcn/ui or Tailwind CSS v4 by hand, json for anything else",
+					),
 				notation: notationInput,
 				dark_mode: z
 					.enum(["class", "media"])
@@ -483,13 +486,19 @@ export function createServer(): McpServer {
 		},
 		({ brand, palette, neutral, radius, format, notation, dark_mode }) => {
 			const theme = themeFrom(brand, palette, neutral);
-			const code = formatTheme(theme, format, { notation, darkMode: dark_mode, radius });
+			const code =
+				format === "shadcn"
+					? JSON.stringify(shadcnItem(theme, { notation, radius }), null, 2)
+					: formatTheme(theme, format, { notation, darkMode: dark_mode, radius });
 			const main = toHexStrict(brand ?? pickBrand(palette!));
 			const changed = (["light", "dark"] as const)
 				.filter((mode) => theme[mode].primary !== main)
 				.map((mode) => ` In ${mode} mode primary is ${theme[mode].primary}, because ${main} would disappear there.`);
 			return text(
-				codeBlock(format === "json" ? "json" : "css", code),
+				codeBlock(format === "json" || format === "shadcn" ? "json" : "css", code),
+				...(format === "shadcn"
+					? ["Save it as theme.json in the project and run `npx shadcn@latest add ./theme.json`. It replaces the colors in the project's CSS."]
+					: []),
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
 					changed.join("")
 				}`,

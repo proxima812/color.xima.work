@@ -184,6 +184,21 @@ const starterFields = [
 				aria-label="Theme code"><code data-theme-code /></pre>
 			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-theme-hint></p>
 			<div class="space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+				<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Install in a shadcn/ui project</h2>
+				<div class="flex flex-wrap items-center gap-2">
+					<button type="button" class={ghostButton} data-shadcn-file>
+						<Icon name="mdi:download" class="h-4 w-4" aria-hidden="true" />
+						theme.json
+					</button>
+					<code class="min-w-0 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs break-all text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300" data-shadcn-command></code>
+					<button type="button" class={ghostButton} data-shadcn-copy>
+						<Icon name="mdi:content-copy" class="h-4 w-4" aria-hidden="true" />
+						<span data-shadcn-copy-label>Copy command</span>
+					</button>
+				</div>
+				<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-shadcn-note></p>
+			</div>
+			<div class="space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
 				<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Figma</h2>
 				<FigmaFiles files={["light", "dark"]} note="In Figma, open Variables and import both files at once. They become the two modes of one collection." />
 			</div>
@@ -270,7 +285,9 @@ const starterFields = [
 </section>
 
 <script>
-	import { createTheme, decodePalette, DEFAULT_RADIUS, encodePalette, formatTheme, formatTokens, pickBrand, randomPalette, THEME_RADII, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
+	import { createTheme, decodePalette, DEFAULT_RADIUS, encodePalette, formatTheme, formatTokens, pickBrand, randomPalette, shadcnItem, THEME_RADII, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
+	import { SITE_URL } from "@/config";
+	import { readyPalettes } from "@/data/palettes";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 	import { saveFile } from "@/scripts/image";
 	import { createStarterSite, starterBackground } from "@/lib/starter-site";
@@ -396,6 +413,7 @@ const starterFields = [
 
 	function render() {
 		renderStarter();
+		renderInstall();
 		const theme = currentTheme();
 		for (const mode of ["light", "dark"] as const) {
 			const preview = find(`[data-theme-preview=${mode}]`);
@@ -409,7 +427,7 @@ const starterFields = [
 			button.setAttribute("aria-label", `Copy ${button.dataset.themeToken}, ${button.dataset.themeMode}, ${hex}`);
 		});
 		code.textContent = formatTheme(theme, format, {
-			notation: oklchToggle.checked ? "oklch" : "hex",
+			notation: notation(),
 			darkMode: mediaToggle.checked ? "media" : "class",
 			radius: radius(),
 		});
@@ -484,6 +502,30 @@ const starterFields = [
 			const tokens = THEME_TOKENS.map((name) => ({ name, hex: colors[name] }));
 			saveFile(new Blob([formatTokens(tokens, "figma")], { type: "application/json" }), `${mode}.json`);
 		});
+	});
+	const notation = () => (oklchToggle.checked ? "oklch" : "hex");
+
+	/** A ready palette left as it is has its own address, so there is no file to download. */
+	function renderInstall() {
+		const code = encodePalette(palette);
+		const plain = !neutralToggle.checked && radius() === DEFAULT_RADIUS && !oklchToggle.checked;
+		const ready =
+			plain && palette.length > 0
+				? readyPalettes.find(({ colors }) => encodePalette(colors) === code && pickBrand(colors) === brand)
+				: undefined;
+		find("[data-shadcn-command]").textContent = `npx shadcn@latest add ${ready ? `${SITE_URL}/r/${ready.name}.json` : "./theme.json"}`;
+		find("[data-shadcn-file]").hidden = Boolean(ready);
+		find("[data-shadcn-note]").textContent = ready
+			? "Run it in your project. It replaces the colors there with this theme."
+			: "Put the file in your project folder and run the command there. It replaces the colors in your CSS with this theme.";
+	}
+
+	find("[data-shadcn-file]").addEventListener("click", () => {
+		const item = shadcnItem(currentTheme(), { notation: notation(), radius: radius() });
+		saveFile(new Blob([JSON.stringify(item, null, 2)], { type: "application/json" }), "theme.json");
+	});
+	find("[data-shadcn-copy]").addEventListener("click", async () => {
+		if (await copyText(find("[data-shadcn-command]").textContent ?? "")) flashLabel(find("[data-shadcn-copy-label]"));
 	});
 	find("[data-theme-share]").addEventListener("click", async () => {
 		if (await copyText(currentUrl())) flashLabel(find("[data-theme-share-label]"), "Link copied");

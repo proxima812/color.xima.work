@@ -277,6 +277,11 @@ export interface FormatThemeOptions {
 	radius?: number;
 }
 
+export interface ShadcnItemOptions extends Pick<FormatThemeOptions, "notation" | "radius"> {
+	name?: string;
+	title?: string;
+}
+
 /**
  * Theme as CSS variables, or as `tailwind`: the same variables plus the `@theme inline` block that
  * shadcn/ui and Tailwind v4 projects expect.
@@ -307,4 +312,28 @@ export function formatTheme(
 		.map((name) => `  --color-${name}: var(--${name});`)
 		.join("\n");
 	return `${variant}${light}\n\n${dark}\n\n@theme inline {\n  --radius-lg: var(--radius);\n${inline}\n}`;
+}
+
+/**
+ * The theme as a shadcn/ui registry item: `shadcn add ./theme.json` puts it into a project and replaces
+ * the colors that are there, instead of a paste by hand.
+ */
+export function shadcnItem(
+	theme: Theme,
+	{ name = "color-xima-theme", title = "color.xima theme", notation = "hex", radius = DEFAULT_RADIUS }: ShadcnItemOptions = {},
+) {
+	const variables = (colors: ThemeColors) => {
+		const value = (token: ThemeToken) => (notation === "oklch" ? formatOklch(colors[token]) : colors[token]);
+		return Object.fromEntries([
+			...THEME_TOKENS.map((token) => [token, value(token)]),
+			...SIDEBAR_ALIASES.map(([alias, source]) => [alias, value(source)]),
+		]) as Record<string, string>;
+	};
+	return {
+		$schema: "https://ui.shadcn.com/schema/registry-item.json",
+		name,
+		type: "registry:theme",
+		title,
+		cssVars: { light: { radius: `${radius}rem`, ...variables(theme.light) }, dark: variables(theme.dark) },
+	};
 }
