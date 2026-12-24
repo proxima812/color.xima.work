@@ -82,6 +82,8 @@ describe("theme", () => {
 		expect(tailwind).toContain("--color-primary: var(--primary);");
 		expect(tailwind).toContain("--primary: oklch(");
 		expect(JSON.parse(formatTheme(theme, "json"))).toEqual(theme);
+		expect(tailwind).toContain("--radius: 0.75rem;");
+		expect(formatTheme(theme, "css", { radius: 0 })).toContain("--radius: 0rem;");
 	});
 
 	test("shadcn/ui output colors the sidebar in both themes, plain CSS stays without it", () => {

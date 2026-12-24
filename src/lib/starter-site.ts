@@ -12,6 +12,8 @@ export interface StarterSiteOptions {
 	action: string;
 	features: readonly StarterFeature[];
 	theme: Theme;
+	/** Corner radius in rem. */
+	radius?: number;
 	/** Declarations only, for example `background-image: ...;`. */
 	heroBackground: string;
 }
@@ -54,7 +56,7 @@ export function createStarterSite(options: StarterSiteOptions): string {
     <title>${name}</title>
     <meta name="description" content="${escapeHtml(options.tagline)}" />
     <style>
-      ${indent(formatTheme(options.theme, "css", { darkMode: "media" }), 6)}
+      ${indent(formatTheme(options.theme, "css", { darkMode: "media", radius: options.radius }), 6)}
 
       * { box-sizing: border-box; margin: 0; }
       body {

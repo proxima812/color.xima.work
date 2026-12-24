@@ -238,10 +238,16 @@ const SIDEBAR_ALIASES: ReadonlyArray<readonly [name: string, source: ThemeToken]
 export const THEME_FORMATS = ["css", "tailwind", "json"] as const;
 export type ThemeFormat = (typeof THEME_FORMATS)[number];
 
+/** Corner radius in rem, from square to very round. */
+export const THEME_RADII = [0, 0.25, 0.5, 0.75, 1] as const;
+export const DEFAULT_RADIUS = 0.75;
+
 export interface FormatThemeOptions {
 	notation?: "hex" | "oklch";
 	/** `class` switches with `.dark` on `<html>`, `media` follows the operating system. */
 	darkMode?: "class" | "media";
+	/** In rem. Cards and buttons in shadcn/ui follow it. */
+	radius?: number;
 }
 
 /**
@@ -251,7 +257,7 @@ export interface FormatThemeOptions {
 export function formatTheme(
 	theme: Theme,
 	format: ThemeFormat,
-	{ notation = "hex", darkMode = "class" }: FormatThemeOptions = {},
+	{ notation = "hex", darkMode = "class", radius = DEFAULT_RADIUS }: FormatThemeOptions = {},
 ): string {
 	if (format === "json") return JSON.stringify(theme, null, 2);
 
@@ -262,7 +268,7 @@ export function formatTheme(
 			),
 			...(format === "tailwind" ? SIDEBAR_ALIASES.map(([name, source]) => `${indent}--${name}: var(--${source});`) : []),
 		].join("\n");
-	const light = `:root {\n  color-scheme: light;\n  --radius: 0.75rem;\n${variables(theme.light, "  ")}\n}`;
+	const light = `:root {\n  color-scheme: light;\n  --radius: ${radius}rem;\n${variables(theme.light, "  ")}\n}`;
 	const dark =
 		darkMode === "media"
 			? `@media (prefers-color-scheme: dark) {\n  :root {\n    color-scheme: dark;\n${variables(theme.dark, "    ")}\n  }\n}`

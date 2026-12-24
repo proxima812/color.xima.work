@@ -685,6 +685,21 @@ describe("theme generator", () => {
 		await page.context().close();
 	});
 
+	test("corners change in the preview, the code, the starter site and the link", async () => {
+		const { page } = await site.open("/generator/theme/?color=0f766e");
+		const corner = () => page.locator("[data-theme-preview=light] :text-is('Start free')").evaluate((button) => getComputedStyle(button).borderRadius);
+		expect(await corner()).toBe("12px");
+		await page.selectOption("[data-theme-radius]", "0");
+		expect(await corner()).toBe("0px");
+		expect(await page.textContent("[data-theme-code]")).toContain("--radius: 0rem;");
+		const button = page.frameLocator("[data-starter-preview]").locator(".button");
+		await page.waitForURL("**/?color=0f766e&radius=0");
+		await page.reload();
+		expect(await corner()).toBe("0px");
+		expect(await button.evaluate((element) => getComputedStyle(element).borderRadius)).toBe("0px");
+		await page.context().close();
+	});
+
 	test("the starter site shows and downloads in the chosen colors and words", async () => {
 		const { page, errors } = await site.open("/generator/theme/");
 		await page.fill("[data-theme-brand]", "#0f766e");
