@@ -194,12 +194,16 @@ export function createServer(): McpServer {
 			annotations: readOnly,
 		},
 		(input) => {
-			const found = searchCatalog(input);
+			let found = searchCatalog(input);
+			// The family was found even if the word was not, so it is still worth showing.
+			const wholeFamily = found.length === 0 && Boolean(input.tag && input.query);
+			if (wholeFamily) found = searchCatalog({ ...input, query: undefined });
 			if (found.length === 0) {
 				return text("Nothing matches. Search words are in English. Drop the tag or tone, try a color instead of words, or call list_collections.");
 			}
 			return withPicture(
 				gradientPicture(found.map(({ className }) => className)),
+				...(wholeFamily ? [`No ${input.tag} gradient matches "${input.query}". These are others of that family.`] : []),
 				...found.map((item, index) => `${found.length > 1 ? `${index + 1}. ` : ""}${summarize(item)}`),
 			);
 		},
