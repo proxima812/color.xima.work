@@ -181,3 +181,36 @@ export function insertPaletteColor(colors: readonly string[]): { colors: string[
 	next.splice(index, 0, mixColors(colors[index - 1], colors[index]));
 	return { colors: next, index };
 }
+
+/** Each amount runs from -1 to 1, and 0 changes nothing. */
+export interface PaletteAdjustment {
+	/** Turns every hue around the wheel, 1 is half a turn. */
+	hue?: number;
+	/** -1 is gray, 1 is twice as vivid. */
+	vividness?: number;
+	lightness?: number;
+	/** -1 is cooler, 1 is warmer. Tints grays too. */
+	warmth?: number;
+}
+
+/** Shifts a whole palette at once. The order from dark to light stays the same. */
+export function adjustPalette(
+	colors: readonly string[],
+	{ hue = 0, vividness = 0, lightness = 0, warmth = 0 }: PaletteAdjustment,
+): string[] {
+	return colors.map((color) => {
+		const hex = rgbToHex(requireColor(color));
+		if (!hue && !vividness && !lightness && !warmth) return hex;
+		const { l, c, h } = hexToOklch(hex);
+		const chroma = c * (1 + vividness);
+		const angle = ((h + hue * 180) * Math.PI) / 180;
+		// Blue to orange is one straight line in OKLab.
+		const a = chroma * Math.cos(angle) + warmth * 0.025;
+		const b = chroma * Math.sin(angle) + warmth * 0.07;
+		return oklchToHex({
+			l: lightness > 0 ? l + (1 - l) * lightness * 0.6 : l * (1 + lightness * 0.6),
+			c: Math.hypot(a, b),
+			h: normalizeHue((Math.atan2(b, a) * 180) / Math.PI),
+		});
+	});
+}
