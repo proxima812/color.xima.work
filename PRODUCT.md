@@ -67,7 +67,7 @@ Color engine:
 
 MCP server:
 
-- `mcp/` is a local stdio server (`bun run mcp`) that gives AI agents the same catalog and color engine the site uses. Tools must return code derived from `gradients.css` or `src/lib/color`, never authored separately. Tests in `tests/mcp` drive it as a child process.
+- `mcp/` is a local stdio server (`bun run mcp`) that gives AI agents the same catalog and color engine the site uses. Tools must return code derived from `gradients.css` or `src/lib/color`, never authored separately. Tools that return palettes also return a small PNG of them (`mcp/picture.ts`). Tests in `tests/mcp` drive it as a child process.
 
 Data and taxonomy:
 

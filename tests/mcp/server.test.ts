@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { inflateSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { mcpTools } from "@/data/mcp";
@@ -198,6 +199,36 @@ describe("color tools", () => {
 		expect(colors).toHaveLength(6);
 		expect(colors).toContain("#ff6347");
 		for (const color of colors) expect(text).toContain(`: ${color};`);
+	});
+
+	test("palettes come with a picture of the same colors", async () => {
+		/** Colors in the middle of every swatch, row by row, read back from the PNG itself. */
+		const swatches = async (name: string, args: Record<string, unknown>, perRow: number[]) => {
+			const { content } = await client.callTool({ name, arguments: args });
+			const image = (content as { type: string; data?: string; mimeType?: string }[]).find(({ type }) => type === "image")!;
+			expect(image.mimeType).toBe("image/png");
+			const png = Buffer.from(image.data!, "base64");
+			const width = png.readUInt32BE(16);
+			const chunkAt = (type: string) => {
+				const at = png.indexOf(type, 0, "latin1");
+				return png.subarray(at + 4, at + 4 + png.readUInt32BE(at - 4));
+			};
+			const pixels = inflateSync(chunkAt("IDAT"));
+			const table = chunkAt("PLTE");
+			expect(pixels).toHaveLength((width + 1) * png.readUInt32BE(20));
+			return perRow.map((count, row) =>
+				Array.from({ length: count }, (_, index) => {
+					const x = Math.floor(width - 480 + ((index + 0.5) * 480) / count);
+					const entry = pixels[(row * 64 + 28) * (width + 1) + 1 + x];
+					return `#${table.subarray(entry * 3, entry * 3 + 3).toString("hex")}`;
+				}),
+			);
+		};
+		const bakery = ["#3b2314", "#a4501f", "#e8a24c", "#f6d9a8", "#fff8ec"];
+		expect((await swatches("search_palettes", { query: "bakery", limit: 3 }, [5, 5, 5]))[0]).toEqual(bakery);
+		expect((await swatches("generate_palette", { base: "#7c3aed", size: 7 }, [7]))[0]).toContain("#7c3aed");
+		expect((await swatches("adjust_palette", { colors: bakery, hue: 90 }, [5, 5]))[0]).toEqual(bakery);
+		expect((await swatches("create_scale", { color: "#0f766e" }, [11]))[0]).toContain("#0f766e");
 	});
 
 	test("adjusts a palette and leaves the kept color alone", async () => {
