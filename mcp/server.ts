@@ -43,6 +43,7 @@ import {
 	requireColor,
 	rgbToHex,
 	scatterMeshPoints,
+	toHex,
 	shadcnItem,
 	slugifyTokenName,
 	THEME_FORMATS,
@@ -301,6 +302,11 @@ export function createServer(): McpServer {
 			annotations: readOnly,
 		},
 		({ base, harmony, size, options, seed = newSeed(), name, format, notation }) => {
+			if (base && !toHex(base)) {
+				throw new Error(
+					`"${base}" is not a color. Pass a color code or a CSS color name as base. For a mood, a thing or a business use search_palettes, for example with query "${base}".`,
+				);
+			}
 			if (options > 1) {
 				const harmonies = [...new Set([...(harmony ? [harmony] : []), ...HARMONIES])].slice(0, options);
 				const all = harmonies.map((kind, index) =>

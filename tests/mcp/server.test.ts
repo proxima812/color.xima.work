@@ -174,6 +174,10 @@ describe("catalog tools", () => {
 		const bad = await call("search_gradients", { colors: ["nope"] });
 		expect(bad.isError).toBe(true);
 		expect(bad.text).toContain('"nope" is not a color');
+		const thing = await call("generate_palette", { base: "coffee" });
+		expect(thing.isError).toBe(true);
+		expect(thing.text).toContain('search_palettes, for example with query "coffee"');
+		expect((await call("search_palettes", { query: "coffee" })).text).toContain("edit:");
 	});
 
 	test("code is the exact rule from the stylesheet, by name or class name", async () => {
