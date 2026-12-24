@@ -29,7 +29,7 @@ Everything else follows from that: the catalogue is a real stylesheet (`src/styl
 ## Operating Context
 
 - Entry points are deep and shallow alike: the landing page, a category collection, a single gradient detail page from search or a shared link, `/daily/`, `/random/`, or the generator.
-- Global search is an overlay mounted in the shared layout on every page (`src/components/SearchOverlay.astro`), opened from the header button or `Cmd/Ctrl+K`; `Esc` and a backdrop click close it. It shows at most 8 fuzzy matches and links straight to detail pages. On a page that renders the in-page search bar the overlay yields the shortcut and stays click-only, so the two search UIs never fire together.
+- Global search is an overlay mounted in the shared layout on every page (`src/components/SearchOverlay.astro`), opened from the header button or `Cmd/Ctrl+K`; `Esc` and a backdrop click close it. It shows at most 8 matches: the site's own pages first when the words name one (`src/scripts/site-pages.ts`: "theme", "contrast", "mcp"), then palettes and gradients, each a direct link. On a page that renders the in-page search bar the overlay yields the shortcut and stays click-only, so the two search UIs never fire together.
 - The primary browsing surface is `/cards/`: an in-page search field, a row of tag filter chips, a result count, and a two-column grid of gradient cards, each with a preview, a name link, a CSS3/Tailwind format switch, and a copy button.
 - Copying is the terminal action. The button swaps its label to "Copied" for ~1.5s (1.4s on detail pages) and restores itself; there is no toast, modal, or account state.
 - Detail pages show the gradient large, its colors (click to copy, open in the gradient or palette generator), six similar gradients by color, plus Shiki-highlighted CSS3 and Tailwind snippets with per-snippet copy buttons, and a "Back" link that prefers the in-site referrer.
@@ -79,7 +79,7 @@ Data and taxonomy:
 Search:
 
 - Search ranks by words and by real colors (`src/data/search.ts`, shared with the MCP server): "purple", "dark green", "ocean". Fuse.js catches typos and ids when nothing ranks. The index is `/data/catalog.json`, a prerendered file fetched when a search starts. Copy buttons on cards read `/data/snippets.json` the same way, so pages do not carry the catalog twice.
-- Two search implementations exist, with different jobs. The overlay is mounted globally and navigates: a match links straight to a detail page. The in-page search + tag filter bar (`ColorsControls`) is rendered on `/cards/` (`showControls={true}`) and filters in place: it hides non-matching `[data-color-item]` cards, updates a "Showing N of 388 gradients" count, and reveals a "No gradients found" empty state with a "Clear filters" button when nothing matches. Search term and tag chip combine (AND). A picked color, or a hex typed into the field, reorders the cards by distance and hides nothing.
+- Two search implementations exist, with different jobs. The overlay is mounted globally and navigates: a match links straight to a detail page or to a tool of the site. The in-page search + tag filter bar (`ColorsControls`) is rendered on `/cards/` (`showControls={true}`) and filters in place: it hides non-matching `[data-color-item]` cards, updates a "Showing N of 388 gradients" count, and reveals a "No gradients found" empty state with a "Clear filters" button when nothing matches. Search term and tag chip combine (AND). A picked color, or a hex typed into the field, reorders the cards by distance and hides nothing.
 
 Constraints:
 

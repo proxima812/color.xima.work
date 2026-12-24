@@ -273,7 +273,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Search overlay
 
-`fixed inset-0 z-[100]`, backdrop `bg-white/45 backdrop-blur-md dark:bg-zinc-950/45`, panel `mt-24 max-w-xl rounded-xl border bg-white shadow-2xl` with `role="dialog" aria-modal="true"`. Header row: icon, input, `Esc` button. Results are up to 8 rows of `rounded-xl px-3 py-2` links (name + comma-joined tags + an "Open" micro-pill) with `hover:bg-zinc-100 dark:hover:bg-zinc-900`. Empty and idle states are centred `py-14 text-sm text-zinc-500` lines: "Type to search..." / "No gradients found". Opening the overlay adds `overflow-hidden` to `<html>`.
+`fixed inset-0 z-[100]`, backdrop `bg-white/45 backdrop-blur-md dark:bg-zinc-950/45`, panel `mt-24 max-w-xl rounded-xl border bg-white shadow-2xl` with `role="dialog" aria-modal="true"`. Header row: icon, input, `Esc` button. Results are up to 8 rows of `rounded-xl px-3 py-2` links (picture, name, comma-joined tags, an "Open" micro-pill) with `hover:bg-zinc-100 dark:hover:bg-zinc-900`; pages of the site come first and carry a hairline box with an arrow in place of a gradient. Empty and idle states are centred `py-14 text-sm text-zinc-500` lines: "Type to search..." / "Nothing found". Opening the overlay adds `overflow-hidden` to `<html>`.
 
 ### Code block (detail page)
 

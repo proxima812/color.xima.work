@@ -180,6 +180,28 @@ describe("search overlay", () => {
 	}, 20_000);
 });
 
+describe("tools in the header search", () => {
+	test("a tool comes first and opens; a color search is left alone", async () => {
+		const { page, errors } = await site.open("/");
+		await page.click("[data-search-open]");
+		const input = page.locator("[data-search-overlay] [data-search-input]");
+		const links = page.locator("[data-search-results] a");
+		const hrefs = () => links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!));
+		await input.fill("mesh");
+		// Eight rows mean the gradients have arrived too.
+		await links.nth(7).waitFor();
+		expect((await hrefs())[0]).toBe("/generator/mesh/");
+		expect((await hrefs()).filter((href) => href.startsWith("/gradient/mesh-")).length).toBeGreaterThan(4);
+		await input.fill("dark green");
+		expect((await hrefs()).every((href) => /^\/(gradient|palettes)\/./.test(href))).toBe(true);
+		await input.fill("contrast");
+		await links.first().click();
+		await page.waitForURL("**/generator/contrast/");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("unknown address", () => {
 	test("answers 404 and leads back to the catalog", async () => {
 		const { page } = await site.open("/cards/");
