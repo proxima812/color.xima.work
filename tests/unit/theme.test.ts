@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	blend,
 	contrastRatio,
+	createRandom,
 	createTheme,
 	formatTheme,
 	hexToOklch,
@@ -48,7 +49,7 @@ describe("theme", () => {
 
 	test("a palette gives the page, the text and the accents, and stays readable", () => {
 		const failures: string[] = [];
-		const random = Array.from({ length: 40 }, (_, size) => randomPalette({ size: 2 + (size % 9) }));
+		const random = Array.from({ length: 40 }, (_, seed) => randomPalette({ size: 2 + (seed % 9), random: createRandom(seed) }));
 		for (const colors of [...readyPalettes.map((palette) => [...palette.colors]), ...random, ["#ff0000", "#00ff00"], ["#777777", "#808080"]]) {
 			const brand = pickBrand(colors);
 			for (const neutral of NEUTRALS) {

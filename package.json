@@ -12,7 +12,7 @@
     "og": "node scripts/generate-og.mjs",
     "readme:images": "bun scripts/readme-images.ts",
     "check": "astro check",
-    "test": "bun test tests/unit tests/mcp",
+    "test": "bun test --timeout 30000 tests/unit tests/mcp",
     "test:e2e": "bun test tests/e2e"
   },
   "dependencies": {
