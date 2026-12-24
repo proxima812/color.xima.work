@@ -647,6 +647,27 @@ describe("gradient page", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("the shadcn/ui command copies, leads to this gradient, and fits a small screen", async () => {
+		const longest = colors.map(({ name }) => name).reduce((a, b) => (b.length > a.length ? b : a));
+		for (const name of ["noise-overlay-linen-warm", longest]) {
+			const { page, errors } = await site.open(`/gradient/${name}/`, { viewport: { width: 320, height: 800 } });
+			const button = page.getByRole("button", { name: "Copy the command for shadcn/ui" });
+			await button.click();
+			await button.getByText("Copied").waitFor();
+			const command = await readClipboard(page);
+			expect(command).toBe(`npx shadcn@latest add https://color.xima.work/r/${name}.json`);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+			const { origin } = new URL(page.url());
+			const item = await (await page.request.get(origin + new URL(command.split(" ").at(-1)!).pathname)).json();
+			expect(Object.keys(item.css)).toEqual([`@utility radial-${name}`]);
+			const index = await (await page.request.get(`${origin}/r/registry.json`)).json();
+			expect(index.items.some((entry: { name: string }) => entry.name === name)).toBe(true);
+			expect(errors).toEqual([]);
+			await page.context().close();
+		}
+	}, 20_000);
+
 	test("suggests six others, never itself, a flag or a see-through one", async () => {
 		const { page } = await site.open("/gradient/glow-siri-halo/");
 		const links = page.locator("section", { hasText: "Similar gradients" }).locator("li a");

@@ -32,7 +32,7 @@ Everything else follows from that: the catalogue is a real stylesheet (`src/styl
 - Global search is an overlay mounted in the shared layout on every page (`src/components/SearchOverlay.astro`), opened from the header button or `Cmd/Ctrl+K`; `Esc` and a backdrop click close it. It shows at most 8 fuzzy matches and links straight to detail pages. On a page that renders the in-page search bar the overlay yields the shortcut and stays click-only, so the two search UIs never fire together.
 - The primary browsing surface is `/cards/`: an in-page search field, a row of tag filter chips, a result count, and a two-column grid of gradient cards, each with a preview, a name link, a CSS3/Tailwind format switch, and a copy button.
 - Copying is the terminal action. The button swaps its label to "Copied" for ~1.5s (1.4s on detail pages) and restores itself; there is no toast, modal, or account state.
-- Detail pages show the gradient large, its colors (click to copy, open in the gradient or palette generator), six similar gradients by color, plus Shiki-highlighted CSS3 and Tailwind snippets with per-snippet copy buttons, and a "Back" link that prefers the in-site referrer.
+- Detail pages show the gradient large, its colors (click to copy, open in the gradient or palette generator), six similar gradients by color, plus Shiki-highlighted CSS3 and Tailwind snippets with per-snippet copy buttons, the shadcn/ui install command, and a "Back" link that prefers the in-site referrer.
 - The generator (`/generator/`) previews any catalogue gradient as a color block (card / hero / button preset) or as gradient text (size, weight, animation), and copies Tailwind, CSS3, background-only, or React output.
 
 ## Capabilities and Constraints
@@ -58,7 +58,8 @@ Routes (all prerendered, `output: "static"`):
 - `/mcp/` — how to connect the MCP server: one-click extension for Claude Desktop (`mcp/bundle/color-xima.mcpb`), one-command plugin for Claude Code (`.claude-plugin/marketplace.json` points at `mcp/bundle/`), download and per-app setup for the rest, example prompts, tool list (`src/data/mcp.ts`, kept in step with the server by a test).
 - `/daily/` — deterministic gradient of the day (redirect page).
 - `/random/` — random gradient (redirect page, `noindex`).
-- `/r/<palette>.json` — every ready palette as a shadcn/ui theme, for `npx shadcn@latest add <address>`.
+- `/r/<name>.json` — every ready palette as a shadcn/ui theme and every gradient as a Tailwind v4 `@utility` class named like its class in `gradients.css`, for `npx shadcn@latest add <address>`. Built in `src/lib/registry.ts` from the CSS snippets; gradients and palettes share one set of names, and a clash fails the build.
+- `/r/registry.json` — index of all of them in the shadcn registry format, so a project can configure the namespace `@xima` as `https://color.xima.work/r/{name}.json`.
 - `/robots.txt` — robots policy with sitemap link.
 - `/llms.txt` — for AI agents that were given a link to the site: how to connect the MCP server, URL patterns that open each generator with colors in place, and the JSON data files.
 

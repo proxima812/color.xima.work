@@ -1,11 +1,13 @@
 ---
 import { describeTextOn } from "@/data/thumbs";
+import CommandLine from "@/components/CommandLine.astro";
 import {
 	getCollectionPath,
 	getGeneratorGradientPath,
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
 	getGradientPath,
+	SITE_URL,
 } from "@/config";
 import {
 	getCardColors,
@@ -283,6 +285,7 @@ const editQuery =
 				</div>
 			))}
 		</div>
+		<CommandLine label="shadcn/ui, as a Tailwind CSS v4 class" code={`npx shadcn@latest add ${SITE_URL}/r/${card.slug}.json`} />
 	</section>
 
 	<section class="space-y-4">
@@ -315,6 +318,13 @@ const editQuery =
 			if (await copyText(button.dataset.detailColor!)) {
 				flashLabel(button.querySelector<HTMLElement>("[data-detail-color-label]")!);
 			}
+		});
+	});
+
+	document.querySelectorAll<HTMLButtonElement>("[data-detail-copy-root] [data-copy-text]").forEach((button) => {
+		button.addEventListener("click", async () => {
+			const label = button.querySelector<HTMLElement>("[data-copy-label]");
+			if ((await copyText(button.dataset.copyText ?? "")) && label) flashLabel(label);
 		});
 	});
 </script>

@@ -48,6 +48,8 @@ Colors are six-digit hex codes without \`#\`.
 ## shadcn/ui
 
 - [A ready palette as a shadcn/ui theme](${url("/r/bakery-morning.json")}): run \`npx shadcn@latest add ${url("/r/bakery-morning.json")}\`. Names: ${readyPalettes.map(({ name }) => name).join(", ")}
+- [A gradient as a Tailwind CSS v4 class](${url("/r/glow-siri-halo.json")}): run \`npx shadcn@latest add ${url("/r/glow-siri-halo.json")}\`, then use the class \`radial-glow-siri-halo\`. Any name from the gradient list works, and the class is always \`radial-\` and the name
+- [Everything that installs, as JSON](${url("/r/registry.json")}): to install by short name, add \`"@xima": "${url("/r/")}{name}.json"\` to \`registries\` in \`components.json\`, then run \`npx shadcn@latest add @xima/glow-siri-halo\`
 
 ## Data
 
