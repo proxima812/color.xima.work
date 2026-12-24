@@ -26969,7 +26969,7 @@ var picks = [
   {
     slug: "dark-ui",
     title: "Dark UI",
-    description: "The catalog's genuinely dark, low-key gradients — the few that read clean against a near-black shell.",
+    description: "The darkest, quietest gradients of the catalog. They sit well on a near-black page.",
     classNames: [
       "radial-glass-dark",
       "radial-mesh-midnight-plasma",
