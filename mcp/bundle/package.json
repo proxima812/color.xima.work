@@ -1,0 +1,38 @@
+{
+  "name": "color-xima",
+  "version": "0.0.1",
+  "description": "Color palettes, CSS gradients and themes in your terminal, and an MCP server for AI apps.",
+  "keywords": [
+    "color",
+    "palette",
+    "gradient",
+    "theme",
+    "tailwind",
+    "shadcn",
+    "contrast",
+    "wcag",
+    "cli",
+    "mcp",
+    "mcp-server"
+  ],
+  "homepage": "https://color.xima.work",
+  "bugs": "https://github.com/proxima812/color.xima.work/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/proxima812/color.xima.work.git",
+    "directory": "mcp/bundle"
+  },
+  "license": "MIT",
+  "author": "proxima812 (https://github.com/proxima812)",
+  "type": "module",
+  "bin": {
+    "color-xima": "color-xima-mcp.mjs"
+  },
+  "files": [
+    "color-xima-mcp.mjs",
+    "THIRD_PARTY_LICENSES.txt"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
