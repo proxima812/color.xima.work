@@ -174,6 +174,9 @@ describe("catalog tools", () => {
 		const bad = await call("search_gradients", { colors: ["nope"] });
 		expect(bad.isError).toBe(true);
 		expect(bad.text).toContain('"nope" is not a color');
+		const family = await call("search_gradients", { query: "zzzzqqq", tag: "mesh", limit: 3 });
+		expect(family.text).toContain('No mesh gradient matches "zzzzqqq"');
+		expect(family.text.match(/^\d\. mesh-/gm)).toHaveLength(3);
 		const thing = await call("generate_palette", { base: "coffee" });
 		expect(thing.isError).toBe(true);
 		expect(thing.text).toContain('search_palettes, for example with query "coffee"');
