@@ -418,7 +418,9 @@ const starterFields = [
 		oklchToggle.disabled = mediaToggle.disabled = format === "json";
 		find("[data-theme-hint]").textContent = hints[format];
 		find("[data-theme-note]").textContent =
-			theme.dark.primary === theme.light.primary
+			theme.light.primary !== brand
+				? `${brand} would disappear on a light page, so the light theme uses ${theme.light.primary} for buttons.`
+				: theme.dark.primary === brand
 				? ""
 				: `${brand} would disappear on a dark page, so the dark theme uses ${theme.dark.primary} for buttons.`;
 		picker.value = brand;

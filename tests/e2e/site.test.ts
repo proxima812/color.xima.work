@@ -772,6 +772,14 @@ describe("theme generator", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("a white brand gets a button people can see", async () => {
+		const { page } = await site.open("/generator/theme/?color=ffffff");
+		await page.getByText("#ffffff would disappear on a light page").waitFor();
+		expect(await page.textContent("[data-theme-token=primary][data-theme-mode=light] [data-token-hex]")).toBe("#121212");
+		await page.waitForURL("**/?color=ffffff");
+		await page.context().close();
+	}, 20_000);
+
 	test("a changed color is not overwritten when the Copied label ends", async () => {
 		const { page } = await site.open("/generator/theme/");
 		const label = page.locator("[data-theme-token=primary][data-theme-mode=light] [data-token-hex]");

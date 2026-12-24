@@ -117,7 +117,7 @@ function describePalette(colors: string[], name: string, format: TokenFormat, no
 
 const brandInput = colorInput
 	.optional()
-	.describe("Main color for buttons, unchanged in light mode. Can be left out when there is a palette");
+	.describe("Main color for buttons. Stays exact unless it would disappear on the page. Can be left out when there is a palette");
 const paletteInput = z
 	.array(colorInput)
 	.min(MIN_PALETTE_SIZE)
@@ -476,13 +476,16 @@ export function createServer(): McpServer {
 		({ brand, palette, neutral, radius, format, notation, dark_mode }) => {
 			const theme = themeFrom(brand, palette, neutral);
 			const code = formatTheme(theme, format, { notation, darkMode: dark_mode, radius });
-			const lightened = theme.dark.primary !== theme.light.primary;
+			const main = toHexStrict(brand ?? pickBrand(palette!));
+			const changed = (["light", "dark"] as const)
+				.filter((mode) => theme[mode].primary !== main)
+				.map((mode) => ` In ${mode} mode primary is ${theme[mode].primary}, because ${main} would disappear there.`);
 			return text(
 				codeBlock(format === "json" ? "json" : "css", code),
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
-					lightened ? ` In dark mode primary is ${theme.dark.primary}, because the brand color would disappear there.` : ""
+					changed.join("")
 				}`,
-				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme.light.primary.slice(1)}${palette ? `&colors=${encodePalette(palette)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`,
+				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${main.slice(1)}${palette ? `&colors=${encodePalette(palette)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`,
 			);
 		},
 	);
