@@ -86,7 +86,9 @@ export function checkContrast(written: string, background: string, target: numbe
 	return { ...check, suggestion: { color, ratio: reached, passes: reached >= target } };
 }
 
-export const paletteLink = (colors: readonly string[]) => `${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`;
+/** `brand` tells the page which color a theme made there must keep as the main one. */
+export const paletteLink = (colors: readonly string[], brand?: string) =>
+	`${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}${brand ? `&color=${toHexStrict(brand).slice(1)}` : ""}`;
 
 export const scaleLink = (color: string, prefix: string) =>
 	`${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`;

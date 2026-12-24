@@ -36983,7 +36983,7 @@ function checkContrast(written, background, target) {
   const reached = contrastRatio(color, background);
   return { ...check, suggestion: { color, ratio: reached, passes: reached >= target } };
 }
-var paletteLink = (colors) => `${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`;
+var paletteLink = (colors, brand) => `${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}${brand ? `&color=${toHexStrict(brand).slice(1)}` : ""}`;
 var scaleLink = (color, prefix) => `${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`;
 var contrastLink = ({ foreground, background }) => `${SITE_URL}/generator/contrast/?text=${foreground.slice(1)}&background=${background.slice(1)}`;
 var themeLink = (main, palette3, neutral, radius) => `${SITE_URL}/generator/theme/?color=${main.slice(1)}${palette3 ? `&colors=${encodePalette(palette3)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`;
@@ -37127,13 +37127,13 @@ var commands = {
       const colors = base ? createPalette(base, harmony, size) : randomPalette({ size, harmony, random: createRandom(seed) });
       const merging = mergingColors(colors);
       if (options.json) {
-        print(json({ colors, ...base ? {} : { seed }, url: paletteLink(colors), ...base ? { themeUrl: brandThemeLink(base, colors) } : {} }));
+        print(json({ colors, ...base ? {} : { seed }, url: paletteLink(colors, base), ...base ? { themeUrl: brandThemeLink(base, colors) } : {} }));
         return OK;
       }
       const about = [
         ...merging.length ? [`Hard to tell apart with color blindness, so add a label or icon: ${list2(merging)}.`] : [],
         ...base ? [] : [`Random palette. Add --seed ${seed} to get it again. For your own color: ${program} palette "#a4501f"`],
-        `Edit in the browser: ${paletteLink(colors)}`,
+        `Edit in the browser: ${paletteLink(colors, base)}`,
         ...base ? [
           `See it as a theme: ${brandThemeLink(base, colors)}`,
           `Get that theme: ${program} theme ${encodePalette(colors).replaceAll("-", " ")} --brand ${toHexStrict(base).slice(1)}`
@@ -43509,13 +43509,13 @@ var paletteNameInput = string6().default("palette").describe("Token prefix, for 
 var tokenFormatInput = _enum3(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables");
 var radiusInput = number6().min(0).max(2).default(DEFAULT_RADIUS).describe("Corner radius in rem: 0 is square, 1 is very round");
 var keepBrand = (base) => `For a theme or a site from it, pass brand: ${toHexStrict(base)} together with the palette, or another color can become the button color.`;
-function describePalette(colors, name, format, notation) {
+function describePalette(colors, name, format, notation, brand) {
   const merging = mergingColors(colors);
   return [
     colors.map((hex2) => `${hex2}  near ${nearestColorName(hex2)}, text on it: ${bestTextColor(hex2)}`).join(`
 `),
     codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
-    `Edit in the browser: ${paletteLink(colors)}`,
+    `Edit in the browser: ${paletteLink(colors, brand)}`,
     ...merging.length ? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`] : []
   ];
 }
@@ -43620,11 +43620,11 @@ ${picks.map((pick4) => `- ${pick4.title}: ${pick4.description}
       const different = all.filter(({ colors: colors2 }, index) => all.findIndex((other) => `${other.colors}` === `${colors2}`) === index);
       return withPicture(palettePicture(different.map(({ colors: colors2 }) => colors2)), ...different.map(({ colors: colors2, again }, index) => `${index + 1}. ${colors2.join(" ")}
   ${again}
-  edit: ${paletteLink(colors2)}${base ? `
+  edit: ${paletteLink(colors2, base)}${base ? `
   theme: ${brandThemeLink(base, colors2)}` : ""}`), ...base ? [keepBrand(base)] : [], `For tokens of the chosen one, call again with its ${base ? "harmony" : "seed"} and without options.`);
     }
     const colors = base ? createPalette(base, harmony, size) : randomPalette({ size, harmony, random: createRandom(seed) });
-    return withPicture(palettePicture([colors]), ...describePalette(colors, name, format, notation), ...base ? [`See it as a theme: ${brandThemeLink(base, colors)}`, keepBrand(base)] : [], ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
+    return withPicture(palettePicture([colors]), ...describePalette(colors, name, format, notation, base), ...base ? [`See it as a theme: ${brandThemeLink(base, colors)}`, keepBrand(base)] : [], ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
   });
   const amountInput = number6().min(-100).max(100).default(0);
   server.registerTool("adjust_palette", {

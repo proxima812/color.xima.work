@@ -178,13 +178,13 @@ const commands: Record<string, Command> = {
 			const colors = base ? createPalette(base, harmony, size) : randomPalette({ size, harmony, random: createRandom(seed) });
 			const merging = mergingColors(colors);
 			if (options.json) {
-				print(json({ colors, ...(base ? {} : { seed }), url: paletteLink(colors), ...(base ? { themeUrl: brandThemeLink(base, colors) } : {}) }));
+				print(json({ colors, ...(base ? {} : { seed }), url: paletteLink(colors, base), ...(base ? { themeUrl: brandThemeLink(base, colors) } : {}) }));
 				return OK;
 			}
 			const about = [
 				...(merging.length ? [`Hard to tell apart with color blindness, so add a label or icon: ${list(merging)}.`] : []),
 				...(base ? [] : [`Random palette. Add --seed ${seed} to get it again. For your own color: ${program} palette "#a4501f"`]),
-				`Edit in the browser: ${paletteLink(colors)}`,
+				`Edit in the browser: ${paletteLink(colors, base)}`,
 				...(base
 					? [
 							`See it as a theme: ${brandThemeLink(base, colors)}`,

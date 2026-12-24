@@ -120,12 +120,12 @@ const keepBrand = (base: string) =>
 	`For a theme or a site from it, pass brand: ${toHexStrict(base)} together with the palette, or another color can become the button color.`;
 
 /** What every tool that makes a palette says about it. */
-function describePalette(colors: string[], name: string, format: TokenFormat, notation: "hex" | "oklch"): string[] {
+function describePalette(colors: string[], name: string, format: TokenFormat, notation: "hex" | "oklch", brand?: string): string[] {
 	const merging = mergingColors(colors);
 	return [
 		colors.map((hex) => `${hex}  near ${nearestColorName(hex)}, text on it: ${bestTextColor(hex)}`).join("\n"),
 		codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
-		`Edit in the browser: ${paletteLink(colors)}`,
+		`Edit in the browser: ${paletteLink(colors, brand)}`,
 		...(merging.length
 			? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`]
 			: []),
@@ -318,7 +318,7 @@ export function createServer(): McpServer {
 					palettePicture(different.map(({ colors }) => colors)),
 					...different.map(
 						({ colors, again }, index) =>
-							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${paletteLink(colors)}${base ? `\n  theme: ${brandThemeLink(base, colors)}` : ""}`,
+							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${paletteLink(colors, base)}${base ? `\n  theme: ${brandThemeLink(base, colors)}` : ""}`,
 					),
 					...(base ? [keepBrand(base)] : []),
 					`For tokens of the chosen one, call again with its ${base ? "harmony" : "seed"} and without options.`,
@@ -329,7 +329,7 @@ export function createServer(): McpServer {
 				: randomPalette({ size, harmony, random: createRandom(seed) });
 			return withPicture(
 				palettePicture([colors]),
-				...describePalette(colors, name, format, notation),
+				...describePalette(colors, name, format, notation, base),
 				...(base ? [`See it as a theme: ${brandThemeLink(base, colors)}`, keepBrand(base)] : []),
 				...(base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]),
 			);

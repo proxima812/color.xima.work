@@ -286,6 +286,15 @@ describe("color tools", () => {
 		expect(listed((await call("generate_palette", { base: "#808080", options: 6 })).text).length).toBeGreaterThan(0);
 	});
 
+	test("the link to edit a palette remembers the brand color", async () => {
+		for (const base of ["#0f766e", "#ff5a1f"]) {
+			const color = `&color=${base.slice(1)}`;
+			expect((await call("generate_palette", { base })).text).toMatch(new RegExp(`Edit in the browser: \\S+${color}`));
+			expect((await call("generate_palette", { base, options: 2 })).text).toMatch(new RegExp(`edit: \\S+${color}`));
+		}
+		expect((await call("generate_palette", { seed: 7 })).text).not.toContain("&color=");
+	});
+
 	test("a random palette can be repeated by its seed", async () => {
 		const first = await call("generate_palette");
 		const seed = Number(first.text.match(/Seed: (\d+)/)![1]);

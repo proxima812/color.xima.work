@@ -629,7 +629,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		const code = find("[data-export-code]");
 		code.textContent =
 			exportFormat === "prompt"
-				? agentPrompt(state.colors)
+				? agentPrompt(state.colors, leadColor() ?? undefined)
 				: formatTokens(exportTokens(), exportFormat, { notation: oklchToggle.checked ? "oklch" : "hex" });
 		// Prose has no indentation to keep, and it should not scroll sideways.
 		code.classList.toggle("whitespace-pre-wrap", exportFormat === "prompt");
