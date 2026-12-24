@@ -56,6 +56,7 @@ import {
 import { createStarterSite, starterBackground } from "@/lib/starter-site";
 import * as z from "zod/v4";
 import { version } from "../package.json" with { type: "json" };
+import { palettePicture } from "./picture";
 import { catalog, getGradient, listCollections, searchCatalog, SITE_URL, type CatalogGradient } from "./catalog";
 
 const GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"] as const;
@@ -67,10 +68,17 @@ Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
 For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
 To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
+Palettes come with a picture, numbered from top to bottom when there are several. If the app does not show it to the person, the preview links do.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
 
 function text(...parts: string[]) {
 	return { content: [{ type: "text" as const, text: parts.join("\n\n") }] };
+}
+
+/** The same answer with the colors as a picture. Apps that cannot show one still have the text. */
+function withPicture(rows: readonly (readonly string[])[], ...parts: string[]) {
+	const data = Buffer.from(palettePicture(rows)).toString("base64");
+	return { content: [...text(...parts).content, { type: "image" as const, data, mimeType: "image/png" }] };
 }
 
 function codeBlock(language: string, code: string): string {
@@ -250,10 +258,11 @@ export function createServer(): McpServer {
 			if (found.length === 0) {
 				return text("No ready palette matches. Search words are in English. Try another word or a mood, or make one with generate_palette.");
 			}
-			return text(
-				...found.map(({ name, tag, picks, colors }) =>
+			return withPicture(
+				found.map(({ colors }) => colors),
+				...found.map(({ name, tag, picks, colors }, index) =>
 					[
-						`${paletteTitle(name)} (${tag})`,
+						`${found.length > 1 ? `${index + 1}. ` : ""}${paletteTitle(name)} (${tag})`,
 						`  colors: ${colors.join(" ")}`,
 						`  good for: ${picks.join(", ")}`,
 						`  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
@@ -284,7 +293,8 @@ export function createServer(): McpServer {
 			const colors = base
 				? createPalette(base, harmony, size)
 				: randomPalette({ size, harmony, random: createRandom(seed) });
-			return text(
+			return withPicture(
+				[colors],
 				...describePalette(colors, name, format, notation),
 				...(base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]),
 			);
@@ -322,7 +332,7 @@ export function createServer(): McpServer {
 			}
 			const shift = { lightness: lightness / 100, vividness: vividness / 100, warmth: warmth / 100, hue: hue / 180 };
 			const after = adjustPalette(before, shift).map((color, index) => (kept.includes(before[index]) ? before[index] : color));
-			return text(`Before: ${before.join(" ")}\nAfter:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
+			return withPicture([before, after], `1. Before: ${before.join(" ")}\n2. After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
 		},
 	);
 
@@ -345,7 +355,8 @@ export function createServer(): McpServer {
 			const prefix = slugifyTokenName(name);
 			const tokens = scale.map(({ step, hex }) => ({ name: `${prefix}-${step}`, hex }));
 			const base = scale.find((entry) => entry.base);
-			return text(
+			return withPicture(
+				[scale.map(({ hex }) => hex)],
 				codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })),
 				`Your color is ${prefix}-${base?.step}.`,
 				`See it in light and dark: ${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`,

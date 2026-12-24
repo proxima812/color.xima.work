@@ -31331,6 +31331,93 @@ ${sections}    </main>
 `;
 }
 
+// mcp/picture.ts
+import { deflateSync } from "node:zlib";
+var ROW_HEIGHT = 56;
+var ROWS_WIDTH = 480;
+var GAP = 8;
+var GUTTER = 40;
+var DOT = 4;
+var DIGITS = [
+  [7, 5, 5, 5, 7],
+  [2, 6, 2, 2, 7],
+  [7, 1, 7, 4, 7],
+  [7, 1, 3, 1, 7],
+  [5, 5, 7, 1, 1],
+  [7, 4, 7, 1, 7],
+  [7, 4, 7, 5, 7],
+  [7, 1, 2, 2, 2],
+  [7, 5, 7, 5, 7],
+  [7, 5, 7, 1, 7]
+];
+function crc32(data) {
+  let crc = ~0;
+  for (const byte of data) {
+    crc ^= byte;
+    for (let bit = 0;bit < 8; bit++)
+      crc = crc >>> 1 ^ (crc & 1 ? 3988292384 : 0);
+  }
+  return ~crc >>> 0;
+}
+function chunk(type, data) {
+  const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+  const result = Buffer.alloc(body.length + 8);
+  result.writeUInt32BE(data.length, 0);
+  body.copy(result, 4);
+  result.writeUInt32BE(crc32(body), body.length + 4);
+  return result;
+}
+function palettePicture(rows) {
+  const numbered = rows.length > 1;
+  const left = numbered ? GUTTER : 0;
+  const width = left + ROWS_WIDTH;
+  const height = rows.length * (ROW_HEIGHT + GAP) - GAP;
+  const table = ["#000000", "#7a7a85"];
+  const pixels = Buffer.alloc((width + 1) * height);
+  const fill = (x, y, w, h, index) => {
+    for (let line = y;line < y + h; line++) {
+      const start = line * (width + 1) + 1 + x;
+      pixels.fill(index, start, start + w);
+    }
+  };
+  rows.forEach((colors, row) => {
+    const top = row * (ROW_HEIGHT + GAP);
+    if (numbered) {
+      [...String(row + 1)].forEach((digit, place) => DIGITS[Number(digit)].forEach((dots, line) => {
+        for (let column = 0;column < 3; column++) {
+          if (dots & 4 >> column) {
+            fill((place * 4 + column) * DOT, top + (ROW_HEIGHT - 5 * DOT) / 2 + line * DOT, DOT, DOT, 1);
+          }
+        }
+      }));
+    }
+    colors.forEach((color, index) => {
+      let entry = table.indexOf(color, 2);
+      if (entry < 0)
+        entry = table.push(color) - 1;
+      const from = Math.round(index * ROWS_WIDTH / colors.length);
+      const to = Math.round((index + 1) * ROWS_WIDTH / colors.length);
+      fill(left + from, top, to - from, ROW_HEIGHT, entry);
+    });
+  });
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.set([8, 3, 0, 0, 0], 8);
+  const palette3 = Buffer.from(table.flatMap((color) => {
+    const { r, g, b } = requireColor(color);
+    return [r, g, b].map((channel) => Math.round(channel * 255));
+  }));
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", header),
+    chunk("PLTE", palette3),
+    chunk("tRNS", Buffer.from([0])),
+    chunk("IDAT", deflateSync(pixels)),
+    chunk("IEND", Buffer.alloc(0))
+  ]);
+}
+
 // mcp/server.ts
 var GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"];
 var INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
@@ -31339,11 +31426,16 @@ Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
 For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
 To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
+Palettes come with a picture, numbered from top to bottom when there are several. If the app does not show it to the person, the preview links do.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
 function text(...parts) {
   return { content: [{ type: "text", text: parts.join(`
 
 `) }] };
+}
+function withPicture(rows, ...parts) {
+  const data = Buffer.from(palettePicture(rows)).toString("base64");
+  return { content: [...text(...parts).content, { type: "image", data, mimeType: "image/png" }] };
 }
 function codeBlock(language, code) {
   return `\`\`\`${language}
@@ -31463,8 +31555,8 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     if (found.length === 0) {
       return text("No ready palette matches. Search words are in English. Try another word or a mood, or make one with generate_palette.");
     }
-    return text(...found.map(({ name, tag, picks: picks2, colors }) => [
-      `${paletteTitle(name)} (${tag})`,
+    return withPicture(found.map(({ colors }) => colors), ...found.map(({ name, tag, picks: picks2, colors }, index) => [
+      `${found.length > 1 ? `${index + 1}. ` : ""}${paletteTitle(name)} (${tag})`,
       `  colors: ${colors.join(" ")}`,
       `  good for: ${picks2.join(", ")}`,
       `  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`
@@ -31486,7 +31578,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     annotations: readOnly
   }, ({ base, harmony, size, seed = newSeed(), name, format, notation }) => {
     const colors = base ? createPalette(base, harmony, size) : randomPalette({ size, harmony, random: createRandom(seed) });
-    return text(...describePalette(colors, name, format, notation), ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
+    return withPicture([colors], ...describePalette(colors, name, format, notation), ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
   });
   const amountInput = number2().min(-100).max(100).default(0);
   server.registerTool("adjust_palette", {
@@ -31515,8 +31607,8 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     }
     const shift = { lightness: lightness / 100, vividness: vividness / 100, warmth: warmth / 100, hue: hue / 180 };
     const after = adjustPalette(before, shift).map((color, index) => kept.includes(before[index]) ? before[index] : color);
-    return text(`Before: ${before.join(" ")}
-After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
+    return withPicture([before, after], `1. Before: ${before.join(" ")}
+2. After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
   });
   server.registerTool("create_scale", {
     title: "Create a 50-950 color scale",
@@ -31533,7 +31625,7 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
     const prefix = slugifyTokenName(name);
     const tokens = scale2.map(({ step, hex: hex2 }) => ({ name: `${prefix}-${step}`, hex: hex2 }));
     const base = scale2.find((entry) => entry.base);
-    return text(codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })), `Your color is ${prefix}-${base?.step}.`, `See it in light and dark: ${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`);
+    return withPicture([scale2.map(({ hex: hex2 }) => hex2)], codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })), `Your color is ${prefix}-${base?.step}.`, `See it in light and dark: ${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`);
   });
   server.registerTool("check_contrast", {
     title: "Check text contrast",
