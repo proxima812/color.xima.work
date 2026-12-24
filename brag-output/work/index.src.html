@@ -1,0 +1,328 @@
+<!doctype html>
+<html class="dark">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="gradients.css">
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#09090b}
+  body{font-family:system-ui,-apple-system,"SF Pro Display",sans-serif;color:#fafafa;-webkit-font-smoothing:antialiased}
+  .scene{position:absolute;inset:0;display:none;overflow:hidden}
+  .persp{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 50%}
+  .p3{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+  .card3{position:absolute;border-radius:28px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);backface-visibility:visible}
+  .hl{position:absolute;left:0;right:0;text-align:center;font-weight:700;letter-spacing:-0.045em;line-height:1.02;white-space:nowrap}
+  .w{display:inline-block;padding:0 .02em .08em;margin-right:.18em;will-change:transform,filter,opacity}
+  .w:last-child{margin-right:0}
+  .g{-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;border:0!important;background-size:100% 100%}
+  .vig{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 50%,rgba(9,9,11,.92) 0%,rgba(9,9,11,.55) 55%,rgba(9,9,11,0) 100%)}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+  .cursor{position:absolute;width:44px;height:44px;z-index:50;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+  .tile{position:absolute;width:220px;height:260px;transform-style:preserve-3d}
+  .tile .f,.tile .b{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden}
+  .tile .b{background:#18181b;border:1px solid #27272a;transform:rotateY(180deg)}
+  .tile .lab{position:absolute;left:16px;bottom:16px;padding:8px 14px;border-radius:12px;background:rgba(9,9,11,.78);backdrop-filter:blur(6px);font-size:24px;font-weight:600;color:#fafafa;letter-spacing:-.01em}
+  .ex{position:absolute;left:50%;top:50%;font-size:470px;font-weight:800;letter-spacing:-.06em;line-height:1;white-space:nowrap}
+  .tok-p{color:#93c5fd}.tok-v{color:#fde68a}.tok-c{color:#a1a1aa}.tok-s{color:#f9a8d4}
+</style>
+</head>
+<body>
+
+<!-- S1 hook: tunnel -->
+<div class="scene" id="s1">
+  <div class="persp" style="perspective:900px"><div class="p3" id="tunnel"></div></div>
+  <div class="vig"></div>
+  <div class="hl" id="h1a" style="top:400px;font-size:170px"><span class="w">Need</span><span class="w">a</span><span class="w">gradient?</span></div>
+  <div class="hl" id="h1b" style="top:360px;font-size:220px"><span class="w">Here</span><span class="w">are</span><span class="w g radial-multi-stop-neon-garden">388.</span></div>
+</div>
+
+<!-- S2 carousel -->
+<div class="scene" id="s2">
+  <div class="persp" style="perspective:1400px;perspective-origin:50% 40%"><div class="p3" id="ring" style="top:640px"></div></div>
+  <div class="hl" id="h2" style="top:70px;font-size:150px"><span class="w">Pick</span><span class="w">one.</span><span class="w g radial-linear-magenta-drift">Any</span><span class="w g radial-linear-indigo-slide">one.</span></div>
+</div>
+
+<!-- S3 search + copy -->
+<div class="scene" id="s3">
+  <div id="h3" style="position:absolute;left:100px;top:280px;font-weight:700;font-size:150px;letter-spacing:-.05em;line-height:1.04">
+    <div><span class="w g radial-linear-aurora-path">Search.</span></div>
+    <div><span class="w g radial-multi-stop-orange-pop">Copy.</span></div>
+    <div><span class="w g radial-femme-peony-dream">Done.</span></div>
+  </div>
+  <div class="persp" style="perspective:1800px"><div class="p3" id="panelWrap">
+    <div id="panel" style="position:absolute;left:-480px;top:-400px;width:960px;padding:28px;border-radius:24px;background:rgba(24,24,27,.86);border:1px solid #27272a;box-shadow:0 60px 140px -30px rgba(0,0,0,.8)">
+      <div style="position:relative;height:64px;border-radius:14px;border:1px solid #3f3f46;background:#18181b;display:flex;align-items:center;padding-left:58px;font-size:24px;font-weight:500;color:#f4f4f5">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="position:absolute;left:20px;top:19px;color:#71717a"><path fill="currentColor" d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5l-1.5 1.5l-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16A6.5 6.5 0 0 1 3 9.5A6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14S14 12 14 9.5S12 5 9.5 5"/></svg>
+        <span id="typed"></span><span id="caret" style="display:inline-block;width:2px;height:30px;background:#fafafa;margin-left:2px"></span>
+        <span id="ph" style="position:absolute;left:58px;color:#71717a">Type to search...</span>
+      </div>
+      <p id="count" style="margin:18px 0 20px;font-size:17px;font-weight:500;color:#a1a1aa">Showing 388 of 388 gradients</p>
+      <div id="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:16px"></div>
+    </div>
+    <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M5 2l14 11.5-6.2.6 3.8 7.6-2.9 1.4-3.8-7.7L5 20z" fill="#fff" stroke="#09090b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div></div>
+</div>
+
+<!-- S4 code -->
+<div class="scene" id="s4">
+  <div class="hl" id="h4" style="top:70px;font-size:140px"><span class="w g radial-linear-aurora-path">CSS3</span><span class="w">or</span><span class="w g radial-linear-arctic-glow">Tailwind</span><span class="w g radial-linear-indigo-slide">v4.</span></div>
+  <div class="persp" style="perspective:1600px"><div class="p3" id="codeWrap" style="top:640px">
+    <div id="prev" class="radial-linear-aurora-path" style="position:absolute;left:-860px;top:-230px;width:600px;height:460px;border-radius:28px"></div>
+    <div style="position:absolute;left:-860px;top:250px;width:600px;text-align:center;font-size:26px;font-weight:500;color:#d4d4d8" class="mono">linear-aurora-path</div>
+    <div id="code" style="position:absolute;left:-200px;top:-260px;width:1060px;height:520px;border-radius:24px;background:#18181b;border:1px solid #27272a;box-shadow:0 60px 140px -30px rgba(0,0,0,.8)">
+      <div style="display:flex;gap:6px;margin:26px 28px;padding:5px;border:1px solid #3f3f46;border-radius:16px;width:max-content;font-size:22px;font-weight:600;position:relative">
+        <div id="pill" style="position:absolute;top:5px;height:46px;border-radius:12px;background:#f4f4f5"></div>
+        <div id="tCss" style="position:relative;padding:10px 18px">CSS3</div>
+        <div id="tTw" style="position:relative;padding:10px 18px">Tailwind CSS</div>
+      </div>
+      <pre id="cssCode" class="mono" style="position:absolute;left:30px;top:110px;margin:0;font-size:25px;line-height:1.65;color:#e4e4e7;white-space:pre"><span class="tok-s">.radial-linear-aurora-path</span> {
+  <span class="tok-p">background-image</span>: <span class="tok-v">linear-gradient</span>(120deg,
+    #ecfeff 0%, #67e8f9 54%, #0ea5e9 100%);
+  <span class="tok-p">border</span>: 1px solid rgba(14, 116, 144, 0.22);
+}</pre>
+      <pre id="twCode" class="mono" style="position:absolute;left:30px;top:110px;margin:0;font-size:25px;line-height:1.65;color:#e4e4e7;white-space:pre"><span class="tok-v">bg-[linear-gradient(120deg,#ecfeff_0%,</span>
+<span class="tok-v">  #67e8f9_54%,#0ea5e9_100%)]</span>
+<span class="tok-p">border border-solid</span>
+<span class="tok-p">border-[rgba(14,116,144,0.22)]</span></pre>
+    </div>
+  </div></div>
+  <div class="hl" id="h4b" style="top:960px;font-size:46px;font-weight:600;letter-spacing:-.02em;color:#a1a1aa"><span class="w">Same</span><span class="w">rule</span><span class="w">as</span><span class="w">the</span><span class="w" style="color:#fafafa">preview.</span></div>
+</div>
+
+<!-- S5 gradient text -->
+<div class="scene" id="s5">
+  <div id="glow5" style="position:absolute;inset:0;opacity:.22;filter:blur(140px)"></div>
+  <div class="persp" style="perspective:1400px"><div class="p3" id="vibe"></div></div>
+  <div class="hl" id="h5" style="top:70px;font-size:120px"><span class="w">Gradient</span><span class="w">text,</span><span class="w g radial-multi-stop-nectar-rush">too.</span></div>
+</div>
+
+<!-- S6 tag wall -->
+<div class="scene" id="s6">
+  <div class="persp" style="perspective:1600px;perspective-origin:50% 30%"><div class="p3" id="wall" style="top:640px"></div></div>
+  <div class="hl" id="h6" style="top:60px;font-size:150px"><span class="w g radial-multi-stop-rainbow-soft">14</span><span class="w">families.</span></div>
+</div>
+
+<!-- S7 outro -->
+<div class="scene" id="s7">
+  <div class="persp" style="perspective:1400px;perspective-origin:50% 50%"><div class="p3" id="ring7"></div></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(55% 50% at 50% 50%,rgba(9,9,11,.95) 0%,rgba(9,9,11,.7) 60%,rgba(9,9,11,.2) 100%)"></div>
+  <div id="logo7" style="position:absolute;left:50%;top:300px;width:174px;height:108px;margin-left:-87px;fill:#fff">__LOGO__</div>
+  <div class="hl" id="h7" style="top:450px;font-size:190px"><span class="w g radial-multi-stop-candy-cloud">color.xima.work</span></div>
+  <div class="hl" id="h7b" style="top:690px;font-size:64px;font-weight:600;letter-spacing:-.025em;color:#d4d4d8"><span class="w">gradients</span><span class="w">that</span><span class="w g radial-linear-magenta-drift">vibe</span></div>
+</div>
+
+<script>
+const CARD = __CARD__;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const P=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eo5=x=>1-Math.pow(1-x,5);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.6,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const $=id=>document.getElementById(id);
+
+const VIVID=["radial-glow-fuchsia-nova","radial-multi-stop-neon-garden","radial-conic-prism-spin","radial-linear-magenta-drift","radial-mesh-neo-solarflux","radial-femme-peony-dream","radial-linear-aurora-path","radial-multi-stop-orange-pop","radial-linear-indigo-slide","radial-repeating-radial-cosmo-rings","radial-glow-mint-plasma","radial-linear-pink-rush","radial-conic-berry-vortex","radial-masc-cyber-cyan","radial-linear-emerald-rise","radial-multi-stop-nectar-rush","radial-glow-orchid-flash","radial-repeating-conic-prism-tick","radial-masc-lime-circuit","radial-linear-coral-breeze","radial-radial-indigo-bloom","radial-multi-stop-candy-cloud","radial-conic-orange-turn","radial-glow-sunset-lava","radial-femme-fuchsia-flair","radial-linear-arctic-glow","radial-repeating-linear-candy-stripe","radial-mesh-neo-rosegarden","radial-multi-stop-rainbow-soft","radial-glow-cobalt-beam","radial-conic-tropic-loop","radial-linear-amber-wash","radial-masc-sky-drive","radial-repeating-conic-coral-sprocket","radial-femme-aurora-petal","radial-mesh-neo-limeplasma"];
+
+/* S1 tunnel */
+const tun=[];
+for(let i=0;i<46;i++){
+  const e=document.createElement('div');e.className='card3 '+VIVID[i%VIVID.length];
+  e.style.width='420px';e.style.height='280px';e.style.left='-210px';e.style.top='-140px';
+  const a=rnd()*Math.PI*2, r=620+rnd()*620;
+  tun.push({e,x:Math.cos(a)*r*1.35,y:Math.sin(a)*r*.85,z0:rnd()*7000,ry:(rnd()-.5)*40,rx:(rnd()-.5)*30});
+  $('tunnel').appendChild(e);
+}
+/* S2 ring */
+const RN=22,RR=1250,ring=[];
+for(let i=0;i<RN;i++){
+  const e=document.createElement('div');e.className='card3 '+VIVID[(i*5+3)%VIVID.length];
+  e.style.width='400px';e.style.height='500px';e.style.left='-200px';e.style.top='-250px';
+  ring.push(e);$('ring').appendChild(e);
+}
+/* S7 ring */
+const ring7=[];
+for(let i=0;i<RN;i++){
+  const e=document.createElement('div');e.className='card3 '+VIVID[(i*7+1)%VIVID.length];
+  e.style.width='300px';e.style.height='380px';e.style.left='-150px';e.style.top='-190px';
+  ring7.push(e);$('ring7').appendChild(e);
+}
+/* S3 grid */
+const BEFORE=["glow-fuchsia-nova","multi-stop-neon-garden","conic-prism-spin","linear-magenta-drift","mesh-neo-solarflux","femme-peony-dream"];
+const AFTER=["mesh-neo-aurora-borealis","glow-aurora-cyan","glow-aurora-pluto","aurora-lav","mesh-ocean-aurora","linear-aurora-path"];
+const cells=[];
+for(let i=0;i<6;i++){
+  const d=document.createElement('div');d.style.position='relative';
+  const a=document.createElement('div');a.innerHTML=CARD.replaceAll('__NAME__',BEFORE[i]);
+  const b=document.createElement('div');b.innerHTML=CARD.replaceAll('__NAME__',AFTER[i]);b.style.position='absolute';b.style.inset='0';
+  d.appendChild(a);d.appendChild(b);$('grid').appendChild(d);cells.push({a,b});
+}
+const copyBtn=cells[5].b.querySelector('[data-copy-btn]');
+const copyLabel=copyBtn.querySelector('[data-copy-label]');
+/* S5 extruded word */
+const VIBE=["radial-multi-stop-neon-garden","radial-linear-magenta-drift","radial-mesh-neo-solarflux","radial-conic-prism-spin","radial-multi-stop-orange-pop","radial-glow-fuchsia-nova","radial-linear-emerald-rise","radial-femme-peony-dream","radial-masc-lime-circuit","radial-multi-stop-rainbow-soft","radial-linear-pink-rush","radial-masc-cyber-cyan"];
+const layers=[];const NL=18;
+for(let i=0;i<NL;i++){
+  const e=document.createElement('div');e.className='ex g';e.textContent='vibe';
+  e.style.transform=`translate(-50%,-55%) translateZ(${-i*5}px)`;
+  if(i>0)e.style.filter=`brightness(${0.55-i*0.02})`;
+  layers.unshift(e);$('vibe').appendChild(e);
+}
+/* S6 tiles */
+const TAGS=[["Glow","radial-glow-fuchsia-nova"],["Mesh","radial-mesh-neo-solarflux"],["Linear","radial-linear-magenta-drift"],["Radial","radial-radial-indigo-bloom"],["Conic","radial-conic-prism-spin"],["Repeating","radial-repeating-radial-cosmo-rings"],["Multi-stop","radial-multi-stop-neon-garden"],["Transparent","radial-transparent-violet-glass"],["Border","radial-border-velvet-lilac"],["Noise","radial-noise-overlay-cosmic"],["Femme","radial-femme-peony-dream"],["Masc","radial-masc-cyber-cyan"],["Flags","radial-flag-france"],["Other","radial-rose-gold"]];
+const tiles=[];
+TAGS.forEach(([n,c],i)=>{
+  const t=document.createElement('div');t.className='tile';
+  t.innerHTML=`<div class="f ${c}"><div class="lab">${n}</div></div><div class="b"></div>`;
+  const col=i%7,row=Math.floor(i/7);
+  t.dataset.x=(col-3)*246-110;t.dataset.y=(row-1)*286+10;
+  tiles.push(t);$('wall').appendChild(t);
+});
+
+/* headline word animation */
+function words(el,t,tin,tout,stg=.07,dur=.38){
+  const ws=el.querySelectorAll('.w');
+  ws.forEach((w,i)=>{
+    const a=P(t,tin+i*stg,tin+i*stg+dur), k=eo(a);
+    const o=P(t,tout,tout+.16), ko=eio(o);
+    const y=(1-k)*0.45*100 - ko*30, bl=(1-k)*18+ko*14, sc=0.86+0.14*back(a);
+    w.style.opacity=(k*(1-ko)).toFixed(3);
+    w.style.transform=`translateY(${y}%) scale(${sc})`;
+    w.style.filter=bl>0.05?`blur(${bl}px)`:'none';
+  });
+}
+function show(id,t,a,b){const on=t>=a&&t<b;$(id).style.display=on?'block':'none';return on}
+function sceneFade(id,t,a,b,outD=.18){
+  const o=P(t,b-outD,b);$(id).style.opacity=1-eio(o);
+}
+
+window.R=function(t){
+  /* S1 */
+  if(show('s1',t,0,2.5)){
+    for(const c of tun){
+      let z=((c.z0+t*3600)%7000)-6300;
+      const op=cl((z+6300)/1800)*(z>200?cl(1-(z-200)/400):1);
+      c.e.style.transform=`translate3d(${c.x}px,${c.y}px,${z}px) rotateY(${c.ry}deg) rotateX(${c.rx}deg)`;
+      c.e.style.opacity=op.toFixed(3);
+    }
+    $('tunnel').style.transform=`rotateZ(${t*12}deg)`;
+    words($('h1a'),t,0.05,1.25,.09);
+    words($('h1b'),t,1.38,2.34,.11);
+    sceneFade('s1',t,0,2.5,.14);
+  }
+  /* S2 */
+  if(show('s2',t,2.5,5.0)){
+    const lt=t-2.5, p=eo5(P(lt,0,2.3));
+    const ang=-(540-540*p)+0; // ends facing card 0
+    ring.forEach((e,i)=>{
+      const a=i*360/RN+ang;
+      e.style.transform=`rotateY(${a}deg) translateZ(${RR}px)`;
+      const rad=a*Math.PI/180, f=(Math.cos(rad)+1)/2;
+      e.style.filter=`brightness(${(0.35+0.65*f).toFixed(3)})`;
+    });
+    const sel=P(lt,1.7,2.1), ks=eo(sel);
+    ring[0].style.transform+=` translateZ(${ks*160}px) scale(${1+ks*.12})`;
+    ring[0].style.boxShadow=`0 0 ${ks*120}px ${ks*10}px rgba(244,114,182,${ks*.45})`;
+    $('ring').style.transform=`translateZ(${-RR-200+ (1-eo(P(lt,0,.5)))*-900}px) rotateX(-6deg)`;
+    words($('h2'),t,2.6,4.84,.1);
+    sceneFade('s2',t,2.5,5.0,.14);
+  }
+  /* S3 */
+  if(show('s3',t,5.0,8.5)){
+    const lt=t-5.0, pin=eo(P(lt,0,.5));
+    $('panelWrap').style.transform=`translate(${300}px,${40+(1-pin)*300}px) rotateY(${-14+lt*2.5}deg) rotateX(${6-lt*1}deg) scale(${1.16+0.05*pin})`;
+    $('panelWrap').style.opacity=pin;
+    const q='aurora', n=Math.floor(cl((lt-0.45)/0.09,0,6));
+    $('typed').textContent=q.slice(0,n);
+    $('ph').style.display=n?'none':'block';
+    $('caret').style.opacity=(Math.floor(lt*4)%2===0||n>0&&n<6)?1:0;
+    const sw=P(lt,1.05,1.3);
+    $('count').textContent=sw>0?'Showing 13 of 388 gradients':'Showing 388 of 388 gradients';
+    cells.forEach((c,i)=>{
+      const k=P(lt,1.05+i*.05,1.35+i*.05), e=eo(k);
+      c.a.style.opacity=1-Math.min(1,k*2.5);
+      c.b.style.opacity=e;c.b.style.transform=`translateY(${(1-e)*20}px) scale(${.96+.04*e})`;
+    });
+    // cursor to copy button of card 6
+    const r=copyBtn.getBoundingClientRect, pr=$('panel');
+    const tx=-560+28+561+18+152+40, ty=-430+28+64+18+22+20+2*(150+18)+108;
+    const cp=eio(P(lt,1.45,1.95));
+    const cx=tx+260*(1-cp), cy=ty+260*(1-cp)-40*Math.sin(cp*Math.PI);
+    const press=P(lt,1.98,2.06)-P(lt,2.06,2.16);
+    $('cur').style.transform=`translate(${cx}px,${cy}px) scale(${1-press*.18})`;
+    $('cur').style.opacity=P(lt,1.35,1.5);
+    const copied=lt>=2.06;
+    copyBtn.dataset.copyState=copied?'copied':'idle';
+    copyLabel.textContent=copied?'Copied':'Copy';
+    copyBtn.style.transform=`scale(${1-press*.08})`;
+    const art=cells[5].b.querySelector('article');
+    const gl=P(lt,2.06,2.3)*(1-P(lt,3.0,3.3));
+    art.style.boxShadow=`0 0 0 ${gl*3}px rgba(103,232,249,${gl}), 0 0 ${gl*60}px rgba(103,232,249,${gl*.5})`;
+    const ws=$('h3').querySelectorAll('.w');
+    [[0.05,'s'],[1.9,'c'],[2.35,'d']].forEach(([st],i)=>{
+      const a=P(lt,st,st+.38),k=eo(a),o=eio(P(lt,3.32,3.48));
+      ws[i].style.opacity=k*(1-o);
+      ws[i].style.transform=`translateX(${(1-k)*-60}px) scale(${.86+.14*back(a)})`;
+      ws[i].style.filter=(1-k)*16+o*12>0.05?`blur(${(1-k)*16+o*12}px)`:'none';
+    });
+    sceneFade('s3',t,5.0,8.5,.16);
+  }
+  /* S4 */
+  if(show('s4',t,8.5,11.5)){
+    const lt=t-8.5, pin=eo(P(lt,0,.5));
+    $('codeWrap').style.transform=`translateY(${(1-pin)*250}px) rotateX(${8-lt*1.5}deg) rotateY(${-6+lt*3}deg)`;
+    $('codeWrap').style.opacity=pin;
+    $('prev').style.transform=`rotateY(${22-lt*4}deg) translateZ(${60+Math.sin(lt*2)*20}px)`;
+    const tw=eio(P(lt,1.55,1.8));
+    const css=$('tCss'),twb=$('tTw');
+    const wC=css.offsetWidth,wT=twb.offsetWidth;
+    $('pill').style.left=(5+tw*(wC+6))+'px';$('pill').style.width=(wC+(wT-wC)*tw)+'px';
+    css.style.color=tw<.5?'#09090b':'#a1a1aa';twb.style.color=tw>=.5?'#09090b':'#a1a1aa';
+    $('cssCode').style.opacity=1-P(lt,1.55,1.7);$('cssCode').style.filter=`blur(${P(lt,1.55,1.7)*8}px)`;
+    const ti=P(lt,1.72,1.95);$('twCode').style.opacity=ti;$('twCode').style.transform=`translateY(${(1-eo(ti))*14}px)`;
+    words($('h4'),t,8.58,11.34,.08);
+    words($('h4b'),t,9.2,11.34,.05,.3);
+    sceneFade('s4',t,8.5,11.5,.16);
+  }
+  /* S5 */
+  if(show('s5',t,11.5,14.5)){
+    const lt=t-11.5, pin=eo(P(lt,0,.45));
+    const gi=Math.floor(lt/0.24)%VIBE.length;
+    layers.forEach(e=>{e.className='ex g '+VIBE[gi]});
+    $('glow5').className=VIBE[gi];
+    $('vibe').style.transform=`translateY(60px) scale(${.6+.4*back(P(lt,0,.5))}) rotateY(${Math.sin(lt*1.6)*28}deg) rotateX(${12+Math.cos(lt*1.3)*6}deg)`;
+    $('vibe').style.opacity=pin;
+    words($('h5'),t,11.58,14.34,.09);
+    sceneFade('s5',t,11.5,14.5,.16);
+  }
+  /* S6 */
+  if(show('s6',t,14.5,16.5)){
+    const lt=t-14.5;
+    $('wall').style.transform=`translateZ(${-150-lt*60}px) rotateX(${16-lt*3}deg) rotateY(${-10+lt*8}deg)`;
+    tiles.forEach((e,i)=>{
+      const col=i%7,row=Math.floor(i/7);
+      const a=P(lt,0.05+(col+row)*.05,0.6+(col+row)*.05), k=back(a);
+      e.style.transform=`translate3d(${e.dataset.x}px,${e.dataset.y-130}px,${(1-eo(a))*-400}px) rotateY(${180-180*k}deg)`;
+      e.style.opacity=P(lt,(col+row)*.05,(col+row)*.05+.1);
+    });
+    words($('h6'),t,14.55,16.34,.1);
+    sceneFade('s6',t,14.5,16.5,.16);
+  }
+  /* S7 */
+  if(show('s7',t,16.5,20.01)){
+    const lt=t-16.5;
+    ring7.forEach((e,i)=>{e.style.transform=`rotateY(${i*360/RN+lt*14}deg) translateZ(1150px)`});
+    $('ring7').style.transform=`translateZ(${-1500}px) rotateX(${-14}deg) rotateZ(${-6}deg)`;
+    $('ring7').style.opacity=eo(P(lt,0,.6));
+    const lg=eo(P(lt,.05,.45));
+    $('logo7').style.opacity=lg;$('logo7').style.transform=`translateY(${(1-lg)*30}px) scale(${.8+.2*back(P(lt,.05,.45))})`;
+    words($('h7'),t,16.6,99);
+    words($('h7b'),t,17.0,99,.09);
+    const h=$('h7').querySelector('.w');
+    h.style.backgroundPosition='0 0';
+  }
+};
+window.READY=true;
+</script>
+</body>
+</html>
