@@ -39,13 +39,14 @@ Everything else follows from that: the catalogue is a real stylesheet (`src/styl
 
 Routes (all prerendered, `output: "static"`):
 
-- `/` — landing: centred hero (count eyebrow, title, one-line description, primary link to `/cards/` and secondary link to `/generator/palette/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, twelve section cards (gallery, palette generator, gradient generator, theme generator, presets generator, mesh generator, Instagram post, find by color, picks, Pantone, MCP, favorites), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
+- `/` — landing: centred hero (count eyebrow, title, one-line description, primary link to `/cards/` and secondary link to `/generator/palette/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, twelve section cards (gallery, palette generator, gradient generator, theme generator, presets generator, mesh generator, Instagram post, ready palettes, picks, Pantone, MCP, favorites), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
 - `/cards/` — full gallery of all gradient cards, with in-page search, tag filters, and a color picker that puts the closest gradients first (`?color=7c3aed`).
 - `/gradient/[slug]/` — detail page per gradient.
 - `/collection/[tag]/` — one page per tag from `tagOrder`.
 - `404` — unknown addresses, noindex, links to the gallery, the palette generator, and a random gradient.
 - `/generator/` — hub linking every generator.
 - `/generator/palette/` — color palette generator: spacebar or button for a new palette, per-color lock, native color picker, six harmonies, start from a brand color or an image (picked, dropped or pasted; read in the browser, never uploaded), undo/redo, 50-950 scales, WCAG contrast table, color blindness preview with the pairs that merge, CSS / Tailwind v4 / SCSS / JSON export, PNG and SVG images, and a shareable `?colors=` URL. Hands its colors to the mesh generator through `?seed=`.
+- `/palettes/` — hand-picked five-color palettes (`src/data/palettes.ts`), text color to background: search by business, mood or color, mood filter, `?q=` and `?mood=` in the URL, copy hex, save. Each opens in the palette generator.
 - `/generator/gradient/` — linear, radial, or conic gradient from 2-10 stops: angle, center, sRGB / OKLab / OKLCH blending, random colors, CSS / Tailwind / React code, state in the URL. `?colors=` accepts a palette.
 - `/generator/theme/` — light and dark shadcn/ui theme from one brand color (`?color=7c3aed`, `&neutral=gray`): two live interface samples, every token with copy, output for shadcn/ui, plain CSS, or JSON.
 - `/generator/presets/` — block and text generator for catalog gradients.

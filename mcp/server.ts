@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
+import { paletteMoods, paletteTitle, searchPalettes } from "@/data/palettes";
 import { picks } from "@/data/picks";
 import { tagOrder } from "@/data/tags";
 import {
@@ -55,7 +56,7 @@ type GradientFormat = (typeof GRADIENT_FORMATS)[number];
 const INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
-For colors, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
 To build a site: create_theme gives light and dark design tokens from one brand color (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
@@ -183,6 +184,38 @@ export function createServer(): McpServer {
 					)
 					.join("\n")}`,
 			),
+	);
+
+	server.registerTool(
+		"search_palettes",
+		{
+			title: "Search ready palettes",
+			description:
+				"Find hand-picked five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
+			inputSchema: z.object({
+				query: z.string().optional().describe('Business, mood or color, for example "bakery", "dark luxury", "ocean"'),
+				mood: z.enum(paletteMoods).optional(),
+				colors: z.array(z.string()).max(5).optional().describe("Colors the palette should contain"),
+				limit: z.number().int().min(1).max(20).default(5),
+			}),
+			annotations: readOnly,
+		},
+		({ limit, ...search }) => {
+			const found = searchPalettes(search).slice(0, limit);
+			if (found.length === 0) {
+				return text("No ready palette matches. Try another word or a mood, or make one with generate_palette.");
+			}
+			return text(
+				...found.map(({ name, tag, picks, colors }) =>
+					[
+						`${paletteTitle(name)} (${tag})`,
+						`  colors: ${colors.join(" ")}`,
+						`  good for: ${picks.join(", ")}`,
+						`  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+					].join("\n"),
+				),
+			);
+		},
 	);
 
 	server.registerTool(

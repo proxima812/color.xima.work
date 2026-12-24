@@ -10,6 +10,7 @@
 - **388 hand-made CSS gradients.** Search, filter, copy as CSS or Tailwind CSS v4.
 - **Theme generator.** One brand color becomes a light and a dark shadcn/ui theme with readable text everywhere.
 - **Gradient generator.** Linear, radial, or conic, up to 10 colors, with smooth OKLCH blending and a link you can share.
+- **56 ready palettes.** Type "bakery", "wedding" or "ocean", open one and make it yours.
 - **Search by color.** Pick a color in the gallery and the closest of 388 gradients come first.
 - **Mesh, preset and Instagram generators.** Build your own, download a PNG.
 - **MCP server.** Claude, Codex, Cursor and VS Code can pick colors, make a light and dark theme, and write a starter site.
@@ -46,6 +47,7 @@ Then ask in plain words:
 | `search_gradients` | Finds catalog gradients by words, by color, or by light and dark |
 | `get_gradient` | Gives the code as CSS, Tailwind, React, SCSS, SwiftUI or Flutter |
 | `list_collections` | Lists gradient families and hand-made picks |
+| `search_palettes` | Finds ready palettes for a business, a mood, or a color |
 | `generate_palette` | Makes a palette from your brand color or a random one, with a link to edit it |
 | `create_scale` | Turns one color into a 50-950 scale |
 | `check_contrast` | Checks text against its background and suggests a color that passes |

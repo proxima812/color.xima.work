@@ -1,0 +1,110 @@
+import { rankGradients } from "./search";
+
+/**
+ * Hand-picked palettes. Each has five colors from a text color to a page background, with the accents in
+ * between, so it works as a site palette as it is. `tests/unit/palettes.test.ts` checks that.
+ */
+export const paletteMoods = ["warm", "cool", "earthy", "pastel", "vivid", "dark", "muted"] as const;
+export type PaletteMood = (typeof paletteMoods)[number];
+
+export interface ReadyPalette {
+	name: string;
+	/** Same field as a gradient's tag, so both use one search. */
+	tag: PaletteMood;
+	/** What it suits. Search looks here too. */
+	picks: readonly string[];
+	colors: readonly string[];
+}
+
+const palette = (tag: PaletteMood, name: string, colors: string, uses: string): ReadyPalette => ({
+	name,
+	tag,
+	picks: uses.split(", "),
+	colors: colors.split(" ").map((hex) => `#${hex}`),
+});
+
+/** Moods alternate, so the page starts with a bit of everything. */
+export const readyPalettes: readonly ReadyPalette[] = [
+	palette("vivid", "arcade", "14082b 6d1df2 ff2e93 ffb800 f9f5ff", "game, streaming"),
+	palette("earthy", "olive-grove", "232a16 5b6b2f a3a847 ddd8a4 faf8ea", "organic, shop, food"),
+	palette("cool", "nordic-fjord", "12263a 2b5d7c 5fa3b8 b8dbe0 f3f9fa", "saas, travel"),
+	palette("pastel", "macaron", "4b3b57 f2a7bb b8a1e3 a5dccb fff7f9", "sweets, bakery, birthday"),
+	palette("dark", "midnight-studio", "0a0a12 1a1b2e 5a55f4 a7a4ff eceaff", "app, portfolio, saas"),
+	palette("warm", "bakery-morning", "3b2314 a4501f e8a24c f6d9a8 fff8ec", "bakery, cafe, food"),
+	palette("muted", "paper-and-ink", "1a1a1a 55524c a39e93 ddd8cc faf8f3", "blog, books, writing"),
+	palette("vivid", "citrus-pop", "23210d f25c05 f2b705 4c9f38 fffbea", "delivery, juice, food"),
+	palette("earthy", "terracotta-pot", "33201a a24a30 d08c60 7d8f69 f6eee3", "interior, plants"),
+	palette("cool", "deep-current", "06202f 0b5563 14a098 7fd8be effbf6", "health, water"),
+	palette("pastel", "cotton-candy", "3d2c55 ff9ecf a9b8ff c9f0ff fffafd", "kids, toys"),
+	palette("dark", "terminal", "07100b 10241a 22c55e 86efac e7f9ee", "developer, hosting, security"),
+	palette("warm", "tomato-basil", "2b1a17 d13b2a 3f7d4e f2c14e fdf6e9", "restaurant, pizza, recipes"),
+	palette("muted", "quiet-linen", "2f2c28 7c7267 b8ab9a e2d9cc faf7f2", "fashion, linen"),
+	palette("vivid", "festival", "1d0f3a e4007c ff7a00 00b8a9 fff8f0", "event, festival, music"),
+	palette("earthy", "forest-floor", "182319 3a5a40 8a9a5b c9b38c f5f0e4", "outdoor, hiking, eco"),
+	palette("cool", "blueprint", "0b1b3b 1f4fd8 5b8def bcd2fb f5f8ff", "finance, bank, saas"),
+	palette("pastel", "spring-rain", "2e4450 9fd3c7 b5c9f0 f5d5e0 fbfdfe", "event, florist"),
+	palette("dark", "velvet-lounge", "140a14 3a1230 a3265f e7a0b8 fbeef3", "bar, club, cocktails"),
+	palette("warm", "desert-road", "3a1f1a b5482f e58b4a f0c38e fbf1e3", "travel, photography"),
+	palette("muted", "fog", "22262b 5c6670 9aa4ad d5dade f7f8f9", "architecture, documentation"),
+	palette("vivid", "primary-school", "1b1f3b 1d5bd6 e63946 ffc233 fbfaf5", "education, school"),
+	palette("earthy", "clay-and-sage", "2f2a26 b26e4b 87986a cbd1b6 f7f4ed", "ceramics, craft"),
+	palette("cool", "glacier", "1b2a41 324a73 6c8ebf c5d8ee f7fafd", "corporate, insurance"),
+	palette("pastel", "lemon-sorbet", "4a4326 f7d969 fbe9a5 c7e3c3 fffdf2", "stationery, summer"),
+	palette("dark", "obsidian-gold", "0d0c0a 26231d b98b2f e6c77a faf4e4", "luxury, jewelry, watches"),
+	palette("warm", "peach-jam", "4a1e2c c8425b f58a6c ffc9a3 fff3ea", "beauty, skincare"),
+	palette("muted", "dusty-rose", "33272a 8f6068 c49a9c e6d0cd faf5f3", "wedding, florist"),
+	palette("vivid", "neon-mango", "1a1423 ff3d68 ff9f1c 2ec4b6 fdfffc", "music, club"),
+	palette("earthy", "coffee-break", "241813 5b3a29 9c6b48 d3b08c f7efe5", "coffee, cafe"),
+	palette("cool", "peacock", "0d1b2a 006d77 00a6a6 f4a259 f7f7f2", "hotel, travel"),
+	palette("pastel", "lilac-letter", "3a2f4d b9a3dc dccbf2 f6d9e8 fdfbff", "wedding, invitation"),
+	palette("dark", "deep-space", "070b1a 141d3c 3e5bd9 8fb3ff e9f0ff", "science, ai, app"),
+	palette("warm", "campfire", "1f1410 8c2f14 e4572e f6a53c ffe9c7", "outdoor, camping"),
+	palette("muted", "slate-and-sand", "1f2933 52606d c2a878 e8dcc4 faf8f4", "law, consulting"),
+	palette("vivid", "electric-lime", "10140a 3d5a00 a6e22e 7b5cff f8fde8", "startup, crypto, sport"),
+	palette("earthy", "moss-and-stone", "20261f 4b5d43 8c9a84 c7c9bd f4f4ef", "wellness, yoga"),
+	palette("cool", "violet-hour", "1c1433 4c2fa0 8b6cf0 cbbcfb f8f6ff", "app, ai, startup"),
+	palette("pastel", "baby-steps", "3b4a5a a7c7e7 f7c8c2 fbe7b2 fefcf8", "baby, kids"),
+	palette("dark", "carbon-coral", "111214 2a2d32 ff6b5a ffb4a6 f4f1ef", "fitness, gym, sport"),
+	palette("warm", "saffron-silk", "2e1a2b 8e2f4f e07a1f f4b942 fff5dd", "fashion, spices"),
+	palette("muted", "old-postcard", "2c2a29 6d7f80 c9a66b d98f75 f5ecdc", "museum, vintage, travel"),
+	palette("vivid", "tropic", "05293a 007f8c ff5a5f ffcf56 f4fffd", "travel, beach, summer"),
+	palette("earthy", "wheat-field", "3a2e14 8a6a1f cfa43a ecd592 fdf8e7", "farm, bakery, beer"),
+	palette("cool", "mint-clinic", "10312b 1c7c64 4fc3a1 bfeadb f5fdf9", "clinic, dentist, health"),
+	palette("pastel", "rose-milk", "4d2b35 e8a0ae f3c7cd f1e3d8 fffaf8", "beauty, cosmetics"),
+	palette("dark", "night-garden", "0a1512 14332b 2f8f6b d98cb3 f3eff2", "perfume, florist"),
+	palette("warm", "apricot-studio", "2d2a32 d9623b f7a072 ffd6ba fff9f3", "portfolio, agency"),
+	palette("muted", "nordic-cabin", "262522 5f6b62 a89f91 d8cfc0 f8f5ef", "real estate, hotel"),
+	palette("vivid", "comic-book", "111322 e6262d 1f7ae0 ffd21f ffffff", "kids, comics"),
+	palette("earthy", "canyon", "2c1810 7a3b1d c46a2d 4f7c82 f3e6d6", "travel, leather"),
+	palette("cool", "rainy-window", "1e2a32 466272 8fa9b5 cfdce2 f6f8f9", "blog, podcast"),
+	palette("pastel", "sea-glass", "24444a 8ccfc4 bde5dc f0e5cf fbfefd", "spa, wellness"),
+	palette("dark", "noir-rouge", "0b0b0c 2b2b2f c1121f e9a5a0 f5f1ee", "cinema, theater, wine"),
+	palette("warm", "chili-chocolate", "2a1210 5c241c c3342b e88d67 f7e4d4", "chocolate, food, restaurant"),
+	palette("muted", "pressed-flowers", "2e2a33 77678a b08ea2 d9c9bd f8f4f1", "stationery, craft"),
+];
+
+/** `clay-and-sage` -> `Clay and sage` */
+export function paletteTitle(name: string): string {
+	const words = name.replaceAll("-", " ");
+	return words[0].toUpperCase() + words.slice(1);
+}
+
+export interface PaletteSearch {
+	query?: string;
+	colors?: readonly string[];
+	mood?: PaletteMood;
+}
+
+/** Best first, with the same words as the gradient search. No query returns everything in catalog order. */
+export function searchPalettes({ query = "", colors = [], mood }: PaletteSearch): ReadyPalette[] {
+	// Every palette starts near black and ends near white, so words are judged by the accents in between.
+	const exact = colors.length > 0 || query.includes("#");
+	const candidates = readyPalettes.map((source) => ({
+		...source,
+		colors: exact ? source.colors : source.colors.slice(1, -1),
+		source,
+	}));
+	const words = query.replace(/\blight\b/gi, "pastel").replace(/\b(palettes?|schemes?)\b/gi, "");
+	const found = rankGradients(candidates, { query: words, colors, tag: mood, everyWord: true, plainTone: true });
+	return found.map(({ source }) => source);
+}

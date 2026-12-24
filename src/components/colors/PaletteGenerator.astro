@@ -1,5 +1,5 @@
 ---
-import { getGeneratorGradientPath, getGeneratorMeshPath, getGeneratorThemePath } from "@/config";
+import { getGeneratorGradientPath, getGeneratorMeshPath, getGeneratorThemePath, getPalettesPath } from "@/config";
 import {
 	bestTextColor,
 	createPalette,
@@ -53,7 +53,12 @@ const VISION_LABELS: Record<VisionType, string> = {
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
 			Press space or tap Generate for a new palette, lock the colors you like, or start from your brand color or an
-			image. Copy it as CSS, Tailwind, SCSS, or JSON.
+			image. Copy it as CSS, Tailwind, SCSS, or JSON. Or pick a{" "}
+			<a
+				href={getPalettesPath()}
+				class="font-medium text-zinc-900 underline decoration-zinc-400 underline-offset-4 transition hover:decoration-current dark:text-zinc-100"
+				>ready palette</a
+			>.
 		</p>
 	</header>
 

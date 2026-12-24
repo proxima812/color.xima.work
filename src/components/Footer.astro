@@ -9,6 +9,7 @@ import {
 	getGeneratorPresetsPath,
 	getGeneratorThemePath,
 	getMcpPath,
+	getPalettesPath,
 	getPantonePath,
 	getPickPath,
 } from "@/config";
@@ -112,6 +113,11 @@ const year = new Date().getFullYear();
 								class={linkClass}
 							>
 								All gradients
+							</a>
+						</li>
+						<li>
+							<a href={getPalettesPath()} class={linkClass}>
+								Ready palettes
 							</a>
 						</li>
 						<li>

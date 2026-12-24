@@ -6,6 +6,7 @@ export const mcpTools = [
 	{ name: "search_gradients", text: "Finds catalog gradients by words, by color, or by light and dark." },
 	{ name: "get_gradient", text: "Gives the code as CSS, Tailwind, React, SCSS, SwiftUI, or Flutter." },
 	{ name: "list_collections", text: "Lists gradient families and the hand-made picks." },
+	{ name: "search_palettes", text: "Finds ready palettes for a business, a mood, or a color." },
 	{ name: "generate_palette", text: "Makes a palette from your brand color, or a random one, with a link to edit it here." },
 	{ name: "create_scale", text: "Turns one color into a 50-950 scale." },
 	{ name: "check_contrast", text: "Checks text against its background and suggests a color that passes." },

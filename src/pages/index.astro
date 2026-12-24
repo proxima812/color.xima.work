@@ -12,11 +12,13 @@ import {
 	getGeneratorPresetsPath,
 	getGeneratorThemePath,
 	getMcpPath,
+	getPalettesPath,
 	getPantonePath,
 	getPicksPath,
 	getRandomPath,
 } from "@/config";
 import { buildColorCards, pantoneYears, picks, tagOrder, type TagId } from "@/data";
+import { readyPalettes } from "@/data/palettes";
 import { BaseLayout } from "@/layouts";
 import { createPalette, createTheme, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
 import { getCollection } from "astro:content";
@@ -61,7 +63,7 @@ const chipClass =
 const sections = [
 	{
 		title: "Gallery",
-		description: `All ${cards.length} gradients in one grid, with in-page search and tag filters. Copy Tailwind or CSS3 without leaving the page.`,
+		description: `All ${cards.length} gradients in one grid, with search by word or by color. Copy Tailwind or CSS3 without leaving the page.`,
 		href: getCardsPath(),
 		icon: "mdi:palette-swatch-outline",
 		preview: "swatches" as const,
@@ -117,12 +119,12 @@ const sections = [
 		swatches: [swatch(148)],
 	},
 	{
-		title: "Find by color",
-		description: "Pick any color and the closest gradients in the gallery move to the top.",
-		href: `${getCardsPath()}?color=7c3aed`,
-		icon: "mdi:eyedropper",
+		title: "Ready palettes",
+		description: `${readyPalettes.length} hand-picked palettes for a bakery, a clinic, a game, or your mood. Open one and make it yours.`,
+		href: getPalettesPath(),
+		icon: "mdi:view-column-outline",
 		preview: "palette" as const,
-		colors: ["#dc2626", "#f97316", "#facc15", "#22c55e", "#0ea5e9", "#7c3aed"],
+		colors: readyPalettes.find(({ name }) => name === "terracotta-pot")?.colors,
 		swatches: [],
 	},
 	{

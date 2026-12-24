@@ -27047,9 +27047,9 @@ function textScore(item, word) {
     return 1.5;
   return 0;
 }
-function rankGradients(items, { query = "", colors: wanted = [], tag, tone, everyWord = false }) {
+function rankGradients(items, { query = "", colors: wanted = [], tag, tone, everyWord = false, plainTone = false }) {
   const words = query.toLowerCase().split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
-  const wordTone = words.find((word) => word === "dark" || word === "light");
+  const wordTone = plainTone ? undefined : words.find((word) => word === "dark" || word === "light");
   const rest = words.filter((word) => word !== wordTone);
   const targetTone = tone ?? wordTone;
   const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
@@ -30931,6 +30931,88 @@ function listCollections() {
 // node_modules/@modelcontextprotocol/server/dist/index.mjs
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 
+// src/data/palettes.ts
+var paletteMoods = ["warm", "cool", "earthy", "pastel", "vivid", "dark", "muted"];
+var palette2 = (tag, name, colors, uses) => ({
+  name,
+  tag,
+  picks: uses.split(", "),
+  colors: colors.split(" ").map((hex2) => `#${hex2}`)
+});
+var readyPalettes = [
+  palette2("vivid", "arcade", "14082b 6d1df2 ff2e93 ffb800 f9f5ff", "game, streaming"),
+  palette2("earthy", "olive-grove", "232a16 5b6b2f a3a847 ddd8a4 faf8ea", "organic, shop, food"),
+  palette2("cool", "nordic-fjord", "12263a 2b5d7c 5fa3b8 b8dbe0 f3f9fa", "saas, travel"),
+  palette2("pastel", "macaron", "4b3b57 f2a7bb b8a1e3 a5dccb fff7f9", "sweets, bakery, birthday"),
+  palette2("dark", "midnight-studio", "0a0a12 1a1b2e 5a55f4 a7a4ff eceaff", "app, portfolio, saas"),
+  palette2("warm", "bakery-morning", "3b2314 a4501f e8a24c f6d9a8 fff8ec", "bakery, cafe, food"),
+  palette2("muted", "paper-and-ink", "1a1a1a 55524c a39e93 ddd8cc faf8f3", "blog, books, writing"),
+  palette2("vivid", "citrus-pop", "23210d f25c05 f2b705 4c9f38 fffbea", "delivery, juice, food"),
+  palette2("earthy", "terracotta-pot", "33201a a24a30 d08c60 7d8f69 f6eee3", "interior, plants"),
+  palette2("cool", "deep-current", "06202f 0b5563 14a098 7fd8be effbf6", "health, water"),
+  palette2("pastel", "cotton-candy", "3d2c55 ff9ecf a9b8ff c9f0ff fffafd", "kids, toys"),
+  palette2("dark", "terminal", "07100b 10241a 22c55e 86efac e7f9ee", "developer, hosting, security"),
+  palette2("warm", "tomato-basil", "2b1a17 d13b2a 3f7d4e f2c14e fdf6e9", "restaurant, pizza, recipes"),
+  palette2("muted", "quiet-linen", "2f2c28 7c7267 b8ab9a e2d9cc faf7f2", "fashion, linen"),
+  palette2("vivid", "festival", "1d0f3a e4007c ff7a00 00b8a9 fff8f0", "event, festival, music"),
+  palette2("earthy", "forest-floor", "182319 3a5a40 8a9a5b c9b38c f5f0e4", "outdoor, hiking, eco"),
+  palette2("cool", "blueprint", "0b1b3b 1f4fd8 5b8def bcd2fb f5f8ff", "finance, bank, saas"),
+  palette2("pastel", "spring-rain", "2e4450 9fd3c7 b5c9f0 f5d5e0 fbfdfe", "event, florist"),
+  palette2("dark", "velvet-lounge", "140a14 3a1230 a3265f e7a0b8 fbeef3", "bar, club, cocktails"),
+  palette2("warm", "desert-road", "3a1f1a b5482f e58b4a f0c38e fbf1e3", "travel, photography"),
+  palette2("muted", "fog", "22262b 5c6670 9aa4ad d5dade f7f8f9", "architecture, documentation"),
+  palette2("vivid", "primary-school", "1b1f3b 1d5bd6 e63946 ffc233 fbfaf5", "education, school"),
+  palette2("earthy", "clay-and-sage", "2f2a26 b26e4b 87986a cbd1b6 f7f4ed", "ceramics, craft"),
+  palette2("cool", "glacier", "1b2a41 324a73 6c8ebf c5d8ee f7fafd", "corporate, insurance"),
+  palette2("pastel", "lemon-sorbet", "4a4326 f7d969 fbe9a5 c7e3c3 fffdf2", "stationery, summer"),
+  palette2("dark", "obsidian-gold", "0d0c0a 26231d b98b2f e6c77a faf4e4", "luxury, jewelry, watches"),
+  palette2("warm", "peach-jam", "4a1e2c c8425b f58a6c ffc9a3 fff3ea", "beauty, skincare"),
+  palette2("muted", "dusty-rose", "33272a 8f6068 c49a9c e6d0cd faf5f3", "wedding, florist"),
+  palette2("vivid", "neon-mango", "1a1423 ff3d68 ff9f1c 2ec4b6 fdfffc", "music, club"),
+  palette2("earthy", "coffee-break", "241813 5b3a29 9c6b48 d3b08c f7efe5", "coffee, cafe"),
+  palette2("cool", "peacock", "0d1b2a 006d77 00a6a6 f4a259 f7f7f2", "hotel, travel"),
+  palette2("pastel", "lilac-letter", "3a2f4d b9a3dc dccbf2 f6d9e8 fdfbff", "wedding, invitation"),
+  palette2("dark", "deep-space", "070b1a 141d3c 3e5bd9 8fb3ff e9f0ff", "science, ai, app"),
+  palette2("warm", "campfire", "1f1410 8c2f14 e4572e f6a53c ffe9c7", "outdoor, camping"),
+  palette2("muted", "slate-and-sand", "1f2933 52606d c2a878 e8dcc4 faf8f4", "law, consulting"),
+  palette2("vivid", "electric-lime", "10140a 3d5a00 a6e22e 7b5cff f8fde8", "startup, crypto, sport"),
+  palette2("earthy", "moss-and-stone", "20261f 4b5d43 8c9a84 c7c9bd f4f4ef", "wellness, yoga"),
+  palette2("cool", "violet-hour", "1c1433 4c2fa0 8b6cf0 cbbcfb f8f6ff", "app, ai, startup"),
+  palette2("pastel", "baby-steps", "3b4a5a a7c7e7 f7c8c2 fbe7b2 fefcf8", "baby, kids"),
+  palette2("dark", "carbon-coral", "111214 2a2d32 ff6b5a ffb4a6 f4f1ef", "fitness, gym, sport"),
+  palette2("warm", "saffron-silk", "2e1a2b 8e2f4f e07a1f f4b942 fff5dd", "fashion, spices"),
+  palette2("muted", "old-postcard", "2c2a29 6d7f80 c9a66b d98f75 f5ecdc", "museum, vintage, travel"),
+  palette2("vivid", "tropic", "05293a 007f8c ff5a5f ffcf56 f4fffd", "travel, beach, summer"),
+  palette2("earthy", "wheat-field", "3a2e14 8a6a1f cfa43a ecd592 fdf8e7", "farm, bakery, beer"),
+  palette2("cool", "mint-clinic", "10312b 1c7c64 4fc3a1 bfeadb f5fdf9", "clinic, dentist, health"),
+  palette2("pastel", "rose-milk", "4d2b35 e8a0ae f3c7cd f1e3d8 fffaf8", "beauty, cosmetics"),
+  palette2("dark", "night-garden", "0a1512 14332b 2f8f6b d98cb3 f3eff2", "perfume, florist"),
+  palette2("warm", "apricot-studio", "2d2a32 d9623b f7a072 ffd6ba fff9f3", "portfolio, agency"),
+  palette2("muted", "nordic-cabin", "262522 5f6b62 a89f91 d8cfc0 f8f5ef", "real estate, hotel"),
+  palette2("vivid", "comic-book", "111322 e6262d 1f7ae0 ffd21f ffffff", "kids, comics"),
+  palette2("earthy", "canyon", "2c1810 7a3b1d c46a2d 4f7c82 f3e6d6", "travel, leather"),
+  palette2("cool", "rainy-window", "1e2a32 466272 8fa9b5 cfdce2 f6f8f9", "blog, podcast"),
+  palette2("pastel", "sea-glass", "24444a 8ccfc4 bde5dc f0e5cf fbfefd", "spa, wellness"),
+  palette2("dark", "noir-rouge", "0b0b0c 2b2b2f c1121f e9a5a0 f5f1ee", "cinema, theater, wine"),
+  palette2("warm", "chili-chocolate", "2a1210 5c241c c3342b e88d67 f7e4d4", "chocolate, food, restaurant"),
+  palette2("muted", "pressed-flowers", "2e2a33 77678a b08ea2 d9c9bd f8f4f1", "stationery, craft")
+];
+function paletteTitle(name) {
+  const words = name.replaceAll("-", " ");
+  return words[0].toUpperCase() + words.slice(1);
+}
+function searchPalettes({ query = "", colors = [], mood }) {
+  const exact = colors.length > 0 || query.includes("#");
+  const candidates = readyPalettes.map((source) => ({
+    ...source,
+    colors: exact ? source.colors : source.colors.slice(1, -1),
+    source
+  }));
+  const words = query.replace(/\blight\b/gi, "pastel").replace(/\b(palettes?|schemes?)\b/gi, "");
+  const found = rankGradients(candidates, { query: words, colors, tag: mood, everyWord: true, plainTone: true });
+  return found.map(({ source }) => source);
+}
+
 // mcp/starter-site.ts
 function escapeHtml(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -31035,7 +31117,7 @@ var GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"
 var INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
-For colors, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
 To build a site: create_theme gives light and dark design tokens from one brand color (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
@@ -31126,6 +31208,29 @@ ${listCollections().map(({ tag, count, example }) => `- ${tag}: ${count}, for ex
 ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   ${pick2.classNames.map((name) => getGradient(name).name).join(", ")}`).join(`
 `)}`));
+  server.registerTool("search_palettes", {
+    title: "Search ready palettes",
+    description: "Find hand-picked five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
+    inputSchema: object({
+      query: string2().optional().describe('Business, mood or color, for example "bakery", "dark luxury", "ocean"'),
+      mood: _enum(paletteMoods).optional(),
+      colors: array(string2()).max(5).optional().describe("Colors the palette should contain"),
+      limit: number2().int().min(1).max(20).default(5)
+    }),
+    annotations: readOnly
+  }, ({ limit, ...search }) => {
+    const found = searchPalettes(search).slice(0, limit);
+    if (found.length === 0) {
+      return text("No ready palette matches. Try another word or a mood, or make one with generate_palette.");
+    }
+    return text(...found.map(({ name, tag, picks: picks2, colors }) => [
+      `${paletteTitle(name)} (${tag})`,
+      `  colors: ${colors.join(" ")}`,
+      `  good for: ${picks2.join(", ")}`,
+      `  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`
+    ].join(`
+`)));
+  });
   server.registerTool("generate_palette", {
     title: "Generate a color palette",
     description: "Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser.",
