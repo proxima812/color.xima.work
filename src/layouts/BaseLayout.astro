@@ -32,6 +32,8 @@ const image = `${SITE_URL}${ogImage}`;
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="dark" />
+		{/* zinc-950, the page itself, so the browser bar continues it. */}
+		<meta name="theme-color" content="#09090b" />
 		{/* Before the first paint, so the shortcut hints never change under the reader. */}
 		<script is:inline>
 			if (/Mac|iPhone|iPad/.test(navigator.userAgent)) document.documentElement.dataset.mac = "";
@@ -76,9 +78,14 @@ const image = `${SITE_URL}${ogImage}`;
 	<body
 		class="flex min-h-screen flex-col overflow-x-clip bg-zinc-50 dark:bg-zinc-950 text-zinc-900 antialiased dark:text-zinc-100"
 	>
+		<a
+			href="#content"
+			class="fixed top-2 left-2 z-[60] rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white not-focus:sr-only dark:bg-zinc-100 dark:text-zinc-950"
+			>Skip to content</a
+		>
 		<Header />
 		<SearchOverlay />
-		<main class="mx-auto w-full max-w-5xl container flex-1 px-5 py-12">
+		<main id="content" class="mx-auto w-full max-w-5xl container flex-1 px-5 py-12">
 			<slot />
 		</main>
 		<Footer />

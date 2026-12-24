@@ -165,6 +165,34 @@ describe("keyboard focus", () => {
 		expect([...invisible]).toEqual([]);
 		await page.context().close();
 	}, 90_000);
+
+	test("the header hides on the way down, comes back on the way up, and never hides the focus", async () => {
+		const { page } = await site.open("/mcp/", { reducedMotion: "reduce" });
+		const opacity = () => page.locator("[data-header-shell]").evaluate((header) => getComputedStyle(header).opacity);
+		const scroll = async (to: number) => {
+			await page.evaluate((top) => window.scrollTo(0, top), to);
+			await page.waitForFunction(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
+		};
+		await scroll(900);
+		expect(await opacity()).toBe("0");
+		await scroll(600);
+		expect(await opacity()).toBe("1");
+		await page.locator("header a[href='/generator/theme/']").focus();
+		await page.keyboard.press("Tab");
+		await scroll(1200);
+		expect(await opacity()).toBe("1");
+		await page.context().close();
+	});
+
+	test("the first stop skips the header", async () => {
+		const { page } = await site.open("/generator/theme/");
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Skip to content");
+		await page.keyboard.press("Enter");
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => Boolean(document.activeElement?.closest("main")))).toBe(true);
+		await page.context().close();
+	});
 });
 
 describe("small screens", () => {

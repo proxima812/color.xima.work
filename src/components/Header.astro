@@ -7,7 +7,8 @@ import Logotype from "./logotype.astro";
 
 // Square icon buttons below `md`; 2rem wide under 360px so all of them fit a 320px screen.
 const navLinkClass =
-	"inline-flex h-9 w-8 items-center justify-center gap-1.5 min-[360px]:w-9 md:w-auto rounded-xl border border-zinc-200 bg-white/70 md:px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50";
+	"inline-flex h-9 w-8 items-center justify-center gap-1.5 min-[360px]:w-9 md:w-auto rounded-xl border border-zinc-200 bg-white/70 md:px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 aria-[current]:border-zinc-400 aria-[current]:text-zinc-950 dark:aria-[current]:border-zinc-600 dark:aria-[current]:text-zinc-50";
+const current = (path: string) => (Astro.url.pathname === path ? "page" : undefined);
 ---
 
 <header
@@ -29,18 +30,20 @@ const navLinkClass =
 			<div class="flex items-center gap-1 sm:gap-2">
 				<a
 					href={getCardsPath()}
+					aria-current={current(getCardsPath())}
 					class={navLinkClass}
 					aria-label="Colors"
 				>
 					<Icon name="mdi:palette-swatch-outline" class="h-4 w-4" aria-hidden="true" />
 					<span class="hidden md:inline">Colors</span>
 				</a>
-				<a href={getGeneratorPalettePath()} class={navLinkClass} aria-label="Palette generator">
+				<a href={getGeneratorPalettePath()} aria-current={current(getGeneratorPalettePath())} class={navLinkClass} aria-label="Palette generator">
 					<Icon name="mdi:palette" class="h-4 w-4" aria-hidden="true" />
 					<span class="hidden md:inline">Palette</span>
 				</a>
 				<a
 					href={getGeneratorPath()}
+					aria-current={current(getGeneratorPath())}
 					class={navLinkClass}
 					aria-label="Generator"
 				>
@@ -49,6 +52,7 @@ const navLinkClass =
 				</a>
 				<a
 					href={getGeneratorThemePath()}
+					aria-current={current(getGeneratorThemePath())}
 					class={navLinkClass}
 					aria-label="Theme generator"
 				>
@@ -57,7 +61,8 @@ const navLinkClass =
 				</a>
 				<a
 					href={getFavoritesPath()}
-					class="relative inline-flex h-9 w-8 min-[360px]:w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white/70 text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
+					aria-current={current(getFavoritesPath())}
+					class="relative inline-flex h-9 w-8 min-[360px]:w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white/70 text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 aria-[current]:border-zinc-400 aria-[current]:text-zinc-950 dark:aria-[current]:border-zinc-600 dark:aria-[current]:text-zinc-50"
 					aria-label="Favorites"
 				>
 					<Icon name="mdi:heart-outline" class="h-4 w-4" aria-hidden="true" />

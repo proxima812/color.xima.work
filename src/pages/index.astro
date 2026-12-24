@@ -166,6 +166,8 @@ const sections = [
 		swatches: [swatch(60)],
 	},
 ];
+const meshSample =
+	"background-color:#18181b; background-image: radial-gradient(circle at 28% 32%, #7c3aed, transparent 65%), radial-gradient(circle at 72% 68%, #22d3ee, transparent 65%), radial-gradient(circle at 50% 90%, #f472b6, transparent 60%);";
 ---
 
 <BaseLayout
@@ -200,7 +202,7 @@ const sections = [
 		</div>
 	</section>
 
-	<div class="relative left-1/2 my-12 w-screen -translate-x-1/2 sm:my-16">
+	<div class="relative left-1/2 mt-12 mb-6 w-screen -translate-x-1/2 sm:mt-16 sm:mb-8">
 		<GradientMarquee />
 	</div>
 
@@ -209,8 +211,7 @@ const sections = [
 		<a class={captionLinkClass} href={getCollectionPath("linear")}>linear</a>,{" "}
 		<a class={captionLinkClass} href={getCollectionPath("conic")}>conic</a>, and{" "}
 		<a class={captionLinkClass} href={getCollectionPath("mesh")}>mesh</a> gradients. Every tile is a
-		real class from the catalog — the same code the generator hands you. Open one to copy it as
-		Tailwind, CSS3, or React.
+		real class from the catalog. Open one to copy it as Tailwind, CSS3, or React.
 	</p>
 
 	<section class="mt-16 space-y-8 sm:mt-24">
@@ -222,8 +223,7 @@ const sections = [
 				Pick one, or generate your own
 			</h2>
 			<p class="text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-				One catalog feeds everything on the site: the gallery, eight generators, curated picks,
-				and the favorites you keep in your browser.
+				A gallery, eight generators, ready palettes, and curated picks. What you save stays in your browser.
 			</p>
 		</header>
 
@@ -265,7 +265,7 @@ const sections = [
 						{section.preview === "mesh" && (
 							<div
 								class={previewClass}
-								style="background-color:#18181b; background-image: radial-gradient(circle at 28% 32%, #7c3aed, transparent 65%), radial-gradient(circle at 72% 68%, #22d3ee, transparent 65%), radial-gradient(circle at 50% 90%, #f472b6, transparent 60%);"
+								style={meshSample}
 								aria-hidden="true"
 							/>
 						)}

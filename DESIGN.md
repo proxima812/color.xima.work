@@ -171,6 +171,8 @@ This is the Tailwind v4 default stack, inherited by preflight. No `font-family` 
 - **Label** (600, `text-xs` = 0.75rem): filter chips, category links, tag pills, format switches.
 - **Micro** (500, `text-[11px]` / `text-[10px]` / `text-[0.68rem]`): keycap hints, the "Open" affordance in search results, filter counts.
 
+Headings are balanced and paragraphs avoid a last line of one word (`text-wrap` in `global.css`). Numbers that are compared or change in place use `tabular-nums`.
+
 ### Named Rules
 
 **The System-Stack Rule.** Do not add a webfont, `next/font`-style loader, `@font-face`, or a display serif. The type is deliberately anonymous so that the gradient is the only thing with personality on screen, and so the site ships zero font requests.
@@ -211,7 +213,7 @@ One corner radius carries the whole system: `rounded-xl` (0.75rem) on cards, pre
 
 Borders are always 1px and always a zinc hairline, except on gradient previews, where the frame becomes `ring-1 ring-black/5 dark:ring-white/10` (or `border-black/5`) so it can sit on top of an arbitrary gradient without tinting it. Gradient previews use a 4:3 aspect ratio in cards (`aspect-[4/3] min-h-32`) and fixed minimum heights elsewhere (`min-h-80` on detail, `min-h-72` in the generator).
 
-Motion is short and mechanical: the default Tailwind `transition` (~150–200ms) on hover and pressed states, `duration-200` on chips and copy buttons, and one expressive exception — the header hides on scroll-down with `transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]`, translating up, fading, and blurring 6px. Chips lift `-translate-y-px` on hover and focus-visible. The generator's text animations (`pan`, `pulse`, `rise`) are opt-in and disabled under `prefers-reduced-motion: reduce`, both in the preview and in the copied snippet. The landing marquee is the one continuous animation in the system: three rows translating linearly at 64s / 88s / 74s per loop (rows one and two rightward, row three leftward), paused on `:hover` and `:focus-within`, and replaced by a horizontally scrollable static row under `prefers-reduced-motion: reduce`.
+Motion is short and mechanical: the default Tailwind `transition` (~150–200ms) on hover and pressed states, `duration-200` on chips and copy buttons, and one expressive exception — the header hides on scroll-down with `transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]`, translating up, fading, and blurring 6px. Leaving takes 400ms, less than coming back; under reduced motion it does both at once. Chips lift `-translate-y-px` on hover and focus-visible. The generator's text animations (`pan`, `pulse`, `rise`) are opt-in and disabled under `prefers-reduced-motion: reduce`, both in the preview and in the copied snippet. The landing marquee is the one continuous animation in the system: three rows translating linearly at 64s / 88s / 74s per loop (rows one and two rightward, row three leftward), paused on `:hover` and `:focus-within`, and replaced by a horizontally scrollable static row under `prefers-reduced-motion: reduce`.
 
 ## Components
 
@@ -244,7 +246,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 - **Shape:** `rounded-xl` (0.75rem) without exception.
 - **Ghost (default):** `h-9` pill, `border-zinc-200 bg-white/70 px-3 text-sm font-medium text-zinc-600`; hover darkens border to `zinc-300` and text to `zinc-950`. Used for header actions (Generator, Random), search trigger, Back, and card copy. Icon-only variants are square `h-9 w-9` and always carry `aria-label`.
-- **Solid:** `bg-zinc-950 text-white` (dark: `bg-zinc-100 text-zinc-950`), `px-3 py-2 text-xs font-medium`; used only for the per-snippet copy buttons on detail pages. Solid means "this is the primary action on this block", not "this is important in general".
+- **Solid:** `bg-zinc-950 text-white` (dark: `bg-zinc-100 text-zinc-950`), `px-3 py-2 text-xs font-medium`; used on detail pages only for the per-snippet copy buttons ("Download PNG" beside them is a ghost), and elsewhere for the one main action of a tool. Solid means "this is the primary action on this block", not "this is important in general".
 - **Hover / focus:** hover is a border and text shift, not a fill change (the solid button is the exception, shifting to `zinc-800` / `white`). Transitions are the Tailwind default `transition`.
 
 ### Chips and tags
@@ -257,7 +259,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 - **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-3 sm:pr-24`, leading magnifier icon at `left-4`, trailing keycap button from `sm` up (below it the placeholder needs the room). Beside it sits the color picker, an `h-11` ghost label around a native color input, with an icon-only clear button once a color is picked.
 - **Overlay search input:** borderless `bg-transparent text-sm outline-none` inside the dialog header; it is focused when the overlay opens, and the hairline under it brightens to `zinc-500` while it holds the focus.
-- **Generator fields:** `rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm` textareas and `h-10` selects, each with a `text-sm font-medium text-zinc-600` label above.
+- **Generator fields:** `rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm` textareas and `h-10` selects, each with a `text-sm font-medium text-zinc-600` label above. On touch screens every field has 16px text (`global.css`), because iOS zooms the page into a smaller one.
 - **Error / disabled states:** a wrong value gets `aria-invalid:border-red-500` and one line of help; a disabled button drops to 40% opacity.
 
 ### Focus
@@ -272,7 +274,9 @@ One ring for everything, set once in `src/styles/global.css`: `:focus-visible` g
 ### Navigation (header)
 
 - Floating blurred bar; left cluster is logotype + a `h-5 w-px bg-zinc-200` divider + GitHub stars badge, right cluster is Colors, Palette, Generator, Theme, Favorites, and the search trigger — all as ghost pills with `gap-2`. Labels collapse to icons below `md` (`hidden md:inline`), where the pills become `w-9` squares (`w-8` under 360px); the stars badge is hidden under 420px. Every page must fit 320px without sideways scroll.
-- **Scroll behaviour** (`HeaderBehavior.astro`): past 96px the surface becomes more opaque and gains a shadow; scrolling down more than 10px hides it (translate up, `opacity: 0`, `blur(6px)`, `pointer-events: none`), scrolling up more than 8px brings it back.
+- **Scroll behaviour** (`HeaderBehavior.astro`): past 96px the surface becomes more opaque and gains a shadow; scrolling down more than 10px hides it (translate up, `opacity: 0`, `blur(6px)`, `pointer-events: none`), scrolling up more than 8px brings it back. While it holds the keyboard focus it stays. These styles are global on purpose: the header is drawn by another component.
+- **Current page:** its pill has `aria-current="page"`, a `zinc-400` (dark `zinc-600`) border and the strongest ink.
+- **Skip link:** "Skip to content" is the first stop of the Tab key and is visible only then.
 
 ### Palette swatches
 

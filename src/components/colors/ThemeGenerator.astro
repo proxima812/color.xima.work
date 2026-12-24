@@ -219,6 +219,7 @@ const starterFields = [
 
 		<div class="min-w-0 space-y-4 self-start rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
 			<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Colors</h2>
+			{/* ui-craft-detect-ignore-next-line: fits 320px, and each button names its own token and mode. */}
 			<table class="w-full text-left text-xs text-zinc-600 dark:text-zinc-300">
 				<thead class="text-zinc-500 dark:text-zinc-400">
 					<tr><th class="py-1 font-medium">Token</th><th class="py-1 font-medium">Light</th><th class="py-1 font-medium">Dark</th></tr>
@@ -229,10 +230,10 @@ const starterFields = [
 							<tr>
 								<th scope="row" class="py-1 pr-2 font-medium">{token}</th>
 								{(["light", "dark"] as const).map((mode) => (
-									<td class="py-1">
+									<td>
 										<button
 											type="button"
-											class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg tabular-nums focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+											class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg py-1 tabular-nums focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
 											data-theme-token={token}
 											data-theme-mode={mode}
 											aria-label={`Copy ${token}, ${mode}, ${theme[mode][token]}`}

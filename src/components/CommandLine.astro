@@ -21,7 +21,7 @@ const { label, code, kind = "command" } = Astro.props;
 			aria-label={{ command: `Command for ${label}`, code: `Code for ${label}`, prompt: label }[kind]}><code>{code}</code></pre>
 		<button
 			type="button"
-			class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100"
+			class="my-1 mr-1 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100"
 			data-copy-text={code}
 			aria-label={kind === "prompt" ? "Copy the prompt" : `Copy the ${kind} for ${label}`}
 		>

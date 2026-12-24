@@ -107,6 +107,7 @@ const textAnimations = [
 					<p class="rounded-xl bg-white/80 px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm backdrop-blur dark:bg-zinc-950/70 dark:text-zinc-200" data-color-label>{firstItem?.name}</p>
 				</div>
 				<div class="hidden w-full place-items-center py-10" data-text-preview-wrap>
+					{/* ui-craft-detect-ignore-next-line: the preview of gradient text, the one place where text may carry a gradient (DESIGN.md). */}
 					<p class="max-w-full break-words bg-clip-text text-center text-5xl font-semibold leading-tight text-transparent sm:text-7xl" style={`background-image: ${firstItem?.backgroundImage ?? "linear-gradient(90deg,#18181b,#71717a)"};`} data-text-preview>
 						color.xima
 					</p>
@@ -163,7 +164,7 @@ const textAnimations = [
 				<span class="sr-only">Search gradients</span>
 				<input class="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition placeholder:text-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100" type="search" placeholder="Search by color, mood, name, or #hex" data-gradient-search autocomplete="off" spellcheck="false" />
 			</label>
-			<div class="grid max-h-[42rem] gap-2 overflow-auto pr-1">
+			<div class="grid max-h-[42rem] gap-2 overflow-auto p-1">
 				{
 					items.map((item, index) => (
 						<button

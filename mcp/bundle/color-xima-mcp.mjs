@@ -37670,7 +37670,7 @@ ${faq.map(({ question, answer }) => `          <details>
         text-align: center;
         text-decoration: none;
       }
-      .button:hover { opacity: 0.9; }
+      .button:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 
       .hero { display: grid; gap: 3rem; padding-block: clamp(2.5rem, 6vw, 4rem) clamp(2.5rem, 6vw, 4rem); }
       .hero > *, .card > * { min-width: 0; }
