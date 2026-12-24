@@ -27109,8 +27109,50 @@ var MOOD_COLORS = {
   fire: ["red", "orange"],
   lava: ["red", "orange"],
   lavender: ["violet"],
-  mint: ["emerald"]
+  mint: ["emerald"],
+  spring: ["green", "pink"],
+  summer: ["yellow", "orange", "cyan"],
+  tropical: ["teal", "orange", "pink"],
+  autumn: ["orange", "red"],
+  winter: ["blue", "cyan"],
+  halloween: ["orange"],
+  christmas: ["red"],
+  valentine: ["pink", "red"],
+  love: ["pink", "red"],
+  romantic: ["pink", "red"],
+  cyberpunk: ["magenta", "cyan", "purple"],
+  synthwave: ["magenta", "purple", "pink"],
+  vaporwave: ["magenta", "cyan", "pink"],
+  instagram: ["purple", "pink", "orange"],
+  fintech: ["blue"],
+  mustard: ["gold"]
 };
+var RELATED_WORDS = Object.fromEntries([
+  ["grain grainy", "noise"],
+  ["glassmorphism frosted blur", "glass frost"],
+  ["holographic hologram iridescent", "opaline prism pearl"],
+  ["northern", "aurora borealis"],
+  ["pattern texture", "repeating"],
+  ["checkerboard checkered", "lattice grid weave"],
+  ["fabric textile cloth", "velvet silk satin linen corduroy velour"],
+  ["marble stone", "quartz porcelain granite sandstone"],
+  ["paper", "linen porcelain"],
+  ["metallic", "metal titanium steel chrome"],
+  ["coffee brown", "espresso bourbon copper"],
+  ["burgundy wine", "oxblood mulberry plum berry"],
+  ["skin nude", "peach sand blush"],
+  ["monochrome", "graphite slate onyx silver"],
+  ["minimal minimalist clean simple", "hairline porcelain linen fog"],
+  ["luxury premium expensive", "gold champagne velvet noir"],
+  ["vintage retro", "riso film vinyl sand"],
+  ["wedding", "blush champagne pearl petal"],
+  ["kids playful fun", "candy pop bonbon soda"],
+  ["bold energetic bright vibrant", "neon pulse plasma volt"],
+  ["music", "vinyl pulse echo"],
+  ["ai", "siri gemini aura"],
+  ["apple", "siri titanium sonoma monterey sequoia"],
+  ["dashboard saas app", "ui"]
+].flatMap(([words, names]) => words.split(" ").map((word) => [word, names.split(" ")])));
 var hueOf = (hex2) => hexToOklch(hex2).h;
 function moodScore(item, word) {
   const hues = MOOD_COLORS[word]?.map((color) => hueOf(EVERYDAY_COLORS[color]));
@@ -27164,13 +27206,14 @@ function rankGradients(items, { query = "", colors: wanted = [], tag, tone, ever
       const color = colorScore(item, word);
       const misnamed = word in EVERYDAY_COLORS && color === 0;
       const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
-      if (text || color)
+      const related = Math.max(0, ...(RELATED_WORDS[word] ?? []).map((name) => textScore(item, name))) * 0.7;
+      if (text || color || related)
         matchedWords += 1;
       if (text)
         named = true;
       if (word in EVERYDAY_COLORS && color === 0)
         missingColors += 1;
-      score += Math.max(text, color) + Math.min(text, color) * 0.3;
+      score += Math.max(text, color, related) + Math.min(text, color) * 0.3;
     }
     if (missingColors)
       score *= 0.3 ** (missingColors / colorWords);
@@ -31636,7 +31679,7 @@ var readyPalettes = [
   palette2("muted", "mustard-cardigan", "2b2923 8b6f2a c9a13b a7b0a0 f7f2e4", "mustard, retro, vinyl"),
   palette2("vivid", "christmas-eve", "1a1c18 b71f2e 1d6b46 dca33c fcf7ec", "christmas, gifts")
 ];
-var RELATED_WORDS = {
+var RELATED_WORDS2 = {
   "barber barbershop tattoo": ["luxury", "leather", "vintage"],
   "salon hairdresser hair nails makeup manicure": ["beauty", "cosmetics"],
   "lawyer attorney legal notary firm": ["law"],
@@ -31694,7 +31737,7 @@ var RELATED_WORDS = {
   "energy solar sustainable": ["eco"],
   "boho bohemian": ["ceramics", "vintage"]
 };
-var relatedWords = Object.entries(RELATED_WORDS).map(([words, uses]) => ({ words: words.split(" "), uses }));
+var relatedWords = Object.entries(RELATED_WORDS2).map(([words, uses]) => ({ words: words.split(" "), uses }));
 var FILLER = new Set("brand business company firm landing local modern my new online our page portal shop site small startup store studio website".split(" "));
 function withoutFiller(query) {
   const words = query.split(/\s+/).filter(Boolean);

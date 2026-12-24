@@ -67,7 +67,55 @@ const MOOD_COLORS: Record<string, readonly string[]> = {
 	lava: ["red", "orange"],
 	lavender: ["violet"],
 	mint: ["emerald"],
+	spring: ["green", "pink"],
+	summer: ["yellow", "orange", "cyan"],
+	tropical: ["teal", "orange", "pink"],
+	autumn: ["orange", "red"],
+	winter: ["blue", "cyan"],
+	halloween: ["orange"],
+	christmas: ["red"],
+	valentine: ["pink", "red"],
+	love: ["pink", "red"],
+	romantic: ["pink", "red"],
+	cyberpunk: ["magenta", "cyan", "purple"],
+	synthwave: ["magenta", "purple", "pink"],
+	vaporwave: ["magenta", "cyan", "pink"],
+	instagram: ["purple", "pink", "orange"],
+	fintech: ["blue"],
+	mustard: ["gold"],
 };
+
+/** What else a word can be called here: gradients have names such as "espresso", not "coffee". */
+const RELATED_WORDS: Record<string, readonly string[]> = Object.fromEntries(
+	(
+		[
+			["grain grainy", "noise"],
+			["glassmorphism frosted blur", "glass frost"],
+			["holographic hologram iridescent", "opaline prism pearl"],
+			["northern", "aurora borealis"],
+			["pattern texture", "repeating"],
+			["checkerboard checkered", "lattice grid weave"],
+			["fabric textile cloth", "velvet silk satin linen corduroy velour"],
+			["marble stone", "quartz porcelain granite sandstone"],
+			["paper", "linen porcelain"],
+			["metallic", "metal titanium steel chrome"],
+			["coffee brown", "espresso bourbon copper"],
+			["burgundy wine", "oxblood mulberry plum berry"],
+			["skin nude", "peach sand blush"],
+			["monochrome", "graphite slate onyx silver"],
+			["minimal minimalist clean simple", "hairline porcelain linen fog"],
+			["luxury premium expensive", "gold champagne velvet noir"],
+			["vintage retro", "riso film vinyl sand"],
+			["wedding", "blush champagne pearl petal"],
+			["kids playful fun", "candy pop bonbon soda"],
+			["bold energetic bright vibrant", "neon pulse plasma volt"],
+			["music", "vinyl pulse echo"],
+			["ai", "siri gemini aura"],
+			["apple", "siri titanium sonoma monterey sequoia"],
+			["dashboard saas app", "ui"],
+		] as const
+	).flatMap(([words, names]) => words.split(" ").map((word) => [word, names.split(" ")])),
+);
 
 const hueOf = (hex: string) => hexToOklch(hex).h;
 
@@ -139,11 +187,12 @@ export function rankGradients<T extends SearchableGradient>(
 				// Some gradients are named after a color they do not show; looks win over the name.
 				const misnamed = word in EVERYDAY_COLORS && color === 0;
 				const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
-				if (text || color) matchedWords += 1;
+				const related = Math.max(0, ...(RELATED_WORDS[word] ?? []).map((name) => textScore(item, name))) * 0.7;
+				if (text || color || related) matchedWords += 1;
 				if (text) named = true;
 				if (word in EVERYDAY_COLORS && color === 0) missingColors += 1;
 				// A gradient that is called blue and looks blue beats one that only does either.
-				score += Math.max(text, color) + Math.min(text, color) * 0.3;
+				score += Math.max(text, color, related) + Math.min(text, color) * 0.3;
 			}
 			// "purple aurora" means purple: a green aurora comes after everything clearly purple.
 			if (missingColors) score *= 0.3 ** (missingColors / colorWords);

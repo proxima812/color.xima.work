@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { rankGradients } from "@/data/search";
+import { searchCatalog } from "../../mcp/catalog";
 
 const gradient = (name: string, colors: string[], picks: string[] = []) => ({ name, tag: name.split("-")[0], colors, picks });
 const items = [
@@ -15,6 +16,20 @@ describe("gradient search", () => {
 		expect(names({ query: "ocean" })).toEqual(["mesh-ocean", "linear-one"]);
 		expect(names({ query: "sunset" })).toContain("glow-two");
 		expect(names({ query: "sunset" })).not.toContain("linear-one");
+	});
+
+	test("words nobody put in a name lead to gradients that fit them", () => {
+		const first = (query: string) => searchCatalog({ query })[0];
+		expect(first("grainy blue").name).toBe("noise-overlay-blue");
+		expect(first("coffee shop").name).toContain("espresso");
+		expect(first("frosted").name).toMatch(/glass|frost/);
+		expect(first("holographic").name).toMatch(/opaline|prism|pearl/);
+		// A gradient that is really called so stays first.
+		expect(first("aurora").name).toContain("aurora");
+		for (const query of ["autumn", "winter", "summer", "spring", "halloween", "christmas", "love", "retro", "luxury", "minimal", "wedding", "synthwave"]) {
+			expect(first(query)?.tag, query).toBeString();
+			expect(first(query).tag, query).not.toBe("flag");
+		}
 	});
 
 	test("everyWord drops partial matches only when a full match exists", () => {
