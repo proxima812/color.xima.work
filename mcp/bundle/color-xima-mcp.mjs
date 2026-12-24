@@ -134,28 +134,28 @@ var require_global_utils = __commonJS((exports) => {
   var GLOBAL_OPENTELEMETRY_API_KEY = Symbol.for(`opentelemetry.js.api.${major}`);
   var _global = typeof globalThis === "object" ? globalThis : typeof self === "object" ? self : typeof window === "object" ? window : typeof global === "object" ? global : {};
   function registerGlobal(type, instance, diag, allowOverride = false) {
-    var _a3;
-    const api2 = _global[GLOBAL_OPENTELEMETRY_API_KEY] = (_a3 = _global[GLOBAL_OPENTELEMETRY_API_KEY]) !== null && _a3 !== undefined ? _a3 : {
+    var _a5;
+    const api3 = _global[GLOBAL_OPENTELEMETRY_API_KEY] = (_a5 = _global[GLOBAL_OPENTELEMETRY_API_KEY]) !== null && _a5 !== undefined ? _a5 : {
       version: version_1.VERSION
     };
-    if (!allowOverride && api2[type]) {
+    if (!allowOverride && api3[type]) {
       const err = new Error(`@opentelemetry/api: Attempted duplicate registration of API: ${type}`);
       diag.error(err.stack || err.message);
       return false;
     }
-    if (api2.version !== version_1.VERSION) {
-      const err = new Error(`@opentelemetry/api: Registration of version v${api2.version} for ${type} does not match previously registered API v${version_1.VERSION}`);
+    if (api3.version !== version_1.VERSION) {
+      const err = new Error(`@opentelemetry/api: Registration of version v${api3.version} for ${type} does not match previously registered API v${version_1.VERSION}`);
       diag.error(err.stack || err.message);
       return false;
     }
-    api2[type] = instance;
+    api3[type] = instance;
     diag.debug(`@opentelemetry/api: Registered a global for ${type} v${version_1.VERSION}.`);
     return true;
   }
   exports.registerGlobal = registerGlobal;
   function getGlobal(type) {
-    var _a3, _b;
-    const globalVersion = (_a3 = _global[GLOBAL_OPENTELEMETRY_API_KEY]) === null || _a3 === undefined ? undefined : _a3.version;
+    var _a5, _b;
+    const globalVersion = (_a5 = _global[GLOBAL_OPENTELEMETRY_API_KEY]) === null || _a5 === undefined ? undefined : _a5.version;
     if (!globalVersion || !(0, semver_1.isCompatible)(globalVersion)) {
       return;
     }
@@ -164,9 +164,9 @@ var require_global_utils = __commonJS((exports) => {
   exports.getGlobal = getGlobal;
   function unregisterGlobal(type, diag) {
     diag.debug(`@opentelemetry/api: Unregistering a global for ${type} v${version_1.VERSION}.`);
-    const api2 = _global[GLOBAL_OPENTELEMETRY_API_KEY];
-    if (api2) {
-      delete api2[type];
+    const api3 = _global[GLOBAL_OPENTELEMETRY_API_KEY];
+    if (api3) {
+      delete api3[type];
     }
   }
   exports.unregisterGlobal = unregisterGlobal;
@@ -282,10 +282,10 @@ var require_diag = __commonJS((exports) => {
       }
       const self2 = this;
       const setLogger = (logger, optionsOrLogLevel = { logLevel: types_1.DiagLogLevel.INFO }) => {
-        var _a3, _b, _c;
+        var _a5, _b, _c;
         if (logger === self2) {
           const err = new Error("Cannot use diag as the logger for itself. Please use a DiagLogger implementation like ConsoleDiagLogger or a custom implementation");
-          self2.error((_a3 = err.stack) !== null && _a3 !== undefined ? _a3 : err.message);
+          self2.error((_a5 = err.stack) !== null && _a5 !== undefined ? _a5 : err.message);
           return false;
         }
         if (typeof optionsOrLogLevel === "number") {
@@ -771,8 +771,8 @@ var require_context_utils = __commonJS((exports) => {
   }
   exports.setSpanContext = setSpanContext;
   function getSpanContext(context) {
-    var _a3;
-    return (_a3 = getSpan(context)) === null || _a3 === undefined ? undefined : _a3.spanContext();
+    var _a5;
+    return (_a5 = getSpan(context)) === null || _a5 === undefined ? undefined : _a5.spanContext();
   }
   exports.getSpanContext = getSpanContext;
 });
@@ -974,10 +974,10 @@ var require_ProxyTracer = __commonJS((exports) => {
   var NOOP_TRACER = new NoopTracer_1.NoopTracer;
 
   class ProxyTracer {
-    constructor(provider, name, version2, options) {
+    constructor(provider, name, version3, options) {
       this._provider = provider;
       this.name = name;
-      this.version = version2;
+      this.version = version3;
       this.options = options;
     }
     startSpan(name, options, context) {
@@ -1025,20 +1025,20 @@ var require_ProxyTracerProvider = __commonJS((exports) => {
   var NOOP_TRACER_PROVIDER = new NoopTracerProvider_1.NoopTracerProvider;
 
   class ProxyTracerProvider {
-    getTracer(name, version2, options) {
-      var _a3;
-      return (_a3 = this.getDelegateTracer(name, version2, options)) !== null && _a3 !== undefined ? _a3 : new ProxyTracer_1.ProxyTracer(this, name, version2, options);
+    getTracer(name, version3, options) {
+      var _a5;
+      return (_a5 = this.getDelegateTracer(name, version3, options)) !== null && _a5 !== undefined ? _a5 : new ProxyTracer_1.ProxyTracer(this, name, version3, options);
     }
     getDelegate() {
-      var _a3;
-      return (_a3 = this._delegate) !== null && _a3 !== undefined ? _a3 : NOOP_TRACER_PROVIDER;
+      var _a5;
+      return (_a5 = this._delegate) !== null && _a5 !== undefined ? _a5 : NOOP_TRACER_PROVIDER;
     }
     setDelegate(delegate) {
       this._delegate = delegate;
     }
-    getDelegateTracer(name, version2, options) {
-      var _a3;
-      return (_a3 = this._delegate) === null || _a3 === undefined ? undefined : _a3.getTracer(name, version2, options);
+    getDelegateTracer(name, version3, options) {
+      var _a5;
+      return (_a5 = this._delegate) === null || _a5 === undefined ? undefined : _a5.getTracer(name, version3, options);
     }
   }
   exports.ProxyTracerProvider = ProxyTracerProvider;
@@ -1236,8 +1236,8 @@ var require_metrics = __commonJS((exports) => {
     getMeterProvider() {
       return (0, global_utils_1.getGlobal)(API_NAME) || NoopMeterProvider_1.NOOP_METER_PROVIDER;
     }
-    getMeter(name, version2, options) {
-      return this.getMeterProvider().getMeter(name, version2, options);
+    getMeter(name, version3, options) {
+      return this.getMeterProvider().getMeter(name, version3, options);
     }
     disable() {
       (0, global_utils_1.unregisterGlobal)(API_NAME, diag_1.DiagAPI.instance());
@@ -1392,8 +1392,8 @@ var require_trace = __commonJS((exports) => {
     getTracerProvider() {
       return (0, global_utils_1.getGlobal)(API_NAME) || this._proxyTracerProvider;
     }
-    getTracer(name, version2) {
-      return this.getTracerProvider().getTracer(name, version2);
+    getTracer(name, version3) {
+      return this.getTracerProvider().getTracer(name, version3);
     }
     disable() {
       (0, global_utils_1.unregisterGlobal)(API_NAME, diag_1.DiagAPI.instance());
@@ -1577,7 +1577,7 @@ function declaredDialect(schema, remedy) {
   throw new Error(`JSON Schema declares an unsupported dialect ("$schema": "${schema.$schema.slice(0, 200)}"). The default validator supports JSON Schema 2020-12, 2019-09, draft-07, and draft-06; ${remedy}`);
 }
 
-// node_modules/zod/v4/core/core.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/core.js
 var _a;
 function $constructor(name, initializer, params) {
   function init(inst, def) {
@@ -1652,7 +1652,7 @@ function config(newConfig) {
     Object.assign(globalConfig, newConfig);
   return globalConfig;
 }
-// node_modules/zod/v4/core/util.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/util.js
 var exports_util = {};
 __export(exports_util, {
   unwrapMessage: () => unwrapMessage,
@@ -2344,7 +2344,7 @@ class Class {
   constructor(..._args) {}
 }
 
-// node_modules/zod/v4/core/errors.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/errors.js
 var initializer = (inst, def) => {
   inst.name = "$ZodError";
   Object.defineProperty(inst, "_zod", {
@@ -2413,7 +2413,7 @@ function formatError(error, mapper = (issue2) => issue2.message) {
   return fieldErrors;
 }
 
-// node_modules/zod/v4/core/parse.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/parse.js
 var _parse = (_Err) => (schema, value, _ctx, _params) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
@@ -2490,7 +2490,7 @@ var _safeEncodeAsync = (_Err) => async (schema, value, _ctx) => {
 var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
   return _safeParseAsync(_Err)(schema, value, _ctx);
 };
-// node_modules/zod/v4/core/regexes.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/regexes.js
 var cuid = /^[cC][0-9a-z]{6,}$/;
 var cuid2 = /^[0-9a-z]+$/;
 var ulid = /^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/;
@@ -2548,7 +2548,7 @@ var _null = /^null$/i;
 var lowercase = /^[^A-Z]*$/;
 var uppercase = /^[^a-z]*$/;
 
-// node_modules/zod/v4/core/checks.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a2;
   inst._zod ?? (inst._zod = {});
@@ -2937,7 +2937,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// node_modules/zod/v4/core/doc.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/doc.js
 class Doc {
   constructor(args = []) {
     this.content = [];
@@ -2975,14 +2975,14 @@ class Doc {
   }
 }
 
-// node_modules/zod/v4/core/versions.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 4,
   patch: 3
 };
 
-// node_modules/zod/v4/core/schemas.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a2;
   inst ?? (inst = {});
@@ -4476,7 +4476,7 @@ function handleRefineResult(result, payload, input, inst) {
     payload.issues.push(issue(_iss));
   }
 }
-// node_modules/zod/v4/locales/en.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/locales/en.js
 var error = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -4586,7 +4586,7 @@ function en_default() {
     localeError: error()
   };
 }
-// node_modules/zod/v4/core/registries.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = Symbol("ZodOutput");
 var $input = Symbol("ZodInput");
@@ -4636,7 +4636,7 @@ function registry() {
 }
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
-// node_modules/zod/v4/core/api.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/api.js
 function _string(Class2, params) {
   return new Class2({
     type: "string",
@@ -5096,7 +5096,7 @@ function _check(fn, params) {
   ch._zod.check = fn;
   return ch;
 }
-// node_modules/zod/v4/core/to-json-schema.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/to-json-schema.js
 function initializeContext(params) {
   let target = params?.target ?? "draft-2020-12";
   if (target === "draft-4")
@@ -5448,7 +5448,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   extractDefs(ctx, schema);
   return finalize(ctx, schema);
 };
-// node_modules/zod/v4/core/json-schema-processors.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/core/json-schema-processors.js
 var formatMap = {
   guid: "uuid",
   url: "uri",
@@ -5524,16 +5524,6 @@ var numberProcessor = (schema, ctx, _json, _params) => {
 var booleanProcessor = (_schema, _ctx, json, _params) => {
   json.type = "boolean";
 };
-var bigintProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("BigInt cannot be represented in JSON Schema");
-  }
-};
-var symbolProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("Symbols cannot be represented in JSON Schema");
-  }
-};
 var nullProcessor = (_schema, ctx, json, _params) => {
   if (ctx.target === "openapi-3.0") {
     json.type = "string";
@@ -5543,26 +5533,11 @@ var nullProcessor = (_schema, ctx, json, _params) => {
     json.type = "null";
   }
 };
-var undefinedProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("Undefined cannot be represented in JSON Schema");
-  }
-};
-var voidProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("Void cannot be represented in JSON Schema");
-  }
-};
 var neverProcessor = (_schema, _ctx, json, _params) => {
   json.not = {};
 };
 var anyProcessor = (_schema, _ctx, _json, _params) => {};
 var unknownProcessor = (_schema, _ctx, _json, _params) => {};
-var dateProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("Date cannot be represented in JSON Schema");
-  }
-};
 var enumProcessor = (schema, _ctx, json, _params) => {
   const def = schema._zod.def;
   const values = getEnumValues(def.entries);
@@ -5610,69 +5585,14 @@ var literalProcessor = (schema, ctx, json, _params) => {
     json.enum = vals;
   }
 };
-var nanProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("NaN cannot be represented in JSON Schema");
-  }
-};
-var templateLiteralProcessor = (schema, _ctx, json, _params) => {
-  const _json = json;
-  const pattern = schema._zod.pattern;
-  if (!pattern)
-    throw new Error("Pattern not found in template literal");
-  _json.type = "string";
-  _json.pattern = pattern.source;
-};
-var fileProcessor = (schema, _ctx, json, _params) => {
-  const _json = json;
-  const file = {
-    type: "string",
-    format: "binary",
-    contentEncoding: "binary"
-  };
-  const { minimum, maximum, mime } = schema._zod.bag;
-  if (minimum !== undefined)
-    file.minLength = minimum;
-  if (maximum !== undefined)
-    file.maxLength = maximum;
-  if (mime) {
-    if (mime.length === 1) {
-      file.contentMediaType = mime[0];
-      Object.assign(_json, file);
-    } else {
-      Object.assign(_json, file);
-      _json.anyOf = mime.map((m) => ({ contentMediaType: m }));
-    }
-  } else {
-    Object.assign(_json, file);
-  }
-};
-var successProcessor = (_schema, _ctx, json, _params) => {
-  json.type = "boolean";
-};
 var customProcessor = (_schema, ctx, _json, _params) => {
   if (ctx.unrepresentable === "throw") {
     throw new Error("Custom types cannot be represented in JSON Schema");
   }
 };
-var functionProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("Function types cannot be represented in JSON Schema");
-  }
-};
 var transformProcessor = (_schema, ctx, _json, _params) => {
   if (ctx.unrepresentable === "throw") {
     throw new Error("Transforms cannot be represented in JSON Schema");
-  }
-};
-var mapProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("Map cannot be represented in JSON Schema");
-  }
-};
-var setProcessor = (_schema, ctx, _json, _params) => {
-  if (ctx.unrepresentable === "throw") {
-    throw new Error("Set cannot be represented in JSON Schema");
   }
 };
 var arrayProcessor = (schema, ctx, _json, params) => {
@@ -5754,48 +5674,6 @@ var intersectionProcessor = (schema, ctx, json, params) => {
     ...isSimpleIntersection(b) ? b.allOf : [b]
   ];
   json.allOf = allOf;
-};
-var tupleProcessor = (schema, ctx, _json, params) => {
-  const json = _json;
-  const def = schema._zod.def;
-  json.type = "array";
-  const prefixPath = ctx.target === "draft-2020-12" ? "prefixItems" : "items";
-  const restPath = ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
-  const prefixItems = def.items.map((x, i) => process2(x, ctx, {
-    ...params,
-    path: [...params.path, prefixPath, i]
-  }));
-  const rest = def.rest ? process2(def.rest, ctx, {
-    ...params,
-    path: [...params.path, restPath, ...ctx.target === "openapi-3.0" ? [def.items.length] : []]
-  }) : null;
-  if (ctx.target === "draft-2020-12") {
-    json.prefixItems = prefixItems;
-    if (rest) {
-      json.items = rest;
-    }
-  } else if (ctx.target === "openapi-3.0") {
-    json.items = {
-      anyOf: prefixItems
-    };
-    if (rest) {
-      json.items.anyOf.push(rest);
-    }
-    json.minItems = prefixItems.length;
-    if (!rest) {
-      json.maxItems = prefixItems.length;
-    }
-  } else {
-    json.items = prefixItems;
-    if (rest) {
-      json.additionalItems = rest;
-    }
-  }
-  const { minimum, maximum } = schema._zod.bag;
-  if (typeof minimum === "number")
-    json.minItems = minimum;
-  if (typeof maximum === "number")
-    json.maxItems = maximum;
 };
 var recordProcessor = (schema, ctx, _json, params) => {
   const json = _json;
@@ -5893,12 +5771,6 @@ var readonlyProcessor = (schema, ctx, json, params) => {
   seen.ref = def.innerType;
   json.readOnly = true;
 };
-var promiseProcessor = (schema, ctx, _json, params) => {
-  const def = schema._zod.def;
-  process2(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = def.innerType;
-};
 var optionalProcessor = (schema, ctx, _json, params) => {
   const def = schema._zod.def;
   process2(def.innerType, ctx, params);
@@ -5911,82 +5783,7 @@ var lazyProcessor = (schema, ctx, _json, params) => {
   const seen = ctx.seen.get(schema);
   seen.ref = innerType;
 };
-var allProcessors = {
-  string: stringProcessor,
-  number: numberProcessor,
-  boolean: booleanProcessor,
-  bigint: bigintProcessor,
-  symbol: symbolProcessor,
-  null: nullProcessor,
-  undefined: undefinedProcessor,
-  void: voidProcessor,
-  never: neverProcessor,
-  any: anyProcessor,
-  unknown: unknownProcessor,
-  date: dateProcessor,
-  enum: enumProcessor,
-  literal: literalProcessor,
-  nan: nanProcessor,
-  template_literal: templateLiteralProcessor,
-  file: fileProcessor,
-  success: successProcessor,
-  custom: customProcessor,
-  function: functionProcessor,
-  transform: transformProcessor,
-  map: mapProcessor,
-  set: setProcessor,
-  array: arrayProcessor,
-  object: objectProcessor,
-  union: unionProcessor,
-  intersection: intersectionProcessor,
-  tuple: tupleProcessor,
-  record: recordProcessor,
-  nullable: nullableProcessor,
-  nonoptional: nonoptionalProcessor,
-  default: defaultProcessor,
-  prefault: prefaultProcessor,
-  catch: catchProcessor,
-  pipe: pipeProcessor,
-  readonly: readonlyProcessor,
-  promise: promiseProcessor,
-  optional: optionalProcessor,
-  lazy: lazyProcessor
-};
-function toJSONSchema(input, params) {
-  if ("_idmap" in input) {
-    const registry2 = input;
-    const ctx2 = initializeContext({ ...params, processors: allProcessors });
-    const defs = {};
-    for (const entry of registry2._idmap.entries()) {
-      const [_, schema] = entry;
-      process2(schema, ctx2);
-    }
-    const schemas = {};
-    const external = {
-      registry: registry2,
-      uri: params?.uri,
-      defs
-    };
-    ctx2.external = external;
-    for (const entry of registry2._idmap.entries()) {
-      const [key, schema] = entry;
-      extractDefs(ctx2, schema);
-      schemas[key] = finalize(ctx2, schema);
-    }
-    if (Object.keys(defs).length > 0) {
-      const defsSegment = ctx2.target === "draft-2020-12" ? "$defs" : "definitions";
-      schemas.__shared = {
-        [defsSegment]: defs
-      };
-    }
-    return { schemas };
-  }
-  const ctx = initializeContext({ ...params, processors: allProcessors });
-  process2(input, ctx);
-  extractDefs(ctx, input);
-  return finalize(ctx, input);
-}
-// node_modules/zod/v4/classic/iso.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/classic/iso.js
 var exports_iso = {};
 __export(exports_iso, {
   time: () => time2,
@@ -6027,7 +5824,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// node_modules/zod/v4/classic/errors.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/classic/errors.js
 var initializer2 = (inst, issues) => {
   $ZodError.init(inst, issues);
   inst.name = "ZodError";
@@ -6061,7 +5858,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, {
   Parent: Error
 });
 
-// node_modules/zod/v4/classic/parse.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/classic/parse.js
 var parse3 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -6075,7 +5872,7 @@ var safeDecode = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// node_modules/zod/v4/classic/schemas.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/classic/schemas.js
 var _installedGroups = /* @__PURE__ */ new WeakMap;
 function _installLazyMethods(inst, group, methods) {
   const proto = Object.getPrototypeOf(inst);
@@ -6932,7 +6729,7 @@ function preprocess(fn, schema) {
     out: schema
   });
 }
-// node_modules/zod/v4/classic/external.js
+// node_modules/@modelcontextprotocol/core/node_modules/zod/v4/classic/external.js
 config(en_default());
 
 // node_modules/@modelcontextprotocol/core/dist/schemas-BYQFHtSy.mjs
@@ -7779,6 +7576,5364 @@ var ServerResultSchema = union([
   SubscriptionsListenResultSchema
 ]);
 
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/core.js
+var _a3;
+function $constructor2(name, initializer3, params) {
+  function init(inst, def) {
+    if (!inst._zod) {
+      Object.defineProperty(inst, "_zod", {
+        value: {
+          def,
+          constr: _,
+          traits: new Set
+        },
+        enumerable: false
+      });
+    }
+    if (inst._zod.traits.has(name)) {
+      return;
+    }
+    inst._zod.traits.add(name);
+    initializer3(inst, def);
+    const proto = _.prototype;
+    const keys = Object.keys(proto);
+    for (let i = 0;i < keys.length; i++) {
+      const k = keys[i];
+      if (!(k in inst)) {
+        inst[k] = proto[k].bind(inst);
+      }
+    }
+  }
+  const Parent = params?.Parent ?? Object;
+
+  class Definition extends Parent {
+  }
+  Object.defineProperty(Definition, "name", { value: name });
+  function _(def) {
+    var _a4;
+    const inst = params?.Parent ? new Definition : this;
+    init(inst, def);
+    (_a4 = inst._zod).deferred ?? (_a4.deferred = []);
+    for (const fn of inst._zod.deferred) {
+      fn();
+    }
+    return inst;
+  }
+  Object.defineProperty(_, "init", { value: init });
+  Object.defineProperty(_, Symbol.hasInstance, {
+    value: (inst) => {
+      if (params?.Parent && inst instanceof params.Parent)
+        return true;
+      return inst?._zod?.traits?.has(name);
+    }
+  });
+  Object.defineProperty(_, "name", { value: name });
+  return _;
+}
+var $brand2 = Symbol("zod_brand");
+
+class $ZodAsyncError2 extends Error {
+  constructor() {
+    super(`Encountered Promise during synchronous parse. Use .parseAsync() instead.`);
+  }
+}
+
+class $ZodEncodeError2 extends Error {
+  constructor(name) {
+    super(`Encountered unidirectional transform during encode: ${name}`);
+    this.name = "ZodEncodeError";
+  }
+}
+(_a3 = globalThis).__zod_globalConfig ?? (_a3.__zod_globalConfig = {});
+var globalConfig2 = globalThis.__zod_globalConfig;
+function config2(newConfig) {
+  if (newConfig)
+    Object.assign(globalConfig2, newConfig);
+  return globalConfig2;
+}
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/util.js
+var exports_util2 = {};
+__export(exports_util2, {
+  unwrapMessage: () => unwrapMessage2,
+  uint8ArrayToHex: () => uint8ArrayToHex2,
+  uint8ArrayToBase64url: () => uint8ArrayToBase64url2,
+  uint8ArrayToBase64: () => uint8ArrayToBase642,
+  stringifyPrimitive: () => stringifyPrimitive2,
+  slugify: () => slugify2,
+  shallowClone: () => shallowClone2,
+  safeExtend: () => safeExtend2,
+  required: () => required2,
+  randomString: () => randomString2,
+  propertyKeyTypes: () => propertyKeyTypes2,
+  promiseAllObject: () => promiseAllObject2,
+  primitiveTypes: () => primitiveTypes2,
+  prefixIssues: () => prefixIssues2,
+  pick: () => pick2,
+  partial: () => partial2,
+  parsedType: () => parsedType2,
+  optionalKeys: () => optionalKeys2,
+  omit: () => omit2,
+  objectClone: () => objectClone2,
+  numKeys: () => numKeys2,
+  nullish: () => nullish2,
+  normalizeParams: () => normalizeParams2,
+  mergeDefs: () => mergeDefs2,
+  merge: () => merge2,
+  jsonStringifyReplacer: () => jsonStringifyReplacer2,
+  joinValues: () => joinValues2,
+  issue: () => issue2,
+  isPlainObject: () => isPlainObject2,
+  isObject: () => isObject2,
+  hexToUint8Array: () => hexToUint8Array2,
+  getSizableOrigin: () => getSizableOrigin2,
+  getParsedType: () => getParsedType2,
+  getLengthableOrigin: () => getLengthableOrigin2,
+  getEnumValues: () => getEnumValues2,
+  getElementAtPath: () => getElementAtPath2,
+  floatSafeRemainder: () => floatSafeRemainder2,
+  finalizeIssue: () => finalizeIssue2,
+  extend: () => extend2,
+  explicitlyAborted: () => explicitlyAborted2,
+  escapeRegex: () => escapeRegex2,
+  esc: () => esc2,
+  defineLazy: () => defineLazy2,
+  createTransparentProxy: () => createTransparentProxy2,
+  cloneDef: () => cloneDef2,
+  clone: () => clone2,
+  cleanRegex: () => cleanRegex2,
+  cleanEnum: () => cleanEnum2,
+  captureStackTrace: () => captureStackTrace2,
+  cached: () => cached2,
+  base64urlToUint8Array: () => base64urlToUint8Array2,
+  base64ToUint8Array: () => base64ToUint8Array2,
+  assignProp: () => assignProp2,
+  assertNotEqual: () => assertNotEqual2,
+  assertNever: () => assertNever2,
+  assertIs: () => assertIs2,
+  assertEqual: () => assertEqual2,
+  assert: () => assert2,
+  allowsEval: () => allowsEval2,
+  aborted: () => aborted2,
+  NUMBER_FORMAT_RANGES: () => NUMBER_FORMAT_RANGES2,
+  Class: () => Class2,
+  BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES2
+});
+function assertEqual2(val) {
+  return val;
+}
+function assertNotEqual2(val) {
+  return val;
+}
+function assertIs2(_arg) {}
+function assertNever2(_x) {
+  throw new Error("Unexpected value in exhaustive check");
+}
+function assert2(_) {}
+function getEnumValues2(entries) {
+  const numericValues = Object.values(entries).filter((v) => typeof v === "number");
+  const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
+  return values;
+}
+function joinValues2(array2, separator = "|") {
+  return array2.map((val) => stringifyPrimitive2(val)).join(separator);
+}
+function jsonStringifyReplacer2(_, value) {
+  if (typeof value === "bigint")
+    return value.toString();
+  return value;
+}
+function cached2(getter) {
+  const set = false;
+  return {
+    get value() {
+      if (!set) {
+        const value = getter();
+        Object.defineProperty(this, "value", { value });
+        return value;
+      }
+      throw new Error("cached value already set");
+    }
+  };
+}
+function nullish2(input) {
+  return input === null || input === undefined;
+}
+function cleanRegex2(source) {
+  const start = source.startsWith("^") ? 1 : 0;
+  const end = source.endsWith("$") ? source.length - 1 : source.length;
+  return source.slice(start, end);
+}
+function floatSafeRemainder2(val, step) {
+  const ratio = val / step;
+  const roundedRatio = Math.round(ratio);
+  const tolerance = Number.EPSILON * Math.max(Math.abs(ratio), 1);
+  if (Math.abs(ratio - roundedRatio) < tolerance)
+    return 0;
+  return ratio - roundedRatio;
+}
+var EVALUATING2 = /* @__PURE__ */ Symbol("evaluating");
+function defineLazy2(object2, key, getter) {
+  let value = undefined;
+  Object.defineProperty(object2, key, {
+    get() {
+      if (value === EVALUATING2) {
+        return;
+      }
+      if (value === undefined) {
+        value = EVALUATING2;
+        value = getter();
+      }
+      return value;
+    },
+    set(v) {
+      Object.defineProperty(object2, key, {
+        value: v
+      });
+    },
+    configurable: true
+  });
+}
+function objectClone2(obj) {
+  return Object.create(Object.getPrototypeOf(obj), Object.getOwnPropertyDescriptors(obj));
+}
+function assignProp2(target, prop, value) {
+  Object.defineProperty(target, prop, {
+    value,
+    writable: true,
+    enumerable: true,
+    configurable: true
+  });
+}
+function mergeDefs2(...defs) {
+  const mergedDescriptors = {};
+  for (const def of defs) {
+    const descriptors = Object.getOwnPropertyDescriptors(def);
+    Object.assign(mergedDescriptors, descriptors);
+  }
+  return Object.defineProperties({}, mergedDescriptors);
+}
+function cloneDef2(schema) {
+  return mergeDefs2(schema._zod.def);
+}
+function getElementAtPath2(obj, path) {
+  if (!path)
+    return obj;
+  return path.reduce((acc, key) => acc?.[key], obj);
+}
+function promiseAllObject2(promisesObj) {
+  const keys = Object.keys(promisesObj);
+  const promises = keys.map((key) => promisesObj[key]);
+  return Promise.all(promises).then((results) => {
+    const resolvedObj = {};
+    for (let i = 0;i < keys.length; i++) {
+      resolvedObj[keys[i]] = results[i];
+    }
+    return resolvedObj;
+  });
+}
+function randomString2(length = 10) {
+  const chars = "abcdefghijklmnopqrstuvwxyz";
+  let str = "";
+  for (let i = 0;i < length; i++) {
+    str += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return str;
+}
+function esc2(str) {
+  return JSON.stringify(str);
+}
+function slugify2(input) {
+  return input.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
+}
+var captureStackTrace2 = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {};
+function isObject2(data) {
+  return typeof data === "object" && data !== null && !Array.isArray(data);
+}
+var allowsEval2 = /* @__PURE__ */ cached2(() => {
+  if (globalConfig2.jitless) {
+    return false;
+  }
+  if (typeof navigator !== "undefined" && navigator?.userAgent?.includes("Cloudflare")) {
+    return false;
+  }
+  try {
+    const F = Function;
+    new F("");
+    return true;
+  } catch (_) {
+    return false;
+  }
+});
+function isPlainObject2(o) {
+  if (isObject2(o) === false)
+    return false;
+  const ctor = o.constructor;
+  if (ctor === undefined)
+    return true;
+  if (typeof ctor !== "function")
+    return true;
+  const prot = ctor.prototype;
+  if (isObject2(prot) === false)
+    return false;
+  if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) {
+    return false;
+  }
+  return true;
+}
+function shallowClone2(o) {
+  if (isPlainObject2(o))
+    return { ...o };
+  if (Array.isArray(o))
+    return [...o];
+  if (o instanceof Map)
+    return new Map(o);
+  if (o instanceof Set)
+    return new Set(o);
+  return o;
+}
+function numKeys2(data) {
+  let keyCount = 0;
+  for (const key in data) {
+    if (Object.prototype.hasOwnProperty.call(data, key)) {
+      keyCount++;
+    }
+  }
+  return keyCount;
+}
+var getParsedType2 = (data) => {
+  const t = typeof data;
+  switch (t) {
+    case "undefined":
+      return "undefined";
+    case "string":
+      return "string";
+    case "number":
+      return Number.isNaN(data) ? "nan" : "number";
+    case "boolean":
+      return "boolean";
+    case "function":
+      return "function";
+    case "bigint":
+      return "bigint";
+    case "symbol":
+      return "symbol";
+    case "object":
+      if (Array.isArray(data)) {
+        return "array";
+      }
+      if (data === null) {
+        return "null";
+      }
+      if (data.then && typeof data.then === "function" && data.catch && typeof data.catch === "function") {
+        return "promise";
+      }
+      if (typeof Map !== "undefined" && data instanceof Map) {
+        return "map";
+      }
+      if (typeof Set !== "undefined" && data instanceof Set) {
+        return "set";
+      }
+      if (typeof Date !== "undefined" && data instanceof Date) {
+        return "date";
+      }
+      if (typeof File !== "undefined" && data instanceof File) {
+        return "file";
+      }
+      return "object";
+    default:
+      throw new Error(`Unknown data type: ${t}`);
+  }
+};
+var propertyKeyTypes2 = /* @__PURE__ */ new Set(["string", "number", "symbol"]);
+var primitiveTypes2 = /* @__PURE__ */ new Set([
+  "string",
+  "number",
+  "bigint",
+  "boolean",
+  "symbol",
+  "undefined"
+]);
+function escapeRegex2(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function clone2(inst, def, params) {
+  const cl = new inst._zod.constr(def ?? inst._zod.def);
+  if (!def || params?.parent)
+    cl._zod.parent = inst;
+  return cl;
+}
+function normalizeParams2(_params) {
+  const params = _params;
+  if (!params)
+    return {};
+  if (typeof params === "string")
+    return { error: () => params };
+  if (params?.message !== undefined) {
+    if (params?.error !== undefined)
+      throw new Error("Cannot specify both `message` and `error` params");
+    params.error = params.message;
+  }
+  delete params.message;
+  if (typeof params.error === "string")
+    return { ...params, error: () => params.error };
+  return params;
+}
+function createTransparentProxy2(getter) {
+  let target;
+  return new Proxy({}, {
+    get(_, prop, receiver) {
+      target ?? (target = getter());
+      return Reflect.get(target, prop, receiver);
+    },
+    set(_, prop, value, receiver) {
+      target ?? (target = getter());
+      return Reflect.set(target, prop, value, receiver);
+    },
+    has(_, prop) {
+      target ?? (target = getter());
+      return Reflect.has(target, prop);
+    },
+    deleteProperty(_, prop) {
+      target ?? (target = getter());
+      return Reflect.deleteProperty(target, prop);
+    },
+    ownKeys(_) {
+      target ?? (target = getter());
+      return Reflect.ownKeys(target);
+    },
+    getOwnPropertyDescriptor(_, prop) {
+      target ?? (target = getter());
+      return Reflect.getOwnPropertyDescriptor(target, prop);
+    },
+    defineProperty(_, prop, descriptor) {
+      target ?? (target = getter());
+      return Reflect.defineProperty(target, prop, descriptor);
+    }
+  });
+}
+function stringifyPrimitive2(value) {
+  if (typeof value === "bigint")
+    return value.toString() + "n";
+  if (typeof value === "string")
+    return `"${value}"`;
+  return `${value}`;
+}
+function optionalKeys2(shape) {
+  return Object.keys(shape).filter((k) => {
+    return shape[k]._zod.optin === "optional" && shape[k]._zod.optout === "optional";
+  });
+}
+var NUMBER_FORMAT_RANGES2 = {
+  safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+  int32: [-2147483648, 2147483647],
+  uint32: [0, 4294967295],
+  float32: [-340282346638528860000000000000000000000, 340282346638528860000000000000000000000],
+  float64: [-Number.MAX_VALUE, Number.MAX_VALUE]
+};
+var BIGINT_FORMAT_RANGES2 = {
+  int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
+  uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
+};
+function pick2(schema, mask) {
+  const currDef = schema._zod.def;
+  const checks3 = currDef.checks;
+  const hasChecks = checks3 && checks3.length > 0;
+  if (hasChecks) {
+    throw new Error(".pick() cannot be used on object schemas containing refinements");
+  }
+  const def = mergeDefs2(schema._zod.def, {
+    get shape() {
+      const newShape = {};
+      for (const key in mask) {
+        if (!(key in currDef.shape)) {
+          throw new Error(`Unrecognized key: "${key}"`);
+        }
+        if (!mask[key])
+          continue;
+        newShape[key] = currDef.shape[key];
+      }
+      assignProp2(this, "shape", newShape);
+      return newShape;
+    },
+    checks: []
+  });
+  return clone2(schema, def);
+}
+function omit2(schema, mask) {
+  const currDef = schema._zod.def;
+  const checks3 = currDef.checks;
+  const hasChecks = checks3 && checks3.length > 0;
+  if (hasChecks) {
+    throw new Error(".omit() cannot be used on object schemas containing refinements");
+  }
+  const def = mergeDefs2(schema._zod.def, {
+    get shape() {
+      const newShape = { ...schema._zod.def.shape };
+      for (const key in mask) {
+        if (!(key in currDef.shape)) {
+          throw new Error(`Unrecognized key: "${key}"`);
+        }
+        if (!mask[key])
+          continue;
+        delete newShape[key];
+      }
+      assignProp2(this, "shape", newShape);
+      return newShape;
+    },
+    checks: []
+  });
+  return clone2(schema, def);
+}
+function extend2(schema, shape) {
+  if (!isPlainObject2(shape)) {
+    throw new Error("Invalid input to extend: expected a plain object");
+  }
+  const checks3 = schema._zod.def.checks;
+  const hasChecks = checks3 && checks3.length > 0;
+  if (hasChecks) {
+    const existingShape = schema._zod.def.shape;
+    for (const key in shape) {
+      if (Object.getOwnPropertyDescriptor(existingShape, key) !== undefined) {
+        throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
+      }
+    }
+  }
+  const def = mergeDefs2(schema._zod.def, {
+    get shape() {
+      const _shape = { ...schema._zod.def.shape, ...shape };
+      assignProp2(this, "shape", _shape);
+      return _shape;
+    }
+  });
+  return clone2(schema, def);
+}
+function safeExtend2(schema, shape) {
+  if (!isPlainObject2(shape)) {
+    throw new Error("Invalid input to safeExtend: expected a plain object");
+  }
+  const def = mergeDefs2(schema._zod.def, {
+    get shape() {
+      const _shape = { ...schema._zod.def.shape, ...shape };
+      assignProp2(this, "shape", _shape);
+      return _shape;
+    }
+  });
+  return clone2(schema, def);
+}
+function merge2(a, b) {
+  if (a._zod.def.checks?.length) {
+    throw new Error(".merge() cannot be used on object schemas containing refinements. Use .safeExtend() instead.");
+  }
+  const def = mergeDefs2(a._zod.def, {
+    get shape() {
+      const _shape = { ...a._zod.def.shape, ...b._zod.def.shape };
+      assignProp2(this, "shape", _shape);
+      return _shape;
+    },
+    get catchall() {
+      return b._zod.def.catchall;
+    },
+    checks: b._zod.def.checks ?? []
+  });
+  return clone2(a, def);
+}
+function partial2(Class2, schema, mask) {
+  const currDef = schema._zod.def;
+  const checks3 = currDef.checks;
+  const hasChecks = checks3 && checks3.length > 0;
+  if (hasChecks) {
+    throw new Error(".partial() cannot be used on object schemas containing refinements");
+  }
+  const def = mergeDefs2(schema._zod.def, {
+    get shape() {
+      const oldShape = schema._zod.def.shape;
+      const shape = { ...oldShape };
+      if (mask) {
+        for (const key in mask) {
+          if (!(key in oldShape)) {
+            throw new Error(`Unrecognized key: "${key}"`);
+          }
+          if (!mask[key])
+            continue;
+          shape[key] = Class2 ? new Class2({
+            type: "optional",
+            innerType: oldShape[key]
+          }) : oldShape[key];
+        }
+      } else {
+        for (const key in oldShape) {
+          shape[key] = Class2 ? new Class2({
+            type: "optional",
+            innerType: oldShape[key]
+          }) : oldShape[key];
+        }
+      }
+      assignProp2(this, "shape", shape);
+      return shape;
+    },
+    checks: []
+  });
+  return clone2(schema, def);
+}
+function required2(Class2, schema, mask) {
+  const def = mergeDefs2(schema._zod.def, {
+    get shape() {
+      const oldShape = schema._zod.def.shape;
+      const shape = { ...oldShape };
+      if (mask) {
+        for (const key in mask) {
+          if (!(key in shape)) {
+            throw new Error(`Unrecognized key: "${key}"`);
+          }
+          if (!mask[key])
+            continue;
+          shape[key] = new Class2({
+            type: "nonoptional",
+            innerType: oldShape[key]
+          });
+        }
+      } else {
+        for (const key in oldShape) {
+          shape[key] = new Class2({
+            type: "nonoptional",
+            innerType: oldShape[key]
+          });
+        }
+      }
+      assignProp2(this, "shape", shape);
+      return shape;
+    }
+  });
+  return clone2(schema, def);
+}
+function aborted2(x, startIndex = 0) {
+  if (x.aborted === true)
+    return true;
+  for (let i = startIndex;i < x.issues.length; i++) {
+    if (x.issues[i]?.continue !== true) {
+      return true;
+    }
+  }
+  return false;
+}
+function explicitlyAborted2(x, startIndex = 0) {
+  if (x.aborted === true)
+    return true;
+  for (let i = startIndex;i < x.issues.length; i++) {
+    if (x.issues[i]?.continue === false) {
+      return true;
+    }
+  }
+  return false;
+}
+function prefixIssues2(path, issues) {
+  return issues.map((iss) => {
+    var _a4;
+    (_a4 = iss).path ?? (_a4.path = []);
+    iss.path.unshift(path);
+    return iss;
+  });
+}
+function unwrapMessage2(message) {
+  return typeof message === "string" ? message : message?.message;
+}
+function finalizeIssue2(iss, ctx, config3) {
+  const message = iss.message ? iss.message : unwrapMessage2(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage2(ctx?.error?.(iss)) ?? unwrapMessage2(config3.customError?.(iss)) ?? unwrapMessage2(config3.localeError?.(iss)) ?? "Invalid input";
+  const { inst: _inst, continue: _continue, input: _input, ...rest } = iss;
+  rest.path ?? (rest.path = []);
+  rest.message = message;
+  if (ctx?.reportInput) {
+    rest.input = _input;
+  }
+  return rest;
+}
+function getSizableOrigin2(input) {
+  if (input instanceof Set)
+    return "set";
+  if (input instanceof Map)
+    return "map";
+  if (input instanceof File)
+    return "file";
+  return "unknown";
+}
+function getLengthableOrigin2(input) {
+  if (Array.isArray(input))
+    return "array";
+  if (typeof input === "string")
+    return "string";
+  return "unknown";
+}
+function parsedType2(data) {
+  const t = typeof data;
+  switch (t) {
+    case "number": {
+      return Number.isNaN(data) ? "nan" : "number";
+    }
+    case "object": {
+      if (data === null) {
+        return "null";
+      }
+      if (Array.isArray(data)) {
+        return "array";
+      }
+      const obj = data;
+      if (obj && Object.getPrototypeOf(obj) !== Object.prototype && "constructor" in obj && obj.constructor) {
+        return obj.constructor.name;
+      }
+    }
+  }
+  return t;
+}
+function issue2(...args) {
+  const [iss, input, inst] = args;
+  if (typeof iss === "string") {
+    return {
+      message: iss,
+      code: "custom",
+      input,
+      inst
+    };
+  }
+  return { ...iss };
+}
+function cleanEnum2(obj) {
+  return Object.entries(obj).filter(([k, _]) => {
+    return Number.isNaN(Number.parseInt(k, 10));
+  }).map((el) => el[1]);
+}
+function base64ToUint8Array2(base642) {
+  const binaryString = atob(base642);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0;i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes;
+}
+function uint8ArrayToBase642(bytes) {
+  let binaryString = "";
+  for (let i = 0;i < bytes.length; i++) {
+    binaryString += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binaryString);
+}
+function base64urlToUint8Array2(base64url2) {
+  const base642 = base64url2.replace(/-/g, "+").replace(/_/g, "/");
+  const padding = "=".repeat((4 - base642.length % 4) % 4);
+  return base64ToUint8Array2(base642 + padding);
+}
+function uint8ArrayToBase64url2(bytes) {
+  return uint8ArrayToBase642(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+}
+function hexToUint8Array2(hex) {
+  const cleanHex = hex.replace(/^0x/, "");
+  if (cleanHex.length % 2 !== 0) {
+    throw new Error("Invalid hex string length");
+  }
+  const bytes = new Uint8Array(cleanHex.length / 2);
+  for (let i = 0;i < cleanHex.length; i += 2) {
+    bytes[i / 2] = Number.parseInt(cleanHex.slice(i, i + 2), 16);
+  }
+  return bytes;
+}
+function uint8ArrayToHex2(bytes) {
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+class Class2 {
+  constructor(..._args) {}
+}
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/errors.js
+var initializer3 = (inst, def) => {
+  inst.name = "$ZodError";
+  Object.defineProperty(inst, "_zod", {
+    value: inst._zod,
+    enumerable: false
+  });
+  Object.defineProperty(inst, "issues", {
+    value: def,
+    enumerable: false
+  });
+  inst.message = JSON.stringify(def, jsonStringifyReplacer2, 2);
+  Object.defineProperty(inst, "toString", {
+    value: () => inst.message,
+    enumerable: false
+  });
+};
+var $ZodError2 = $constructor2("$ZodError", initializer3);
+var $ZodRealError2 = $constructor2("$ZodError", initializer3, { Parent: Error });
+function flattenError2(error2, mapper = (issue3) => issue3.message) {
+  const fieldErrors = {};
+  const formErrors = [];
+  for (const sub of error2.issues) {
+    if (sub.path.length > 0) {
+      fieldErrors[sub.path[0]] = fieldErrors[sub.path[0]] || [];
+      fieldErrors[sub.path[0]].push(mapper(sub));
+    } else {
+      formErrors.push(mapper(sub));
+    }
+  }
+  return { formErrors, fieldErrors };
+}
+function formatError2(error2, mapper = (issue3) => issue3.message) {
+  const fieldErrors = { _errors: [] };
+  const processError = (error3, path = []) => {
+    for (const issue3 of error3.issues) {
+      if (issue3.code === "invalid_union" && issue3.errors.length) {
+        issue3.errors.map((issues) => processError({ issues }, [...path, ...issue3.path]));
+      } else if (issue3.code === "invalid_key") {
+        processError({ issues: issue3.issues }, [...path, ...issue3.path]);
+      } else if (issue3.code === "invalid_element") {
+        processError({ issues: issue3.issues }, [...path, ...issue3.path]);
+      } else {
+        const fullpath = [...path, ...issue3.path];
+        if (fullpath.length === 0) {
+          fieldErrors._errors.push(mapper(issue3));
+        } else {
+          let curr = fieldErrors;
+          let i = 0;
+          while (i < fullpath.length) {
+            const el = fullpath[i];
+            const terminal = i === fullpath.length - 1;
+            if (!terminal) {
+              curr[el] = curr[el] || { _errors: [] };
+            } else {
+              curr[el] = curr[el] || { _errors: [] };
+              curr[el]._errors.push(mapper(issue3));
+            }
+            curr = curr[el];
+            i++;
+          }
+        }
+      }
+    }
+  };
+  processError(error2);
+  return fieldErrors;
+}
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/parse.js
+var _parse2 = (_Err) => (schema, value, _ctx, _params) => {
+  const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
+  const result = schema._zod.run({ value, issues: [] }, ctx);
+  if (result instanceof Promise) {
+    throw new $ZodAsyncError2;
+  }
+  if (result.issues.length) {
+    const e = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue2(iss, ctx, config2())));
+    captureStackTrace2(e, _params?.callee);
+    throw e;
+  }
+  return result.value;
+};
+var _parseAsync2 = (_Err) => async (schema, value, _ctx, params) => {
+  const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
+  let result = schema._zod.run({ value, issues: [] }, ctx);
+  if (result instanceof Promise)
+    result = await result;
+  if (result.issues.length) {
+    const e = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue2(iss, ctx, config2())));
+    captureStackTrace2(e, params?.callee);
+    throw e;
+  }
+  return result.value;
+};
+var _safeParse2 = (_Err) => (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
+  const result = schema._zod.run({ value, issues: [] }, ctx);
+  if (result instanceof Promise) {
+    throw new $ZodAsyncError2;
+  }
+  return result.issues.length ? {
+    success: false,
+    error: new (_Err ?? $ZodError2)(result.issues.map((iss) => finalizeIssue2(iss, ctx, config2())))
+  } : { success: true, data: result.value };
+};
+var safeParse3 = /* @__PURE__ */ _safeParse2($ZodRealError2);
+var _safeParseAsync2 = (_Err) => async (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
+  let result = schema._zod.run({ value, issues: [] }, ctx);
+  if (result instanceof Promise)
+    result = await result;
+  return result.issues.length ? {
+    success: false,
+    error: new _Err(result.issues.map((iss) => finalizeIssue2(iss, ctx, config2())))
+  } : { success: true, data: result.value };
+};
+var safeParseAsync3 = /* @__PURE__ */ _safeParseAsync2($ZodRealError2);
+var _encode2 = (_Err) => (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+  return _parse2(_Err)(schema, value, ctx);
+};
+var _decode2 = (_Err) => (schema, value, _ctx) => {
+  return _parse2(_Err)(schema, value, _ctx);
+};
+var _encodeAsync2 = (_Err) => async (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+  return _parseAsync2(_Err)(schema, value, ctx);
+};
+var _decodeAsync2 = (_Err) => async (schema, value, _ctx) => {
+  return _parseAsync2(_Err)(schema, value, _ctx);
+};
+var _safeEncode2 = (_Err) => (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+  return _safeParse2(_Err)(schema, value, ctx);
+};
+var _safeDecode2 = (_Err) => (schema, value, _ctx) => {
+  return _safeParse2(_Err)(schema, value, _ctx);
+};
+var _safeEncodeAsync2 = (_Err) => async (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+  return _safeParseAsync2(_Err)(schema, value, ctx);
+};
+var _safeDecodeAsync2 = (_Err) => async (schema, value, _ctx) => {
+  return _safeParseAsync2(_Err)(schema, value, _ctx);
+};
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/regexes.js
+var cuid3 = /^[cC][0-9a-z]{6,}$/;
+var cuid22 = /^[0-9a-z]+$/;
+var ulid2 = /^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/;
+var xid2 = /^[0-9a-vA-V]{20}$/;
+var ksuid2 = /^[A-Za-z0-9]{27}$/;
+var nanoid2 = /^[a-zA-Z0-9_-]{21}$/;
+var duration3 = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
+var guid2 = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
+var uuid2 = (version2) => {
+  if (!version2)
+    return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
+  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version2}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
+};
+var email2 = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+var _emoji3 = `^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$`;
+function emoji2() {
+  return new RegExp(_emoji3, "u");
+}
+var ipv42 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
+var ipv62 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
+var cidrv42 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
+var cidrv62 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|::|([0-9a-fA-F]{1,4})?::([0-9a-fA-F]{1,4}:?){0,6})\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/;
+var base642 = /^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$/;
+var base64url2 = /^[A-Za-z0-9_-]*$/;
+var httpProtocol2 = /^https?$/;
+var e1642 = /^\+[1-9]\d{6,14}$/;
+var dateSource2 = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
+var date3 = /* @__PURE__ */ new RegExp(`^${dateSource2}$`);
+function timeSource2(args) {
+  const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
+  const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm}` : args.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args.precision}}` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
+  return regex;
+}
+function time3(args) {
+  return new RegExp(`^${timeSource2(args)}$`);
+}
+function datetime3(args) {
+  const time4 = timeSource2({ precision: args.precision });
+  const opts = ["Z"];
+  if (args.local)
+    opts.push("");
+  if (args.offset)
+    opts.push(`([+-](?:[01]\\d|2[0-3]):[0-5]\\d)`);
+  const timeRegex = `${time4}(?:${opts.join("|")})`;
+  return new RegExp(`^${dateSource2}T(?:${timeRegex})$`);
+}
+var string3 = (params) => {
+  const regex = params ? `[\\s\\S]{${params?.minimum ?? 0},${params?.maximum ?? ""}}` : `[\\s\\S]*`;
+  return new RegExp(`^${regex}$`);
+};
+var integer2 = /^-?\d+$/;
+var number3 = /^-?\d+(?:\.\d+)?$/;
+var boolean3 = /^(?:true|false)$/i;
+var _null4 = /^null$/i;
+var lowercase2 = /^[^A-Z]*$/;
+var uppercase2 = /^[^a-z]*$/;
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/checks.js
+var $ZodCheck2 = /* @__PURE__ */ $constructor2("$ZodCheck", (inst, def) => {
+  var _a4;
+  inst._zod ?? (inst._zod = {});
+  inst._zod.def = def;
+  (_a4 = inst._zod).onattach ?? (_a4.onattach = []);
+});
+var numericOriginMap2 = {
+  number: "number",
+  bigint: "bigint",
+  object: "date"
+};
+var $ZodCheckLessThan2 = /* @__PURE__ */ $constructor2("$ZodCheckLessThan", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  const origin = numericOriginMap2[typeof def.value];
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
+    const curr = (def.inclusive ? bag.maximum : bag.exclusiveMaximum) ?? Number.POSITIVE_INFINITY;
+    if (def.value < curr) {
+      if (def.inclusive)
+        bag.maximum = def.value;
+      else
+        bag.exclusiveMaximum = def.value;
+    }
+  });
+  inst._zod.check = (payload) => {
+    if (def.inclusive ? payload.value <= def.value : payload.value < def.value) {
+      return;
+    }
+    payload.issues.push({
+      origin,
+      code: "too_big",
+      maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
+      input: payload.value,
+      inclusive: def.inclusive,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckGreaterThan2 = /* @__PURE__ */ $constructor2("$ZodCheckGreaterThan", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  const origin = numericOriginMap2[typeof def.value];
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
+    const curr = (def.inclusive ? bag.minimum : bag.exclusiveMinimum) ?? Number.NEGATIVE_INFINITY;
+    if (def.value > curr) {
+      if (def.inclusive)
+        bag.minimum = def.value;
+      else
+        bag.exclusiveMinimum = def.value;
+    }
+  });
+  inst._zod.check = (payload) => {
+    if (def.inclusive ? payload.value >= def.value : payload.value > def.value) {
+      return;
+    }
+    payload.issues.push({
+      origin,
+      code: "too_small",
+      minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
+      input: payload.value,
+      inclusive: def.inclusive,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckMultipleOf2 = /* @__PURE__ */ $constructor2("$ZodCheckMultipleOf", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  inst._zod.onattach.push((inst2) => {
+    var _a4;
+    (_a4 = inst2._zod.bag).multipleOf ?? (_a4.multipleOf = def.value);
+  });
+  inst._zod.check = (payload) => {
+    if (typeof payload.value !== typeof def.value)
+      throw new Error("Cannot mix number and bigint in multiple_of check.");
+    const isMultiple = typeof payload.value === "bigint" ? payload.value % def.value === BigInt(0) : floatSafeRemainder2(payload.value, def.value) === 0;
+    if (isMultiple)
+      return;
+    payload.issues.push({
+      origin: typeof payload.value,
+      code: "not_multiple_of",
+      divisor: def.value,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckNumberFormat2 = /* @__PURE__ */ $constructor2("$ZodCheckNumberFormat", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  def.format = def.format || "float64";
+  const isInt = def.format?.includes("int");
+  const origin = isInt ? "int" : "number";
+  const [minimum, maximum] = NUMBER_FORMAT_RANGES2[def.format];
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
+    bag.format = def.format;
+    bag.minimum = minimum;
+    bag.maximum = maximum;
+    if (isInt)
+      bag.pattern = integer2;
+  });
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    if (isInt) {
+      if (!Number.isInteger(input)) {
+        payload.issues.push({
+          expected: origin,
+          format: def.format,
+          code: "invalid_type",
+          continue: false,
+          input,
+          inst
+        });
+        return;
+      }
+      if (!Number.isSafeInteger(input)) {
+        if (input > 0) {
+          payload.issues.push({
+            input,
+            code: "too_big",
+            maximum: Number.MAX_SAFE_INTEGER,
+            note: "Integers must be within the safe integer range.",
+            inst,
+            origin,
+            inclusive: true,
+            continue: !def.abort
+          });
+        } else {
+          payload.issues.push({
+            input,
+            code: "too_small",
+            minimum: Number.MIN_SAFE_INTEGER,
+            note: "Integers must be within the safe integer range.",
+            inst,
+            origin,
+            inclusive: true,
+            continue: !def.abort
+          });
+        }
+        return;
+      }
+    }
+    if (input < minimum) {
+      payload.issues.push({
+        origin: "number",
+        input,
+        code: "too_small",
+        minimum,
+        inclusive: true,
+        inst,
+        continue: !def.abort
+      });
+    }
+    if (input > maximum) {
+      payload.issues.push({
+        origin: "number",
+        input,
+        code: "too_big",
+        maximum,
+        inclusive: true,
+        inst,
+        continue: !def.abort
+      });
+    }
+  };
+});
+var $ZodCheckMaxLength2 = /* @__PURE__ */ $constructor2("$ZodCheckMaxLength", (inst, def) => {
+  var _a4;
+  $ZodCheck2.init(inst, def);
+  (_a4 = inst._zod.def).when ?? (_a4.when = (payload) => {
+    const val = payload.value;
+    return !nullish2(val) && val.length !== undefined;
+  });
+  inst._zod.onattach.push((inst2) => {
+    const curr = inst2._zod.bag.maximum ?? Number.POSITIVE_INFINITY;
+    if (def.maximum < curr)
+      inst2._zod.bag.maximum = def.maximum;
+  });
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    const length = input.length;
+    if (length <= def.maximum)
+      return;
+    const origin = getLengthableOrigin2(input);
+    payload.issues.push({
+      origin,
+      code: "too_big",
+      maximum: def.maximum,
+      inclusive: true,
+      input,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckMinLength2 = /* @__PURE__ */ $constructor2("$ZodCheckMinLength", (inst, def) => {
+  var _a4;
+  $ZodCheck2.init(inst, def);
+  (_a4 = inst._zod.def).when ?? (_a4.when = (payload) => {
+    const val = payload.value;
+    return !nullish2(val) && val.length !== undefined;
+  });
+  inst._zod.onattach.push((inst2) => {
+    const curr = inst2._zod.bag.minimum ?? Number.NEGATIVE_INFINITY;
+    if (def.minimum > curr)
+      inst2._zod.bag.minimum = def.minimum;
+  });
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    const length = input.length;
+    if (length >= def.minimum)
+      return;
+    const origin = getLengthableOrigin2(input);
+    payload.issues.push({
+      origin,
+      code: "too_small",
+      minimum: def.minimum,
+      inclusive: true,
+      input,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckLengthEquals2 = /* @__PURE__ */ $constructor2("$ZodCheckLengthEquals", (inst, def) => {
+  var _a4;
+  $ZodCheck2.init(inst, def);
+  (_a4 = inst._zod.def).when ?? (_a4.when = (payload) => {
+    const val = payload.value;
+    return !nullish2(val) && val.length !== undefined;
+  });
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
+    bag.minimum = def.length;
+    bag.maximum = def.length;
+    bag.length = def.length;
+  });
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    const length = input.length;
+    if (length === def.length)
+      return;
+    const origin = getLengthableOrigin2(input);
+    const tooBig = length > def.length;
+    payload.issues.push({
+      origin,
+      ...tooBig ? { code: "too_big", maximum: def.length } : { code: "too_small", minimum: def.length },
+      inclusive: true,
+      exact: true,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckStringFormat2 = /* @__PURE__ */ $constructor2("$ZodCheckStringFormat", (inst, def) => {
+  var _a4, _b;
+  $ZodCheck2.init(inst, def);
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
+    bag.format = def.format;
+    if (def.pattern) {
+      bag.patterns ?? (bag.patterns = new Set);
+      bag.patterns.add(def.pattern);
+    }
+  });
+  if (def.pattern)
+    (_a4 = inst._zod).check ?? (_a4.check = (payload) => {
+      def.pattern.lastIndex = 0;
+      if (def.pattern.test(payload.value))
+        return;
+      payload.issues.push({
+        origin: "string",
+        code: "invalid_format",
+        format: def.format,
+        input: payload.value,
+        ...def.pattern ? { pattern: def.pattern.toString() } : {},
+        inst,
+        continue: !def.abort
+      });
+    });
+  else
+    (_b = inst._zod).check ?? (_b.check = () => {});
+});
+var $ZodCheckRegex2 = /* @__PURE__ */ $constructor2("$ZodCheckRegex", (inst, def) => {
+  $ZodCheckStringFormat2.init(inst, def);
+  inst._zod.check = (payload) => {
+    def.pattern.lastIndex = 0;
+    if (def.pattern.test(payload.value))
+      return;
+    payload.issues.push({
+      origin: "string",
+      code: "invalid_format",
+      format: "regex",
+      input: payload.value,
+      pattern: def.pattern.toString(),
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckLowerCase2 = /* @__PURE__ */ $constructor2("$ZodCheckLowerCase", (inst, def) => {
+  def.pattern ?? (def.pattern = lowercase2);
+  $ZodCheckStringFormat2.init(inst, def);
+});
+var $ZodCheckUpperCase2 = /* @__PURE__ */ $constructor2("$ZodCheckUpperCase", (inst, def) => {
+  def.pattern ?? (def.pattern = uppercase2);
+  $ZodCheckStringFormat2.init(inst, def);
+});
+var $ZodCheckIncludes2 = /* @__PURE__ */ $constructor2("$ZodCheckIncludes", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  const escapedRegex = escapeRegex2(def.includes);
+  const pattern = new RegExp(typeof def.position === "number" ? `^.{${def.position}}${escapedRegex}` : escapedRegex);
+  def.pattern = pattern;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
+    bag.patterns ?? (bag.patterns = new Set);
+    bag.patterns.add(pattern);
+  });
+  inst._zod.check = (payload) => {
+    if (payload.value.includes(def.includes, def.position))
+      return;
+    payload.issues.push({
+      origin: "string",
+      code: "invalid_format",
+      format: "includes",
+      includes: def.includes,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckStartsWith2 = /* @__PURE__ */ $constructor2("$ZodCheckStartsWith", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  const pattern = new RegExp(`^${escapeRegex2(def.prefix)}.*`);
+  def.pattern ?? (def.pattern = pattern);
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
+    bag.patterns ?? (bag.patterns = new Set);
+    bag.patterns.add(pattern);
+  });
+  inst._zod.check = (payload) => {
+    if (payload.value.startsWith(def.prefix))
+      return;
+    payload.issues.push({
+      origin: "string",
+      code: "invalid_format",
+      format: "starts_with",
+      prefix: def.prefix,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckEndsWith2 = /* @__PURE__ */ $constructor2("$ZodCheckEndsWith", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  const pattern = new RegExp(`.*${escapeRegex2(def.suffix)}$`);
+  def.pattern ?? (def.pattern = pattern);
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
+    bag.patterns ?? (bag.patterns = new Set);
+    bag.patterns.add(pattern);
+  });
+  inst._zod.check = (payload) => {
+    if (payload.value.endsWith(def.suffix))
+      return;
+    payload.issues.push({
+      origin: "string",
+      code: "invalid_format",
+      format: "ends_with",
+      suffix: def.suffix,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckOverwrite2 = /* @__PURE__ */ $constructor2("$ZodCheckOverwrite", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  inst._zod.check = (payload) => {
+    payload.value = def.tx(payload.value);
+  };
+});
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/doc.js
+class Doc2 {
+  constructor(args = []) {
+    this.content = [];
+    this.indent = 0;
+    if (this)
+      this.args = args;
+  }
+  indented(fn) {
+    this.indent += 1;
+    fn(this);
+    this.indent -= 1;
+  }
+  write(arg) {
+    if (typeof arg === "function") {
+      arg(this, { execution: "sync" });
+      arg(this, { execution: "async" });
+      return;
+    }
+    const content = arg;
+    const lines = content.split(`
+`).filter((x) => x);
+    const minIndent = Math.min(...lines.map((x) => x.length - x.trimStart().length));
+    const dedented = lines.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
+    for (const line of dedented) {
+      this.content.push(line);
+    }
+  }
+  compile() {
+    const F = Function;
+    const args = this?.args;
+    const content = this?.content ?? [``];
+    const lines = [...content.map((x) => `  ${x}`)];
+    return new F(...args, lines.join(`
+`));
+  }
+}
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/versions.js
+var version2 = {
+  major: 4,
+  minor: 4,
+  patch: 3
+};
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/schemas.js
+var $ZodType2 = /* @__PURE__ */ $constructor2("$ZodType", (inst, def) => {
+  var _a4;
+  inst ?? (inst = {});
+  inst._zod.def = def;
+  inst._zod.bag = inst._zod.bag || {};
+  inst._zod.version = version2;
+  const checks3 = [...inst._zod.def.checks ?? []];
+  if (inst._zod.traits.has("$ZodCheck")) {
+    checks3.unshift(inst);
+  }
+  for (const ch of checks3) {
+    for (const fn of ch._zod.onattach) {
+      fn(inst);
+    }
+  }
+  if (checks3.length === 0) {
+    (_a4 = inst._zod).deferred ?? (_a4.deferred = []);
+    inst._zod.deferred?.push(() => {
+      inst._zod.run = inst._zod.parse;
+    });
+  } else {
+    const runChecks = (payload, checks4, ctx) => {
+      let isAborted = aborted2(payload);
+      let asyncResult;
+      for (const ch of checks4) {
+        if (ch._zod.def.when) {
+          if (explicitlyAborted2(payload))
+            continue;
+          const shouldRun = ch._zod.def.when(payload);
+          if (!shouldRun)
+            continue;
+        } else if (isAborted) {
+          continue;
+        }
+        const currLen = payload.issues.length;
+        const _ = ch._zod.check(payload);
+        if (_ instanceof Promise && ctx?.async === false) {
+          throw new $ZodAsyncError2;
+        }
+        if (asyncResult || _ instanceof Promise) {
+          asyncResult = (asyncResult ?? Promise.resolve()).then(async () => {
+            await _;
+            const nextLen = payload.issues.length;
+            if (nextLen === currLen)
+              return;
+            if (!isAborted)
+              isAborted = aborted2(payload, currLen);
+          });
+        } else {
+          const nextLen = payload.issues.length;
+          if (nextLen === currLen)
+            continue;
+          if (!isAborted)
+            isAborted = aborted2(payload, currLen);
+        }
+      }
+      if (asyncResult) {
+        return asyncResult.then(() => {
+          return payload;
+        });
+      }
+      return payload;
+    };
+    const handleCanaryResult = (canary, payload, ctx) => {
+      if (aborted2(canary)) {
+        canary.aborted = true;
+        return canary;
+      }
+      const checkResult = runChecks(payload, checks3, ctx);
+      if (checkResult instanceof Promise) {
+        if (ctx.async === false)
+          throw new $ZodAsyncError2;
+        return checkResult.then((checkResult2) => inst._zod.parse(checkResult2, ctx));
+      }
+      return inst._zod.parse(checkResult, ctx);
+    };
+    inst._zod.run = (payload, ctx) => {
+      if (ctx.skipChecks) {
+        return inst._zod.parse(payload, ctx);
+      }
+      if (ctx.direction === "backward") {
+        const canary = inst._zod.parse({ value: payload.value, issues: [] }, { ...ctx, skipChecks: true });
+        if (canary instanceof Promise) {
+          return canary.then((canary2) => {
+            return handleCanaryResult(canary2, payload, ctx);
+          });
+        }
+        return handleCanaryResult(canary, payload, ctx);
+      }
+      const result = inst._zod.parse(payload, ctx);
+      if (result instanceof Promise) {
+        if (ctx.async === false)
+          throw new $ZodAsyncError2;
+        return result.then((result2) => runChecks(result2, checks3, ctx));
+      }
+      return runChecks(result, checks3, ctx);
+    };
+  }
+  defineLazy2(inst, "~standard", () => ({
+    validate: (value) => {
+      try {
+        const r = safeParse3(inst, value);
+        return r.success ? { value: r.data } : { issues: r.error?.issues };
+      } catch (_) {
+        return safeParseAsync3(inst, value).then((r) => r.success ? { value: r.data } : { issues: r.error?.issues });
+      }
+    },
+    vendor: "zod",
+    version: 1
+  }));
+});
+var $ZodString2 = /* @__PURE__ */ $constructor2("$ZodString", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.pattern = [...inst?._zod.bag?.patterns ?? []].pop() ?? string3(inst._zod.bag);
+  inst._zod.parse = (payload, _) => {
+    if (def.coerce)
+      try {
+        payload.value = String(payload.value);
+      } catch (_2) {}
+    if (typeof payload.value === "string")
+      return payload;
+    payload.issues.push({
+      expected: "string",
+      code: "invalid_type",
+      input: payload.value,
+      inst
+    });
+    return payload;
+  };
+});
+var $ZodStringFormat2 = /* @__PURE__ */ $constructor2("$ZodStringFormat", (inst, def) => {
+  $ZodCheckStringFormat2.init(inst, def);
+  $ZodString2.init(inst, def);
+});
+var $ZodGUID2 = /* @__PURE__ */ $constructor2("$ZodGUID", (inst, def) => {
+  def.pattern ?? (def.pattern = guid2);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodUUID2 = /* @__PURE__ */ $constructor2("$ZodUUID", (inst, def) => {
+  if (def.version) {
+    const versionMap = {
+      v1: 1,
+      v2: 2,
+      v3: 3,
+      v4: 4,
+      v5: 5,
+      v6: 6,
+      v7: 7,
+      v8: 8
+    };
+    const v = versionMap[def.version];
+    if (v === undefined)
+      throw new Error(`Invalid UUID version: "${def.version}"`);
+    def.pattern ?? (def.pattern = uuid2(v));
+  } else
+    def.pattern ?? (def.pattern = uuid2());
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodEmail2 = /* @__PURE__ */ $constructor2("$ZodEmail", (inst, def) => {
+  def.pattern ?? (def.pattern = email2);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodURL2 = /* @__PURE__ */ $constructor2("$ZodURL", (inst, def) => {
+  $ZodStringFormat2.init(inst, def);
+  inst._zod.check = (payload) => {
+    try {
+      const trimmed = payload.value.trim();
+      if (!def.normalize && def.protocol?.source === httpProtocol2.source) {
+        if (!/^https?:\/\//i.test(trimmed)) {
+          payload.issues.push({
+            code: "invalid_format",
+            format: "url",
+            note: "Invalid URL format",
+            input: payload.value,
+            inst,
+            continue: !def.abort
+          });
+          return;
+        }
+      }
+      const url = new URL(trimmed);
+      if (def.hostname) {
+        def.hostname.lastIndex = 0;
+        if (!def.hostname.test(url.hostname)) {
+          payload.issues.push({
+            code: "invalid_format",
+            format: "url",
+            note: "Invalid hostname",
+            pattern: def.hostname.source,
+            input: payload.value,
+            inst,
+            continue: !def.abort
+          });
+        }
+      }
+      if (def.protocol) {
+        def.protocol.lastIndex = 0;
+        if (!def.protocol.test(url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol)) {
+          payload.issues.push({
+            code: "invalid_format",
+            format: "url",
+            note: "Invalid protocol",
+            pattern: def.protocol.source,
+            input: payload.value,
+            inst,
+            continue: !def.abort
+          });
+        }
+      }
+      if (def.normalize) {
+        payload.value = url.href;
+      } else {
+        payload.value = trimmed;
+      }
+      return;
+    } catch (_) {
+      payload.issues.push({
+        code: "invalid_format",
+        format: "url",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    }
+  };
+});
+var $ZodEmoji2 = /* @__PURE__ */ $constructor2("$ZodEmoji", (inst, def) => {
+  def.pattern ?? (def.pattern = emoji2());
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodNanoID2 = /* @__PURE__ */ $constructor2("$ZodNanoID", (inst, def) => {
+  def.pattern ?? (def.pattern = nanoid2);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodCUID3 = /* @__PURE__ */ $constructor2("$ZodCUID", (inst, def) => {
+  def.pattern ?? (def.pattern = cuid3);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodCUID22 = /* @__PURE__ */ $constructor2("$ZodCUID2", (inst, def) => {
+  def.pattern ?? (def.pattern = cuid22);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodULID2 = /* @__PURE__ */ $constructor2("$ZodULID", (inst, def) => {
+  def.pattern ?? (def.pattern = ulid2);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodXID2 = /* @__PURE__ */ $constructor2("$ZodXID", (inst, def) => {
+  def.pattern ?? (def.pattern = xid2);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodKSUID2 = /* @__PURE__ */ $constructor2("$ZodKSUID", (inst, def) => {
+  def.pattern ?? (def.pattern = ksuid2);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodISODateTime2 = /* @__PURE__ */ $constructor2("$ZodISODateTime", (inst, def) => {
+  def.pattern ?? (def.pattern = datetime3(def));
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodISODate2 = /* @__PURE__ */ $constructor2("$ZodISODate", (inst, def) => {
+  def.pattern ?? (def.pattern = date3);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodISOTime2 = /* @__PURE__ */ $constructor2("$ZodISOTime", (inst, def) => {
+  def.pattern ?? (def.pattern = time3(def));
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodISODuration2 = /* @__PURE__ */ $constructor2("$ZodISODuration", (inst, def) => {
+  def.pattern ?? (def.pattern = duration3);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodIPv42 = /* @__PURE__ */ $constructor2("$ZodIPv4", (inst, def) => {
+  def.pattern ?? (def.pattern = ipv42);
+  $ZodStringFormat2.init(inst, def);
+  inst._zod.bag.format = `ipv4`;
+});
+var $ZodIPv62 = /* @__PURE__ */ $constructor2("$ZodIPv6", (inst, def) => {
+  def.pattern ?? (def.pattern = ipv62);
+  $ZodStringFormat2.init(inst, def);
+  inst._zod.bag.format = `ipv6`;
+  inst._zod.check = (payload) => {
+    try {
+      new URL(`http://[${payload.value}]`);
+    } catch {
+      payload.issues.push({
+        code: "invalid_format",
+        format: "ipv6",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    }
+  };
+});
+var $ZodCIDRv42 = /* @__PURE__ */ $constructor2("$ZodCIDRv4", (inst, def) => {
+  def.pattern ?? (def.pattern = cidrv42);
+  $ZodStringFormat2.init(inst, def);
+});
+var $ZodCIDRv62 = /* @__PURE__ */ $constructor2("$ZodCIDRv6", (inst, def) => {
+  def.pattern ?? (def.pattern = cidrv62);
+  $ZodStringFormat2.init(inst, def);
+  inst._zod.check = (payload) => {
+    const parts = payload.value.split("/");
+    try {
+      if (parts.length !== 2)
+        throw new Error;
+      const [address, prefix] = parts;
+      if (!prefix)
+        throw new Error;
+      const prefixNum = Number(prefix);
+      if (`${prefixNum}` !== prefix)
+        throw new Error;
+      if (prefixNum < 0 || prefixNum > 128)
+        throw new Error;
+      new URL(`http://[${address}]`);
+    } catch {
+      payload.issues.push({
+        code: "invalid_format",
+        format: "cidrv6",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    }
+  };
+});
+function isValidBase642(data) {
+  if (data === "")
+    return true;
+  if (/\s/.test(data))
+    return false;
+  if (data.length % 4 !== 0)
+    return false;
+  try {
+    atob(data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+var $ZodBase642 = /* @__PURE__ */ $constructor2("$ZodBase64", (inst, def) => {
+  def.pattern ?? (def.pattern = base642);
+  $ZodStringFormat2.init(inst, def);
+  inst._zod.bag.contentEncoding = "base64";
+  inst._zod.check = (payload) => {
+    if (isValidBase642(payload.value))
+      return;
+    payload.issues.push({
+      code: "invalid_format",
+      format: "base64",
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+function isValidBase64URL2(data) {
+  if (!base64url2.test(data))
+    return false;
+  const base643 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
+  const padded = base643.padEnd(Math.ceil(base643.length / 4) * 4, "=");
+  return isValidBase642(padded);
+}
+var $ZodBase64URL2 = /* @__PURE__ */ $constructor2("$ZodBase64URL", (inst, def) => {
+  def.pattern ?? (def.pattern = base64url2);
+  $ZodStringFormat2.init(inst, def);
+  inst._zod.bag.contentEncoding = "base64url";
+  inst._zod.check = (payload) => {
+    if (isValidBase64URL2(payload.value))
+      return;
+    payload.issues.push({
+      code: "invalid_format",
+      format: "base64url",
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodE1642 = /* @__PURE__ */ $constructor2("$ZodE164", (inst, def) => {
+  def.pattern ?? (def.pattern = e1642);
+  $ZodStringFormat2.init(inst, def);
+});
+function isValidJWT2(token, algorithm = null) {
+  try {
+    const tokensParts = token.split(".");
+    if (tokensParts.length !== 3)
+      return false;
+    const [header] = tokensParts;
+    if (!header)
+      return false;
+    const parsedHeader = JSON.parse(atob(header));
+    if ("typ" in parsedHeader && parsedHeader?.typ !== "JWT")
+      return false;
+    if (!parsedHeader.alg)
+      return false;
+    if (algorithm && (!("alg" in parsedHeader) || parsedHeader.alg !== algorithm))
+      return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+var $ZodJWT2 = /* @__PURE__ */ $constructor2("$ZodJWT", (inst, def) => {
+  $ZodStringFormat2.init(inst, def);
+  inst._zod.check = (payload) => {
+    if (isValidJWT2(payload.value, def.alg))
+      return;
+    payload.issues.push({
+      code: "invalid_format",
+      format: "jwt",
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodNumber2 = /* @__PURE__ */ $constructor2("$ZodNumber", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.pattern = inst._zod.bag.pattern ?? number3;
+  inst._zod.parse = (payload, _ctx) => {
+    if (def.coerce)
+      try {
+        payload.value = Number(payload.value);
+      } catch (_) {}
+    const input = payload.value;
+    if (typeof input === "number" && !Number.isNaN(input) && Number.isFinite(input)) {
+      return payload;
+    }
+    const received = typeof input === "number" ? Number.isNaN(input) ? "NaN" : !Number.isFinite(input) ? "Infinity" : undefined : undefined;
+    payload.issues.push({
+      expected: "number",
+      code: "invalid_type",
+      input,
+      inst,
+      ...received ? { received } : {}
+    });
+    return payload;
+  };
+});
+var $ZodNumberFormat2 = /* @__PURE__ */ $constructor2("$ZodNumberFormat", (inst, def) => {
+  $ZodCheckNumberFormat2.init(inst, def);
+  $ZodNumber2.init(inst, def);
+});
+var $ZodBoolean2 = /* @__PURE__ */ $constructor2("$ZodBoolean", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.pattern = boolean3;
+  inst._zod.parse = (payload, _ctx) => {
+    if (def.coerce)
+      try {
+        payload.value = Boolean(payload.value);
+      } catch (_) {}
+    const input = payload.value;
+    if (typeof input === "boolean")
+      return payload;
+    payload.issues.push({
+      expected: "boolean",
+      code: "invalid_type",
+      input,
+      inst
+    });
+    return payload;
+  };
+});
+var $ZodNull2 = /* @__PURE__ */ $constructor2("$ZodNull", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.pattern = _null4;
+  inst._zod.values = new Set([null]);
+  inst._zod.parse = (payload, _ctx) => {
+    const input = payload.value;
+    if (input === null)
+      return payload;
+    payload.issues.push({
+      expected: "null",
+      code: "invalid_type",
+      input,
+      inst
+    });
+    return payload;
+  };
+});
+var $ZodAny2 = /* @__PURE__ */ $constructor2("$ZodAny", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.parse = (payload) => payload;
+});
+var $ZodUnknown2 = /* @__PURE__ */ $constructor2("$ZodUnknown", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.parse = (payload) => payload;
+});
+var $ZodNever2 = /* @__PURE__ */ $constructor2("$ZodNever", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.parse = (payload, _ctx) => {
+    payload.issues.push({
+      expected: "never",
+      code: "invalid_type",
+      input: payload.value,
+      inst
+    });
+    return payload;
+  };
+});
+function handleArrayResult2(result, final, index) {
+  if (result.issues.length) {
+    final.issues.push(...prefixIssues2(index, result.issues));
+  }
+  final.value[index] = result.value;
+}
+var $ZodArray2 = /* @__PURE__ */ $constructor2("$ZodArray", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.parse = (payload, ctx) => {
+    const input = payload.value;
+    if (!Array.isArray(input)) {
+      payload.issues.push({
+        expected: "array",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    }
+    payload.value = Array(input.length);
+    const proms = [];
+    for (let i = 0;i < input.length; i++) {
+      const item = input[i];
+      const result = def.element._zod.run({
+        value: item,
+        issues: []
+      }, ctx);
+      if (result instanceof Promise) {
+        proms.push(result.then((result2) => handleArrayResult2(result2, payload, i)));
+      } else {
+        handleArrayResult2(result, payload, i);
+      }
+    }
+    if (proms.length) {
+      return Promise.all(proms).then(() => payload);
+    }
+    return payload;
+  };
+});
+function handlePropertyResult2(result, final, key, input, isOptionalIn, isOptionalOut) {
+  const isPresent = key in input;
+  if (result.issues.length) {
+    if (isOptionalIn && isOptionalOut && !isPresent) {
+      return;
+    }
+    final.issues.push(...prefixIssues2(key, result.issues));
+  }
+  if (!isPresent && !isOptionalIn) {
+    if (!result.issues.length) {
+      final.issues.push({
+        code: "invalid_type",
+        expected: "nonoptional",
+        input: undefined,
+        path: [key]
+      });
+    }
+    return;
+  }
+  if (result.value === undefined) {
+    if (isPresent) {
+      final.value[key] = undefined;
+    }
+  } else {
+    final.value[key] = result.value;
+  }
+}
+function normalizeDef2(def) {
+  const keys = Object.keys(def.shape);
+  for (const k of keys) {
+    if (!def.shape?.[k]?._zod?.traits?.has("$ZodType")) {
+      throw new Error(`Invalid element at key "${k}": expected a Zod schema`);
+    }
+  }
+  const okeys = optionalKeys2(def.shape);
+  return {
+    ...def,
+    keys,
+    keySet: new Set(keys),
+    numKeys: keys.length,
+    optionalKeys: new Set(okeys)
+  };
+}
+function handleCatchall2(proms, input, payload, ctx, def, inst) {
+  const unrecognized = [];
+  const keySet = def.keySet;
+  const _catchall = def.catchall._zod;
+  const t = _catchall.def.type;
+  const isOptionalIn = _catchall.optin === "optional";
+  const isOptionalOut = _catchall.optout === "optional";
+  for (const key in input) {
+    if (key === "__proto__")
+      continue;
+    if (keySet.has(key))
+      continue;
+    if (t === "never") {
+      unrecognized.push(key);
+      continue;
+    }
+    const r = _catchall.run({ value: input[key], issues: [] }, ctx);
+    if (r instanceof Promise) {
+      proms.push(r.then((r2) => handlePropertyResult2(r2, payload, key, input, isOptionalIn, isOptionalOut)));
+    } else {
+      handlePropertyResult2(r, payload, key, input, isOptionalIn, isOptionalOut);
+    }
+  }
+  if (unrecognized.length) {
+    payload.issues.push({
+      code: "unrecognized_keys",
+      keys: unrecognized,
+      input,
+      inst
+    });
+  }
+  if (!proms.length)
+    return payload;
+  return Promise.all(proms).then(() => {
+    return payload;
+  });
+}
+var $ZodObject2 = /* @__PURE__ */ $constructor2("$ZodObject", (inst, def) => {
+  $ZodType2.init(inst, def);
+  const desc = Object.getOwnPropertyDescriptor(def, "shape");
+  if (!desc?.get) {
+    const sh = def.shape;
+    Object.defineProperty(def, "shape", {
+      get: () => {
+        const newSh = { ...sh };
+        Object.defineProperty(def, "shape", {
+          value: newSh
+        });
+        return newSh;
+      }
+    });
+  }
+  const _normalized = cached2(() => normalizeDef2(def));
+  defineLazy2(inst._zod, "propValues", () => {
+    const shape = def.shape;
+    const propValues = {};
+    for (const key in shape) {
+      const field = shape[key]._zod;
+      if (field.values) {
+        propValues[key] ?? (propValues[key] = new Set);
+        for (const v of field.values)
+          propValues[key].add(v);
+      }
+    }
+    return propValues;
+  });
+  const isObject3 = isObject2;
+  const catchall = def.catchall;
+  let value;
+  inst._zod.parse = (payload, ctx) => {
+    value ?? (value = _normalized.value);
+    const input = payload.value;
+    if (!isObject3(input)) {
+      payload.issues.push({
+        expected: "object",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    }
+    payload.value = {};
+    const proms = [];
+    const shape = value.shape;
+    for (const key of value.keys) {
+      const el = shape[key];
+      const isOptionalIn = el._zod.optin === "optional";
+      const isOptionalOut = el._zod.optout === "optional";
+      const r = el._zod.run({ value: input[key], issues: [] }, ctx);
+      if (r instanceof Promise) {
+        proms.push(r.then((r2) => handlePropertyResult2(r2, payload, key, input, isOptionalIn, isOptionalOut)));
+      } else {
+        handlePropertyResult2(r, payload, key, input, isOptionalIn, isOptionalOut);
+      }
+    }
+    if (!catchall) {
+      return proms.length ? Promise.all(proms).then(() => payload) : payload;
+    }
+    return handleCatchall2(proms, input, payload, ctx, _normalized.value, inst);
+  };
+});
+var $ZodObjectJIT2 = /* @__PURE__ */ $constructor2("$ZodObjectJIT", (inst, def) => {
+  $ZodObject2.init(inst, def);
+  const superParse = inst._zod.parse;
+  const _normalized = cached2(() => normalizeDef2(def));
+  const generateFastpass = (shape) => {
+    const doc2 = new Doc2(["shape", "payload", "ctx"]);
+    const normalized = _normalized.value;
+    const parseStr = (key) => {
+      const k = esc2(key);
+      return `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
+    };
+    doc2.write(`const input = payload.value;`);
+    const ids = Object.create(null);
+    let counter = 0;
+    for (const key of normalized.keys) {
+      ids[key] = `key_${counter++}`;
+    }
+    doc2.write(`const newResult = {};`);
+    for (const key of normalized.keys) {
+      const id = ids[key];
+      const k = esc2(key);
+      const schema = shape[key];
+      const isOptionalIn = schema?._zod?.optin === "optional";
+      const isOptionalOut = schema?._zod?.optout === "optional";
+      doc2.write(`const ${id} = ${parseStr(key)};`);
+      if (isOptionalIn && isOptionalOut) {
+        doc2.write(`
+        if (${id}.issues.length) {
+          if (${k} in input) {
+            payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
+              ...iss,
+              path: iss.path ? [${k}, ...iss.path] : [${k}]
+            })));
+          }
+        }
+        
+        if (${id}.value === undefined) {
+          if (${k} in input) {
+            newResult[${k}] = undefined;
+          }
+        } else {
+          newResult[${k}] = ${id}.value;
+        }
+        
+      `);
+      } else if (!isOptionalIn) {
+        doc2.write(`
+        const ${id}_present = ${k} in input;
+        if (${id}.issues.length) {
+          payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
+            ...iss,
+            path: iss.path ? [${k}, ...iss.path] : [${k}]
+          })));
+        }
+        if (!${id}_present && !${id}.issues.length) {
+          payload.issues.push({
+            code: "invalid_type",
+            expected: "nonoptional",
+            input: undefined,
+            path: [${k}]
+          });
+        }
+
+        if (${id}_present) {
+          if (${id}.value === undefined) {
+            newResult[${k}] = undefined;
+          } else {
+            newResult[${k}] = ${id}.value;
+          }
+        }
+
+      `);
+      } else {
+        doc2.write(`
+        if (${id}.issues.length) {
+          payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
+            ...iss,
+            path: iss.path ? [${k}, ...iss.path] : [${k}]
+          })));
+        }
+        
+        if (${id}.value === undefined) {
+          if (${k} in input) {
+            newResult[${k}] = undefined;
+          }
+        } else {
+          newResult[${k}] = ${id}.value;
+        }
+        
+      `);
+      }
+    }
+    doc2.write(`payload.value = newResult;`);
+    doc2.write(`return payload;`);
+    const fn = doc2.compile();
+    return (payload, ctx) => fn(shape, payload, ctx);
+  };
+  let fastpass;
+  const isObject3 = isObject2;
+  const jit = !globalConfig2.jitless;
+  const allowsEval3 = allowsEval2;
+  const fastEnabled = jit && allowsEval3.value;
+  const catchall = def.catchall;
+  let value;
+  inst._zod.parse = (payload, ctx) => {
+    value ?? (value = _normalized.value);
+    const input = payload.value;
+    if (!isObject3(input)) {
+      payload.issues.push({
+        expected: "object",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    }
+    if (jit && fastEnabled && ctx?.async === false && ctx.jitless !== true) {
+      if (!fastpass)
+        fastpass = generateFastpass(def.shape);
+      payload = fastpass(payload, ctx);
+      if (!catchall)
+        return payload;
+      return handleCatchall2([], input, payload, ctx, value, inst);
+    }
+    return superParse(payload, ctx);
+  };
+});
+function handleUnionResults2(results, final, inst, ctx) {
+  for (const result of results) {
+    if (result.issues.length === 0) {
+      final.value = result.value;
+      return final;
+    }
+  }
+  const nonaborted = results.filter((r) => !aborted2(r));
+  if (nonaborted.length === 1) {
+    final.value = nonaborted[0].value;
+    return nonaborted[0];
+  }
+  final.issues.push({
+    code: "invalid_union",
+    input: final.value,
+    inst,
+    errors: results.map((result) => result.issues.map((iss) => finalizeIssue2(iss, ctx, config2())))
+  });
+  return final;
+}
+var $ZodUnion2 = /* @__PURE__ */ $constructor2("$ZodUnion", (inst, def) => {
+  $ZodType2.init(inst, def);
+  defineLazy2(inst._zod, "optin", () => def.options.some((o) => o._zod.optin === "optional") ? "optional" : undefined);
+  defineLazy2(inst._zod, "optout", () => def.options.some((o) => o._zod.optout === "optional") ? "optional" : undefined);
+  defineLazy2(inst._zod, "values", () => {
+    if (def.options.every((o) => o._zod.values)) {
+      return new Set(def.options.flatMap((option) => Array.from(option._zod.values)));
+    }
+    return;
+  });
+  defineLazy2(inst._zod, "pattern", () => {
+    if (def.options.every((o) => o._zod.pattern)) {
+      const patterns = def.options.map((o) => o._zod.pattern);
+      return new RegExp(`^(${patterns.map((p) => cleanRegex2(p.source)).join("|")})$`);
+    }
+    return;
+  });
+  const first = def.options.length === 1 ? def.options[0]._zod.run : null;
+  inst._zod.parse = (payload, ctx) => {
+    if (first) {
+      return first(payload, ctx);
+    }
+    let async = false;
+    const results = [];
+    for (const option of def.options) {
+      const result = option._zod.run({
+        value: payload.value,
+        issues: []
+      }, ctx);
+      if (result instanceof Promise) {
+        results.push(result);
+        async = true;
+      } else {
+        if (result.issues.length === 0)
+          return result;
+        results.push(result);
+      }
+    }
+    if (!async)
+      return handleUnionResults2(results, payload, inst, ctx);
+    return Promise.all(results).then((results2) => {
+      return handleUnionResults2(results2, payload, inst, ctx);
+    });
+  };
+});
+var $ZodDiscriminatedUnion2 = /* @__PURE__ */ $constructor2("$ZodDiscriminatedUnion", (inst, def) => {
+  def.inclusive = false;
+  $ZodUnion2.init(inst, def);
+  const _super = inst._zod.parse;
+  defineLazy2(inst._zod, "propValues", () => {
+    const propValues = {};
+    for (const option of def.options) {
+      const pv = option._zod.propValues;
+      if (!pv || Object.keys(pv).length === 0)
+        throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option)}"`);
+      for (const [k, v] of Object.entries(pv)) {
+        if (!propValues[k])
+          propValues[k] = new Set;
+        for (const val of v) {
+          propValues[k].add(val);
+        }
+      }
+    }
+    return propValues;
+  });
+  const disc = cached2(() => {
+    const opts = def.options;
+    const map = new Map;
+    for (const o of opts) {
+      const values = o._zod.propValues?.[def.discriminator];
+      if (!values || values.size === 0)
+        throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(o)}"`);
+      for (const v of values) {
+        if (map.has(v)) {
+          throw new Error(`Duplicate discriminator value "${String(v)}"`);
+        }
+        map.set(v, o);
+      }
+    }
+    return map;
+  });
+  inst._zod.parse = (payload, ctx) => {
+    const input = payload.value;
+    if (!isObject2(input)) {
+      payload.issues.push({
+        code: "invalid_type",
+        expected: "object",
+        input,
+        inst
+      });
+      return payload;
+    }
+    const opt = disc.value.get(input?.[def.discriminator]);
+    if (opt) {
+      return opt._zod.run(payload, ctx);
+    }
+    if (def.unionFallback || ctx.direction === "backward") {
+      return _super(payload, ctx);
+    }
+    payload.issues.push({
+      code: "invalid_union",
+      errors: [],
+      note: "No matching discriminator",
+      discriminator: def.discriminator,
+      options: Array.from(disc.value.keys()),
+      input,
+      path: [def.discriminator],
+      inst
+    });
+    return payload;
+  };
+});
+var $ZodIntersection2 = /* @__PURE__ */ $constructor2("$ZodIntersection", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.parse = (payload, ctx) => {
+    const input = payload.value;
+    const left = def.left._zod.run({ value: input, issues: [] }, ctx);
+    const right = def.right._zod.run({ value: input, issues: [] }, ctx);
+    const async = left instanceof Promise || right instanceof Promise;
+    if (async) {
+      return Promise.all([left, right]).then(([left2, right2]) => {
+        return handleIntersectionResults2(payload, left2, right2);
+      });
+    }
+    return handleIntersectionResults2(payload, left, right);
+  };
+});
+function mergeValues2(a, b) {
+  if (a === b) {
+    return { valid: true, data: a };
+  }
+  if (a instanceof Date && b instanceof Date && +a === +b) {
+    return { valid: true, data: a };
+  }
+  if (isPlainObject2(a) && isPlainObject2(b)) {
+    const bKeys = Object.keys(b);
+    const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const newObj = { ...a, ...b };
+    for (const key of sharedKeys) {
+      const sharedValue = mergeValues2(a[key], b[key]);
+      if (!sharedValue.valid) {
+        return {
+          valid: false,
+          mergeErrorPath: [key, ...sharedValue.mergeErrorPath]
+        };
+      }
+      newObj[key] = sharedValue.data;
+    }
+    return { valid: true, data: newObj };
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) {
+      return { valid: false, mergeErrorPath: [] };
+    }
+    const newArray = [];
+    for (let index = 0;index < a.length; index++) {
+      const itemA = a[index];
+      const itemB = b[index];
+      const sharedValue = mergeValues2(itemA, itemB);
+      if (!sharedValue.valid) {
+        return {
+          valid: false,
+          mergeErrorPath: [index, ...sharedValue.mergeErrorPath]
+        };
+      }
+      newArray.push(sharedValue.data);
+    }
+    return { valid: true, data: newArray };
+  }
+  return { valid: false, mergeErrorPath: [] };
+}
+function handleIntersectionResults2(result, left, right) {
+  const unrecKeys = new Map;
+  let unrecIssue;
+  for (const iss of left.issues) {
+    if (iss.code === "unrecognized_keys") {
+      unrecIssue ?? (unrecIssue = iss);
+      for (const k of iss.keys) {
+        if (!unrecKeys.has(k))
+          unrecKeys.set(k, {});
+        unrecKeys.get(k).l = true;
+      }
+    } else {
+      result.issues.push(iss);
+    }
+  }
+  for (const iss of right.issues) {
+    if (iss.code === "unrecognized_keys") {
+      for (const k of iss.keys) {
+        if (!unrecKeys.has(k))
+          unrecKeys.set(k, {});
+        unrecKeys.get(k).r = true;
+      }
+    } else {
+      result.issues.push(iss);
+    }
+  }
+  const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
+  if (bothKeys.length && unrecIssue) {
+    result.issues.push({ ...unrecIssue, keys: bothKeys });
+  }
+  if (aborted2(result))
+    return result;
+  const merged = mergeValues2(left.value, right.value);
+  if (!merged.valid) {
+    throw new Error(`Unmergable intersection. Error path: ` + `${JSON.stringify(merged.mergeErrorPath)}`);
+  }
+  result.value = merged.data;
+  return result;
+}
+var $ZodRecord2 = /* @__PURE__ */ $constructor2("$ZodRecord", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.parse = (payload, ctx) => {
+    const input = payload.value;
+    if (!isPlainObject2(input)) {
+      payload.issues.push({
+        expected: "record",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    }
+    const proms = [];
+    const values = def.keyType._zod.values;
+    if (values) {
+      payload.value = {};
+      const recordKeys = new Set;
+      for (const key of values) {
+        if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
+          recordKeys.add(typeof key === "number" ? key.toString() : key);
+          const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+          if (keyResult instanceof Promise) {
+            throw new Error("Async schemas not supported in object keys currently");
+          }
+          if (keyResult.issues.length) {
+            payload.issues.push({
+              code: "invalid_key",
+              origin: "record",
+              issues: keyResult.issues.map((iss) => finalizeIssue2(iss, ctx, config2())),
+              input: key,
+              path: [key],
+              inst
+            });
+            continue;
+          }
+          const outKey = keyResult.value;
+          const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
+          if (result instanceof Promise) {
+            proms.push(result.then((result2) => {
+              if (result2.issues.length) {
+                payload.issues.push(...prefixIssues2(key, result2.issues));
+              }
+              payload.value[outKey] = result2.value;
+            }));
+          } else {
+            if (result.issues.length) {
+              payload.issues.push(...prefixIssues2(key, result.issues));
+            }
+            payload.value[outKey] = result.value;
+          }
+        }
+      }
+      let unrecognized;
+      for (const key in input) {
+        if (!recordKeys.has(key)) {
+          unrecognized = unrecognized ?? [];
+          unrecognized.push(key);
+        }
+      }
+      if (unrecognized && unrecognized.length > 0) {
+        payload.issues.push({
+          code: "unrecognized_keys",
+          input,
+          inst,
+          keys: unrecognized
+        });
+      }
+    } else {
+      payload.value = {};
+      for (const key of Reflect.ownKeys(input)) {
+        if (key === "__proto__")
+          continue;
+        if (!Object.prototype.propertyIsEnumerable.call(input, key))
+          continue;
+        let keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+        if (keyResult instanceof Promise) {
+          throw new Error("Async schemas not supported in object keys currently");
+        }
+        const checkNumericKey = typeof key === "string" && number3.test(key) && keyResult.issues.length;
+        if (checkNumericKey) {
+          const retryResult = def.keyType._zod.run({ value: Number(key), issues: [] }, ctx);
+          if (retryResult instanceof Promise) {
+            throw new Error("Async schemas not supported in object keys currently");
+          }
+          if (retryResult.issues.length === 0) {
+            keyResult = retryResult;
+          }
+        }
+        if (keyResult.issues.length) {
+          if (def.mode === "loose") {
+            payload.value[key] = input[key];
+          } else {
+            payload.issues.push({
+              code: "invalid_key",
+              origin: "record",
+              issues: keyResult.issues.map((iss) => finalizeIssue2(iss, ctx, config2())),
+              input: key,
+              path: [key],
+              inst
+            });
+          }
+          continue;
+        }
+        const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
+        if (result instanceof Promise) {
+          proms.push(result.then((result2) => {
+            if (result2.issues.length) {
+              payload.issues.push(...prefixIssues2(key, result2.issues));
+            }
+            payload.value[keyResult.value] = result2.value;
+          }));
+        } else {
+          if (result.issues.length) {
+            payload.issues.push(...prefixIssues2(key, result.issues));
+          }
+          payload.value[keyResult.value] = result.value;
+        }
+      }
+    }
+    if (proms.length) {
+      return Promise.all(proms).then(() => payload);
+    }
+    return payload;
+  };
+});
+var $ZodEnum2 = /* @__PURE__ */ $constructor2("$ZodEnum", (inst, def) => {
+  $ZodType2.init(inst, def);
+  const values = getEnumValues2(def.entries);
+  const valuesSet = new Set(values);
+  inst._zod.values = valuesSet;
+  inst._zod.pattern = new RegExp(`^(${values.filter((k) => propertyKeyTypes2.has(typeof k)).map((o) => typeof o === "string" ? escapeRegex2(o) : o.toString()).join("|")})$`);
+  inst._zod.parse = (payload, _ctx) => {
+    const input = payload.value;
+    if (valuesSet.has(input)) {
+      return payload;
+    }
+    payload.issues.push({
+      code: "invalid_value",
+      values,
+      input,
+      inst
+    });
+    return payload;
+  };
+});
+var $ZodLiteral2 = /* @__PURE__ */ $constructor2("$ZodLiteral", (inst, def) => {
+  $ZodType2.init(inst, def);
+  if (def.values.length === 0) {
+    throw new Error("Cannot create literal schema with no valid values");
+  }
+  const values = new Set(def.values);
+  inst._zod.values = values;
+  inst._zod.pattern = new RegExp(`^(${def.values.map((o) => typeof o === "string" ? escapeRegex2(o) : o ? escapeRegex2(o.toString()) : String(o)).join("|")})$`);
+  inst._zod.parse = (payload, _ctx) => {
+    const input = payload.value;
+    if (values.has(input)) {
+      return payload;
+    }
+    payload.issues.push({
+      code: "invalid_value",
+      values: def.values,
+      input,
+      inst
+    });
+    return payload;
+  };
+});
+var $ZodTransform2 = /* @__PURE__ */ $constructor2("$ZodTransform", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.optin = "optional";
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      throw new $ZodEncodeError2(inst.constructor.name);
+    }
+    const _out = def.transform(payload.value, payload);
+    if (ctx.async) {
+      const output = _out instanceof Promise ? _out : Promise.resolve(_out);
+      return output.then((output2) => {
+        payload.value = output2;
+        payload.fallback = true;
+        return payload;
+      });
+    }
+    if (_out instanceof Promise) {
+      throw new $ZodAsyncError2;
+    }
+    payload.value = _out;
+    payload.fallback = true;
+    return payload;
+  };
+});
+function handleOptionalResult2(result, input) {
+  if (input === undefined && (result.issues.length || result.fallback)) {
+    return { issues: [], value: undefined };
+  }
+  return result;
+}
+var $ZodOptional2 = /* @__PURE__ */ $constructor2("$ZodOptional", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.optin = "optional";
+  inst._zod.optout = "optional";
+  defineLazy2(inst._zod, "values", () => {
+    return def.innerType._zod.values ? new Set([...def.innerType._zod.values, undefined]) : undefined;
+  });
+  defineLazy2(inst._zod, "pattern", () => {
+    const pattern = def.innerType._zod.pattern;
+    return pattern ? new RegExp(`^(${cleanRegex2(pattern.source)})?$`) : undefined;
+  });
+  inst._zod.parse = (payload, ctx) => {
+    if (def.innerType._zod.optin === "optional") {
+      const input = payload.value;
+      const result = def.innerType._zod.run(payload, ctx);
+      if (result instanceof Promise)
+        return result.then((r) => handleOptionalResult2(r, input));
+      return handleOptionalResult2(result, input);
+    }
+    if (payload.value === undefined) {
+      return payload;
+    }
+    return def.innerType._zod.run(payload, ctx);
+  };
+});
+var $ZodExactOptional2 = /* @__PURE__ */ $constructor2("$ZodExactOptional", (inst, def) => {
+  $ZodOptional2.init(inst, def);
+  defineLazy2(inst._zod, "values", () => def.innerType._zod.values);
+  defineLazy2(inst._zod, "pattern", () => def.innerType._zod.pattern);
+  inst._zod.parse = (payload, ctx) => {
+    return def.innerType._zod.run(payload, ctx);
+  };
+});
+var $ZodNullable2 = /* @__PURE__ */ $constructor2("$ZodNullable", (inst, def) => {
+  $ZodType2.init(inst, def);
+  defineLazy2(inst._zod, "optin", () => def.innerType._zod.optin);
+  defineLazy2(inst._zod, "optout", () => def.innerType._zod.optout);
+  defineLazy2(inst._zod, "pattern", () => {
+    const pattern = def.innerType._zod.pattern;
+    return pattern ? new RegExp(`^(${cleanRegex2(pattern.source)}|null)$`) : undefined;
+  });
+  defineLazy2(inst._zod, "values", () => {
+    return def.innerType._zod.values ? new Set([...def.innerType._zod.values, null]) : undefined;
+  });
+  inst._zod.parse = (payload, ctx) => {
+    if (payload.value === null)
+      return payload;
+    return def.innerType._zod.run(payload, ctx);
+  };
+});
+var $ZodDefault2 = /* @__PURE__ */ $constructor2("$ZodDefault", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.optin = "optional";
+  defineLazy2(inst._zod, "values", () => def.innerType._zod.values);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      return def.innerType._zod.run(payload, ctx);
+    }
+    if (payload.value === undefined) {
+      payload.value = def.defaultValue;
+      return payload;
+    }
+    const result = def.innerType._zod.run(payload, ctx);
+    if (result instanceof Promise) {
+      return result.then((result2) => handleDefaultResult2(result2, def));
+    }
+    return handleDefaultResult2(result, def);
+  };
+});
+function handleDefaultResult2(payload, def) {
+  if (payload.value === undefined) {
+    payload.value = def.defaultValue;
+  }
+  return payload;
+}
+var $ZodPrefault2 = /* @__PURE__ */ $constructor2("$ZodPrefault", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.optin = "optional";
+  defineLazy2(inst._zod, "values", () => def.innerType._zod.values);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      return def.innerType._zod.run(payload, ctx);
+    }
+    if (payload.value === undefined) {
+      payload.value = def.defaultValue;
+    }
+    return def.innerType._zod.run(payload, ctx);
+  };
+});
+var $ZodNonOptional2 = /* @__PURE__ */ $constructor2("$ZodNonOptional", (inst, def) => {
+  $ZodType2.init(inst, def);
+  defineLazy2(inst._zod, "values", () => {
+    const v = def.innerType._zod.values;
+    return v ? new Set([...v].filter((x) => x !== undefined)) : undefined;
+  });
+  inst._zod.parse = (payload, ctx) => {
+    const result = def.innerType._zod.run(payload, ctx);
+    if (result instanceof Promise) {
+      return result.then((result2) => handleNonOptionalResult2(result2, inst));
+    }
+    return handleNonOptionalResult2(result, inst);
+  };
+});
+function handleNonOptionalResult2(payload, inst) {
+  if (!payload.issues.length && payload.value === undefined) {
+    payload.issues.push({
+      code: "invalid_type",
+      expected: "nonoptional",
+      input: payload.value,
+      inst
+    });
+  }
+  return payload;
+}
+var $ZodCatch2 = /* @__PURE__ */ $constructor2("$ZodCatch", (inst, def) => {
+  $ZodType2.init(inst, def);
+  inst._zod.optin = "optional";
+  defineLazy2(inst._zod, "optout", () => def.innerType._zod.optout);
+  defineLazy2(inst._zod, "values", () => def.innerType._zod.values);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      return def.innerType._zod.run(payload, ctx);
+    }
+    const result = def.innerType._zod.run(payload, ctx);
+    if (result instanceof Promise) {
+      return result.then((result2) => {
+        payload.value = result2.value;
+        if (result2.issues.length) {
+          payload.value = def.catchValue({
+            ...payload,
+            error: {
+              issues: result2.issues.map((iss) => finalizeIssue2(iss, ctx, config2()))
+            },
+            input: payload.value
+          });
+          payload.issues = [];
+          payload.fallback = true;
+        }
+        return payload;
+      });
+    }
+    payload.value = result.value;
+    if (result.issues.length) {
+      payload.value = def.catchValue({
+        ...payload,
+        error: {
+          issues: result.issues.map((iss) => finalizeIssue2(iss, ctx, config2()))
+        },
+        input: payload.value
+      });
+      payload.issues = [];
+      payload.fallback = true;
+    }
+    return payload;
+  };
+});
+var $ZodPipe2 = /* @__PURE__ */ $constructor2("$ZodPipe", (inst, def) => {
+  $ZodType2.init(inst, def);
+  defineLazy2(inst._zod, "values", () => def.in._zod.values);
+  defineLazy2(inst._zod, "optin", () => def.in._zod.optin);
+  defineLazy2(inst._zod, "optout", () => def.out._zod.optout);
+  defineLazy2(inst._zod, "propValues", () => def.in._zod.propValues);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      const right = def.out._zod.run(payload, ctx);
+      if (right instanceof Promise) {
+        return right.then((right2) => handlePipeResult2(right2, def.in, ctx));
+      }
+      return handlePipeResult2(right, def.in, ctx);
+    }
+    const left = def.in._zod.run(payload, ctx);
+    if (left instanceof Promise) {
+      return left.then((left2) => handlePipeResult2(left2, def.out, ctx));
+    }
+    return handlePipeResult2(left, def.out, ctx);
+  };
+});
+function handlePipeResult2(left, next, ctx) {
+  if (left.issues.length) {
+    left.aborted = true;
+    return left;
+  }
+  return next._zod.run({ value: left.value, issues: left.issues, fallback: left.fallback }, ctx);
+}
+var $ZodPreprocess2 = /* @__PURE__ */ $constructor2("$ZodPreprocess", (inst, def) => {
+  $ZodPipe2.init(inst, def);
+});
+var $ZodReadonly2 = /* @__PURE__ */ $constructor2("$ZodReadonly", (inst, def) => {
+  $ZodType2.init(inst, def);
+  defineLazy2(inst._zod, "propValues", () => def.innerType._zod.propValues);
+  defineLazy2(inst._zod, "values", () => def.innerType._zod.values);
+  defineLazy2(inst._zod, "optin", () => def.innerType?._zod?.optin);
+  defineLazy2(inst._zod, "optout", () => def.innerType?._zod?.optout);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      return def.innerType._zod.run(payload, ctx);
+    }
+    const result = def.innerType._zod.run(payload, ctx);
+    if (result instanceof Promise) {
+      return result.then(handleReadonlyResult2);
+    }
+    return handleReadonlyResult2(result);
+  };
+});
+function handleReadonlyResult2(payload) {
+  payload.value = Object.freeze(payload.value);
+  return payload;
+}
+var $ZodLazy2 = /* @__PURE__ */ $constructor2("$ZodLazy", (inst, def) => {
+  $ZodType2.init(inst, def);
+  defineLazy2(inst._zod, "innerType", () => {
+    const d = def;
+    if (!d._cachedInner)
+      d._cachedInner = def.getter();
+    return d._cachedInner;
+  });
+  defineLazy2(inst._zod, "pattern", () => inst._zod.innerType?._zod?.pattern);
+  defineLazy2(inst._zod, "propValues", () => inst._zod.innerType?._zod?.propValues);
+  defineLazy2(inst._zod, "optin", () => inst._zod.innerType?._zod?.optin ?? undefined);
+  defineLazy2(inst._zod, "optout", () => inst._zod.innerType?._zod?.optout ?? undefined);
+  inst._zod.parse = (payload, ctx) => {
+    const inner = inst._zod.innerType;
+    return inner._zod.run(payload, ctx);
+  };
+});
+var $ZodCustom2 = /* @__PURE__ */ $constructor2("$ZodCustom", (inst, def) => {
+  $ZodCheck2.init(inst, def);
+  $ZodType2.init(inst, def);
+  inst._zod.parse = (payload, _) => {
+    return payload;
+  };
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    const r = def.fn(input);
+    if (r instanceof Promise) {
+      return r.then((r2) => handleRefineResult2(r2, payload, input, inst));
+    }
+    handleRefineResult2(r, payload, input, inst);
+    return;
+  };
+});
+function handleRefineResult2(result, payload, input, inst) {
+  if (!result) {
+    const _iss = {
+      code: "custom",
+      input,
+      inst,
+      path: [...inst._zod.def.path ?? []],
+      continue: !inst._zod.def.abort
+    };
+    if (inst._zod.def.params)
+      _iss.params = inst._zod.def.params;
+    payload.issues.push(issue2(_iss));
+  }
+}
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/locales/en.js
+var error2 = () => {
+  const Sizable = {
+    string: { unit: "characters", verb: "to have" },
+    file: { unit: "bytes", verb: "to have" },
+    array: { unit: "items", verb: "to have" },
+    set: { unit: "items", verb: "to have" },
+    map: { unit: "entries", verb: "to have" }
+  };
+  function getSizing(origin) {
+    return Sizable[origin] ?? null;
+  }
+  const FormatDictionary = {
+    regex: "input",
+    email: "email address",
+    url: "URL",
+    emoji: "emoji",
+    uuid: "UUID",
+    uuidv4: "UUIDv4",
+    uuidv6: "UUIDv6",
+    nanoid: "nanoid",
+    guid: "GUID",
+    cuid: "cuid",
+    cuid2: "cuid2",
+    ulid: "ULID",
+    xid: "XID",
+    ksuid: "KSUID",
+    datetime: "ISO datetime",
+    date: "ISO date",
+    time: "ISO time",
+    duration: "ISO duration",
+    ipv4: "IPv4 address",
+    ipv6: "IPv6 address",
+    mac: "MAC address",
+    cidrv4: "IPv4 range",
+    cidrv6: "IPv6 range",
+    base64: "base64-encoded string",
+    base64url: "base64url-encoded string",
+    json_string: "JSON string",
+    e164: "E.164 number",
+    jwt: "JWT",
+    template_literal: "input"
+  };
+  const TypeDictionary = {
+    nan: "NaN"
+  };
+  return (issue3) => {
+    switch (issue3.code) {
+      case "invalid_type": {
+        const expected = TypeDictionary[issue3.expected] ?? issue3.expected;
+        const receivedType = parsedType2(issue3.input);
+        const received = TypeDictionary[receivedType] ?? receivedType;
+        return `Invalid input: expected ${expected}, received ${received}`;
+      }
+      case "invalid_value":
+        if (issue3.values.length === 1)
+          return `Invalid input: expected ${stringifyPrimitive2(issue3.values[0])}`;
+        return `Invalid option: expected one of ${joinValues2(issue3.values, "|")}`;
+      case "too_big": {
+        const adj = issue3.inclusive ? "<=" : "<";
+        const sizing = getSizing(issue3.origin);
+        if (sizing)
+          return `Too big: expected ${issue3.origin ?? "value"} to have ${adj}${issue3.maximum.toString()} ${sizing.unit ?? "elements"}`;
+        return `Too big: expected ${issue3.origin ?? "value"} to be ${adj}${issue3.maximum.toString()}`;
+      }
+      case "too_small": {
+        const adj = issue3.inclusive ? ">=" : ">";
+        const sizing = getSizing(issue3.origin);
+        if (sizing) {
+          return `Too small: expected ${issue3.origin} to have ${adj}${issue3.minimum.toString()} ${sizing.unit}`;
+        }
+        return `Too small: expected ${issue3.origin} to be ${adj}${issue3.minimum.toString()}`;
+      }
+      case "invalid_format": {
+        const _issue = issue3;
+        if (_issue.format === "starts_with") {
+          return `Invalid string: must start with "${_issue.prefix}"`;
+        }
+        if (_issue.format === "ends_with")
+          return `Invalid string: must end with "${_issue.suffix}"`;
+        if (_issue.format === "includes")
+          return `Invalid string: must include "${_issue.includes}"`;
+        if (_issue.format === "regex")
+          return `Invalid string: must match pattern ${_issue.pattern}`;
+        return `Invalid ${FormatDictionary[_issue.format] ?? issue3.format}`;
+      }
+      case "not_multiple_of":
+        return `Invalid number: must be a multiple of ${issue3.divisor}`;
+      case "unrecognized_keys":
+        return `Unrecognized key${issue3.keys.length > 1 ? "s" : ""}: ${joinValues2(issue3.keys, ", ")}`;
+      case "invalid_key":
+        return `Invalid key in ${issue3.origin}`;
+      case "invalid_union":
+        if (issue3.options && Array.isArray(issue3.options) && issue3.options.length > 0) {
+          const opts = issue3.options.map((o) => `'${o}'`).join(" | ");
+          return `Invalid discriminator value. Expected ${opts}`;
+        }
+        return "Invalid input";
+      case "invalid_element":
+        return `Invalid value in ${issue3.origin}`;
+      default:
+        return `Invalid input`;
+    }
+  };
+};
+function en_default2() {
+  return {
+    localeError: error2()
+  };
+}
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/registries.js
+var _a4;
+var $output2 = Symbol("ZodOutput");
+var $input2 = Symbol("ZodInput");
+
+class $ZodRegistry2 {
+  constructor() {
+    this._map = new WeakMap;
+    this._idmap = new Map;
+  }
+  add(schema, ..._meta) {
+    const meta2 = _meta[0];
+    this._map.set(schema, meta2);
+    if (meta2 && typeof meta2 === "object" && "id" in meta2) {
+      this._idmap.set(meta2.id, schema);
+    }
+    return this;
+  }
+  clear() {
+    this._map = new WeakMap;
+    this._idmap = new Map;
+    return this;
+  }
+  remove(schema) {
+    const meta2 = this._map.get(schema);
+    if (meta2 && typeof meta2 === "object" && "id" in meta2) {
+      this._idmap.delete(meta2.id);
+    }
+    this._map.delete(schema);
+    return this;
+  }
+  get(schema) {
+    const p = schema._zod.parent;
+    if (p) {
+      const pm = { ...this.get(p) ?? {} };
+      delete pm.id;
+      const f = { ...pm, ...this._map.get(schema) };
+      return Object.keys(f).length ? f : undefined;
+    }
+    return this._map.get(schema);
+  }
+  has(schema) {
+    return this._map.has(schema);
+  }
+}
+function registry2() {
+  return new $ZodRegistry2;
+}
+(_a4 = globalThis).__zod_globalRegistry ?? (_a4.__zod_globalRegistry = registry2());
+var globalRegistry2 = globalThis.__zod_globalRegistry;
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/api.js
+function _string2(Class3, params) {
+  return new Class3({
+    type: "string",
+    ...normalizeParams2(params)
+  });
+}
+function _email2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "email",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _guid2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "guid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _uuid2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "uuid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _uuidv42(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "uuid",
+    check: "string_format",
+    abort: false,
+    version: "v4",
+    ...normalizeParams2(params)
+  });
+}
+function _uuidv62(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "uuid",
+    check: "string_format",
+    abort: false,
+    version: "v6",
+    ...normalizeParams2(params)
+  });
+}
+function _uuidv72(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "uuid",
+    check: "string_format",
+    abort: false,
+    version: "v7",
+    ...normalizeParams2(params)
+  });
+}
+function _url2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "url",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _emoji4(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "emoji",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _nanoid2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "nanoid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _cuid3(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "cuid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _cuid22(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "cuid2",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _ulid2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "ulid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _xid2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "xid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _ksuid2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "ksuid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _ipv42(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "ipv4",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _ipv62(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "ipv6",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _cidrv42(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "cidrv4",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _cidrv62(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "cidrv6",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _base642(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "base64",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _base64url2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "base64url",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _e1642(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "e164",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _jwt2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "jwt",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams2(params)
+  });
+}
+function _isoDateTime2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "datetime",
+    check: "string_format",
+    offset: false,
+    local: false,
+    precision: null,
+    ...normalizeParams2(params)
+  });
+}
+function _isoDate2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "date",
+    check: "string_format",
+    ...normalizeParams2(params)
+  });
+}
+function _isoTime2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "time",
+    check: "string_format",
+    precision: null,
+    ...normalizeParams2(params)
+  });
+}
+function _isoDuration2(Class3, params) {
+  return new Class3({
+    type: "string",
+    format: "duration",
+    check: "string_format",
+    ...normalizeParams2(params)
+  });
+}
+function _number2(Class3, params) {
+  return new Class3({
+    type: "number",
+    checks: [],
+    ...normalizeParams2(params)
+  });
+}
+function _int2(Class3, params) {
+  return new Class3({
+    type: "number",
+    check: "number_format",
+    abort: false,
+    format: "safeint",
+    ...normalizeParams2(params)
+  });
+}
+function _boolean2(Class3, params) {
+  return new Class3({
+    type: "boolean",
+    ...normalizeParams2(params)
+  });
+}
+function _null5(Class3, params) {
+  return new Class3({
+    type: "null",
+    ...normalizeParams2(params)
+  });
+}
+function _any2(Class3) {
+  return new Class3({
+    type: "any"
+  });
+}
+function _unknown2(Class3) {
+  return new Class3({
+    type: "unknown"
+  });
+}
+function _never2(Class3, params) {
+  return new Class3({
+    type: "never",
+    ...normalizeParams2(params)
+  });
+}
+function _lt2(value, params) {
+  return new $ZodCheckLessThan2({
+    check: "less_than",
+    ...normalizeParams2(params),
+    value,
+    inclusive: false
+  });
+}
+function _lte2(value, params) {
+  return new $ZodCheckLessThan2({
+    check: "less_than",
+    ...normalizeParams2(params),
+    value,
+    inclusive: true
+  });
+}
+function _gt2(value, params) {
+  return new $ZodCheckGreaterThan2({
+    check: "greater_than",
+    ...normalizeParams2(params),
+    value,
+    inclusive: false
+  });
+}
+function _gte2(value, params) {
+  return new $ZodCheckGreaterThan2({
+    check: "greater_than",
+    ...normalizeParams2(params),
+    value,
+    inclusive: true
+  });
+}
+function _multipleOf2(value, params) {
+  return new $ZodCheckMultipleOf2({
+    check: "multiple_of",
+    ...normalizeParams2(params),
+    value
+  });
+}
+function _maxLength2(maximum, params) {
+  const ch = new $ZodCheckMaxLength2({
+    check: "max_length",
+    ...normalizeParams2(params),
+    maximum
+  });
+  return ch;
+}
+function _minLength2(minimum, params) {
+  return new $ZodCheckMinLength2({
+    check: "min_length",
+    ...normalizeParams2(params),
+    minimum
+  });
+}
+function _length2(length, params) {
+  return new $ZodCheckLengthEquals2({
+    check: "length_equals",
+    ...normalizeParams2(params),
+    length
+  });
+}
+function _regex2(pattern, params) {
+  return new $ZodCheckRegex2({
+    check: "string_format",
+    format: "regex",
+    ...normalizeParams2(params),
+    pattern
+  });
+}
+function _lowercase2(params) {
+  return new $ZodCheckLowerCase2({
+    check: "string_format",
+    format: "lowercase",
+    ...normalizeParams2(params)
+  });
+}
+function _uppercase2(params) {
+  return new $ZodCheckUpperCase2({
+    check: "string_format",
+    format: "uppercase",
+    ...normalizeParams2(params)
+  });
+}
+function _includes2(includes, params) {
+  return new $ZodCheckIncludes2({
+    check: "string_format",
+    format: "includes",
+    ...normalizeParams2(params),
+    includes
+  });
+}
+function _startsWith2(prefix, params) {
+  return new $ZodCheckStartsWith2({
+    check: "string_format",
+    format: "starts_with",
+    ...normalizeParams2(params),
+    prefix
+  });
+}
+function _endsWith2(suffix, params) {
+  return new $ZodCheckEndsWith2({
+    check: "string_format",
+    format: "ends_with",
+    ...normalizeParams2(params),
+    suffix
+  });
+}
+function _overwrite2(tx) {
+  return new $ZodCheckOverwrite2({
+    check: "overwrite",
+    tx
+  });
+}
+function _normalize2(form) {
+  return _overwrite2((input) => input.normalize(form));
+}
+function _trim2() {
+  return _overwrite2((input) => input.trim());
+}
+function _toLowerCase2() {
+  return _overwrite2((input) => input.toLowerCase());
+}
+function _toUpperCase2() {
+  return _overwrite2((input) => input.toUpperCase());
+}
+function _slugify2() {
+  return _overwrite2((input) => slugify2(input));
+}
+function _array2(Class3, element, params) {
+  return new Class3({
+    type: "array",
+    element,
+    ...normalizeParams2(params)
+  });
+}
+function _refine2(Class3, fn, _params) {
+  const schema = new Class3({
+    type: "custom",
+    check: "custom",
+    fn,
+    ...normalizeParams2(_params)
+  });
+  return schema;
+}
+function _superRefine2(fn, params) {
+  const ch = _check2((payload) => {
+    payload.addIssue = (issue3) => {
+      if (typeof issue3 === "string") {
+        payload.issues.push(issue2(issue3, payload.value, ch._zod.def));
+      } else {
+        const _issue = issue3;
+        if (_issue.fatal)
+          _issue.continue = false;
+        _issue.code ?? (_issue.code = "custom");
+        _issue.input ?? (_issue.input = payload.value);
+        _issue.inst ?? (_issue.inst = ch);
+        _issue.continue ?? (_issue.continue = !ch._zod.def.abort);
+        payload.issues.push(issue2(_issue));
+      }
+    };
+    return fn(payload.value, payload);
+  }, params);
+  return ch;
+}
+function _check2(fn, params) {
+  const ch = new $ZodCheck2({
+    check: "custom",
+    ...normalizeParams2(params)
+  });
+  ch._zod.check = fn;
+  return ch;
+}
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/to-json-schema.js
+function initializeContext2(params) {
+  let target = params?.target ?? "draft-2020-12";
+  if (target === "draft-4")
+    target = "draft-04";
+  if (target === "draft-7")
+    target = "draft-07";
+  return {
+    processors: params.processors ?? {},
+    metadataRegistry: params?.metadata ?? globalRegistry2,
+    target,
+    unrepresentable: params?.unrepresentable ?? "throw",
+    override: params?.override ?? (() => {}),
+    io: params?.io ?? "output",
+    counter: 0,
+    seen: new Map,
+    cycles: params?.cycles ?? "ref",
+    reused: params?.reused ?? "inline",
+    external: params?.external ?? undefined
+  };
+}
+function process3(schema, ctx, _params = { path: [], schemaPath: [] }) {
+  var _a5;
+  const def = schema._zod.def;
+  const seen = ctx.seen.get(schema);
+  if (seen) {
+    seen.count++;
+    const isCycle = _params.schemaPath.includes(schema);
+    if (isCycle) {
+      seen.cycle = _params.path;
+    }
+    return seen.schema;
+  }
+  const result = { schema: {}, count: 1, cycle: undefined, path: _params.path };
+  ctx.seen.set(schema, result);
+  const overrideSchema = schema._zod.toJSONSchema?.();
+  if (overrideSchema) {
+    result.schema = overrideSchema;
+  } else {
+    const params = {
+      ..._params,
+      schemaPath: [..._params.schemaPath, schema],
+      path: _params.path
+    };
+    if (schema._zod.processJSONSchema) {
+      schema._zod.processJSONSchema(ctx, result.schema, params);
+    } else {
+      const _json = result.schema;
+      const processor = ctx.processors[def.type];
+      if (!processor) {
+        throw new Error(`[toJSONSchema]: Non-representable type encountered: ${def.type}`);
+      }
+      processor(schema, ctx, _json, params);
+    }
+    const parent = schema._zod.parent;
+    if (parent) {
+      if (!result.ref)
+        result.ref = parent;
+      process3(parent, ctx, params);
+      ctx.seen.get(parent).isParent = true;
+    }
+  }
+  const meta2 = ctx.metadataRegistry.get(schema);
+  if (meta2)
+    Object.assign(result.schema, meta2);
+  if (ctx.io === "input" && isTransforming2(schema)) {
+    delete result.schema.examples;
+    delete result.schema.default;
+  }
+  if (ctx.io === "input" && "_prefault" in result.schema)
+    (_a5 = result.schema).default ?? (_a5.default = result.schema._prefault);
+  delete result.schema._prefault;
+  const _result = ctx.seen.get(schema);
+  return _result.schema;
+}
+function extractDefs2(ctx, schema) {
+  const root = ctx.seen.get(schema);
+  if (!root)
+    throw new Error("Unprocessed schema. This is a bug in Zod.");
+  const idToSchema = new Map;
+  for (const entry of ctx.seen.entries()) {
+    const id = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id) {
+      const existing = idToSchema.get(id);
+      if (existing && existing !== entry[0]) {
+        throw new Error(`Duplicate schema id "${id}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+      }
+      idToSchema.set(id, entry[0]);
+    }
+  }
+  const makeURI = (entry) => {
+    const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
+    if (ctx.external) {
+      const externalId = ctx.external.registry.get(entry[0])?.id;
+      const uriGenerator = ctx.external.uri ?? ((id2) => id2);
+      if (externalId) {
+        return { ref: uriGenerator(externalId) };
+      }
+      const id = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+      entry[1].defId = id;
+      return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${id}` };
+    }
+    if (entry[1] === root) {
+      return { ref: "#" };
+    }
+    const uriPrefix = `#`;
+    const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
+    const defId = entry[1].schema.id ?? `__schema${ctx.counter++}`;
+    return { defId, ref: defUriPrefix + defId };
+  };
+  const extractToDef = (entry) => {
+    if (entry[1].schema.$ref) {
+      return;
+    }
+    const seen = entry[1];
+    const { ref, defId } = makeURI(entry);
+    seen.def = { ...seen.schema };
+    if (defId)
+      seen.defId = defId;
+    const schema2 = seen.schema;
+    for (const key in schema2) {
+      delete schema2[key];
+    }
+    schema2.$ref = ref;
+  };
+  if (ctx.cycles === "throw") {
+    for (const entry of ctx.seen.entries()) {
+      const seen = entry[1];
+      if (seen.cycle) {
+        throw new Error("Cycle detected: " + `#/${seen.cycle?.join("/")}/<root>` + '\n\nSet the `cycles` parameter to `"ref"` to resolve cyclical schemas with defs.');
+      }
+    }
+  }
+  for (const entry of ctx.seen.entries()) {
+    const seen = entry[1];
+    if (schema === entry[0]) {
+      extractToDef(entry);
+      continue;
+    }
+    if (ctx.external) {
+      const ext = ctx.external.registry.get(entry[0])?.id;
+      if (schema !== entry[0] && ext) {
+        extractToDef(entry);
+        continue;
+      }
+    }
+    const id = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id) {
+      extractToDef(entry);
+      continue;
+    }
+    if (seen.cycle) {
+      extractToDef(entry);
+      continue;
+    }
+    if (seen.count > 1) {
+      if (ctx.reused === "ref") {
+        extractToDef(entry);
+        continue;
+      }
+    }
+  }
+}
+function finalize2(ctx, schema) {
+  const root = ctx.seen.get(schema);
+  if (!root)
+    throw new Error("Unprocessed schema. This is a bug in Zod.");
+  const flattenRef = (zodSchema) => {
+    const seen = ctx.seen.get(zodSchema);
+    if (seen.ref === null)
+      return;
+    const schema2 = seen.def ?? seen.schema;
+    const _cached = { ...schema2 };
+    const ref = seen.ref;
+    seen.ref = null;
+    if (ref) {
+      flattenRef(ref);
+      const refSeen = ctx.seen.get(ref);
+      const refSchema = refSeen.schema;
+      if (refSchema.$ref && (ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0")) {
+        schema2.allOf = schema2.allOf ?? [];
+        schema2.allOf.push(refSchema);
+      } else {
+        Object.assign(schema2, refSchema);
+      }
+      Object.assign(schema2, _cached);
+      const isParentRef = zodSchema._zod.parent === ref;
+      if (isParentRef) {
+        for (const key in schema2) {
+          if (key === "$ref" || key === "allOf")
+            continue;
+          if (!(key in _cached)) {
+            delete schema2[key];
+          }
+        }
+      }
+      if (refSchema.$ref && refSeen.def) {
+        for (const key in schema2) {
+          if (key === "$ref" || key === "allOf")
+            continue;
+          if (key in refSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(refSeen.def[key])) {
+            delete schema2[key];
+          }
+        }
+      }
+    }
+    const parent = zodSchema._zod.parent;
+    if (parent && parent !== ref) {
+      flattenRef(parent);
+      const parentSeen = ctx.seen.get(parent);
+      if (parentSeen?.schema.$ref) {
+        schema2.$ref = parentSeen.schema.$ref;
+        if (parentSeen.def) {
+          for (const key in schema2) {
+            if (key === "$ref" || key === "allOf")
+              continue;
+            if (key in parentSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(parentSeen.def[key])) {
+              delete schema2[key];
+            }
+          }
+        }
+      }
+    }
+    ctx.override({
+      zodSchema,
+      jsonSchema: schema2,
+      path: seen.path ?? []
+    });
+  };
+  for (const entry of [...ctx.seen.entries()].reverse()) {
+    flattenRef(entry[0]);
+  }
+  const result = {};
+  if (ctx.target === "draft-2020-12") {
+    result.$schema = "https://json-schema.org/draft/2020-12/schema";
+  } else if (ctx.target === "draft-07") {
+    result.$schema = "http://json-schema.org/draft-07/schema#";
+  } else if (ctx.target === "draft-04") {
+    result.$schema = "http://json-schema.org/draft-04/schema#";
+  } else if (ctx.target === "openapi-3.0") {} else {}
+  if (ctx.external?.uri) {
+    const id = ctx.external.registry.get(schema)?.id;
+    if (!id)
+      throw new Error("Schema is missing an `id` property");
+    result.$id = ctx.external.uri(id);
+  }
+  Object.assign(result, root.def ?? root.schema);
+  const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
+  if (rootMetaId !== undefined && result.id === rootMetaId)
+    delete result.id;
+  const defs = ctx.external?.defs ?? {};
+  for (const entry of ctx.seen.entries()) {
+    const seen = entry[1];
+    if (seen.def && seen.defId) {
+      if (seen.def.id === seen.defId)
+        delete seen.def.id;
+      defs[seen.defId] = seen.def;
+    }
+  }
+  if (ctx.external) {} else {
+    if (Object.keys(defs).length > 0) {
+      if (ctx.target === "draft-2020-12") {
+        result.$defs = defs;
+      } else {
+        result.definitions = defs;
+      }
+    }
+  }
+  try {
+    const finalized = JSON.parse(JSON.stringify(result));
+    Object.defineProperty(finalized, "~standard", {
+      value: {
+        ...schema["~standard"],
+        jsonSchema: {
+          input: createStandardJSONSchemaMethod2(schema, "input", ctx.processors),
+          output: createStandardJSONSchemaMethod2(schema, "output", ctx.processors)
+        }
+      },
+      enumerable: false,
+      writable: false
+    });
+    return finalized;
+  } catch (_err) {
+    throw new Error("Error converting schema to JSON.");
+  }
+}
+function isTransforming2(_schema, _ctx) {
+  const ctx = _ctx ?? { seen: new Set };
+  if (ctx.seen.has(_schema))
+    return false;
+  ctx.seen.add(_schema);
+  const def = _schema._zod.def;
+  if (def.type === "transform")
+    return true;
+  if (def.type === "array")
+    return isTransforming2(def.element, ctx);
+  if (def.type === "set")
+    return isTransforming2(def.valueType, ctx);
+  if (def.type === "lazy")
+    return isTransforming2(def.getter(), ctx);
+  if (def.type === "promise" || def.type === "optional" || def.type === "nonoptional" || def.type === "nullable" || def.type === "readonly" || def.type === "default" || def.type === "prefault") {
+    return isTransforming2(def.innerType, ctx);
+  }
+  if (def.type === "intersection") {
+    return isTransforming2(def.left, ctx) || isTransforming2(def.right, ctx);
+  }
+  if (def.type === "record" || def.type === "map") {
+    return isTransforming2(def.keyType, ctx) || isTransforming2(def.valueType, ctx);
+  }
+  if (def.type === "pipe") {
+    if (_schema._zod.traits.has("$ZodCodec"))
+      return true;
+    return isTransforming2(def.in, ctx) || isTransforming2(def.out, ctx);
+  }
+  if (def.type === "object") {
+    for (const key in def.shape) {
+      if (isTransforming2(def.shape[key], ctx))
+        return true;
+    }
+    return false;
+  }
+  if (def.type === "union") {
+    for (const option of def.options) {
+      if (isTransforming2(option, ctx))
+        return true;
+    }
+    return false;
+  }
+  if (def.type === "tuple") {
+    for (const item of def.items) {
+      if (isTransforming2(item, ctx))
+        return true;
+    }
+    if (def.rest && isTransforming2(def.rest, ctx))
+      return true;
+    return false;
+  }
+  return false;
+}
+var createToJSONSchemaMethod2 = (schema, processors = {}) => (params) => {
+  const ctx = initializeContext2({ ...params, processors });
+  process3(schema, ctx);
+  extractDefs2(ctx, schema);
+  return finalize2(ctx, schema);
+};
+var createStandardJSONSchemaMethod2 = (schema, io, processors = {}) => (params) => {
+  const { libraryOptions, target } = params ?? {};
+  const ctx = initializeContext2({ ...libraryOptions ?? {}, target, io, processors });
+  process3(schema, ctx);
+  extractDefs2(ctx, schema);
+  return finalize2(ctx, schema);
+};
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/core/json-schema-processors.js
+var formatMap2 = {
+  guid: "uuid",
+  url: "uri",
+  datetime: "date-time",
+  json_string: "json-string",
+  regex: ""
+};
+var stringProcessor2 = (schema, ctx, _json, _params) => {
+  const json = _json;
+  json.type = "string";
+  const { minimum, maximum, format, patterns, contentEncoding } = schema._zod.bag;
+  if (typeof minimum === "number")
+    json.minLength = minimum;
+  if (typeof maximum === "number")
+    json.maxLength = maximum;
+  if (format) {
+    json.format = formatMap2[format] ?? format;
+    if (json.format === "")
+      delete json.format;
+    if (format === "time") {
+      delete json.format;
+    }
+  }
+  if (contentEncoding)
+    json.contentEncoding = contentEncoding;
+  if (patterns && patterns.size > 0) {
+    const regexes = [...patterns];
+    if (regexes.length === 1)
+      json.pattern = regexes[0].source;
+    else if (regexes.length > 1) {
+      json.allOf = [
+        ...regexes.map((regex) => ({
+          ...ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0" ? { type: "string" } : {},
+          pattern: regex.source
+        }))
+      ];
+    }
+  }
+};
+var numberProcessor2 = (schema, ctx, _json, _params) => {
+  const json = _json;
+  const { minimum, maximum, format, multipleOf, exclusiveMaximum, exclusiveMinimum } = schema._zod.bag;
+  if (typeof format === "string" && format.includes("int"))
+    json.type = "integer";
+  else
+    json.type = "number";
+  const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
+  const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
+  const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
+  if (exMin) {
+    if (legacy) {
+      json.minimum = exclusiveMinimum;
+      json.exclusiveMinimum = true;
+    } else {
+      json.exclusiveMinimum = exclusiveMinimum;
+    }
+  } else if (typeof minimum === "number") {
+    json.minimum = minimum;
+  }
+  if (exMax) {
+    if (legacy) {
+      json.maximum = exclusiveMaximum;
+      json.exclusiveMaximum = true;
+    } else {
+      json.exclusiveMaximum = exclusiveMaximum;
+    }
+  } else if (typeof maximum === "number") {
+    json.maximum = maximum;
+  }
+  if (typeof multipleOf === "number")
+    json.multipleOf = multipleOf;
+};
+var booleanProcessor2 = (_schema, _ctx, json, _params) => {
+  json.type = "boolean";
+};
+var bigintProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("BigInt cannot be represented in JSON Schema");
+  }
+};
+var symbolProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Symbols cannot be represented in JSON Schema");
+  }
+};
+var nullProcessor2 = (_schema, ctx, json, _params) => {
+  if (ctx.target === "openapi-3.0") {
+    json.type = "string";
+    json.nullable = true;
+    json.enum = [null];
+  } else {
+    json.type = "null";
+  }
+};
+var undefinedProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Undefined cannot be represented in JSON Schema");
+  }
+};
+var voidProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Void cannot be represented in JSON Schema");
+  }
+};
+var neverProcessor2 = (_schema, _ctx, json, _params) => {
+  json.not = {};
+};
+var anyProcessor2 = (_schema, _ctx, _json, _params) => {};
+var unknownProcessor2 = (_schema, _ctx, _json, _params) => {};
+var dateProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Date cannot be represented in JSON Schema");
+  }
+};
+var enumProcessor2 = (schema, _ctx, json, _params) => {
+  const def = schema._zod.def;
+  const values = getEnumValues2(def.entries);
+  if (values.every((v) => typeof v === "number"))
+    json.type = "number";
+  if (values.every((v) => typeof v === "string"))
+    json.type = "string";
+  json.enum = values;
+};
+var literalProcessor2 = (schema, ctx, json, _params) => {
+  const def = schema._zod.def;
+  const vals = [];
+  for (const val of def.values) {
+    if (val === undefined) {
+      if (ctx.unrepresentable === "throw") {
+        throw new Error("Literal `undefined` cannot be represented in JSON Schema");
+      } else {}
+    } else if (typeof val === "bigint") {
+      if (ctx.unrepresentable === "throw") {
+        throw new Error("BigInt literals cannot be represented in JSON Schema");
+      } else {
+        vals.push(Number(val));
+      }
+    } else {
+      vals.push(val);
+    }
+  }
+  if (vals.length === 0) {} else if (vals.length === 1) {
+    const val = vals[0];
+    json.type = val === null ? "null" : typeof val;
+    if (ctx.target === "draft-04" || ctx.target === "openapi-3.0") {
+      json.enum = [val];
+    } else {
+      json.const = val;
+    }
+  } else {
+    if (vals.every((v) => typeof v === "number"))
+      json.type = "number";
+    if (vals.every((v) => typeof v === "string"))
+      json.type = "string";
+    if (vals.every((v) => typeof v === "boolean"))
+      json.type = "boolean";
+    if (vals.every((v) => v === null))
+      json.type = "null";
+    json.enum = vals;
+  }
+};
+var nanProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("NaN cannot be represented in JSON Schema");
+  }
+};
+var templateLiteralProcessor2 = (schema, _ctx, json, _params) => {
+  const _json = json;
+  const pattern = schema._zod.pattern;
+  if (!pattern)
+    throw new Error("Pattern not found in template literal");
+  _json.type = "string";
+  _json.pattern = pattern.source;
+};
+var fileProcessor2 = (schema, _ctx, json, _params) => {
+  const _json = json;
+  const file = {
+    type: "string",
+    format: "binary",
+    contentEncoding: "binary"
+  };
+  const { minimum, maximum, mime } = schema._zod.bag;
+  if (minimum !== undefined)
+    file.minLength = minimum;
+  if (maximum !== undefined)
+    file.maxLength = maximum;
+  if (mime) {
+    if (mime.length === 1) {
+      file.contentMediaType = mime[0];
+      Object.assign(_json, file);
+    } else {
+      Object.assign(_json, file);
+      _json.anyOf = mime.map((m) => ({ contentMediaType: m }));
+    }
+  } else {
+    Object.assign(_json, file);
+  }
+};
+var successProcessor2 = (_schema, _ctx, json, _params) => {
+  json.type = "boolean";
+};
+var customProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Custom types cannot be represented in JSON Schema");
+  }
+};
+var functionProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Function types cannot be represented in JSON Schema");
+  }
+};
+var transformProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Transforms cannot be represented in JSON Schema");
+  }
+};
+var mapProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Map cannot be represented in JSON Schema");
+  }
+};
+var setProcessor2 = (_schema, ctx, _json, _params) => {
+  if (ctx.unrepresentable === "throw") {
+    throw new Error("Set cannot be represented in JSON Schema");
+  }
+};
+var arrayProcessor2 = (schema, ctx, _json, params) => {
+  const json = _json;
+  const def = schema._zod.def;
+  const { minimum, maximum } = schema._zod.bag;
+  if (typeof minimum === "number")
+    json.minItems = minimum;
+  if (typeof maximum === "number")
+    json.maxItems = maximum;
+  json.type = "array";
+  json.items = process3(def.element, ctx, {
+    ...params,
+    path: [...params.path, "items"]
+  });
+};
+var objectProcessor2 = (schema, ctx, _json, params) => {
+  const json = _json;
+  const def = schema._zod.def;
+  json.type = "object";
+  json.properties = {};
+  const shape = def.shape;
+  for (const key in shape) {
+    json.properties[key] = process3(shape[key], ctx, {
+      ...params,
+      path: [...params.path, "properties", key]
+    });
+  }
+  const allKeys = new Set(Object.keys(shape));
+  const requiredKeys = new Set([...allKeys].filter((key) => {
+    const v = def.shape[key]._zod;
+    if (ctx.io === "input") {
+      return v.optin === undefined;
+    } else {
+      return v.optout === undefined;
+    }
+  }));
+  if (requiredKeys.size > 0) {
+    json.required = Array.from(requiredKeys);
+  }
+  if (def.catchall?._zod.def.type === "never") {
+    json.additionalProperties = false;
+  } else if (!def.catchall) {
+    if (ctx.io === "output")
+      json.additionalProperties = false;
+  } else if (def.catchall) {
+    json.additionalProperties = process3(def.catchall, ctx, {
+      ...params,
+      path: [...params.path, "additionalProperties"]
+    });
+  }
+};
+var unionProcessor2 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  const isExclusive = def.inclusive === false;
+  const options = def.options.map((x, i) => process3(x, ctx, {
+    ...params,
+    path: [...params.path, isExclusive ? "oneOf" : "anyOf", i]
+  }));
+  if (isExclusive) {
+    json.oneOf = options;
+  } else {
+    json.anyOf = options;
+  }
+};
+var intersectionProcessor2 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  const a = process3(def.left, ctx, {
+    ...params,
+    path: [...params.path, "allOf", 0]
+  });
+  const b = process3(def.right, ctx, {
+    ...params,
+    path: [...params.path, "allOf", 1]
+  });
+  const isSimpleIntersection = (val) => ("allOf" in val) && Object.keys(val).length === 1;
+  const allOf = [
+    ...isSimpleIntersection(a) ? a.allOf : [a],
+    ...isSimpleIntersection(b) ? b.allOf : [b]
+  ];
+  json.allOf = allOf;
+};
+var tupleProcessor2 = (schema, ctx, _json, params) => {
+  const json = _json;
+  const def = schema._zod.def;
+  json.type = "array";
+  const prefixPath = ctx.target === "draft-2020-12" ? "prefixItems" : "items";
+  const restPath = ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
+  const prefixItems = def.items.map((x, i) => process3(x, ctx, {
+    ...params,
+    path: [...params.path, prefixPath, i]
+  }));
+  const rest = def.rest ? process3(def.rest, ctx, {
+    ...params,
+    path: [...params.path, restPath, ...ctx.target === "openapi-3.0" ? [def.items.length] : []]
+  }) : null;
+  if (ctx.target === "draft-2020-12") {
+    json.prefixItems = prefixItems;
+    if (rest) {
+      json.items = rest;
+    }
+  } else if (ctx.target === "openapi-3.0") {
+    json.items = {
+      anyOf: prefixItems
+    };
+    if (rest) {
+      json.items.anyOf.push(rest);
+    }
+    json.minItems = prefixItems.length;
+    if (!rest) {
+      json.maxItems = prefixItems.length;
+    }
+  } else {
+    json.items = prefixItems;
+    if (rest) {
+      json.additionalItems = rest;
+    }
+  }
+  const { minimum, maximum } = schema._zod.bag;
+  if (typeof minimum === "number")
+    json.minItems = minimum;
+  if (typeof maximum === "number")
+    json.maxItems = maximum;
+};
+var recordProcessor2 = (schema, ctx, _json, params) => {
+  const json = _json;
+  const def = schema._zod.def;
+  json.type = "object";
+  const keyType = def.keyType;
+  const keyBag = keyType._zod.bag;
+  const patterns = keyBag?.patterns;
+  if (def.mode === "loose" && patterns && patterns.size > 0) {
+    const valueSchema = process3(def.valueType, ctx, {
+      ...params,
+      path: [...params.path, "patternProperties", "*"]
+    });
+    json.patternProperties = {};
+    for (const pattern of patterns) {
+      json.patternProperties[pattern.source] = valueSchema;
+    }
+  } else {
+    if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
+      json.propertyNames = process3(def.keyType, ctx, {
+        ...params,
+        path: [...params.path, "propertyNames"]
+      });
+    }
+    json.additionalProperties = process3(def.valueType, ctx, {
+      ...params,
+      path: [...params.path, "additionalProperties"]
+    });
+  }
+  const keyValues = keyType._zod.values;
+  if (keyValues) {
+    const validKeyValues = [...keyValues].filter((v) => typeof v === "string" || typeof v === "number");
+    if (validKeyValues.length > 0) {
+      json.required = validKeyValues;
+    }
+  }
+};
+var nullableProcessor2 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  const inner = process3(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  if (ctx.target === "openapi-3.0") {
+    seen.ref = def.innerType;
+    json.nullable = true;
+  } else {
+    json.anyOf = [inner, { type: "null" }];
+  }
+};
+var nonoptionalProcessor2 = (schema, ctx, _json, params) => {
+  const def = schema._zod.def;
+  process3(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+};
+var defaultProcessor2 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  process3(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+  json.default = JSON.parse(JSON.stringify(def.defaultValue));
+};
+var prefaultProcessor2 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  process3(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+  if (ctx.io === "input")
+    json._prefault = JSON.parse(JSON.stringify(def.defaultValue));
+};
+var catchProcessor2 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  process3(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+  let catchValue;
+  try {
+    catchValue = def.catchValue(undefined);
+  } catch {
+    throw new Error("Dynamic catch values are not supported in JSON Schema");
+  }
+  json.default = catchValue;
+};
+var pipeProcessor2 = (schema, ctx, _json, params) => {
+  const def = schema._zod.def;
+  const inIsTransform = def.in._zod.traits.has("$ZodTransform");
+  const innerType = ctx.io === "input" ? inIsTransform ? def.out : def.in : def.out;
+  process3(innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = innerType;
+};
+var readonlyProcessor2 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  process3(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+  json.readOnly = true;
+};
+var promiseProcessor2 = (schema, ctx, _json, params) => {
+  const def = schema._zod.def;
+  process3(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+};
+var optionalProcessor2 = (schema, ctx, _json, params) => {
+  const def = schema._zod.def;
+  process3(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+};
+var lazyProcessor2 = (schema, ctx, _json, params) => {
+  const innerType = schema._zod.innerType;
+  process3(innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = innerType;
+};
+var allProcessors = {
+  string: stringProcessor2,
+  number: numberProcessor2,
+  boolean: booleanProcessor2,
+  bigint: bigintProcessor2,
+  symbol: symbolProcessor2,
+  null: nullProcessor2,
+  undefined: undefinedProcessor2,
+  void: voidProcessor2,
+  never: neverProcessor2,
+  any: anyProcessor2,
+  unknown: unknownProcessor2,
+  date: dateProcessor2,
+  enum: enumProcessor2,
+  literal: literalProcessor2,
+  nan: nanProcessor2,
+  template_literal: templateLiteralProcessor2,
+  file: fileProcessor2,
+  success: successProcessor2,
+  custom: customProcessor2,
+  function: functionProcessor2,
+  transform: transformProcessor2,
+  map: mapProcessor2,
+  set: setProcessor2,
+  array: arrayProcessor2,
+  object: objectProcessor2,
+  union: unionProcessor2,
+  intersection: intersectionProcessor2,
+  tuple: tupleProcessor2,
+  record: recordProcessor2,
+  nullable: nullableProcessor2,
+  nonoptional: nonoptionalProcessor2,
+  default: defaultProcessor2,
+  prefault: prefaultProcessor2,
+  catch: catchProcessor2,
+  pipe: pipeProcessor2,
+  readonly: readonlyProcessor2,
+  promise: promiseProcessor2,
+  optional: optionalProcessor2,
+  lazy: lazyProcessor2
+};
+function toJSONSchema(input, params) {
+  if ("_idmap" in input) {
+    const registry3 = input;
+    const ctx2 = initializeContext2({ ...params, processors: allProcessors });
+    const defs = {};
+    for (const entry of registry3._idmap.entries()) {
+      const [_, schema] = entry;
+      process3(schema, ctx2);
+    }
+    const schemas3 = {};
+    const external = {
+      registry: registry3,
+      uri: params?.uri,
+      defs
+    };
+    ctx2.external = external;
+    for (const entry of registry3._idmap.entries()) {
+      const [key, schema] = entry;
+      extractDefs2(ctx2, schema);
+      schemas3[key] = finalize2(ctx2, schema);
+    }
+    if (Object.keys(defs).length > 0) {
+      const defsSegment = ctx2.target === "draft-2020-12" ? "$defs" : "definitions";
+      schemas3.__shared = {
+        [defsSegment]: defs
+      };
+    }
+    return { schemas: schemas3 };
+  }
+  const ctx = initializeContext2({ ...params, processors: allProcessors });
+  process3(input, ctx);
+  extractDefs2(ctx, input);
+  return finalize2(ctx, input);
+}
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/classic/iso.js
+var exports_iso2 = {};
+__export(exports_iso2, {
+  time: () => time4,
+  duration: () => duration4,
+  datetime: () => datetime4,
+  date: () => date4,
+  ZodISOTime: () => ZodISOTime2,
+  ZodISODuration: () => ZodISODuration2,
+  ZodISODateTime: () => ZodISODateTime2,
+  ZodISODate: () => ZodISODate2
+});
+var ZodISODateTime2 = /* @__PURE__ */ $constructor2("ZodISODateTime", (inst, def) => {
+  $ZodISODateTime2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+function datetime4(params) {
+  return _isoDateTime2(ZodISODateTime2, params);
+}
+var ZodISODate2 = /* @__PURE__ */ $constructor2("ZodISODate", (inst, def) => {
+  $ZodISODate2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+function date4(params) {
+  return _isoDate2(ZodISODate2, params);
+}
+var ZodISOTime2 = /* @__PURE__ */ $constructor2("ZodISOTime", (inst, def) => {
+  $ZodISOTime2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+function time4(params) {
+  return _isoTime2(ZodISOTime2, params);
+}
+var ZodISODuration2 = /* @__PURE__ */ $constructor2("ZodISODuration", (inst, def) => {
+  $ZodISODuration2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+function duration4(params) {
+  return _isoDuration2(ZodISODuration2, params);
+}
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/classic/errors.js
+var initializer4 = (inst, issues) => {
+  $ZodError2.init(inst, issues);
+  inst.name = "ZodError";
+  Object.defineProperties(inst, {
+    format: {
+      value: (mapper) => formatError2(inst, mapper)
+    },
+    flatten: {
+      value: (mapper) => flattenError2(inst, mapper)
+    },
+    addIssue: {
+      value: (issue3) => {
+        inst.issues.push(issue3);
+        inst.message = JSON.stringify(inst.issues, jsonStringifyReplacer2, 2);
+      }
+    },
+    addIssues: {
+      value: (issues2) => {
+        inst.issues.push(...issues2);
+        inst.message = JSON.stringify(inst.issues, jsonStringifyReplacer2, 2);
+      }
+    },
+    isEmpty: {
+      get() {
+        return inst.issues.length === 0;
+      }
+    }
+  });
+};
+var ZodRealError2 = /* @__PURE__ */ $constructor2("ZodError", initializer4, {
+  Parent: Error
+});
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/classic/parse.js
+var parse7 = /* @__PURE__ */ _parse2(ZodRealError2);
+var parseAsync4 = /* @__PURE__ */ _parseAsync2(ZodRealError2);
+var safeParse4 = /* @__PURE__ */ _safeParse2(ZodRealError2);
+var safeParseAsync4 = /* @__PURE__ */ _safeParseAsync2(ZodRealError2);
+var encode2 = /* @__PURE__ */ _encode2(ZodRealError2);
+var decode2 = /* @__PURE__ */ _decode2(ZodRealError2);
+var encodeAsync2 = /* @__PURE__ */ _encodeAsync2(ZodRealError2);
+var decodeAsync2 = /* @__PURE__ */ _decodeAsync2(ZodRealError2);
+var safeEncode2 = /* @__PURE__ */ _safeEncode2(ZodRealError2);
+var safeDecode2 = /* @__PURE__ */ _safeDecode2(ZodRealError2);
+var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync2(ZodRealError2);
+var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync2(ZodRealError2);
+
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/classic/schemas.js
+var _installedGroups2 = /* @__PURE__ */ new WeakMap;
+function _installLazyMethods2(inst, group, methods) {
+  const proto = Object.getPrototypeOf(inst);
+  let installed = _installedGroups2.get(proto);
+  if (!installed) {
+    installed = new Set;
+    _installedGroups2.set(proto, installed);
+  }
+  if (installed.has(group))
+    return;
+  installed.add(group);
+  for (const key in methods) {
+    const fn = methods[key];
+    Object.defineProperty(proto, key, {
+      configurable: true,
+      enumerable: false,
+      get() {
+        const bound = fn.bind(this);
+        Object.defineProperty(this, key, {
+          configurable: true,
+          writable: true,
+          enumerable: true,
+          value: bound
+        });
+        return bound;
+      },
+      set(v) {
+        Object.defineProperty(this, key, {
+          configurable: true,
+          writable: true,
+          enumerable: true,
+          value: v
+        });
+      }
+    });
+  }
+}
+var ZodType2 = /* @__PURE__ */ $constructor2("ZodType", (inst, def) => {
+  $ZodType2.init(inst, def);
+  Object.assign(inst["~standard"], {
+    jsonSchema: {
+      input: createStandardJSONSchemaMethod2(inst, "input"),
+      output: createStandardJSONSchemaMethod2(inst, "output")
+    }
+  });
+  inst.toJSONSchema = createToJSONSchemaMethod2(inst, {});
+  inst.def = def;
+  inst.type = def.type;
+  Object.defineProperty(inst, "_def", { value: def });
+  inst.parse = (data, params) => parse7(inst, data, params, { callee: inst.parse });
+  inst.safeParse = (data, params) => safeParse4(inst, data, params);
+  inst.parseAsync = async (data, params) => parseAsync4(inst, data, params, { callee: inst.parseAsync });
+  inst.safeParseAsync = async (data, params) => safeParseAsync4(inst, data, params);
+  inst.spa = inst.safeParseAsync;
+  inst.encode = (data, params) => encode2(inst, data, params);
+  inst.decode = (data, params) => decode2(inst, data, params);
+  inst.encodeAsync = async (data, params) => encodeAsync2(inst, data, params);
+  inst.decodeAsync = async (data, params) => decodeAsync2(inst, data, params);
+  inst.safeEncode = (data, params) => safeEncode2(inst, data, params);
+  inst.safeDecode = (data, params) => safeDecode2(inst, data, params);
+  inst.safeEncodeAsync = async (data, params) => safeEncodeAsync2(inst, data, params);
+  inst.safeDecodeAsync = async (data, params) => safeDecodeAsync2(inst, data, params);
+  _installLazyMethods2(inst, "ZodType", {
+    check(...chks) {
+      const def2 = this.def;
+      return this.clone(exports_util2.mergeDefs(def2, {
+        checks: [
+          ...def2.checks ?? [],
+          ...chks.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
+        ]
+      }), { parent: true });
+    },
+    with(...chks) {
+      return this.check(...chks);
+    },
+    clone(def2, params) {
+      return clone2(this, def2, params);
+    },
+    brand() {
+      return this;
+    },
+    register(reg, meta3) {
+      reg.add(this, meta3);
+      return this;
+    },
+    refine(check, params) {
+      return this.check(refine2(check, params));
+    },
+    superRefine(refinement, params) {
+      return this.check(superRefine2(refinement, params));
+    },
+    overwrite(fn) {
+      return this.check(_overwrite2(fn));
+    },
+    optional() {
+      return optional2(this);
+    },
+    exactOptional() {
+      return exactOptional2(this);
+    },
+    nullable() {
+      return nullable2(this);
+    },
+    nullish() {
+      return optional2(nullable2(this));
+    },
+    nonoptional(params) {
+      return nonoptional2(this, params);
+    },
+    array() {
+      return array2(this);
+    },
+    or(arg) {
+      return union2([this, arg]);
+    },
+    and(arg) {
+      return intersection2(this, arg);
+    },
+    transform(tx) {
+      return pipe2(this, transform2(tx));
+    },
+    default(d) {
+      return _default2(this, d);
+    },
+    prefault(d) {
+      return prefault2(this, d);
+    },
+    catch(params) {
+      return _catch2(this, params);
+    },
+    pipe(target) {
+      return pipe2(this, target);
+    },
+    readonly() {
+      return readonly2(this);
+    },
+    describe(description) {
+      const cl = this.clone();
+      globalRegistry2.add(cl, { description });
+      return cl;
+    },
+    meta(...args) {
+      if (args.length === 0)
+        return globalRegistry2.get(this);
+      const cl = this.clone();
+      globalRegistry2.add(cl, args[0]);
+      return cl;
+    },
+    isOptional() {
+      return this.safeParse(undefined).success;
+    },
+    isNullable() {
+      return this.safeParse(null).success;
+    },
+    apply(fn) {
+      return fn(this);
+    }
+  });
+  Object.defineProperty(inst, "description", {
+    get() {
+      return globalRegistry2.get(inst)?.description;
+    },
+    configurable: true
+  });
+  return inst;
+});
+var _ZodString2 = /* @__PURE__ */ $constructor2("_ZodString", (inst, def) => {
+  $ZodString2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => stringProcessor2(inst, ctx, json, params);
+  const bag = inst._zod.bag;
+  inst.format = bag.format ?? null;
+  inst.minLength = bag.minimum ?? null;
+  inst.maxLength = bag.maximum ?? null;
+  _installLazyMethods2(inst, "_ZodString", {
+    regex(...args) {
+      return this.check(_regex2(...args));
+    },
+    includes(...args) {
+      return this.check(_includes2(...args));
+    },
+    startsWith(...args) {
+      return this.check(_startsWith2(...args));
+    },
+    endsWith(...args) {
+      return this.check(_endsWith2(...args));
+    },
+    min(...args) {
+      return this.check(_minLength2(...args));
+    },
+    max(...args) {
+      return this.check(_maxLength2(...args));
+    },
+    length(...args) {
+      return this.check(_length2(...args));
+    },
+    nonempty(...args) {
+      return this.check(_minLength2(1, ...args));
+    },
+    lowercase(params) {
+      return this.check(_lowercase2(params));
+    },
+    uppercase(params) {
+      return this.check(_uppercase2(params));
+    },
+    trim() {
+      return this.check(_trim2());
+    },
+    normalize(...args) {
+      return this.check(_normalize2(...args));
+    },
+    toLowerCase() {
+      return this.check(_toLowerCase2());
+    },
+    toUpperCase() {
+      return this.check(_toUpperCase2());
+    },
+    slugify() {
+      return this.check(_slugify2());
+    }
+  });
+});
+var ZodString2 = /* @__PURE__ */ $constructor2("ZodString", (inst, def) => {
+  $ZodString2.init(inst, def);
+  _ZodString2.init(inst, def);
+  inst.email = (params) => inst.check(_email2(ZodEmail2, params));
+  inst.url = (params) => inst.check(_url2(ZodURL2, params));
+  inst.jwt = (params) => inst.check(_jwt2(ZodJWT2, params));
+  inst.emoji = (params) => inst.check(_emoji4(ZodEmoji2, params));
+  inst.guid = (params) => inst.check(_guid2(ZodGUID2, params));
+  inst.uuid = (params) => inst.check(_uuid2(ZodUUID2, params));
+  inst.uuidv4 = (params) => inst.check(_uuidv42(ZodUUID2, params));
+  inst.uuidv6 = (params) => inst.check(_uuidv62(ZodUUID2, params));
+  inst.uuidv7 = (params) => inst.check(_uuidv72(ZodUUID2, params));
+  inst.nanoid = (params) => inst.check(_nanoid2(ZodNanoID2, params));
+  inst.guid = (params) => inst.check(_guid2(ZodGUID2, params));
+  inst.cuid = (params) => inst.check(_cuid3(ZodCUID3, params));
+  inst.cuid2 = (params) => inst.check(_cuid22(ZodCUID22, params));
+  inst.ulid = (params) => inst.check(_ulid2(ZodULID2, params));
+  inst.base64 = (params) => inst.check(_base642(ZodBase642, params));
+  inst.base64url = (params) => inst.check(_base64url2(ZodBase64URL2, params));
+  inst.xid = (params) => inst.check(_xid2(ZodXID2, params));
+  inst.ksuid = (params) => inst.check(_ksuid2(ZodKSUID2, params));
+  inst.ipv4 = (params) => inst.check(_ipv42(ZodIPv42, params));
+  inst.ipv6 = (params) => inst.check(_ipv62(ZodIPv62, params));
+  inst.cidrv4 = (params) => inst.check(_cidrv42(ZodCIDRv42, params));
+  inst.cidrv6 = (params) => inst.check(_cidrv62(ZodCIDRv62, params));
+  inst.e164 = (params) => inst.check(_e1642(ZodE1642, params));
+  inst.datetime = (params) => inst.check(datetime4(params));
+  inst.date = (params) => inst.check(date4(params));
+  inst.time = (params) => inst.check(time4(params));
+  inst.duration = (params) => inst.check(duration4(params));
+});
+function string4(params) {
+  return _string2(ZodString2, params);
+}
+var ZodStringFormat2 = /* @__PURE__ */ $constructor2("ZodStringFormat", (inst, def) => {
+  $ZodStringFormat2.init(inst, def);
+  _ZodString2.init(inst, def);
+});
+var ZodEmail2 = /* @__PURE__ */ $constructor2("ZodEmail", (inst, def) => {
+  $ZodEmail2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodGUID2 = /* @__PURE__ */ $constructor2("ZodGUID", (inst, def) => {
+  $ZodGUID2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodUUID2 = /* @__PURE__ */ $constructor2("ZodUUID", (inst, def) => {
+  $ZodUUID2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodURL2 = /* @__PURE__ */ $constructor2("ZodURL", (inst, def) => {
+  $ZodURL2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodEmoji2 = /* @__PURE__ */ $constructor2("ZodEmoji", (inst, def) => {
+  $ZodEmoji2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodNanoID2 = /* @__PURE__ */ $constructor2("ZodNanoID", (inst, def) => {
+  $ZodNanoID2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodCUID3 = /* @__PURE__ */ $constructor2("ZodCUID", (inst, def) => {
+  $ZodCUID3.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodCUID22 = /* @__PURE__ */ $constructor2("ZodCUID2", (inst, def) => {
+  $ZodCUID22.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodULID2 = /* @__PURE__ */ $constructor2("ZodULID", (inst, def) => {
+  $ZodULID2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodXID2 = /* @__PURE__ */ $constructor2("ZodXID", (inst, def) => {
+  $ZodXID2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodKSUID2 = /* @__PURE__ */ $constructor2("ZodKSUID", (inst, def) => {
+  $ZodKSUID2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodIPv42 = /* @__PURE__ */ $constructor2("ZodIPv4", (inst, def) => {
+  $ZodIPv42.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodIPv62 = /* @__PURE__ */ $constructor2("ZodIPv6", (inst, def) => {
+  $ZodIPv62.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodCIDRv42 = /* @__PURE__ */ $constructor2("ZodCIDRv4", (inst, def) => {
+  $ZodCIDRv42.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodCIDRv62 = /* @__PURE__ */ $constructor2("ZodCIDRv6", (inst, def) => {
+  $ZodCIDRv62.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodBase642 = /* @__PURE__ */ $constructor2("ZodBase64", (inst, def) => {
+  $ZodBase642.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodBase64URL2 = /* @__PURE__ */ $constructor2("ZodBase64URL", (inst, def) => {
+  $ZodBase64URL2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodE1642 = /* @__PURE__ */ $constructor2("ZodE164", (inst, def) => {
+  $ZodE1642.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodJWT2 = /* @__PURE__ */ $constructor2("ZodJWT", (inst, def) => {
+  $ZodJWT2.init(inst, def);
+  ZodStringFormat2.init(inst, def);
+});
+var ZodNumber2 = /* @__PURE__ */ $constructor2("ZodNumber", (inst, def) => {
+  $ZodNumber2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => numberProcessor2(inst, ctx, json, params);
+  _installLazyMethods2(inst, "ZodNumber", {
+    gt(value, params) {
+      return this.check(_gt2(value, params));
+    },
+    gte(value, params) {
+      return this.check(_gte2(value, params));
+    },
+    min(value, params) {
+      return this.check(_gte2(value, params));
+    },
+    lt(value, params) {
+      return this.check(_lt2(value, params));
+    },
+    lte(value, params) {
+      return this.check(_lte2(value, params));
+    },
+    max(value, params) {
+      return this.check(_lte2(value, params));
+    },
+    int(params) {
+      return this.check(int2(params));
+    },
+    safe(params) {
+      return this.check(int2(params));
+    },
+    positive(params) {
+      return this.check(_gt2(0, params));
+    },
+    nonnegative(params) {
+      return this.check(_gte2(0, params));
+    },
+    negative(params) {
+      return this.check(_lt2(0, params));
+    },
+    nonpositive(params) {
+      return this.check(_lte2(0, params));
+    },
+    multipleOf(value, params) {
+      return this.check(_multipleOf2(value, params));
+    },
+    step(value, params) {
+      return this.check(_multipleOf2(value, params));
+    },
+    finite() {
+      return this;
+    }
+  });
+  const bag = inst._zod.bag;
+  inst.minValue = Math.max(bag.minimum ?? Number.NEGATIVE_INFINITY, bag.exclusiveMinimum ?? Number.NEGATIVE_INFINITY) ?? null;
+  inst.maxValue = Math.min(bag.maximum ?? Number.POSITIVE_INFINITY, bag.exclusiveMaximum ?? Number.POSITIVE_INFINITY) ?? null;
+  inst.isInt = (bag.format ?? "").includes("int") || Number.isSafeInteger(bag.multipleOf ?? 0.5);
+  inst.isFinite = true;
+  inst.format = bag.format ?? null;
+});
+function number4(params) {
+  return _number2(ZodNumber2, params);
+}
+var ZodNumberFormat2 = /* @__PURE__ */ $constructor2("ZodNumberFormat", (inst, def) => {
+  $ZodNumberFormat2.init(inst, def);
+  ZodNumber2.init(inst, def);
+});
+function int2(params) {
+  return _int2(ZodNumberFormat2, params);
+}
+var ZodBoolean2 = /* @__PURE__ */ $constructor2("ZodBoolean", (inst, def) => {
+  $ZodBoolean2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => booleanProcessor2(inst, ctx, json, params);
+});
+function boolean4(params) {
+  return _boolean2(ZodBoolean2, params);
+}
+var ZodNull2 = /* @__PURE__ */ $constructor2("ZodNull", (inst, def) => {
+  $ZodNull2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => nullProcessor2(inst, ctx, json, params);
+});
+function _null6(params) {
+  return _null5(ZodNull2, params);
+}
+var ZodAny2 = /* @__PURE__ */ $constructor2("ZodAny", (inst, def) => {
+  $ZodAny2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => anyProcessor2(inst, ctx, json, params);
+});
+function any2() {
+  return _any2(ZodAny2);
+}
+var ZodUnknown2 = /* @__PURE__ */ $constructor2("ZodUnknown", (inst, def) => {
+  $ZodUnknown2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => unknownProcessor2(inst, ctx, json, params);
+});
+function unknown2() {
+  return _unknown2(ZodUnknown2);
+}
+var ZodNever2 = /* @__PURE__ */ $constructor2("ZodNever", (inst, def) => {
+  $ZodNever2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => neverProcessor2(inst, ctx, json, params);
+});
+function never2(params) {
+  return _never2(ZodNever2, params);
+}
+var ZodArray2 = /* @__PURE__ */ $constructor2("ZodArray", (inst, def) => {
+  $ZodArray2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => arrayProcessor2(inst, ctx, json, params);
+  inst.element = def.element;
+  _installLazyMethods2(inst, "ZodArray", {
+    min(n, params) {
+      return this.check(_minLength2(n, params));
+    },
+    nonempty(params) {
+      return this.check(_minLength2(1, params));
+    },
+    max(n, params) {
+      return this.check(_maxLength2(n, params));
+    },
+    length(n, params) {
+      return this.check(_length2(n, params));
+    },
+    unwrap() {
+      return this.element;
+    }
+  });
+});
+function array2(element, params) {
+  return _array2(ZodArray2, element, params);
+}
+var ZodObject2 = /* @__PURE__ */ $constructor2("ZodObject", (inst, def) => {
+  $ZodObjectJIT2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => objectProcessor2(inst, ctx, json, params);
+  exports_util2.defineLazy(inst, "shape", () => {
+    return def.shape;
+  });
+  _installLazyMethods2(inst, "ZodObject", {
+    keyof() {
+      return _enum2(Object.keys(this._zod.def.shape));
+    },
+    catchall(catchall) {
+      return this.clone({ ...this._zod.def, catchall });
+    },
+    passthrough() {
+      return this.clone({ ...this._zod.def, catchall: unknown2() });
+    },
+    loose() {
+      return this.clone({ ...this._zod.def, catchall: unknown2() });
+    },
+    strict() {
+      return this.clone({ ...this._zod.def, catchall: never2() });
+    },
+    strip() {
+      return this.clone({ ...this._zod.def, catchall: undefined });
+    },
+    extend(incoming) {
+      return exports_util2.extend(this, incoming);
+    },
+    safeExtend(incoming) {
+      return exports_util2.safeExtend(this, incoming);
+    },
+    merge(other) {
+      return exports_util2.merge(this, other);
+    },
+    pick(mask) {
+      return exports_util2.pick(this, mask);
+    },
+    omit(mask) {
+      return exports_util2.omit(this, mask);
+    },
+    partial(...args) {
+      return exports_util2.partial(ZodOptional2, this, args[0]);
+    },
+    required(...args) {
+      return exports_util2.required(ZodNonOptional2, this, args[0]);
+    }
+  });
+});
+function object2(shape, params) {
+  const def = {
+    type: "object",
+    shape: shape ?? {},
+    ...exports_util2.normalizeParams(params)
+  };
+  return new ZodObject2(def);
+}
+function looseObject2(shape, params) {
+  return new ZodObject2({
+    type: "object",
+    shape,
+    catchall: unknown2(),
+    ...exports_util2.normalizeParams(params)
+  });
+}
+var ZodUnion2 = /* @__PURE__ */ $constructor2("ZodUnion", (inst, def) => {
+  $ZodUnion2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => unionProcessor2(inst, ctx, json, params);
+  inst.options = def.options;
+});
+function union2(options, params) {
+  return new ZodUnion2({
+    type: "union",
+    options,
+    ...exports_util2.normalizeParams(params)
+  });
+}
+var ZodDiscriminatedUnion2 = /* @__PURE__ */ $constructor2("ZodDiscriminatedUnion", (inst, def) => {
+  ZodUnion2.init(inst, def);
+  $ZodDiscriminatedUnion2.init(inst, def);
+});
+function discriminatedUnion2(discriminator, options, params) {
+  return new ZodDiscriminatedUnion2({
+    type: "union",
+    options,
+    discriminator,
+    ...exports_util2.normalizeParams(params)
+  });
+}
+var ZodIntersection2 = /* @__PURE__ */ $constructor2("ZodIntersection", (inst, def) => {
+  $ZodIntersection2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => intersectionProcessor2(inst, ctx, json, params);
+});
+function intersection2(left, right) {
+  return new ZodIntersection2({
+    type: "intersection",
+    left,
+    right
+  });
+}
+var ZodRecord2 = /* @__PURE__ */ $constructor2("ZodRecord", (inst, def) => {
+  $ZodRecord2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => recordProcessor2(inst, ctx, json, params);
+  inst.keyType = def.keyType;
+  inst.valueType = def.valueType;
+});
+function record2(keyType, valueType, params) {
+  if (!valueType || !valueType._zod) {
+    return new ZodRecord2({
+      type: "record",
+      keyType: string4(),
+      valueType: keyType,
+      ...exports_util2.normalizeParams(valueType)
+    });
+  }
+  return new ZodRecord2({
+    type: "record",
+    keyType,
+    valueType,
+    ...exports_util2.normalizeParams(params)
+  });
+}
+var ZodEnum2 = /* @__PURE__ */ $constructor2("ZodEnum", (inst, def) => {
+  $ZodEnum2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => enumProcessor2(inst, ctx, json, params);
+  inst.enum = def.entries;
+  inst.options = Object.values(def.entries);
+  const keys = new Set(Object.keys(def.entries));
+  inst.extract = (values, params) => {
+    const newEntries = {};
+    for (const value of values) {
+      if (keys.has(value)) {
+        newEntries[value] = def.entries[value];
+      } else
+        throw new Error(`Key ${value} not found in enum`);
+    }
+    return new ZodEnum2({
+      ...def,
+      checks: [],
+      ...exports_util2.normalizeParams(params),
+      entries: newEntries
+    });
+  };
+  inst.exclude = (values, params) => {
+    const newEntries = { ...def.entries };
+    for (const value of values) {
+      if (keys.has(value)) {
+        delete newEntries[value];
+      } else
+        throw new Error(`Key ${value} not found in enum`);
+    }
+    return new ZodEnum2({
+      ...def,
+      checks: [],
+      ...exports_util2.normalizeParams(params),
+      entries: newEntries
+    });
+  };
+});
+function _enum2(values, params) {
+  const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
+  return new ZodEnum2({
+    type: "enum",
+    entries,
+    ...exports_util2.normalizeParams(params)
+  });
+}
+var ZodLiteral2 = /* @__PURE__ */ $constructor2("ZodLiteral", (inst, def) => {
+  $ZodLiteral2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => literalProcessor2(inst, ctx, json, params);
+  inst.values = new Set(def.values);
+  Object.defineProperty(inst, "value", {
+    get() {
+      if (def.values.length > 1) {
+        throw new Error("This schema contains multiple valid literal values. Use `.values` instead.");
+      }
+      return def.values[0];
+    }
+  });
+});
+function literal2(value, params) {
+  return new ZodLiteral2({
+    type: "literal",
+    values: Array.isArray(value) ? value : [value],
+    ...exports_util2.normalizeParams(params)
+  });
+}
+var ZodTransform2 = /* @__PURE__ */ $constructor2("ZodTransform", (inst, def) => {
+  $ZodTransform2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => transformProcessor2(inst, ctx, json, params);
+  inst._zod.parse = (payload, _ctx) => {
+    if (_ctx.direction === "backward") {
+      throw new $ZodEncodeError2(inst.constructor.name);
+    }
+    payload.addIssue = (issue3) => {
+      if (typeof issue3 === "string") {
+        payload.issues.push(exports_util2.issue(issue3, payload.value, def));
+      } else {
+        const _issue = issue3;
+        if (_issue.fatal)
+          _issue.continue = false;
+        _issue.code ?? (_issue.code = "custom");
+        _issue.input ?? (_issue.input = payload.value);
+        _issue.inst ?? (_issue.inst = inst);
+        payload.issues.push(exports_util2.issue(_issue));
+      }
+    };
+    const output = def.transform(payload.value, payload);
+    if (output instanceof Promise) {
+      return output.then((output2) => {
+        payload.value = output2;
+        payload.fallback = true;
+        return payload;
+      });
+    }
+    payload.value = output;
+    payload.fallback = true;
+    return payload;
+  };
+});
+function transform2(fn) {
+  return new ZodTransform2({
+    type: "transform",
+    transform: fn
+  });
+}
+var ZodOptional2 = /* @__PURE__ */ $constructor2("ZodOptional", (inst, def) => {
+  $ZodOptional2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => optionalProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function optional2(innerType) {
+  return new ZodOptional2({
+    type: "optional",
+    innerType
+  });
+}
+var ZodExactOptional2 = /* @__PURE__ */ $constructor2("ZodExactOptional", (inst, def) => {
+  $ZodExactOptional2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => optionalProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function exactOptional2(innerType) {
+  return new ZodExactOptional2({
+    type: "optional",
+    innerType
+  });
+}
+var ZodNullable2 = /* @__PURE__ */ $constructor2("ZodNullable", (inst, def) => {
+  $ZodNullable2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => nullableProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function nullable2(innerType) {
+  return new ZodNullable2({
+    type: "nullable",
+    innerType
+  });
+}
+var ZodDefault2 = /* @__PURE__ */ $constructor2("ZodDefault", (inst, def) => {
+  $ZodDefault2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => defaultProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+  inst.removeDefault = inst.unwrap;
+});
+function _default2(innerType, defaultValue) {
+  return new ZodDefault2({
+    type: "default",
+    innerType,
+    get defaultValue() {
+      return typeof defaultValue === "function" ? defaultValue() : exports_util2.shallowClone(defaultValue);
+    }
+  });
+}
+var ZodPrefault2 = /* @__PURE__ */ $constructor2("ZodPrefault", (inst, def) => {
+  $ZodPrefault2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => prefaultProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function prefault2(innerType, defaultValue) {
+  return new ZodPrefault2({
+    type: "prefault",
+    innerType,
+    get defaultValue() {
+      return typeof defaultValue === "function" ? defaultValue() : exports_util2.shallowClone(defaultValue);
+    }
+  });
+}
+var ZodNonOptional2 = /* @__PURE__ */ $constructor2("ZodNonOptional", (inst, def) => {
+  $ZodNonOptional2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => nonoptionalProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function nonoptional2(innerType, params) {
+  return new ZodNonOptional2({
+    type: "nonoptional",
+    innerType,
+    ...exports_util2.normalizeParams(params)
+  });
+}
+var ZodCatch2 = /* @__PURE__ */ $constructor2("ZodCatch", (inst, def) => {
+  $ZodCatch2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => catchProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+  inst.removeCatch = inst.unwrap;
+});
+function _catch2(innerType, catchValue) {
+  return new ZodCatch2({
+    type: "catch",
+    innerType,
+    catchValue: typeof catchValue === "function" ? catchValue : () => catchValue
+  });
+}
+var ZodPipe2 = /* @__PURE__ */ $constructor2("ZodPipe", (inst, def) => {
+  $ZodPipe2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => pipeProcessor2(inst, ctx, json, params);
+  inst.in = def.in;
+  inst.out = def.out;
+});
+function pipe2(in_, out) {
+  return new ZodPipe2({
+    type: "pipe",
+    in: in_,
+    out
+  });
+}
+var ZodPreprocess2 = /* @__PURE__ */ $constructor2("ZodPreprocess", (inst, def) => {
+  ZodPipe2.init(inst, def);
+  $ZodPreprocess2.init(inst, def);
+});
+var ZodReadonly2 = /* @__PURE__ */ $constructor2("ZodReadonly", (inst, def) => {
+  $ZodReadonly2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => readonlyProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function readonly2(innerType) {
+  return new ZodReadonly2({
+    type: "readonly",
+    innerType
+  });
+}
+var ZodLazy2 = /* @__PURE__ */ $constructor2("ZodLazy", (inst, def) => {
+  $ZodLazy2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => lazyProcessor2(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.getter();
+});
+function lazy2(getter) {
+  return new ZodLazy2({
+    type: "lazy",
+    getter
+  });
+}
+var ZodCustom2 = /* @__PURE__ */ $constructor2("ZodCustom", (inst, def) => {
+  $ZodCustom2.init(inst, def);
+  ZodType2.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => customProcessor2(inst, ctx, json, params);
+});
+function refine2(fn, _params = {}) {
+  return _refine2(ZodCustom2, fn, _params);
+}
+function superRefine2(fn, params) {
+  return _superRefine2(fn, params);
+}
+function preprocess2(fn, schema) {
+  return new ZodPreprocess2({
+    type: "pipe",
+    in: transform2(fn),
+    out: schema
+  });
+}
+// node_modules/@modelcontextprotocol/server/node_modules/zod/v4/classic/external.js
+config2(en_default2());
+
 // node_modules/@modelcontextprotocol/server/dist/src-Bhyim4Xz.mjs
 var import_api = __toESM(require_src(), 1);
 var BRANDS = Symbol.for("mcp.sdk.errorBrands");
@@ -7922,9 +13077,9 @@ function requiredClientCapabilitiesForInputRequest(entry) {
       return;
   }
 }
-function missingClientCapabilities(required2, declared) {
+function missingClientCapabilities(required3, declared) {
   const missing = {};
-  for (const [capability, requirement] of Object.entries(required2)) {
+  for (const [capability, requirement] of Object.entries(required3)) {
     if (requirement === undefined)
       continue;
     const declaredValue = declared === undefined ? undefined : declared[capability];
@@ -7945,14 +13100,14 @@ function missingClientCapabilities(required2, declared) {
 }
 var FIRST_MODERN_PROTOCOL_VERSION = "2026-07-28";
 var SUPPORTED_MODERN_PROTOCOL_VERSIONS = [FIRST_MODERN_PROTOCOL_VERSION];
-function isModernProtocolVersion(version2) {
-  return version2 >= FIRST_MODERN_PROTOCOL_VERSION;
+function isModernProtocolVersion(version3) {
+  return version3 >= FIRST_MODERN_PROTOCOL_VERSION;
 }
-function legacyProtocolVersions(versions2) {
-  return versions2.filter((version2) => !isModernProtocolVersion(version2));
+function legacyProtocolVersions(versions3) {
+  return versions3.filter((version3) => !isModernProtocolVersion(version3));
 }
-function modernProtocolVersions(versions2) {
-  return versions2.filter((version2) => isModernProtocolVersion(version2));
+function modernProtocolVersions(versions3) {
+  return versions3.filter((version3) => isModernProtocolVersion(version3));
 }
 var MAX_ISSUES2 = 10;
 function limitIssues2(schema) {
@@ -7961,7 +13116,7 @@ function limitIssues2(schema) {
   function build$2() {
     const def = schema._zod.def;
     const item = def.type === "array" ? def.element : def.valueType;
-    const counted = clone(item);
+    const counted = clone2(item);
     counted._zod.run = (payload, ctx) => {
       if (count >= MAX_ISSUES2)
         return payload;
@@ -7969,7 +13124,7 @@ function limitIssues2(schema) {
       count += result.issues.length;
       return result;
     };
-    return clone(schema, {
+    return clone2(schema, {
       ...def,
       [def.type === "array" ? "element" : "valueType"]: counted
     });
@@ -7985,8 +13140,8 @@ function limitIssues2(schema) {
             code: "custom",
             input: payload.value
           });
-        for (const issue2 of result.issues)
-          Object.assign(issue2, { continue: false });
+        for (const issue3 of result.issues)
+          Object.assign(issue3, { continue: false });
       }
       return result;
     } finally {
@@ -7996,10 +13151,10 @@ function limitIssues2(schema) {
   return schema;
 }
 function arrayOf2(item) {
-  return limitIssues2(array(item));
+  return limitIssues2(array2(item));
 }
 function recordOf2(value) {
-  return limitIssues2(record(string2(), value));
+  return limitIssues2(record2(string4(), value));
 }
 var TOOL_RESULT_FOREIGN_FAMILY_KEYS = [
   "task",
@@ -8015,160 +13170,160 @@ function normalizeContentlessToolResult(value) {
   };
 }
 function build$1() {
-  const JSONNumberSchema2 = any().refine((value) => typeof value === "number" && !Number.isNaN(value)).meta({ type: "number" });
-  const JSONValueSchema$1 = lazy(() => union([
-    string2(),
+  const JSONNumberSchema2 = any2().refine((value) => typeof value === "number" && !Number.isNaN(value)).meta({ type: "number" });
+  const JSONValueSchema$1 = lazy2(() => union2([
+    string4(),
     JSONNumberSchema2,
-    boolean2(),
-    _null3(),
-    record(string2(), JSONValueSchema$1),
-    array(JSONValueSchema$1)
+    boolean4(),
+    _null6(),
+    record2(string4(), JSONValueSchema$1),
+    array2(JSONValueSchema$1)
   ]).check((ctx) => {
-    for (const issue2 of ctx.issues)
-      Object.assign(issue2, { continue: false });
+    for (const issue3 of ctx.issues)
+      Object.assign(issue3, { continue: false });
   }));
-  const JSONObjectSchema$1 = record(string2(), JSONValueSchema$1);
-  const ProgressTokenSchema$1 = union([string2(), number2().int()]);
-  const CursorSchema$1 = string2();
-  const TaskMetadataSchema$1 = object({ ttl: number2().optional() });
-  const RelatedTaskMetadataSchema$1 = object({ taskId: string2() });
-  const RequestMetaSchema$1 = looseObject({
+  const JSONObjectSchema$1 = record2(string4(), JSONValueSchema$1);
+  const ProgressTokenSchema$1 = union2([string4(), number4().int()]);
+  const CursorSchema$1 = string4();
+  const TaskMetadataSchema$1 = object2({ ttl: number4().optional() });
+  const RelatedTaskMetadataSchema$1 = object2({ taskId: string4() });
+  const RequestMetaSchema$1 = looseObject2({
     progressToken: ProgressTokenSchema$1.optional(),
     "io.modelcontextprotocol/related-task": RelatedTaskMetadataSchema$1.optional()
   });
-  const BaseRequestParamsSchema$1 = object({ _meta: RequestMetaSchema$1.optional() });
+  const BaseRequestParamsSchema$1 = object2({ _meta: RequestMetaSchema$1.optional() });
   const TaskAugmentedRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({ task: TaskMetadataSchema$1.optional() });
-  const RequestSchema$1 = object({
-    method: string2(),
+  const RequestSchema$1 = object2({
+    method: string4(),
     params: BaseRequestParamsSchema$1.loose().optional()
   });
-  const NotificationsParamsSchema$1 = object({ _meta: RequestMetaSchema$1.optional() });
-  const NotificationSchema$1 = object({
-    method: string2(),
+  const NotificationsParamsSchema$1 = object2({ _meta: RequestMetaSchema$1.optional() });
+  const NotificationSchema$1 = object2({
+    method: string4(),
     params: NotificationsParamsSchema$1.loose().optional()
   });
-  const ResultSchema$1 = looseObject({ _meta: RequestMetaSchema$1.optional() });
-  const RequestIdSchema$1 = union([string2(), number2().int()]);
+  const ResultSchema$1 = looseObject2({ _meta: RequestMetaSchema$1.optional() });
+  const RequestIdSchema$1 = union2([string4(), number4().int()]);
   const EmptyResultSchema$1 = ResultSchema$1.strict();
   const CancelledNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({
     requestId: RequestIdSchema$1.optional(),
-    reason: string2().optional()
+    reason: string4().optional()
   });
   const CancelledNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/cancelled"),
+    method: literal2("notifications/cancelled"),
     params: CancelledNotificationParamsSchema$1
   });
-  const IconSchema$1 = object({
-    src: string2(),
-    mimeType: string2().optional(),
-    sizes: arrayOf2(string2()).optional(),
-    theme: _enum(["light", "dark"]).optional()
+  const IconSchema$1 = object2({
+    src: string4(),
+    mimeType: string4().optional(),
+    sizes: arrayOf2(string4()).optional(),
+    theme: _enum2(["light", "dark"]).optional()
   });
-  const IconsSchema$1 = object({ icons: arrayOf2(IconSchema$1).optional() });
-  const BaseMetadataSchema$1 = object({
-    name: string2(),
-    title: string2().optional()
+  const IconsSchema$1 = object2({ icons: arrayOf2(IconSchema$1).optional() });
+  const BaseMetadataSchema$1 = object2({
+    name: string4(),
+    title: string4().optional()
   });
   const ImplementationSchema$1 = BaseMetadataSchema$1.extend({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    version: string2(),
-    websiteUrl: string2().optional(),
-    description: string2().optional()
+    version: string4(),
+    websiteUrl: string4().optional(),
+    description: string4().optional()
   });
-  const FormElicitationCapabilitySchema2 = intersection(object({ applyDefaults: boolean2().optional() }), JSONObjectSchema$1.overwrite(({ applyDefaults: _applyDefaults, ...rest }) => rest));
-  const ElicitationCapabilitySchema2 = preprocess((value) => {
+  const FormElicitationCapabilitySchema2 = intersection2(object2({ applyDefaults: boolean4().optional() }), JSONObjectSchema$1.overwrite(({ applyDefaults: _applyDefaults, ...rest }) => rest));
+  const ElicitationCapabilitySchema2 = preprocess2((value) => {
     if (value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0)
       return { form: {} };
     return value;
-  }, intersection(object({
+  }, intersection2(object2({
     form: FormElicitationCapabilitySchema2.optional(),
     url: JSONObjectSchema$1.optional()
-  }), JSONObjectSchema$1.overwrite(({ form: _form, url: _url2, ...rest }) => rest).optional()));
-  const ClientTasksCapabilitySchema$1 = looseObject({
+  }), JSONObjectSchema$1.overwrite(({ form: _form, url: _url3, ...rest }) => rest).optional()));
+  const ClientTasksCapabilitySchema$1 = looseObject2({
     list: JSONObjectSchema$1.optional(),
     cancel: JSONObjectSchema$1.optional(),
-    requests: looseObject({
-      sampling: looseObject({ createMessage: JSONObjectSchema$1.optional() }).optional(),
-      elicitation: looseObject({ create: JSONObjectSchema$1.optional() }).optional()
+    requests: looseObject2({
+      sampling: looseObject2({ createMessage: JSONObjectSchema$1.optional() }).optional(),
+      elicitation: looseObject2({ create: JSONObjectSchema$1.optional() }).optional()
     }).optional()
   });
-  const ServerTasksCapabilitySchema$1 = looseObject({
+  const ServerTasksCapabilitySchema$1 = looseObject2({
     list: JSONObjectSchema$1.optional(),
     cancel: JSONObjectSchema$1.optional(),
-    requests: looseObject({ tools: looseObject({ call: JSONObjectSchema$1.optional() }).optional() }).optional()
+    requests: looseObject2({ tools: looseObject2({ call: JSONObjectSchema$1.optional() }).optional() }).optional()
   });
-  const ClientCapabilitiesSchema$1 = object({
+  const ClientCapabilitiesSchema$1 = object2({
     experimental: recordOf2(JSONObjectSchema$1).optional(),
-    sampling: object({
+    sampling: object2({
       context: JSONObjectSchema$1.optional(),
       tools: JSONObjectSchema$1.optional()
     }).optional(),
     elicitation: ElicitationCapabilitySchema2.optional(),
-    roots: object({ listChanged: boolean2().optional() }).optional(),
+    roots: object2({ listChanged: boolean4().optional() }).optional(),
     tasks: ClientTasksCapabilitySchema$1.optional(),
     extensions: recordOf2(JSONObjectSchema$1).optional()
   });
   const InitializeRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({
-    protocolVersion: string2(),
+    protocolVersion: string4(),
     capabilities: ClientCapabilitiesSchema$1,
     clientInfo: ImplementationSchema$1
   });
   const InitializeRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("initialize"),
+    method: literal2("initialize"),
     params: InitializeRequestParamsSchema$1
   });
-  const ServerCapabilitiesSchema$1 = object({
+  const ServerCapabilitiesSchema$1 = object2({
     experimental: recordOf2(JSONObjectSchema$1).optional(),
     logging: JSONObjectSchema$1.optional(),
     completions: JSONObjectSchema$1.optional(),
-    prompts: object({ listChanged: boolean2().optional() }).optional(),
-    resources: object({
-      subscribe: boolean2().optional(),
-      listChanged: boolean2().optional()
+    prompts: object2({ listChanged: boolean4().optional() }).optional(),
+    resources: object2({
+      subscribe: boolean4().optional(),
+      listChanged: boolean4().optional()
     }).optional(),
-    tools: object({ listChanged: boolean2().optional() }).optional(),
+    tools: object2({ listChanged: boolean4().optional() }).optional(),
     tasks: ServerTasksCapabilitySchema$1.optional(),
     extensions: recordOf2(JSONObjectSchema$1).optional()
   });
   const InitializeResultSchema$1 = ResultSchema$1.extend({
-    protocolVersion: string2(),
+    protocolVersion: string4(),
     capabilities: ServerCapabilitiesSchema$1,
     serverInfo: ImplementationSchema$1,
-    instructions: string2().optional()
+    instructions: string4().optional()
   });
   const InitializedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/initialized"),
+    method: literal2("notifications/initialized"),
     params: NotificationsParamsSchema$1.optional()
   });
   const PingRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("ping"),
+    method: literal2("ping"),
     params: BaseRequestParamsSchema$1.optional()
   });
-  const ProgressSchema$1 = object({
-    progress: number2(),
-    total: optional(number2()),
-    message: optional(string2())
+  const ProgressSchema$1 = object2({
+    progress: number4(),
+    total: optional2(number4()),
+    message: optional2(string4())
   });
-  const ProgressNotificationParamsSchema$1 = object({
+  const ProgressNotificationParamsSchema$1 = object2({
     ...NotificationsParamsSchema$1.shape,
     ...ProgressSchema$1.shape,
     progressToken: ProgressTokenSchema$1
   });
   const ProgressNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/progress"),
+    method: literal2("notifications/progress"),
     params: ProgressNotificationParamsSchema$1
   });
   const PaginatedRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({ cursor: CursorSchema$1.optional() });
   const PaginatedRequestSchema$1 = RequestSchema$1.extend({ params: PaginatedRequestParamsSchema$1.optional() });
   const PaginatedResultSchema$1 = ResultSchema$1.extend({ nextCursor: CursorSchema$1.optional() });
-  const ResourceContentsSchema$1 = object({
-    uri: string2(),
-    mimeType: optional(string2()),
-    _meta: record(string2(), unknown()).optional()
+  const ResourceContentsSchema$1 = object2({
+    uri: string4(),
+    mimeType: optional2(string4()),
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const TextResourceContentsSchema$1 = ResourceContentsSchema$1.extend({ text: string2() });
-  const Base64Schema2 = string2().refine((val) => {
+  const TextResourceContentsSchema$1 = ResourceContentsSchema$1.extend({ text: string4() });
+  const Base64Schema2 = string4().refine((val) => {
     try {
       atob(val);
       return true;
@@ -8177,186 +13332,186 @@ function build$1() {
     }
   }, { message: "Invalid Base64 string" });
   const BlobResourceContentsSchema$1 = ResourceContentsSchema$1.extend({ blob: Base64Schema2 });
-  const RoleSchema$1 = _enum(["user", "assistant"]);
-  const AnnotationsSchema$1 = object({
+  const RoleSchema$1 = _enum2(["user", "assistant"]);
+  const AnnotationsSchema$1 = object2({
     audience: arrayOf2(RoleSchema$1).optional(),
-    priority: number2().min(0).max(1).optional(),
-    lastModified: exports_iso.datetime({ offset: true }).optional()
+    priority: number4().min(0).max(1).optional(),
+    lastModified: exports_iso2.datetime({ offset: true }).optional()
   });
-  const ResourceSchema$1 = object({
+  const ResourceSchema$1 = object2({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    uri: string2(),
-    description: optional(string2()),
-    mimeType: optional(string2()),
-    size: optional(number2()),
+    uri: string4(),
+    description: optional2(string4()),
+    mimeType: optional2(string4()),
+    size: optional2(number4()),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: optional(looseObject({}))
+    _meta: optional2(looseObject2({}))
   });
-  const ResourceTemplateSchema$1 = object({
+  const ResourceTemplateSchema$1 = object2({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    uriTemplate: string2(),
-    description: optional(string2()),
-    mimeType: optional(string2()),
+    uriTemplate: string4(),
+    description: optional2(string4()),
+    mimeType: optional2(string4()),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: optional(looseObject({}))
+    _meta: optional2(looseObject2({}))
   });
-  const ListResourcesRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal("resources/list") });
+  const ListResourcesRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal2("resources/list") });
   const ListResourcesResultSchema$1 = PaginatedResultSchema$1.extend({ resources: arrayOf2(ResourceSchema$1) });
-  const ListResourceTemplatesRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal("resources/templates/list") });
+  const ListResourceTemplatesRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal2("resources/templates/list") });
   const ListResourceTemplatesResultSchema$1 = PaginatedResultSchema$1.extend({ resourceTemplates: arrayOf2(ResourceTemplateSchema$1) });
-  const ResourceRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({ uri: string2() });
+  const ResourceRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({ uri: string4() });
   const ReadResourceRequestParamsSchema$1 = ResourceRequestParamsSchema$1;
   const ReadResourceRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("resources/read"),
+    method: literal2("resources/read"),
     params: ReadResourceRequestParamsSchema$1
   });
-  const ReadResourceResultSchema$1 = ResultSchema$1.extend({ contents: arrayOf2(union([TextResourceContentsSchema$1, BlobResourceContentsSchema$1])) });
+  const ReadResourceResultSchema$1 = ResultSchema$1.extend({ contents: arrayOf2(union2([TextResourceContentsSchema$1, BlobResourceContentsSchema$1])) });
   const ResourceListChangedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/resources/list_changed"),
+    method: literal2("notifications/resources/list_changed"),
     params: NotificationsParamsSchema$1.optional()
   });
   const SubscribeRequestParamsSchema$1 = ResourceRequestParamsSchema$1;
   const SubscribeRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("resources/subscribe"),
+    method: literal2("resources/subscribe"),
     params: SubscribeRequestParamsSchema$1
   });
   const UnsubscribeRequestParamsSchema$1 = ResourceRequestParamsSchema$1;
   const UnsubscribeRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("resources/unsubscribe"),
+    method: literal2("resources/unsubscribe"),
     params: UnsubscribeRequestParamsSchema$1
   });
-  const ResourceUpdatedNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({ uri: string2() });
+  const ResourceUpdatedNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({ uri: string4() });
   const ResourceUpdatedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/resources/updated"),
+    method: literal2("notifications/resources/updated"),
     params: ResourceUpdatedNotificationParamsSchema$1
   });
-  const PromptArgumentSchema$1 = object({
-    name: string2(),
-    description: optional(string2()),
-    required: optional(boolean2())
+  const PromptArgumentSchema$1 = object2({
+    name: string4(),
+    description: optional2(string4()),
+    required: optional2(boolean4())
   });
-  const PromptSchema$1 = object({
+  const PromptSchema$1 = object2({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    description: optional(string2()),
-    arguments: optional(arrayOf2(PromptArgumentSchema$1)),
-    _meta: optional(looseObject({}))
+    description: optional2(string4()),
+    arguments: optional2(arrayOf2(PromptArgumentSchema$1)),
+    _meta: optional2(looseObject2({}))
   });
-  const ListPromptsRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal("prompts/list") });
+  const ListPromptsRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal2("prompts/list") });
   const ListPromptsResultSchema$1 = PaginatedResultSchema$1.extend({ prompts: arrayOf2(PromptSchema$1) });
   const GetPromptRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({
-    name: string2(),
-    arguments: recordOf2(string2()).optional()
+    name: string4(),
+    arguments: recordOf2(string4()).optional()
   });
   const GetPromptRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("prompts/get"),
+    method: literal2("prompts/get"),
     params: GetPromptRequestParamsSchema$1
   });
-  const TextContentSchema$1 = object({
-    type: literal("text"),
-    text: string2(),
+  const TextContentSchema$1 = object2({
+    type: literal2("text"),
+    text: string4(),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ImageContentSchema$1 = object({
-    type: literal("image"),
+  const ImageContentSchema$1 = object2({
+    type: literal2("image"),
     data: Base64Schema2,
-    mimeType: string2(),
+    mimeType: string4(),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const AudioContentSchema$1 = object({
-    type: literal("audio"),
+  const AudioContentSchema$1 = object2({
+    type: literal2("audio"),
     data: Base64Schema2,
-    mimeType: string2(),
+    mimeType: string4(),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ToolUseContentSchema$1 = object({
-    type: literal("tool_use"),
-    name: string2(),
-    id: string2(),
-    input: record(string2(), unknown()),
-    _meta: record(string2(), unknown()).optional()
+  const ToolUseContentSchema$1 = object2({
+    type: literal2("tool_use"),
+    name: string4(),
+    id: string4(),
+    input: record2(string4(), unknown2()),
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const EmbeddedResourceSchema$1 = object({
-    type: literal("resource"),
-    resource: union([TextResourceContentsSchema$1, BlobResourceContentsSchema$1]),
+  const EmbeddedResourceSchema$1 = object2({
+    type: literal2("resource"),
+    resource: union2([TextResourceContentsSchema$1, BlobResourceContentsSchema$1]),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ResourceLinkSchema$1 = ResourceSchema$1.extend({ type: literal("resource_link") });
-  const ContentBlockSchema$1 = union([
+  const ResourceLinkSchema$1 = ResourceSchema$1.extend({ type: literal2("resource_link") });
+  const ContentBlockSchema$1 = union2([
     TextContentSchema$1,
     ImageContentSchema$1,
     AudioContentSchema$1,
     ResourceLinkSchema$1,
     EmbeddedResourceSchema$1
   ]);
-  const PromptMessageSchema$1 = object({
+  const PromptMessageSchema$1 = object2({
     role: RoleSchema$1,
     content: ContentBlockSchema$1
   });
   const GetPromptResultSchema$1 = ResultSchema$1.extend({
-    description: string2().optional(),
+    description: string4().optional(),
     messages: arrayOf2(PromptMessageSchema$1)
   });
   const PromptListChangedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/prompts/list_changed"),
+    method: literal2("notifications/prompts/list_changed"),
     params: NotificationsParamsSchema$1.optional()
   });
-  const ToolAnnotationsSchema$1 = object({
-    title: string2().optional(),
-    readOnlyHint: boolean2().optional(),
-    destructiveHint: boolean2().optional(),
-    idempotentHint: boolean2().optional(),
-    openWorldHint: boolean2().optional()
+  const ToolAnnotationsSchema$1 = object2({
+    title: string4().optional(),
+    readOnlyHint: boolean4().optional(),
+    destructiveHint: boolean4().optional(),
+    idempotentHint: boolean4().optional(),
+    openWorldHint: boolean4().optional()
   });
-  const ToolExecutionSchema$1 = object({ taskSupport: _enum([
+  const ToolExecutionSchema$1 = object2({ taskSupport: _enum2([
     "required",
     "optional",
     "forbidden"
   ]).optional() });
-  const ToolSchema$1 = object({
+  const ToolSchema$1 = object2({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    description: string2().optional(),
-    inputSchema: object({
-      type: literal("object"),
+    description: string4().optional(),
+    inputSchema: object2({
+      type: literal2("object"),
       properties: recordOf2(JSONValueSchema$1).optional(),
-      required: arrayOf2(string2()).optional()
-    }).catchall(unknown()),
-    outputSchema: object({
-      type: literal("object"),
+      required: arrayOf2(string4()).optional()
+    }).catchall(unknown2()),
+    outputSchema: object2({
+      type: literal2("object"),
       properties: recordOf2(JSONValueSchema$1).optional(),
-      required: arrayOf2(string2()).optional()
-    }).catchall(unknown()).optional(),
+      required: arrayOf2(string4()).optional()
+    }).catchall(unknown2()).optional(),
     annotations: ToolAnnotationsSchema$1.optional(),
     execution: ToolExecutionSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ListToolsRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal("tools/list") });
+  const ListToolsRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal2("tools/list") });
   const ListToolsResultSchema$1 = PaginatedResultSchema$1.extend({ tools: arrayOf2(ToolSchema$1) });
   const CallToolResultSchema$1 = ResultSchema$1.extend({
     content: arrayOf2(ContentBlockSchema$1),
-    structuredContent: record(string2(), unknown()).optional(),
-    isError: boolean2().optional()
+    structuredContent: record2(string4(), unknown2()).optional(),
+    isError: boolean4().optional()
   });
   const CallToolRequestParamsSchema$1 = TaskAugmentedRequestParamsSchema$1.extend({
-    name: string2(),
-    arguments: record(string2(), unknown()).optional()
+    name: string4(),
+    arguments: record2(string4(), unknown2()).optional()
   });
   const CallToolRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("tools/call"),
+    method: literal2("tools/call"),
     params: CallToolRequestParamsSchema$1
   });
   const ToolListChangedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/tools/list_changed"),
+    method: literal2("notifications/tools/list_changed"),
     params: NotificationsParamsSchema$1.optional()
   });
-  const LoggingLevelSchema$1 = _enum([
+  const LoggingLevelSchema$1 = _enum2([
     "debug",
     "info",
     "notice",
@@ -8368,304 +13523,304 @@ function build$1() {
   ]);
   const SetLevelRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({ level: LoggingLevelSchema$1 });
   const SetLevelRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("logging/setLevel"),
+    method: literal2("logging/setLevel"),
     params: SetLevelRequestParamsSchema$1
   });
   const LoggingMessageNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({
     level: LoggingLevelSchema$1,
-    logger: string2().optional(),
-    data: unknown()
+    logger: string4().optional(),
+    data: unknown2()
   });
   const LoggingMessageNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/message"),
+    method: literal2("notifications/message"),
     params: LoggingMessageNotificationParamsSchema$1
   });
-  const ModelHintSchema$1 = object({ name: string2().optional() });
-  const ModelPreferencesSchema$1 = object({
+  const ModelHintSchema$1 = object2({ name: string4().optional() });
+  const ModelPreferencesSchema$1 = object2({
     hints: arrayOf2(ModelHintSchema$1).optional(),
-    costPriority: number2().min(0).max(1).optional(),
-    speedPriority: number2().min(0).max(1).optional(),
-    intelligencePriority: number2().min(0).max(1).optional()
+    costPriority: number4().min(0).max(1).optional(),
+    speedPriority: number4().min(0).max(1).optional(),
+    intelligencePriority: number4().min(0).max(1).optional()
   });
-  const ToolChoiceSchema$1 = object({ mode: _enum([
+  const ToolChoiceSchema$1 = object2({ mode: _enum2([
     "auto",
     "required",
     "none"
   ]).optional() });
-  const ToolResultContentSchema$1 = object({
-    type: literal("tool_result"),
-    toolUseId: string2().describe("The unique identifier for the corresponding tool call."),
+  const ToolResultContentSchema$1 = object2({
+    type: literal2("tool_result"),
+    toolUseId: string4().describe("The unique identifier for the corresponding tool call."),
     content: arrayOf2(ContentBlockSchema$1),
-    structuredContent: object({}).loose().optional(),
-    isError: boolean2().optional(),
-    _meta: record(string2(), unknown()).optional()
+    structuredContent: object2({}).loose().optional(),
+    isError: boolean4().optional(),
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const SamplingContentSchema$1 = discriminatedUnion("type", [
+  const SamplingContentSchema$1 = discriminatedUnion2("type", [
     TextContentSchema$1,
     ImageContentSchema$1,
     AudioContentSchema$1
   ]);
-  const SamplingMessageContentBlockSchema$1 = discriminatedUnion("type", [
+  const SamplingMessageContentBlockSchema$1 = discriminatedUnion2("type", [
     TextContentSchema$1,
     ImageContentSchema$1,
     AudioContentSchema$1,
     ToolUseContentSchema$1,
     ToolResultContentSchema$1
   ]);
-  const SamplingMessageSchema$1 = object({
+  const SamplingMessageSchema$1 = object2({
     role: RoleSchema$1,
-    content: union([SamplingMessageContentBlockSchema$1, arrayOf2(SamplingMessageContentBlockSchema$1)]),
-    _meta: record(string2(), unknown()).optional()
+    content: union2([SamplingMessageContentBlockSchema$1, arrayOf2(SamplingMessageContentBlockSchema$1)]),
+    _meta: record2(string4(), unknown2()).optional()
   });
   const CreateMessageRequestParamsSchema$1 = TaskAugmentedRequestParamsSchema$1.extend({
     messages: arrayOf2(SamplingMessageSchema$1),
     modelPreferences: ModelPreferencesSchema$1.optional(),
-    systemPrompt: string2().optional(),
-    includeContext: _enum([
+    systemPrompt: string4().optional(),
+    includeContext: _enum2([
       "none",
       "thisServer",
       "allServers"
     ]).optional(),
-    temperature: number2().optional(),
-    maxTokens: number2().int(),
-    stopSequences: arrayOf2(string2()).optional(),
+    temperature: number4().optional(),
+    maxTokens: number4().int(),
+    stopSequences: arrayOf2(string4()).optional(),
     metadata: JSONObjectSchema$1.optional(),
     tools: arrayOf2(ToolSchema$1).optional(),
     toolChoice: ToolChoiceSchema$1.optional()
   });
   const CreateMessageRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("sampling/createMessage"),
+    method: literal2("sampling/createMessage"),
     params: CreateMessageRequestParamsSchema$1
   });
   const CreateMessageResultSchema$1 = ResultSchema$1.extend({
-    model: string2(),
-    stopReason: optional(_enum([
+    model: string4(),
+    stopReason: optional2(_enum2([
       "endTurn",
       "stopSequence",
       "maxTokens"
-    ]).or(string2())),
+    ]).or(string4())),
     role: RoleSchema$1,
     content: SamplingContentSchema$1
   });
   const CreateMessageResultWithToolsSchema$1 = ResultSchema$1.extend({
-    model: string2(),
-    stopReason: optional(_enum([
+    model: string4(),
+    stopReason: optional2(_enum2([
       "endTurn",
       "stopSequence",
       "maxTokens",
       "toolUse"
-    ]).or(string2())),
+    ]).or(string4())),
     role: RoleSchema$1,
-    content: union([SamplingMessageContentBlockSchema$1, arrayOf2(SamplingMessageContentBlockSchema$1)])
+    content: union2([SamplingMessageContentBlockSchema$1, arrayOf2(SamplingMessageContentBlockSchema$1)])
   });
-  const BooleanSchemaSchema$1 = object({
-    type: literal("boolean"),
-    title: string2().optional(),
-    description: string2().optional(),
-    default: boolean2().optional()
+  const BooleanSchemaSchema$1 = object2({
+    type: literal2("boolean"),
+    title: string4().optional(),
+    description: string4().optional(),
+    default: boolean4().optional()
   });
-  const StringSchemaSchema$1 = object({
-    type: literal("string"),
-    title: string2().optional(),
-    description: string2().optional(),
-    minLength: number2().optional(),
-    maxLength: number2().optional(),
-    format: _enum([
+  const StringSchemaSchema$1 = object2({
+    type: literal2("string"),
+    title: string4().optional(),
+    description: string4().optional(),
+    minLength: number4().optional(),
+    maxLength: number4().optional(),
+    format: _enum2([
       "email",
       "uri",
       "date",
       "date-time"
     ]).optional(),
-    default: string2().optional()
+    default: string4().optional()
   });
-  const NumberSchemaSchema$1 = object({
-    type: _enum(["number", "integer"]),
-    title: string2().optional(),
-    description: string2().optional(),
-    minimum: number2().optional(),
-    maximum: number2().optional(),
-    default: number2().optional()
+  const NumberSchemaSchema$1 = object2({
+    type: _enum2(["number", "integer"]),
+    title: string4().optional(),
+    description: string4().optional(),
+    minimum: number4().optional(),
+    maximum: number4().optional(),
+    default: number4().optional()
   });
-  const UntitledSingleSelectEnumSchemaSchema$1 = object({
-    type: literal("string"),
-    title: string2().optional(),
-    description: string2().optional(),
-    enum: arrayOf2(string2()),
-    default: string2().optional()
+  const UntitledSingleSelectEnumSchemaSchema$1 = object2({
+    type: literal2("string"),
+    title: string4().optional(),
+    description: string4().optional(),
+    enum: arrayOf2(string4()),
+    default: string4().optional()
   });
-  const TitledSingleSelectEnumSchemaSchema$1 = object({
-    type: literal("string"),
-    title: string2().optional(),
-    description: string2().optional(),
-    oneOf: arrayOf2(object({
-      const: string2(),
-      title: string2()
+  const TitledSingleSelectEnumSchemaSchema$1 = object2({
+    type: literal2("string"),
+    title: string4().optional(),
+    description: string4().optional(),
+    oneOf: arrayOf2(object2({
+      const: string4(),
+      title: string4()
     })),
-    default: string2().optional()
+    default: string4().optional()
   });
-  const LegacyTitledEnumSchemaSchema$1 = object({
-    type: literal("string"),
-    title: string2().optional(),
-    description: string2().optional(),
-    enum: arrayOf2(string2()),
-    enumNames: arrayOf2(string2()).optional(),
-    default: string2().optional()
+  const LegacyTitledEnumSchemaSchema$1 = object2({
+    type: literal2("string"),
+    title: string4().optional(),
+    description: string4().optional(),
+    enum: arrayOf2(string4()),
+    enumNames: arrayOf2(string4()).optional(),
+    default: string4().optional()
   });
-  const SingleSelectEnumSchemaSchema$1 = union([UntitledSingleSelectEnumSchemaSchema$1, TitledSingleSelectEnumSchemaSchema$1]);
-  const UntitledMultiSelectEnumSchemaSchema$1 = object({
-    type: literal("array"),
-    title: string2().optional(),
-    description: string2().optional(),
-    minItems: number2().optional(),
-    maxItems: number2().optional(),
-    items: object({
-      type: literal("string"),
-      enum: arrayOf2(string2())
+  const SingleSelectEnumSchemaSchema$1 = union2([UntitledSingleSelectEnumSchemaSchema$1, TitledSingleSelectEnumSchemaSchema$1]);
+  const UntitledMultiSelectEnumSchemaSchema$1 = object2({
+    type: literal2("array"),
+    title: string4().optional(),
+    description: string4().optional(),
+    minItems: number4().optional(),
+    maxItems: number4().optional(),
+    items: object2({
+      type: literal2("string"),
+      enum: arrayOf2(string4())
     }),
-    default: arrayOf2(string2()).optional()
+    default: arrayOf2(string4()).optional()
   });
-  const TitledMultiSelectEnumSchemaSchema$1 = object({
-    type: literal("array"),
-    title: string2().optional(),
-    description: string2().optional(),
-    minItems: number2().optional(),
-    maxItems: number2().optional(),
-    items: object({ anyOf: arrayOf2(object({
-      const: string2(),
-      title: string2()
+  const TitledMultiSelectEnumSchemaSchema$1 = object2({
+    type: literal2("array"),
+    title: string4().optional(),
+    description: string4().optional(),
+    minItems: number4().optional(),
+    maxItems: number4().optional(),
+    items: object2({ anyOf: arrayOf2(object2({
+      const: string4(),
+      title: string4()
     })) }),
-    default: arrayOf2(string2()).optional()
+    default: arrayOf2(string4()).optional()
   });
-  const MultiSelectEnumSchemaSchema$1 = union([UntitledMultiSelectEnumSchemaSchema$1, TitledMultiSelectEnumSchemaSchema$1]);
-  const EnumSchemaSchema$1 = union([
+  const MultiSelectEnumSchemaSchema$1 = union2([UntitledMultiSelectEnumSchemaSchema$1, TitledMultiSelectEnumSchemaSchema$1]);
+  const EnumSchemaSchema$1 = union2([
     LegacyTitledEnumSchemaSchema$1,
     SingleSelectEnumSchemaSchema$1,
     MultiSelectEnumSchemaSchema$1
   ]);
-  const PrimitiveSchemaDefinitionSchema$1 = union([
+  const PrimitiveSchemaDefinitionSchema$1 = union2([
     EnumSchemaSchema$1,
     BooleanSchemaSchema$1,
     StringSchemaSchema$1,
     NumberSchemaSchema$1
   ]);
   const ElicitRequestFormParamsSchema$1 = TaskAugmentedRequestParamsSchema$1.extend({
-    mode: literal("form").optional(),
-    message: string2(),
-    requestedSchema: object({
-      type: literal("object"),
+    mode: literal2("form").optional(),
+    message: string4(),
+    requestedSchema: object2({
+      type: literal2("object"),
       properties: recordOf2(PrimitiveSchemaDefinitionSchema$1),
-      required: arrayOf2(string2()).optional()
-    }).catchall(unknown())
+      required: arrayOf2(string4()).optional()
+    }).catchall(unknown2())
   });
   const ElicitRequestURLParamsSchema$1 = TaskAugmentedRequestParamsSchema$1.extend({
-    mode: literal("url"),
-    message: string2(),
-    elicitationId: string2(),
-    url: string2().url()
+    mode: literal2("url"),
+    message: string4(),
+    elicitationId: string4(),
+    url: string4().url()
   });
-  const ElicitRequestParamsSchema$1 = union([ElicitRequestFormParamsSchema$1, ElicitRequestURLParamsSchema$1]);
+  const ElicitRequestParamsSchema$1 = union2([ElicitRequestFormParamsSchema$1, ElicitRequestURLParamsSchema$1]);
   const ElicitRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("elicitation/create"),
+    method: literal2("elicitation/create"),
     params: ElicitRequestParamsSchema$1
   });
-  const ElicitationCompleteNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({ elicitationId: string2() });
+  const ElicitationCompleteNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({ elicitationId: string4() });
   const ElicitationCompleteNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/elicitation/complete"),
+    method: literal2("notifications/elicitation/complete"),
     params: ElicitationCompleteNotificationParamsSchema$1
   });
   const ElicitResultSchema$1 = ResultSchema$1.extend({
-    action: _enum([
+    action: _enum2([
       "accept",
       "decline",
       "cancel"
     ]),
-    content: preprocess((val) => val === null ? undefined : val, recordOf2(union([
-      string2(),
-      number2(),
-      boolean2(),
-      arrayOf2(string2())
+    content: preprocess2((val) => val === null ? undefined : val, recordOf2(union2([
+      string4(),
+      number4(),
+      boolean4(),
+      arrayOf2(string4())
     ])).optional())
   });
-  const ResourceTemplateReferenceSchema$1 = object({
-    type: literal("ref/resource"),
-    uri: string2()
+  const ResourceTemplateReferenceSchema$1 = object2({
+    type: literal2("ref/resource"),
+    uri: string4()
   });
-  const PromptReferenceSchema$1 = object({
-    type: literal("ref/prompt"),
-    name: string2()
+  const PromptReferenceSchema$1 = object2({
+    type: literal2("ref/prompt"),
+    name: string4()
   });
   const CompleteRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({
-    ref: union([PromptReferenceSchema$1, ResourceTemplateReferenceSchema$1]),
-    argument: object({
-      name: string2(),
-      value: string2()
+    ref: union2([PromptReferenceSchema$1, ResourceTemplateReferenceSchema$1]),
+    argument: object2({
+      name: string4(),
+      value: string4()
     }),
-    context: object({ arguments: recordOf2(string2()).optional() }).optional()
+    context: object2({ arguments: recordOf2(string4()).optional() }).optional()
   });
   const CompleteRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("completion/complete"),
+    method: literal2("completion/complete"),
     params: CompleteRequestParamsSchema$1
   });
-  const CompleteResultSchema$1 = ResultSchema$1.extend({ completion: looseObject({
-    values: limitIssues2(array(string2()).max(100)),
-    total: optional(number2().int()),
-    hasMore: optional(boolean2())
+  const CompleteResultSchema$1 = ResultSchema$1.extend({ completion: looseObject2({
+    values: limitIssues2(array2(string4()).max(100)),
+    total: optional2(number4().int()),
+    hasMore: optional2(boolean4())
   }) });
-  const RootSchema$1 = object({
-    uri: string2().startsWith("file://"),
-    name: string2().optional(),
-    _meta: record(string2(), unknown()).optional()
+  const RootSchema$1 = object2({
+    uri: string4().startsWith("file://"),
+    name: string4().optional(),
+    _meta: record2(string4(), unknown2()).optional()
   });
   const ListRootsRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("roots/list"),
+    method: literal2("roots/list"),
     params: BaseRequestParamsSchema$1.optional()
   });
   const ListRootsResultSchema$1 = ResultSchema$1.extend({ roots: arrayOf2(RootSchema$1) });
   const RootsListChangedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/roots/list_changed"),
+    method: literal2("notifications/roots/list_changed"),
     params: NotificationsParamsSchema$1.optional()
   });
-  const TaskCreationParamsSchema$1 = looseObject({
-    ttl: number2().optional(),
-    pollInterval: number2().optional()
+  const TaskCreationParamsSchema$1 = looseObject2({
+    ttl: number4().optional(),
+    pollInterval: number4().optional()
   });
-  const TaskStatusSchema$1 = _enum([
+  const TaskStatusSchema$1 = _enum2([
     "working",
     "input_required",
     "completed",
     "failed",
     "cancelled"
   ]);
-  const TaskSchema$1 = object({
-    taskId: string2(),
+  const TaskSchema$1 = object2({
+    taskId: string4(),
     status: TaskStatusSchema$1,
-    ttl: union([number2(), _null3()]),
-    createdAt: string2(),
-    lastUpdatedAt: string2(),
-    pollInterval: optional(number2()),
-    statusMessage: optional(string2())
+    ttl: union2([number4(), _null6()]),
+    createdAt: string4(),
+    lastUpdatedAt: string4(),
+    pollInterval: optional2(number4()),
+    statusMessage: optional2(string4())
   });
   const CreateTaskResultSchema$1 = ResultSchema$1.extend({ task: TaskSchema$1 });
   const TaskStatusNotificationParamsSchema$1 = NotificationsParamsSchema$1.merge(TaskSchema$1);
   const TaskStatusNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/tasks/status"),
+    method: literal2("notifications/tasks/status"),
     params: TaskStatusNotificationParamsSchema$1
   });
   const GetTaskRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("tasks/get"),
-    params: BaseRequestParamsSchema$1.extend({ taskId: string2() })
+    method: literal2("tasks/get"),
+    params: BaseRequestParamsSchema$1.extend({ taskId: string4() })
   });
   const GetTaskResultSchema$1 = ResultSchema$1.merge(TaskSchema$1);
   const GetTaskPayloadRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("tasks/result"),
-    params: BaseRequestParamsSchema$1.extend({ taskId: string2() })
+    method: literal2("tasks/result"),
+    params: BaseRequestParamsSchema$1.extend({ taskId: string4() })
   });
   const GetTaskPayloadResultSchema$1 = ResultSchema$1.loose();
-  const ListTasksRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal("tasks/list") });
+  const ListTasksRequestSchema$1 = PaginatedRequestSchema$1.extend({ method: literal2("tasks/list") });
   const ListTasksResultSchema$1 = PaginatedResultSchema$1.extend({ tasks: arrayOf2(TaskSchema$1) });
   const CancelTaskRequestSchema$1 = RequestSchema$1.extend({
-    method: literal("tasks/cancel"),
-    params: BaseRequestParamsSchema$1.extend({ taskId: string2() })
+    method: literal2("tasks/cancel"),
+    params: BaseRequestParamsSchema$1.extend({ taskId: string4() })
   });
   return {
     JSONValueSchema: JSONValueSchema$1,
@@ -8809,7 +13964,7 @@ function build$1() {
     ListTasksResultSchema: ListTasksResultSchema$1,
     CancelTaskRequestSchema: CancelTaskRequestSchema$1,
     CancelTaskResultSchema: ResultSchema$1.merge(TaskSchema$1),
-    ClientRequestSchema: union([
+    ClientRequestSchema: union2([
       PingRequestSchema$1,
       InitializeRequestSchema$1,
       CompleteRequestSchema$1,
@@ -8828,14 +13983,14 @@ function build$1() {
       ListTasksRequestSchema$1,
       CancelTaskRequestSchema$1
     ]),
-    ClientNotificationSchema: union([
+    ClientNotificationSchema: union2([
       CancelledNotificationSchema$1,
       ProgressNotificationSchema$1,
       InitializedNotificationSchema$1,
       RootsListChangedNotificationSchema$1,
       TaskStatusNotificationSchema$1
     ]),
-    ClientResultSchema: union([
+    ClientResultSchema: union2([
       EmptyResultSchema$1,
       CreateMessageResultSchema$1,
       CreateMessageResultWithToolsSchema$1,
@@ -8845,7 +14000,7 @@ function build$1() {
       ListTasksResultSchema$1,
       CreateTaskResultSchema$1
     ]),
-    ServerRequestSchema: union([
+    ServerRequestSchema: union2([
       PingRequestSchema$1,
       CreateMessageRequestSchema$1,
       ElicitRequestSchema$1,
@@ -8855,7 +14010,7 @@ function build$1() {
       ListTasksRequestSchema$1,
       CancelTaskRequestSchema$1
     ]),
-    ServerNotificationSchema: union([
+    ServerNotificationSchema: union2([
       CancelledNotificationSchema$1,
       ProgressNotificationSchema$1,
       LoggingMessageNotificationSchema$1,
@@ -8866,7 +14021,7 @@ function build$1() {
       TaskStatusNotificationSchema$1,
       ElicitationCompleteNotificationSchema$1
     ]),
-    ServerResultSchema: union([
+    ServerResultSchema: union2([
       EmptyResultSchema$1,
       InitializeResultSchema$1,
       CompleteResultSchema$1,
@@ -8881,7 +14036,7 @@ function build$1() {
       ListTasksResultSchema$1,
       CreateTaskResultSchema$1
     ]),
-    CallToolResultWireSchema: unknown().superRefine((value, ctx) => {
+    CallToolResultWireSchema: unknown2().superRefine((value, ctx) => {
       if (typeof value !== "object" || value === null || Array.isArray(value) || value.content !== undefined)
         return;
       for (const key of TOOL_RESULT_FOREIGN_FAMILY_KEYS)
@@ -8916,8 +14071,8 @@ function appendTextFallbackForNonObject(result) {
   };
 }
 var MAX_LENGTH = 8192;
-function validationMessage(error2) {
-  const text = String(error2);
+function validationMessage(error3) {
+  const text = String(error3);
   if (text.length <= MAX_LENGTH)
     return text;
   return text.slice(0, MAX_LENGTH).replace(/[\uD800-\uDBFF]$/, "") + "... (truncated)";
@@ -9218,24 +14373,24 @@ var rev2025Codec = {
   }
 };
 function build() {
-  const JSONNumberSchema2 = any().refine((value) => typeof value === "number" && !Number.isNaN(value)).meta({ type: "number" });
-  const JSONValueSchema$1 = lazy(() => union([
-    string2(),
+  const JSONNumberSchema2 = any2().refine((value) => typeof value === "number" && !Number.isNaN(value)).meta({ type: "number" });
+  const JSONValueSchema$1 = lazy2(() => union2([
+    string4(),
     JSONNumberSchema2,
-    boolean2(),
-    _null3(),
-    record(string2(), JSONValueSchema$1),
-    array(JSONValueSchema$1)
+    boolean4(),
+    _null6(),
+    record2(string4(), JSONValueSchema$1),
+    array2(JSONValueSchema$1)
   ]).check((ctx) => {
-    for (const issue2 of ctx.issues)
-      Object.assign(issue2, { continue: false });
+    for (const issue3 of ctx.issues)
+      Object.assign(issue3, { continue: false });
   }));
-  const JSONObjectSchema$1 = record(string2(), JSONValueSchema$1);
-  const ProgressTokenSchema$1 = union([string2(), number2().int()]);
-  const CursorSchema$1 = string2();
-  const RequestIdSchema$1 = union([string2(), number2().int()]);
-  const RoleSchema$1 = _enum(["user", "assistant"]);
-  const LoggingLevelSchema$1 = _enum([
+  const JSONObjectSchema$1 = record2(string4(), JSONValueSchema$1);
+  const ProgressTokenSchema$1 = union2([string4(), number4().int()]);
+  const CursorSchema$1 = string4();
+  const RequestIdSchema$1 = union2([string4(), number4().int()]);
+  const RoleSchema$1 = _enum2(["user", "assistant"]);
+  const LoggingLevelSchema$1 = _enum2([
     "debug",
     "info",
     "notice",
@@ -9245,7 +14400,7 @@ function build() {
     "alert",
     "emergency"
   ]);
-  const Base64Schema2 = string2().refine((val) => {
+  const Base64Schema2 = string4().refine((val) => {
     try {
       atob(val);
       return true;
@@ -9253,344 +14408,344 @@ function build() {
       return false;
     }
   }, { message: "Invalid Base64 string" });
-  const TaskMetadataSchema$1 = object({ ttl: number2().optional() });
-  const RelatedTaskMetadataSchema$1 = object({ taskId: string2() });
-  const RequestMetaSchema$1 = looseObject({
+  const TaskMetadataSchema$1 = object2({ ttl: number4().optional() });
+  const RelatedTaskMetadataSchema$1 = object2({ taskId: string4() });
+  const RequestMetaSchema$1 = looseObject2({
     progressToken: ProgressTokenSchema$1.optional(),
     "io.modelcontextprotocol/related-task": RelatedTaskMetadataSchema$1.optional()
   });
-  const BaseRequestParamsSchema$1 = object({ _meta: RequestMetaSchema$1.optional() });
+  const BaseRequestParamsSchema$1 = object2({ _meta: RequestMetaSchema$1.optional() });
   const TaskAugmentedRequestParamsSchema$1 = BaseRequestParamsSchema$1.extend({ task: TaskMetadataSchema$1.optional() });
-  const NotificationsParamsSchema$1 = object({ _meta: RequestMetaSchema$1.optional() });
-  const NotificationSchema$1 = object({
-    method: string2(),
+  const NotificationsParamsSchema$1 = object2({ _meta: RequestMetaSchema$1.optional() });
+  const NotificationSchema$1 = object2({
+    method: string4(),
     params: NotificationsParamsSchema$1.loose().optional()
   });
-  const IconSchema$1 = object({
-    src: string2(),
-    mimeType: string2().optional(),
-    sizes: arrayOf2(string2()).optional(),
-    theme: _enum(["light", "dark"]).optional()
+  const IconSchema$1 = object2({
+    src: string4(),
+    mimeType: string4().optional(),
+    sizes: arrayOf2(string4()).optional(),
+    theme: _enum2(["light", "dark"]).optional()
   });
-  const IconsSchema$1 = object({ icons: arrayOf2(IconSchema$1).optional() });
-  const BaseMetadataSchema$1 = object({
-    name: string2(),
-    title: string2().optional()
+  const IconsSchema$1 = object2({ icons: arrayOf2(IconSchema$1).optional() });
+  const BaseMetadataSchema$1 = object2({
+    name: string4(),
+    title: string4().optional()
   });
   const ImplementationSchema$1 = BaseMetadataSchema$1.extend({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    version: string2(),
-    websiteUrl: string2().optional(),
-    description: string2().optional()
+    version: string4(),
+    websiteUrl: string4().optional(),
+    description: string4().optional()
   });
-  const FormElicitationCapabilitySchema2 = intersection(object({ applyDefaults: boolean2().optional() }), JSONObjectSchema$1.overwrite(({ applyDefaults: _applyDefaults, ...rest }) => rest));
-  const ElicitationCapabilitySchema2 = preprocess((value) => {
+  const FormElicitationCapabilitySchema2 = intersection2(object2({ applyDefaults: boolean4().optional() }), JSONObjectSchema$1.overwrite(({ applyDefaults: _applyDefaults, ...rest }) => rest));
+  const ElicitationCapabilitySchema2 = preprocess2((value) => {
     if (value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0)
       return { form: {} };
     return value;
-  }, intersection(object({
+  }, intersection2(object2({
     form: FormElicitationCapabilitySchema2.optional(),
     url: JSONObjectSchema$1.optional()
-  }), JSONObjectSchema$1.overwrite(({ form: _form, url: _url2, ...rest }) => rest).optional()));
-  const ClientTasksCapabilitySchema$1 = looseObject({
+  }), JSONObjectSchema$1.overwrite(({ form: _form, url: _url3, ...rest }) => rest).optional()));
+  const ClientTasksCapabilitySchema$1 = looseObject2({
     list: JSONObjectSchema$1.optional(),
     cancel: JSONObjectSchema$1.optional(),
-    requests: looseObject({
-      sampling: looseObject({ createMessage: JSONObjectSchema$1.optional() }).optional(),
-      elicitation: looseObject({ create: JSONObjectSchema$1.optional() }).optional()
+    requests: looseObject2({
+      sampling: looseObject2({ createMessage: JSONObjectSchema$1.optional() }).optional(),
+      elicitation: looseObject2({ create: JSONObjectSchema$1.optional() }).optional()
     }).optional()
   });
-  const ServerTasksCapabilitySchema$1 = looseObject({
+  const ServerTasksCapabilitySchema$1 = looseObject2({
     list: JSONObjectSchema$1.optional(),
     cancel: JSONObjectSchema$1.optional(),
-    requests: looseObject({ tools: looseObject({ call: JSONObjectSchema$1.optional() }).optional() }).optional()
+    requests: looseObject2({ tools: looseObject2({ call: JSONObjectSchema$1.optional() }).optional() }).optional()
   });
-  const ClientCapabilitiesSchema$1 = object({
+  const ClientCapabilitiesSchema$1 = object2({
     experimental: recordOf2(JSONObjectSchema$1).optional(),
-    sampling: object({
+    sampling: object2({
       context: JSONObjectSchema$1.optional(),
       tools: JSONObjectSchema$1.optional()
     }).optional(),
     elicitation: ElicitationCapabilitySchema2.optional(),
-    roots: object({ listChanged: boolean2().optional() }).optional(),
+    roots: object2({ listChanged: boolean4().optional() }).optional(),
     tasks: ClientTasksCapabilitySchema$1.optional(),
     extensions: recordOf2(JSONObjectSchema$1).optional()
   });
-  const ServerCapabilitiesSchema$1 = object({
+  const ServerCapabilitiesSchema$1 = object2({
     experimental: recordOf2(JSONObjectSchema$1).optional(),
     logging: JSONObjectSchema$1.optional(),
     completions: JSONObjectSchema$1.optional(),
-    prompts: object({ listChanged: boolean2().optional() }).optional(),
-    resources: object({
-      subscribe: boolean2().optional(),
-      listChanged: boolean2().optional()
+    prompts: object2({ listChanged: boolean4().optional() }).optional(),
+    resources: object2({
+      subscribe: boolean4().optional(),
+      listChanged: boolean4().optional()
     }).optional(),
-    tools: object({ listChanged: boolean2().optional() }).optional(),
+    tools: object2({ listChanged: boolean4().optional() }).optional(),
     tasks: ServerTasksCapabilitySchema$1.optional(),
     extensions: recordOf2(JSONObjectSchema$1).optional()
   });
-  const ProgressSchema$1 = object({
-    progress: number2(),
-    total: optional(number2()),
-    message: optional(string2())
+  const ProgressSchema$1 = object2({
+    progress: number4(),
+    total: optional2(number4()),
+    message: optional2(string4())
   });
-  const ProgressNotificationParamsSchema$1 = object({
+  const ProgressNotificationParamsSchema$1 = object2({
     ...NotificationsParamsSchema$1.shape,
     ...ProgressSchema$1.shape,
     progressToken: ProgressTokenSchema$1
   });
   const ProgressNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/progress"),
+    method: literal2("notifications/progress"),
     params: ProgressNotificationParamsSchema$1
   });
   const LoggingMessageNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({
     level: LoggingLevelSchema$1,
-    logger: string2().optional(),
-    data: unknown()
+    logger: string4().optional(),
+    data: unknown2()
   });
   const LoggingMessageNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/message"),
+    method: literal2("notifications/message"),
     params: LoggingMessageNotificationParamsSchema$1
   });
-  const ResourceContentsSchema$1 = object({
-    uri: string2(),
-    mimeType: optional(string2()),
-    _meta: record(string2(), unknown()).optional()
+  const ResourceContentsSchema$1 = object2({
+    uri: string4(),
+    mimeType: optional2(string4()),
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const TextResourceContentsSchema$1 = ResourceContentsSchema$1.extend({ text: string2() });
+  const TextResourceContentsSchema$1 = ResourceContentsSchema$1.extend({ text: string4() });
   const BlobResourceContentsSchema$1 = ResourceContentsSchema$1.extend({ blob: Base64Schema2 });
-  const AnnotationsSchema$1 = object({
+  const AnnotationsSchema$1 = object2({
     audience: arrayOf2(RoleSchema$1).optional(),
-    priority: number2().min(0).max(1).optional(),
-    lastModified: exports_iso.datetime({ offset: true }).optional()
+    priority: number4().min(0).max(1).optional(),
+    lastModified: exports_iso2.datetime({ offset: true }).optional()
   });
-  const ResourceSchema$1 = object({
+  const ResourceSchema$1 = object2({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    uri: string2(),
-    description: optional(string2()),
-    mimeType: optional(string2()),
-    size: optional(number2()),
+    uri: string4(),
+    description: optional2(string4()),
+    mimeType: optional2(string4()),
+    size: optional2(number4()),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: optional(looseObject({}))
+    _meta: optional2(looseObject2({}))
   });
-  const ResourceTemplateSchema$1 = object({
+  const ResourceTemplateSchema$1 = object2({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    uriTemplate: string2(),
-    description: optional(string2()),
-    mimeType: optional(string2()),
+    uriTemplate: string4(),
+    description: optional2(string4()),
+    mimeType: optional2(string4()),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: optional(looseObject({}))
+    _meta: optional2(looseObject2({}))
   });
   const ResourceListChangedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/resources/list_changed"),
+    method: literal2("notifications/resources/list_changed"),
     params: NotificationsParamsSchema$1.optional()
   });
-  const ResourceUpdatedNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({ uri: string2() });
+  const ResourceUpdatedNotificationParamsSchema$1 = NotificationsParamsSchema$1.extend({ uri: string4() });
   const ResourceUpdatedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/resources/updated"),
+    method: literal2("notifications/resources/updated"),
     params: ResourceUpdatedNotificationParamsSchema$1
   });
-  const PromptArgumentSchema$1 = object({
-    name: string2(),
-    description: optional(string2()),
-    required: optional(boolean2())
+  const PromptArgumentSchema$1 = object2({
+    name: string4(),
+    description: optional2(string4()),
+    required: optional2(boolean4())
   });
-  const PromptSchema$1 = object({
+  const PromptSchema$1 = object2({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    description: optional(string2()),
-    arguments: optional(arrayOf2(PromptArgumentSchema$1)),
-    _meta: optional(looseObject({}))
+    description: optional2(string4()),
+    arguments: optional2(arrayOf2(PromptArgumentSchema$1)),
+    _meta: optional2(looseObject2({}))
   });
   const PromptListChangedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/prompts/list_changed"),
+    method: literal2("notifications/prompts/list_changed"),
     params: NotificationsParamsSchema$1.optional()
   });
-  const TextContentSchema$1 = object({
-    type: literal("text"),
-    text: string2(),
+  const TextContentSchema$1 = object2({
+    type: literal2("text"),
+    text: string4(),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ImageContentSchema$1 = object({
-    type: literal("image"),
+  const ImageContentSchema$1 = object2({
+    type: literal2("image"),
     data: Base64Schema2,
-    mimeType: string2(),
+    mimeType: string4(),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const AudioContentSchema$1 = object({
-    type: literal("audio"),
+  const AudioContentSchema$1 = object2({
+    type: literal2("audio"),
     data: Base64Schema2,
-    mimeType: string2(),
+    mimeType: string4(),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ToolUseContentSchema$1 = object({
-    type: literal("tool_use"),
-    name: string2(),
-    id: string2(),
-    input: record(string2(), unknown()),
-    _meta: record(string2(), unknown()).optional()
+  const ToolUseContentSchema$1 = object2({
+    type: literal2("tool_use"),
+    name: string4(),
+    id: string4(),
+    input: record2(string4(), unknown2()),
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const EmbeddedResourceSchema$1 = object({
-    type: literal("resource"),
-    resource: union([TextResourceContentsSchema$1, BlobResourceContentsSchema$1]),
+  const EmbeddedResourceSchema$1 = object2({
+    type: literal2("resource"),
+    resource: union2([TextResourceContentsSchema$1, BlobResourceContentsSchema$1]),
     annotations: AnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ResourceLinkSchema$1 = ResourceSchema$1.extend({ type: literal("resource_link") });
-  const ContentBlockSchema$1 = union([
+  const ResourceLinkSchema$1 = ResourceSchema$1.extend({ type: literal2("resource_link") });
+  const ContentBlockSchema$1 = union2([
     TextContentSchema$1,
     ImageContentSchema$1,
     AudioContentSchema$1,
     ResourceLinkSchema$1,
     EmbeddedResourceSchema$1
   ]);
-  const PromptMessageSchema$1 = object({
+  const PromptMessageSchema$1 = object2({
     role: RoleSchema$1,
     content: ContentBlockSchema$1
   });
-  const ToolAnnotationsSchema$1 = object({
-    title: string2().optional(),
-    readOnlyHint: boolean2().optional(),
-    destructiveHint: boolean2().optional(),
-    idempotentHint: boolean2().optional(),
-    openWorldHint: boolean2().optional()
+  const ToolAnnotationsSchema$1 = object2({
+    title: string4().optional(),
+    readOnlyHint: boolean4().optional(),
+    destructiveHint: boolean4().optional(),
+    idempotentHint: boolean4().optional(),
+    openWorldHint: boolean4().optional()
   });
   const ToolListChangedNotificationSchema$1 = NotificationSchema$1.extend({
-    method: literal("notifications/tools/list_changed"),
+    method: literal2("notifications/tools/list_changed"),
     params: NotificationsParamsSchema$1.optional()
   });
-  const ModelHintSchema$1 = object({ name: string2().optional() });
-  const ModelPreferencesSchema$1 = object({
+  const ModelHintSchema$1 = object2({ name: string4().optional() });
+  const ModelPreferencesSchema$1 = object2({
     hints: arrayOf2(ModelHintSchema$1).optional(),
-    costPriority: number2().min(0).max(1).optional(),
-    speedPriority: number2().min(0).max(1).optional(),
-    intelligencePriority: number2().min(0).max(1).optional()
+    costPriority: number4().min(0).max(1).optional(),
+    speedPriority: number4().min(0).max(1).optional(),
+    intelligencePriority: number4().min(0).max(1).optional()
   });
-  const ToolChoiceSchema$1 = object({ mode: _enum([
+  const ToolChoiceSchema$1 = object2({ mode: _enum2([
     "auto",
     "required",
     "none"
   ]).optional() });
-  const BooleanSchemaSchema$1 = object({
-    type: literal("boolean"),
-    title: string2().optional(),
-    description: string2().optional(),
-    default: boolean2().optional()
+  const BooleanSchemaSchema$1 = object2({
+    type: literal2("boolean"),
+    title: string4().optional(),
+    description: string4().optional(),
+    default: boolean4().optional()
   });
-  const StringSchemaSchema$1 = object({
-    type: literal("string"),
-    title: string2().optional(),
-    description: string2().optional(),
-    minLength: number2().optional(),
-    maxLength: number2().optional(),
-    format: _enum([
+  const StringSchemaSchema$1 = object2({
+    type: literal2("string"),
+    title: string4().optional(),
+    description: string4().optional(),
+    minLength: number4().optional(),
+    maxLength: number4().optional(),
+    format: _enum2([
       "email",
       "uri",
       "date",
       "date-time"
     ]).optional(),
-    default: string2().optional()
+    default: string4().optional()
   });
-  const NumberSchemaSchema$1 = object({
-    type: _enum(["number", "integer"]),
-    title: string2().optional(),
-    description: string2().optional(),
-    minimum: number2().optional(),
-    maximum: number2().optional(),
-    default: number2().optional()
+  const NumberSchemaSchema$1 = object2({
+    type: _enum2(["number", "integer"]),
+    title: string4().optional(),
+    description: string4().optional(),
+    minimum: number4().optional(),
+    maximum: number4().optional(),
+    default: number4().optional()
   });
-  const UntitledSingleSelectEnumSchemaSchema$1 = object({
-    type: literal("string"),
-    title: string2().optional(),
-    description: string2().optional(),
-    enum: arrayOf2(string2()),
-    default: string2().optional()
+  const UntitledSingleSelectEnumSchemaSchema$1 = object2({
+    type: literal2("string"),
+    title: string4().optional(),
+    description: string4().optional(),
+    enum: arrayOf2(string4()),
+    default: string4().optional()
   });
-  const TitledSingleSelectEnumSchemaSchema$1 = object({
-    type: literal("string"),
-    title: string2().optional(),
-    description: string2().optional(),
-    oneOf: arrayOf2(object({
-      const: string2(),
-      title: string2()
+  const TitledSingleSelectEnumSchemaSchema$1 = object2({
+    type: literal2("string"),
+    title: string4().optional(),
+    description: string4().optional(),
+    oneOf: arrayOf2(object2({
+      const: string4(),
+      title: string4()
     })),
-    default: string2().optional()
+    default: string4().optional()
   });
-  const LegacyTitledEnumSchemaSchema$1 = object({
-    type: literal("string"),
-    title: string2().optional(),
-    description: string2().optional(),
-    enum: arrayOf2(string2()),
-    enumNames: arrayOf2(string2()).optional(),
-    default: string2().optional()
+  const LegacyTitledEnumSchemaSchema$1 = object2({
+    type: literal2("string"),
+    title: string4().optional(),
+    description: string4().optional(),
+    enum: arrayOf2(string4()),
+    enumNames: arrayOf2(string4()).optional(),
+    default: string4().optional()
   });
-  const SingleSelectEnumSchemaSchema$1 = union([UntitledSingleSelectEnumSchemaSchema$1, TitledSingleSelectEnumSchemaSchema$1]);
-  const UntitledMultiSelectEnumSchemaSchema$1 = object({
-    type: literal("array"),
-    title: string2().optional(),
-    description: string2().optional(),
-    minItems: number2().optional(),
-    maxItems: number2().optional(),
-    items: object({
-      type: literal("string"),
-      enum: arrayOf2(string2())
+  const SingleSelectEnumSchemaSchema$1 = union2([UntitledSingleSelectEnumSchemaSchema$1, TitledSingleSelectEnumSchemaSchema$1]);
+  const UntitledMultiSelectEnumSchemaSchema$1 = object2({
+    type: literal2("array"),
+    title: string4().optional(),
+    description: string4().optional(),
+    minItems: number4().optional(),
+    maxItems: number4().optional(),
+    items: object2({
+      type: literal2("string"),
+      enum: arrayOf2(string4())
     }),
-    default: arrayOf2(string2()).optional()
+    default: arrayOf2(string4()).optional()
   });
-  const TitledMultiSelectEnumSchemaSchema$1 = object({
-    type: literal("array"),
-    title: string2().optional(),
-    description: string2().optional(),
-    minItems: number2().optional(),
-    maxItems: number2().optional(),
-    items: object({ anyOf: arrayOf2(object({
-      const: string2(),
-      title: string2()
+  const TitledMultiSelectEnumSchemaSchema$1 = object2({
+    type: literal2("array"),
+    title: string4().optional(),
+    description: string4().optional(),
+    minItems: number4().optional(),
+    maxItems: number4().optional(),
+    items: object2({ anyOf: arrayOf2(object2({
+      const: string4(),
+      title: string4()
     })) }),
-    default: arrayOf2(string2()).optional()
+    default: arrayOf2(string4()).optional()
   });
-  const MultiSelectEnumSchemaSchema$1 = union([UntitledMultiSelectEnumSchemaSchema$1, TitledMultiSelectEnumSchemaSchema$1]);
-  const EnumSchemaSchema$1 = union([
+  const MultiSelectEnumSchemaSchema$1 = union2([UntitledMultiSelectEnumSchemaSchema$1, TitledMultiSelectEnumSchemaSchema$1]);
+  const EnumSchemaSchema$1 = union2([
     LegacyTitledEnumSchemaSchema$1,
     SingleSelectEnumSchemaSchema$1,
     MultiSelectEnumSchemaSchema$1
   ]);
-  const PrimitiveSchemaDefinitionSchema$1 = union([
+  const PrimitiveSchemaDefinitionSchema$1 = union2([
     EnumSchemaSchema$1,
     BooleanSchemaSchema$1,
     StringSchemaSchema$1,
     NumberSchemaSchema$1
   ]);
   const ElicitRequestFormParamsSchema$1 = TaskAugmentedRequestParamsSchema$1.extend({
-    mode: literal("form").optional(),
-    message: string2(),
-    requestedSchema: object({
-      type: literal("object"),
+    mode: literal2("form").optional(),
+    message: string4(),
+    requestedSchema: object2({
+      type: literal2("object"),
       properties: recordOf2(PrimitiveSchemaDefinitionSchema$1),
-      required: arrayOf2(string2()).optional()
-    }).catchall(unknown())
+      required: arrayOf2(string4()).optional()
+    }).catchall(unknown2())
   });
-  const ResourceTemplateReferenceSchema$1 = object({
-    type: literal("ref/resource"),
-    uri: string2()
+  const ResourceTemplateReferenceSchema$1 = object2({
+    type: literal2("ref/resource"),
+    uri: string4()
   });
-  const PromptReferenceSchema$1 = object({
-    type: literal("ref/prompt"),
-    name: string2()
+  const PromptReferenceSchema$1 = object2({
+    type: literal2("ref/prompt"),
+    name: string4()
   });
-  const RootSchema$1 = object({
-    uri: string2().startsWith("file://"),
-    name: string2().optional(),
-    _meta: record(string2(), unknown()).optional()
+  const RootSchema$1 = object2({
+    uri: string4().startsWith("file://"),
+    name: string4().optional(),
+    _meta: record2(string4(), unknown2()).optional()
   });
   const sharedClientCapabilityShape = ClientCapabilitiesSchema$1.shape;
-  const ClientCapabilities2026Schema = object({
+  const ClientCapabilities2026Schema = object2({
     experimental: sharedClientCapabilityShape.experimental,
     sampling: sharedClientCapabilityShape.sampling,
     elicitation: sharedClientCapabilityShape.elicitation,
@@ -9598,7 +14753,7 @@ function build() {
     extensions: sharedClientCapabilityShape.extensions
   });
   const sharedServerCapabilityShape = ServerCapabilitiesSchema$1.shape;
-  const ServerCapabilities2026Schema = object({
+  const ServerCapabilities2026Schema = object2({
     experimental: sharedServerCapabilityShape.experimental,
     logging: sharedServerCapabilityShape.logging,
     completions: sharedServerCapabilityShape.completions,
@@ -9607,50 +14762,50 @@ function build() {
     tools: sharedServerCapabilityShape.tools,
     extensions: sharedServerCapabilityShape.extensions
   });
-  const RequestMetaEnvelopeSchema = looseObject({
+  const RequestMetaEnvelopeSchema = looseObject2({
     progressToken: ProgressTokenSchema$1.optional(),
-    [PROTOCOL_VERSION_META_KEY]: string2(),
+    [PROTOCOL_VERSION_META_KEY]: string4(),
     [CLIENT_INFO_META_KEY]: ImplementationSchema$1.optional(),
     [CLIENT_CAPABILITIES_META_KEY]: ClientCapabilities2026Schema,
     [LOG_LEVEL_META_KEY]: LoggingLevelSchema$1.optional()
   });
-  const ToolSchema$1 = object({
+  const ToolSchema$1 = object2({
     ...BaseMetadataSchema$1.shape,
     ...IconsSchema$1.shape,
-    description: string2().optional(),
-    inputSchema: looseObject({
-      $schema: string2().optional(),
-      type: literal("object")
+    description: string4().optional(),
+    inputSchema: looseObject2({
+      $schema: string4().optional(),
+      type: literal2("object")
     }),
-    outputSchema: looseObject({ $schema: string2().optional() }).optional(),
+    outputSchema: looseObject2({ $schema: string4().optional() }).optional(),
     annotations: ToolAnnotationsSchema$1.optional(),
-    _meta: record(string2(), unknown()).optional()
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ToolResultContentSchema$1 = object({
-    type: literal("tool_result"),
-    toolUseId: string2(),
+  const ToolResultContentSchema$1 = object2({
+    type: literal2("tool_result"),
+    toolUseId: string4(),
     content: arrayOf2(ContentBlockSchema$1),
-    structuredContent: unknown().optional(),
-    isError: boolean2().optional(),
-    _meta: record(string2(), unknown()).optional()
+    structuredContent: unknown2().optional(),
+    isError: boolean4().optional(),
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const SamplingMessageContentBlockSchema$1 = union([
+  const SamplingMessageContentBlockSchema$1 = union2([
     TextContentSchema$1,
     ImageContentSchema$1,
     AudioContentSchema$1,
     ToolUseContentSchema$1,
     ToolResultContentSchema$1
   ]);
-  const SamplingMessageSchema$1 = object({
+  const SamplingMessageSchema$1 = object2({
     role: RoleSchema$1,
-    content: union([SamplingMessageContentBlockSchema$1, arrayOf2(SamplingMessageContentBlockSchema$1)]),
-    _meta: record(string2(), unknown()).optional()
+    content: union2([SamplingMessageContentBlockSchema$1, arrayOf2(SamplingMessageContentBlockSchema$1)]),
+    _meta: record2(string4(), unknown2()).optional()
   });
-  const ResultTypeSchema = string2();
-  const ResultMetaSchema = looseObject({ [SERVER_INFO_META_KEY]: ImplementationSchema$1.optional().catch(undefined) });
+  const ResultTypeSchema = string4();
+  const ResultMetaSchema = looseObject2({ [SERVER_INFO_META_KEY]: ImplementationSchema$1.optional().catch(undefined) });
   const wireMeta = ResultMetaSchema.optional();
   function wireResult(shape) {
-    return looseObject({
+    return looseObject2({
       _meta: wireMeta,
       resultType: ResultTypeSchema.default("complete"),
       ...shape
@@ -9660,117 +14815,117 @@ function build() {
   const PaginatedResultSchema$1 = wireResult({ nextCursor: CursorSchema$1.optional() });
   const CallToolResultSchema$1 = wireResult({
     content: arrayOf2(ContentBlockSchema$1),
-    structuredContent: unknown().optional(),
-    isError: boolean2().optional()
+    structuredContent: unknown2().optional(),
+    isError: boolean4().optional()
   });
   const ListToolsResultSchema$1 = wireResult({
-    ttlMs: number2().int().min(0),
-    cacheScope: _enum(["public", "private"]),
+    ttlMs: number4().int().min(0),
+    cacheScope: _enum2(["public", "private"]),
     tools: arrayOf2(ToolSchema$1),
     nextCursor: CursorSchema$1.optional()
   });
   const ListPromptsResultSchema$1 = wireResult({
-    ttlMs: number2().int().min(0),
-    cacheScope: _enum(["public", "private"]),
+    ttlMs: number4().int().min(0),
+    cacheScope: _enum2(["public", "private"]),
     prompts: arrayOf2(PromptSchema$1),
     nextCursor: CursorSchema$1.optional()
   });
   const GetPromptResultSchema$1 = wireResult({
-    description: string2().optional(),
+    description: string4().optional(),
     messages: arrayOf2(PromptMessageSchema$1)
   });
   const ListResourcesResultSchema$1 = wireResult({
-    ttlMs: number2().int().min(0),
-    cacheScope: _enum(["public", "private"]),
+    ttlMs: number4().int().min(0),
+    cacheScope: _enum2(["public", "private"]),
     resources: arrayOf2(ResourceSchema$1),
     nextCursor: CursorSchema$1.optional()
   });
   const ListResourceTemplatesResultSchema$1 = wireResult({
-    ttlMs: number2().int().min(0),
-    cacheScope: _enum(["public", "private"]),
+    ttlMs: number4().int().min(0),
+    cacheScope: _enum2(["public", "private"]),
     resourceTemplates: arrayOf2(ResourceTemplateSchema$1),
     nextCursor: CursorSchema$1.optional()
   });
   const ReadResourceResultSchema$1 = wireResult({
-    ttlMs: number2().int().min(0),
-    cacheScope: _enum(["public", "private"]),
-    contents: arrayOf2(union([TextResourceContentsSchema$1, BlobResourceContentsSchema$1]))
+    ttlMs: number4().int().min(0),
+    cacheScope: _enum2(["public", "private"]),
+    contents: arrayOf2(union2([TextResourceContentsSchema$1, BlobResourceContentsSchema$1]))
   });
-  const CompleteResultSchema$1 = wireResult({ completion: object({
-    values: limitIssues2(array(string2()).max(100)),
-    total: number2().int().optional(),
-    hasMore: boolean2().optional()
+  const CompleteResultSchema$1 = wireResult({ completion: object2({
+    values: limitIssues2(array2(string4()).max(100)),
+    total: number4().int().optional(),
+    hasMore: boolean4().optional()
   }).loose() });
   const CacheableResultSchema = wireResult({
-    ttlMs: number2().int().min(0),
-    cacheScope: _enum(["public", "private"])
+    ttlMs: number4().int().min(0),
+    cacheScope: _enum2(["public", "private"])
   });
   const DiscoverResultSchema$1 = wireResult({
-    ttlMs: number2().int().min(0).catch(0),
-    cacheScope: _enum(["public", "private"]).catch("private"),
-    supportedVersions: arrayOf2(string2()),
+    ttlMs: number4().int().min(0).catch(0),
+    cacheScope: _enum2(["public", "private"]).catch("private"),
+    supportedVersions: arrayOf2(string4()),
     capabilities: ServerCapabilities2026Schema,
-    instructions: string2().optional()
+    instructions: string4().optional()
   });
-  const CreateMessageRequestParamsSchema$1 = object({
+  const CreateMessageRequestParamsSchema$1 = object2({
     messages: arrayOf2(SamplingMessageSchema$1),
     modelPreferences: ModelPreferencesSchema$1.optional(),
-    systemPrompt: string2().optional(),
-    includeContext: _enum([
+    systemPrompt: string4().optional(),
+    includeContext: _enum2([
       "none",
       "thisServer",
       "allServers"
     ]).optional(),
-    temperature: number2().optional(),
-    maxTokens: number2().int(),
-    stopSequences: arrayOf2(string2()).optional(),
+    temperature: number4().optional(),
+    maxTokens: number4().int(),
+    stopSequences: arrayOf2(string4()).optional(),
     metadata: JSONObjectSchema$1.optional(),
     tools: arrayOf2(ToolSchema$1).optional(),
     toolChoice: ToolChoiceSchema$1.optional()
   });
-  const CreateMessageRequestSchema$1 = object({
-    method: literal("sampling/createMessage"),
+  const CreateMessageRequestSchema$1 = object2({
+    method: literal2("sampling/createMessage"),
     params: CreateMessageRequestParamsSchema$1
   });
-  const ListRootsRequestSchema$1 = object({
-    method: literal("roots/list"),
-    params: object({ _meta: record(string2(), unknown()).optional() }).optional()
+  const ListRootsRequestSchema$1 = object2({
+    method: literal2("roots/list"),
+    params: object2({ _meta: record2(string4(), unknown2()).optional() }).optional()
   });
-  const CreateMessageResultSchema$1 = object({
+  const CreateMessageResultSchema$1 = object2({
     ...SamplingMessageSchema$1.shape,
-    model: string2(),
-    stopReason: string2().optional()
+    model: string4(),
+    stopReason: string4().optional()
   });
-  const ListRootsResultSchema$1 = object({ roots: arrayOf2(RootSchema$1) });
-  const ElicitResultSchema$1 = object({
-    action: _enum([
+  const ListRootsResultSchema$1 = object2({ roots: arrayOf2(RootSchema$1) });
+  const ElicitResultSchema$1 = object2({
+    action: _enum2([
       "accept",
       "decline",
       "cancel"
     ]),
-    content: recordOf2(union([
-      string2(),
-      number2(),
-      boolean2(),
-      arrayOf2(string2())
+    content: recordOf2(union2([
+      string4(),
+      number4(),
+      boolean4(),
+      arrayOf2(string4())
     ])).optional()
   });
-  const ElicitRequestURLParamsSchema$1 = object({
-    mode: literal("url"),
-    message: string2(),
-    url: string2().url()
+  const ElicitRequestURLParamsSchema$1 = object2({
+    mode: literal2("url"),
+    message: string4(),
+    url: string4().url()
   });
-  const ElicitRequestParamsSchema$1 = union([ElicitRequestFormParamsSchema$1, ElicitRequestURLParamsSchema$1]);
-  const ElicitRequestSchema$1 = object({
-    method: literal("elicitation/create"),
+  const ElicitRequestParamsSchema$1 = union2([ElicitRequestFormParamsSchema$1, ElicitRequestURLParamsSchema$1]);
+  const ElicitRequestSchema$1 = object2({
+    method: literal2("elicitation/create"),
     params: ElicitRequestParamsSchema$1
   });
-  const InputRequestSchema = union([
+  const InputRequestSchema = union2([
     CreateMessageRequestSchema$1,
     ListRootsRequestSchema$1,
     ElicitRequestSchema$1
   ]);
-  const InputResponseSchema = union([
+  const InputResponseSchema = union2([
     CreateMessageResultSchema$1,
     ListRootsResultSchema$1,
     ElicitResultSchema$1
@@ -9779,38 +14934,38 @@ function build() {
   const InputResponsesSchema = recordOf2(InputResponseSchema);
   const InputRequiredResultSchema = wireResult({
     inputRequests: InputRequestsSchema.optional(),
-    requestState: string2().optional()
+    requestState: string4().optional()
   });
   const retryParamsShape = {
     inputResponses: InputResponsesSchema.optional(),
-    requestState: string2().optional()
+    requestState: string4().optional()
   };
-  const InputResponseRequestParamsSchema = object({
+  const InputResponseRequestParamsSchema = object2({
     _meta: RequestMetaEnvelopeSchema,
     ...retryParamsShape
   });
-  const DispatchRequestMetaSchema = looseObject({ progressToken: ProgressTokenSchema$1.optional() });
+  const DispatchRequestMetaSchema = looseObject2({ progressToken: ProgressTokenSchema$1.optional() });
   function wireRequest(method, paramsShape) {
-    return object({
-      method: literal(method),
-      params: object({
+    return object2({
+      method: literal2(method),
+      params: object2({
         _meta: RequestMetaEnvelopeSchema,
         ...paramsShape
       })
     });
   }
   function dispatchRequest(method, paramsShape) {
-    return object({
-      method: literal(method),
-      params: object({
+    return object2({
+      method: literal2(method),
+      params: object2({
         _meta: DispatchRequestMetaSchema.optional(),
         ...paramsShape
       }).optional()
     });
   }
   const callToolParamsShape = {
-    name: string2(),
-    arguments: record(string2(), unknown()).optional(),
+    name: string4(),
+    arguments: record2(string4(), unknown2()).optional(),
     ...retryParamsShape
   };
   const paginatedParamsShape = { cursor: CursorSchema$1.optional() };
@@ -9818,36 +14973,36 @@ function build() {
   const ListToolsRequestSchema$1 = wireRequest("tools/list", paginatedParamsShape);
   const ListPromptsRequestSchema$1 = wireRequest("prompts/list", paginatedParamsShape);
   const GetPromptRequestSchema$1 = wireRequest("prompts/get", {
-    name: string2(),
-    arguments: recordOf2(string2()).optional(),
+    name: string4(),
+    arguments: recordOf2(string4()).optional(),
     ...retryParamsShape
   });
   const ListResourcesRequestSchema$1 = wireRequest("resources/list", paginatedParamsShape);
   const ListResourceTemplatesRequestSchema$1 = wireRequest("resources/templates/list", paginatedParamsShape);
   const ReadResourceRequestSchema$1 = wireRequest("resources/read", {
-    uri: string2(),
+    uri: string4(),
     ...retryParamsShape
   });
   const completeParamsShape = {
-    ref: union([PromptReferenceSchema$1, ResourceTemplateReferenceSchema$1]),
-    argument: object({
-      name: string2(),
-      value: string2()
+    ref: union2([PromptReferenceSchema$1, ResourceTemplateReferenceSchema$1]),
+    argument: object2({
+      name: string4(),
+      value: string4()
     }),
-    context: object({ arguments: recordOf2(string2()).optional() }).optional()
+    context: object2({ arguments: recordOf2(string4()).optional() }).optional()
   };
   const CompleteRequestSchema$1 = wireRequest("completion/complete", completeParamsShape);
   const DiscoverRequestSchema$1 = wireRequest("server/discover", {});
-  const SubscriptionFilterSchema$1 = object({
-    toolsListChanged: boolean2().optional(),
-    promptsListChanged: boolean2().optional(),
-    resourcesListChanged: boolean2().optional(),
-    resourceSubscriptions: arrayOf2(string2()).optional()
+  const SubscriptionFilterSchema$1 = object2({
+    toolsListChanged: boolean4().optional(),
+    promptsListChanged: boolean4().optional(),
+    resourcesListChanged: boolean4().optional(),
+    resourceSubscriptions: arrayOf2(string4()).optional()
   });
   const subscriptionsListenParamsShape = { notifications: SubscriptionFilterSchema$1 };
   const SubscriptionsListenRequestSchema$1 = wireRequest("subscriptions/listen", subscriptionsListenParamsShape);
   const SubscriptionsListenResultMetaSchema$1 = ResultMetaSchema.extend({ "io.modelcontextprotocol/subscriptionId": RequestIdSchema$1 });
-  const SubscriptionsListenResultSchema$1 = looseObject({
+  const SubscriptionsListenResultSchema$1 = looseObject2({
     _meta: SubscriptionsListenResultMetaSchema$1,
     resultType: ResultTypeSchema.default("complete")
   });
@@ -9855,19 +15010,19 @@ function build() {
     "tools/call": dispatchRequest("tools/call", callToolParamsShape),
     "tools/list": dispatchRequest("tools/list", paginatedParamsShape),
     "prompts/get": dispatchRequest("prompts/get", {
-      name: string2(),
-      arguments: recordOf2(string2()).optional()
+      name: string4(),
+      arguments: recordOf2(string4()).optional()
     }),
     "prompts/list": dispatchRequest("prompts/list", paginatedParamsShape),
     "resources/list": dispatchRequest("resources/list", paginatedParamsShape),
     "resources/templates/list": dispatchRequest("resources/templates/list", paginatedParamsShape),
-    "resources/read": dispatchRequest("resources/read", { uri: string2() }),
+    "resources/read": dispatchRequest("resources/read", { uri: string4() }),
     "completion/complete": dispatchRequest("completion/complete", completeParamsShape),
     "server/discover": dispatchRequest("server/discover", {}),
     "subscriptions/listen": dispatchRequest("subscriptions/listen", subscriptionsListenParamsShape)
   };
   function liftedResult(shape) {
-    return looseObject({
+    return looseObject2({
       _meta: wireMeta,
       ...shape
     });
@@ -9875,71 +15030,71 @@ function build() {
   const dispatchResultSchemas = {
     "tools/call": liftedResult({
       content: arrayOf2(ContentBlockSchema$1),
-      structuredContent: unknown().optional(),
-      isError: boolean2().optional()
+      structuredContent: unknown2().optional(),
+      isError: boolean4().optional()
     }),
     "tools/list": liftedResult({
-      ttlMs: number2().int().min(0),
-      cacheScope: _enum(["public", "private"]),
+      ttlMs: number4().int().min(0),
+      cacheScope: _enum2(["public", "private"]),
       tools: arrayOf2(ToolSchema$1),
       nextCursor: CursorSchema$1.optional()
     }),
     "prompts/get": liftedResult({
-      description: string2().optional(),
+      description: string4().optional(),
       messages: arrayOf2(PromptMessageSchema$1)
     }),
     "prompts/list": liftedResult({
-      ttlMs: number2().int().min(0),
-      cacheScope: _enum(["public", "private"]),
+      ttlMs: number4().int().min(0),
+      cacheScope: _enum2(["public", "private"]),
       prompts: arrayOf2(PromptSchema$1),
       nextCursor: CursorSchema$1.optional()
     }),
     "resources/list": liftedResult({
-      ttlMs: number2().int().min(0),
-      cacheScope: _enum(["public", "private"]),
+      ttlMs: number4().int().min(0),
+      cacheScope: _enum2(["public", "private"]),
       resources: arrayOf2(ResourceSchema$1),
       nextCursor: CursorSchema$1.optional()
     }),
     "resources/templates/list": liftedResult({
-      ttlMs: number2().int().min(0),
-      cacheScope: _enum(["public", "private"]),
+      ttlMs: number4().int().min(0),
+      cacheScope: _enum2(["public", "private"]),
       resourceTemplates: arrayOf2(ResourceTemplateSchema$1),
       nextCursor: CursorSchema$1.optional()
     }),
     "resources/read": liftedResult({
-      ttlMs: number2().int().min(0),
-      cacheScope: _enum(["public", "private"]),
-      contents: arrayOf2(union([TextResourceContentsSchema$1, BlobResourceContentsSchema$1]))
+      ttlMs: number4().int().min(0),
+      cacheScope: _enum2(["public", "private"]),
+      contents: arrayOf2(union2([TextResourceContentsSchema$1, BlobResourceContentsSchema$1]))
     }),
-    "completion/complete": liftedResult({ completion: object({
-      values: limitIssues2(array(string2()).max(100)),
-      total: number2().int().optional(),
-      hasMore: boolean2().optional()
+    "completion/complete": liftedResult({ completion: object2({
+      values: limitIssues2(array2(string4()).max(100)),
+      total: number4().int().optional(),
+      hasMore: boolean4().optional()
     }).loose() }),
     "server/discover": liftedResult({
-      ttlMs: number2().int().min(0).catch(0),
-      cacheScope: _enum(["public", "private"]).catch("private"),
-      supportedVersions: arrayOf2(string2()),
+      ttlMs: number4().int().min(0).catch(0),
+      cacheScope: _enum2(["public", "private"]).catch("private"),
+      supportedVersions: arrayOf2(string4()),
       capabilities: ServerCapabilities2026Schema,
-      instructions: string2().optional()
+      instructions: string4().optional()
     }),
     "subscriptions/listen": liftedResult({})
   };
-  const NotificationMetaSchema = looseObject({ "io.modelcontextprotocol/subscriptionId": RequestIdSchema$1.optional() });
-  const SubscriptionsAcknowledgedNotificationSchema$1 = object({
-    method: literal("notifications/subscriptions/acknowledged"),
-    params: object({
+  const NotificationMetaSchema = looseObject2({ "io.modelcontextprotocol/subscriptionId": RequestIdSchema$1.optional() });
+  const SubscriptionsAcknowledgedNotificationSchema$1 = object2({
+    method: literal2("notifications/subscriptions/acknowledged"),
+    params: object2({
       _meta: NotificationMetaSchema.optional(),
       notifications: SubscriptionFilterSchema$1
     })
   });
-  const CancelledNotificationParamsSchema$1 = object({
+  const CancelledNotificationParamsSchema$1 = object2({
     _meta: NotificationMetaSchema.optional(),
     requestId: RequestIdSchema$1,
-    reason: string2().optional()
+    reason: string4().optional()
   });
-  const CancelledNotificationSchema$1 = object({
-    method: literal("notifications/cancelled"),
+  const CancelledNotificationSchema$1 = object2({
+    method: literal2("notifications/cancelled"),
     params: CancelledNotificationParamsSchema$1
   });
   const notificationSchemas2026 = {
@@ -9952,9 +15107,9 @@ function build() {
     "notifications/prompts/list_changed": PromptListChangedNotificationSchema$1,
     "notifications/subscriptions/acknowledged": SubscriptionsAcknowledgedNotificationSchema$1
   };
-  const wireResultResponse = (result) => object({
-    jsonrpc: literal("2.0"),
-    id: union([string2(), number2().int()]),
+  const wireResultResponse = (result) => object2({
+    jsonrpc: literal2("2.0"),
+    id: union2([string4(), number4().int()]),
     result
   }).strict();
   return {
@@ -10083,13 +15238,13 @@ function build() {
     CancelledNotificationSchema: CancelledNotificationSchema$1,
     notificationSchemas2026,
     JSONRPCResultResponseSchema: wireResultResponse(ResultSchema$1),
-    CallToolResultResponseSchema: wireResultResponse(union([CallToolResultSchema$1, InputRequiredResultSchema])),
+    CallToolResultResponseSchema: wireResultResponse(union2([CallToolResultSchema$1, InputRequiredResultSchema])),
     ListToolsResultResponseSchema: wireResultResponse(ListToolsResultSchema$1),
     ListPromptsResultResponseSchema: wireResultResponse(ListPromptsResultSchema$1),
-    GetPromptResultResponseSchema: wireResultResponse(union([GetPromptResultSchema$1, InputRequiredResultSchema])),
+    GetPromptResultResponseSchema: wireResultResponse(union2([GetPromptResultSchema$1, InputRequiredResultSchema])),
     ListResourcesResultResponseSchema: wireResultResponse(ListResourcesResultSchema$1),
     ListResourceTemplatesResultResponseSchema: wireResultResponse(ListResourceTemplatesResultSchema$1),
-    ReadResourceResultResponseSchema: wireResultResponse(union([ReadResourceResultSchema$1, InputRequiredResultSchema])),
+    ReadResourceResultResponseSchema: wireResultResponse(union2([ReadResourceResultSchema$1, InputRequiredResultSchema])),
     CompleteResultResponseSchema: wireResultResponse(CompleteResultSchema$1),
     DiscoverResultResponseSchema: wireResultResponse(DiscoverResultSchema$1),
     SubscriptionsListenResultResponseSchema: wireResultResponse(SubscriptionsListenResultSchema$1)
@@ -10293,20 +15448,20 @@ function isPlainObject$5(value) {
 function stampServerInfoMeta(result, serverInfo) {
   if (serverInfo === undefined)
     return result;
-  const meta2 = result["_meta"];
-  if (meta2 === undefined)
+  const meta3 = result["_meta"];
+  if (meta3 === undefined)
     return {
       ...result,
       _meta: { [SERVER_INFO_META_KEY]: serverInfo }
     };
-  if (!isPlainObject$5(meta2))
+  if (!isPlainObject$5(meta3))
     return result;
-  if (meta2[SERVER_INFO_META_KEY] !== undefined)
+  if (meta3[SERVER_INFO_META_KEY] !== undefined)
     return result;
   return {
     ...result,
     _meta: {
-      ...meta2,
+      ...meta3,
       [SERVER_INFO_META_KEY]: serverInfo
     }
   };
@@ -10334,17 +15489,17 @@ function inputSchemaMaps() {
   const s = buildSchemas2026();
   maps = {
     request: {
-      "elicitation/create": object({
-        method: literal("elicitation/create"),
+      "elicitation/create": object2({
+        method: literal2("elicitation/create"),
         params: s.ElicitRequestParamsSchema
       }),
-      "sampling/createMessage": object({
-        method: literal("sampling/createMessage"),
+      "sampling/createMessage": object2({
+        method: literal2("sampling/createMessage"),
         params: s.CreateMessageRequestParamsSchema
       }),
-      "roots/list": object({
-        method: literal("roots/list"),
-        params: looseObject({}).optional()
+      "roots/list": object2({
+        method: literal2("roots/list"),
+        params: looseObject2({}).optional()
       })
     },
     response: {
@@ -10476,24 +15631,24 @@ var rev2026Codec = {
       ...material.logLevel !== undefined && { [LOG_LEVEL_META_KEY]: material.logLevel }
     };
   },
-  validateEnvelopeMeta(meta2) {
+  validateEnvelopeMeta(meta3) {
     const issues = [];
     for (const key of REQUIRED_ENVELOPE_KEYS)
-      if (!(key in meta2))
+      if (!(key in meta3))
         issues.push({
           key,
           problem: "missing"
         });
-    const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta2);
+    const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success)
-      for (const issue2 of parsed.error.issues) {
-        const path = issue2.path.map(String);
+      for (const issue3 of parsed.error.issues) {
+        const path = issue3.path.map(String);
         const key = path.length > 0 ? path.join(".") : "_meta";
         if (path.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing"))
           continue;
         issues.push({
           key,
-          problem: issue2.message
+          problem: issue3.message
         });
       }
     return issues;
@@ -10528,7 +15683,7 @@ var rev2026Codec = {
       const inputRequests = isPlainObject$4(rawInputRequests) ? rawInputRequests : {};
       const requestState = raw["requestState"];
       const metaParse = raw["_meta"] === undefined ? undefined : buildSchemas2026().ResultMetaSchema.safeParse(raw["_meta"]);
-      const meta2 = metaParse?.success ? metaParse.data : undefined;
+      const meta3 = metaParse?.success ? metaParse.data : undefined;
       if (Object.keys(inputRequests).length === 0 && typeof requestState !== "string")
         return {
           kind: "invalid",
@@ -10541,7 +15696,7 @@ var rev2026Codec = {
         kind: "input_required",
         inputRequests,
         ...typeof requestState === "string" && { requestState },
-        ...meta2 !== undefined && { _meta: meta2 }
+        ...meta3 !== undefined && { _meta: meta3 }
       };
     }
     if (rawResultType !== "complete")
@@ -10578,7 +15733,7 @@ var rev2026Codec = {
       return "Request is missing the required _meta envelope for protocol revision 2026-07-28 (io.modelcontextprotocol/protocolVersion, io.modelcontextprotocol/clientCapabilities)";
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(material.envelope);
     if (!parsed.success)
-      return `Invalid _meta envelope for protocol revision 2026-07-28: ${validationMessage(parsed.error.issues.map((issue2) => issue2.message).join("; "))}`;
+      return `Invalid _meta envelope for protocol revision 2026-07-28: ${validationMessage(parsed.error.issues.map((issue3) => issue3.message).join("; "))}`;
   }
 };
 var wireResultSchemasMemo;
@@ -10600,8 +15755,8 @@ function getWireResultSchemas() {
   return wireResultSchemasMemo;
 }
 var MODERN_WIRE_REVISION = "2026-07-28";
-function codecForVersion(version2) {
-  return version2 !== undefined && isModernProtocolVersion(version2) ? rev2026Codec : rev2025Codec;
+function codecForVersion(version3) {
+  return version3 !== undefined && isModernProtocolVersion(version3) ? rev2026Codec : rev2025Codec;
 }
 function classifiedWireEra(classification) {
   if (classification.revision !== undefined)
@@ -10614,7 +15769,7 @@ function isSpecRequestMethod(method) {
 function isSpecNotificationMethod(method) {
   return ALL_CODECS.some((codec) => codec.hasNotificationMethod(method));
 }
-var methodsOf = (union2) => union2.options.map((option) => String(option.shape.method.value));
+var methodsOf = (union3) => union3.options.map((option) => String(option.shape.method.value));
 var coreRequestsReceived;
 function isCoreRequestReceivedBy(side, method) {
   coreRequestsReceived ??= {
@@ -10633,19 +15788,19 @@ function isPlainObject$3(value) {
 function requestMetaOf(params) {
   if (!isPlainObject$3(params))
     return;
-  const meta2 = params["_meta"];
-  return isPlainObject$3(meta2) ? meta2 : undefined;
+  const meta3 = params["_meta"];
+  return isPlainObject$3(meta3) ? meta3 : undefined;
 }
 function hasEnvelopeClaim(params) {
-  const meta2 = requestMetaOf(params);
-  return meta2 !== undefined && PROTOCOL_VERSION_META_KEY in meta2;
+  const meta3 = requestMetaOf(params);
+  return meta3 !== undefined && PROTOCOL_VERSION_META_KEY in meta3;
 }
 function envelopeClaimVersion(params) {
   const value = requestMetaOf(params)?.[PROTOCOL_VERSION_META_KEY];
   return typeof value === "string" ? value : undefined;
 }
-function validateEnvelopeMeta(meta2) {
-  return codecForVersion(MODERN_WIRE_REVISION).validateEnvelopeMeta(meta2);
+function validateEnvelopeMeta(meta3) {
+  return codecForVersion(MODERN_WIRE_REVISION).validateEnvelopeMeta(meta3);
 }
 var states = /* @__PURE__ */ new WeakMap;
 function extensionStateOf(protocol) {
@@ -10731,11 +15886,11 @@ function uniqueExtensionIds(extensions) {
   }
   return ids;
 }
-function requireExtension(side, installed, extension, required2) {
-  if (!installed.has(required2))
-    throw new Error(`Extension "${extension}" requires the "${required2}" extension, which this ${side} does not install`);
+function requireExtension(side, installed, extension, required3) {
+  if (!installed.has(required3))
+    throw new Error(`Extension "${extension}" requires the "${required3}" extension, which this ${side} does not install`);
 }
-function setExtensionRequestHandler(protocol, extension, name, schemas3, handler) {
+function setExtensionRequestHandler(protocol, extension, name, schemas5, handler) {
   if (isSpecNotificationMethod(name))
     throw new Error(`Extension "${extension}" cannot register "${name}": it is a core notification`);
   if (isSpecRequestMethod(name) && !isExtensionReusedRequestMethod(name))
@@ -10745,7 +15900,7 @@ function setExtensionRequestHandler(protocol, extension, name, schemas3, handler
   } catch {
     throw new Error(`Extension "${extension}" cannot register "${name}": another handler already serves it`);
   }
-  protocol.setRequestHandler(name, schemas3, handler);
+  protocol.setRequestHandler(name, schemas5, handler);
 }
 var isJSONRPCRequest = (value) => JSONRPCRequestSchema.safeParse(value).success;
 var isJSONRPCNotification = (value) => JSONRPCNotificationSchema.safeParse(value).success;
@@ -10873,15 +16028,15 @@ var LADDER_ERROR_HTTP_STATUS = {
   [ProtocolErrorCode.MissingRequiredClientCapability]: 400,
   [HEADER_MISMATCH_ERROR_CODE]: 400
 };
-function rejection(rung, cell, httpStatus, error2, settled) {
+function rejection(rung, cell, httpStatus, error3, settled) {
   return {
     kind: "reject",
     rung,
     cell,
     httpStatus,
-    code: error2.code,
-    message: error2.message,
-    ...error2.data !== undefined && { data: error2.data },
+    code: error3.code,
+    message: error3.message,
+    ...error3.data !== undefined && { data: error3.data },
     settled
   };
 }
@@ -10891,8 +16046,8 @@ function carriesValidModernEnvelopeClaim(params) {
   const claimedVersion = envelopeClaimVersion(params);
   if (claimedVersion === undefined || !isModernProtocolVersion(claimedVersion))
     return false;
-  const meta2 = requestMetaOf(params);
-  return meta2 !== undefined && validateEnvelopeMeta(meta2).length === 0;
+  const meta3 = requestMetaOf(params);
+  return meta3 !== undefined && validateEnvelopeMeta(meta3).length === 0;
 }
 function modernOnlyStrictRejection(route, supportedVersions) {
   switch (route.reason) {
@@ -10915,7 +16070,7 @@ function modernOnlyStrictRejection(route, supportedVersions) {
   }
 }
 function parseSchema(schema, data) {
-  return safeParse2(schema, data);
+  return safeParse4(schema, data);
 }
 function isStandardSchema(schema) {
   if (schema == null)
@@ -10980,10 +16135,10 @@ function isProvablyObjectShapedRoot(schema, root = schema) {
   }
   return false;
 }
-function formatIssue(issue2) {
-  if (!issue2.path?.length)
-    return issue2.message;
-  return `${issue2.path.map((p) => String(typeof p === "object" ? p.key : p)).join(".")}: ${issue2.message}`;
+function formatIssue(issue3) {
+  if (!issue3.path?.length)
+    return issue3.message;
+  return `${issue3.path.map((p) => String(typeof p === "object" ? p.key : p)).join(".")}: ${issue3.message}`;
 }
 async function validateStandardSchema(schema, data) {
   const result = await schema["~standard"].validate(data);
@@ -11000,11 +16155,11 @@ async function validateStandardSchema(schema, data) {
 function promptArgumentsFromStandardSchema(schema, logger = console) {
   const jsonSchema = standardSchemaToJsonSchema(schema, "input", logger);
   const properties = jsonSchema.properties || {};
-  const required2 = jsonSchema.required || [];
+  const required3 = jsonSchema.required || [];
   return Object.entries(properties).map(([name, prop]) => ({
     name,
     description: prop?.description,
-    required: required2.includes(name)
+    required: required3.includes(name)
   }));
 }
 var ANNOTATION_ONLY_JSON_SCHEMA_KEYWORDS = new Set([
@@ -11065,12 +16220,12 @@ var TRACE_CONTEXT_META_KEYS = [
   TRACESTATE_META_KEY,
   BAGGAGE_META_KEY
 ];
-function traceContextCarrier(meta2) {
+function traceContextCarrier(meta3) {
   const carrier = {};
-  if (meta2 === null || typeof meta2 !== "object")
+  if (meta3 === null || typeof meta3 !== "object")
     return carrier;
   for (const key of TRACE_CONTEXT_META_KEYS) {
-    const value = meta2[key];
+    const value = meta3[key];
     if (typeof value === "string")
       carrier[key] = value;
   }
@@ -11080,8 +16235,8 @@ function startScope(start, report) {
   let scope;
   try {
     scope = start();
-  } catch (error2) {
-    report(asInstrumentationError(error2));
+  } catch (error3) {
+    report(asInstrumentationError(error3));
     return;
   }
   return scope === undefined ? undefined : guardScope(scope, report);
@@ -11089,25 +16244,25 @@ function startScope(start, report) {
 function runInScope(scope, fn) {
   return scope === undefined ? fn() : scope.run(fn);
 }
-function outcomeForError(error2) {
-  if (error2 instanceof ProtocolError)
+function outcomeForError(error3) {
+  if (error3 instanceof ProtocolError)
     return {
       type: "error",
       error: {
-        code: error2.code,
-        message: error2.message
+        code: error3.code,
+        message: error3.message
       },
-      cause: error2
+      cause: error3
     };
-  if (error2 instanceof SdkError) {
-    if (error2.code === SdkErrorCode.ConnectionClosed)
+  if (error3 instanceof SdkError) {
+    if (error3.code === SdkErrorCode.ConnectionClosed)
       return { type: "closed" };
-    if (error2.code === SdkErrorCode.RequestTimeout)
+    if (error3.code === SdkErrorCode.RequestTimeout)
       return { type: "timeout" };
   }
   return {
     type: "failed",
-    error: error2
+    error: error3
   };
 }
 function outcomeForAbort(reason) {
@@ -11127,15 +16282,15 @@ function guardScope(scope, report) {
             value = fn();
             state = "ok";
             return value;
-          } catch (error2) {
+          } catch (error3) {
             state = "threw";
-            thrown = error2;
-            throw error2;
+            thrown = error3;
+            throw error3;
           }
         });
-      } catch (error2) {
+      } catch (error3) {
         if (state !== "threw")
-          runError = error2;
+          runError = error3;
       }
       if (runError !== undefined)
         report(asInstrumentationError(runError));
@@ -11153,14 +16308,14 @@ function guardScope(scope, report) {
       settled = true;
       try {
         scope.end(outcome);
-      } catch (error2) {
-        report(asInstrumentationError(error2));
+      } catch (error3) {
+        report(asInstrumentationError(error3));
       }
     }
   };
 }
-function asInstrumentationError(error2) {
-  return new Error(`Instrumentation failed: ${error2 instanceof Error ? error2.message : String(error2)}`, { cause: error2 });
+function asInstrumentationError(error3) {
+  return new Error(`Instrumentation failed: ${error3 instanceof Error ? error3.message : String(error3)}`, { cause: error3 });
 }
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 60000;
 var RESERVED_ENVELOPE_META_KEYS = [
@@ -11186,8 +16341,8 @@ function liftWireOnlyMaterial(message, kind) {
       message,
       lifted: {}
     };
-  const meta2 = params._meta;
-  const envelopeKeys = isPlainObject$1(meta2) ? RESERVED_ENVELOPE_META_KEYS.filter((key) => (key in meta2)) : [];
+  const meta3 = params._meta;
+  const envelopeKeys = isPlainObject$1(meta3) ? RESERVED_ENVELOPE_META_KEYS.filter((key) => (key in meta3)) : [];
   const retryKeys = kind === "request" ? RETRY_PARAMS_KEYS.filter((key) => (key in params)) : [];
   if (envelopeKeys.length === 0 && retryKeys.length === 0)
     return {
@@ -11196,11 +16351,11 @@ function liftWireOnlyMaterial(message, kind) {
     };
   const lifted = {};
   const nextParams = { ...params };
-  if (envelopeKeys.length > 0 && isPlainObject$1(meta2)) {
+  if (envelopeKeys.length > 0 && isPlainObject$1(meta3)) {
     const envelope = {};
-    const nextMeta = { ...meta2 };
+    const nextMeta = { ...meta3 };
     for (const key of envelopeKeys) {
-      envelope[key] = meta2[key];
+      envelope[key] = meta3[key];
       delete nextMeta[key];
     }
     lifted.envelope = envelope;
@@ -11253,8 +16408,8 @@ function withRequestStateValue(ctx, value) {
   };
 }
 var writeNegotiatedProtocolVersion;
-function setNegotiatedProtocolVersion(instance, version2) {
-  writeNegotiatedProtocolVersion(instance, version2);
+function setNegotiatedProtocolVersion(instance, version3) {
+  writeNegotiatedProtocolVersion(instance, version3);
 }
 var writeInstrumentation;
 function setProtocolInstrumentation(instance, instrumentation) {
@@ -11276,8 +16431,8 @@ var Protocol = class {
   _pendingDebouncedNotifications = /* @__PURE__ */ new Set;
   _negotiatedProtocolVersion;
   static {
-    writeNegotiatedProtocolVersion = (instance, version2) => {
-      instance._negotiatedProtocolVersion = version2;
+    writeNegotiatedProtocolVersion = (instance, version3) => {
+      instance._negotiatedProtocolVersion = version3;
     };
     writeInstrumentation = (instance, instrumentation) => {
       instance._instrumentation = instrumentation;
@@ -11380,9 +16535,9 @@ var Protocol = class {
       }
     };
     const _onerror = this.transport?.onerror;
-    this._transport.onerror = (error2) => {
-      _onerror?.(error2);
-      this._onerror(error2);
+    this._transport.onerror = (error3) => {
+      _onerror?.(error3);
+      this._onerror(error3);
     };
     const _onmessage = this._transport?.onmessage;
     this._transport.onmessage = (message, extra) => {
@@ -11409,19 +16564,19 @@ var Protocol = class {
     this._timeoutInfo.clear();
     const requestHandlerAbortControllers = this._requestHandlerAbortControllers;
     this._requestHandlerAbortControllers = /* @__PURE__ */ new Map;
-    const error2 = new SdkError(SdkErrorCode.ConnectionClosed, "Connection closed");
+    const error3 = new SdkError(SdkErrorCode.ConnectionClosed, "Connection closed");
     this._transport = undefined;
     try {
       this.onclose?.();
     } finally {
       for (const handler of responseHandlers.values())
-        handler(error2);
+        handler(error3);
       for (const controller of requestHandlerAbortControllers.values())
-        controller.abort(error2);
+        controller.abort(error3);
     }
   }
-  _onerror(error2) {
-    this.onerror?.(error2);
+  _onerror(error3) {
+    this.onerror?.(error3);
   }
   _onnotification(rawNotification, extra) {
     const { message: notification } = liftWireOnlyMaterial(rawNotification, "notification");
@@ -11442,12 +16597,12 @@ var Protocol = class {
     if (handler === undefined && fallback === undefined)
       return;
     const scope = this._startInbound(rawNotification, this._notificationHandlers.has(notification.method) || isSpecNotificationMethod(notification.method), extra);
-    runInScope(scope, () => Promise.resolve().then(() => handler === undefined ? fallback(notification) : handler(notification, codec))).then(() => scope?.end({ type: "delivered" }), (error2) => {
+    runInScope(scope, () => Promise.resolve().then(() => handler === undefined ? fallback(notification) : handler(notification, codec))).then(() => scope?.end({ type: "delivered" }), (error3) => {
       scope?.end({
         type: "failed",
-        error: error2
+        error: error3
       });
-      this._onerror(new Error(`Uncaught error in notification handler: ${error2}`, { cause: error2 }));
+      this._onerror(new Error(`Uncaught error in notification handler: ${error3}`, { cause: error3 }));
     });
   }
   _onrequest(rawRequest, extra) {
@@ -11476,7 +16631,7 @@ var Protocol = class {
           ...data !== undefined && { data }
         }
       };
-      capturedTransport?.send(errorResponse).catch((error2) => this._onerror(new Error(`Failed to send an error response: ${error2}`, { cause: error2 })));
+      capturedTransport?.send(errorResponse).catch((error3) => this._onerror(new Error(`Failed to send an error response: ${error3}`, { cause: error3 })));
     };
     if (extra?.classification !== undefined) {
       const classified = classifiedWireEra(extra.classification);
@@ -11549,8 +16704,8 @@ var Protocol = class {
       let encoded;
       try {
         encoded = codec.encodeResult(request.method, result, this._outboundServerInfo());
-      } catch (error2) {
-        this._onerror(new Error(`Failed to encode result for ${request.method}: ${error2}`, { cause: error2 }));
+      } catch (error3) {
+        this._onerror(new Error(`Failed to encode result for ${request.method}: ${error3}`, { cause: error3 }));
         sendErrorResponse(ProtocolErrorCode.InternalError, "Internal error");
         return;
       }
@@ -11564,20 +16719,20 @@ var Protocol = class {
         id: request.id
       };
       await capturedTransport?.send(response);
-    }, async (error2) => {
+    }, async (error3) => {
       if (abortController.signal.aborted)
         return;
-      const thrownCode = Number.isSafeInteger(error2["code"]) ? error2["code"] : ProtocolErrorCode.InternalError;
+      const thrownCode = Number.isSafeInteger(error3["code"]) ? error3["code"] : ProtocolErrorCode.InternalError;
       const errorResponse = {
         jsonrpc: "2.0",
         id: request.id,
         error: {
           code: codec.encodeErrorCode(thrownCode),
-          message: error2.message ?? "Internal error",
-          ...error2["data"] !== undefined && { data: error2["data"] }
+          message: error3.message ?? "Internal error",
+          ...error3["data"] !== undefined && { data: error3["data"] }
         }
       };
-      if (noHandlerErrors.has(error2))
+      if (noHandlerErrors.has(error3))
         noHandlerResponses.add(errorResponse);
       scope?.end({
         type: "error",
@@ -11585,10 +16740,10 @@ var Protocol = class {
           code: errorResponse.error.code,
           message: errorResponse.error.message
         },
-        cause: error2
+        cause: error3
       });
       await capturedTransport?.send(errorResponse);
-    }).catch((error2) => this._onerror(new Error(`Failed to send response: ${error2}`, { cause: error2 }))).finally(() => {
+    }).catch((error3) => this._onerror(new Error(`Failed to send response: ${error3}`, { cause: error3 }))).finally(() => {
       if (this._requestHandlerAbortControllers.get(request.id) === abortController)
         this._requestHandlerAbortControllers.delete(request.id);
     });
@@ -11606,11 +16761,11 @@ var Protocol = class {
     if (timeoutInfo && responseHandler && timeoutInfo.resetTimeoutOnProgress)
       try {
         this._resetTimeout(messageId);
-      } catch (error2) {
+      } catch (error3) {
         this._responseHandlers.delete(messageId);
         this._progressHandlers.delete(messageId);
         this._cleanupTimeout(messageId);
-        responseHandler(error2);
+        responseHandler(error3);
         return;
       }
     return handler(params);
@@ -11681,8 +16836,8 @@ var Protocol = class {
     let onAbort;
     let cleanupMessageId;
     return new Promise((resolve, reject) => {
-      const earlyReject = (error2) => {
-        reject(error2);
+      const earlyReject = (error3) => {
+        reject(error3);
       };
       if (!this._transport) {
         earlyReject(/* @__PURE__ */ new Error("Not connected"));
@@ -11691,8 +16846,8 @@ var Protocol = class {
       if (this._options?.enforceStrictCapabilities === true)
         try {
           this.assertCapabilityForMethod(request.method);
-        } catch (error2) {
-          earlyReject(error2);
+        } catch (error3) {
+          earlyReject(error3);
           return;
         }
       if (options?.signal?.aborted) {
@@ -11737,7 +16892,7 @@ var Protocol = class {
               relatedRequestId,
               resumptionToken,
               onresumptiontoken
-            }).catch((error2) => this._onerror(new Error(`Failed to send cancellation: ${error2}`, { cause: error2 })));
+            }).catch((error3) => this._onerror(new Error(`Failed to send cancellation: ${error3}`, { cause: error3 })));
         } else
           requestAbort.abort();
         reject(reason instanceof SdkError ? reason : new SdkError(SdkErrorCode.RequestTimeout, String(reason)));
@@ -11770,8 +16925,8 @@ var Protocol = class {
         let decoded;
         try {
           decoded = codec.decodeResult(request.method, response.result);
-        } catch (error2) {
-          const decodeError = error2 instanceof Error ? error2 : new Error(String(error2));
+        } catch (error3) {
+          const decodeError = error3 instanceof Error ? error3 : new Error(String(error3));
           scope?.end({
             type: "failed",
             error: decodeError
@@ -11815,19 +16970,19 @@ var Protocol = class {
             });
             resolve(parseResult.data);
           } else {
-            const error2 = new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult.error}`);
+            const error3 = new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult.error}`);
             scope?.end({
               type: "failed",
-              error: error2
+              error: error3
             });
-            reject(error2);
+            reject(error3);
           }
-        }, (error2) => {
+        }, (error3) => {
           scope?.end({
             type: "failed",
-            error: error2
+            error: error3
           });
-          reject(error2);
+          reject(error3);
         });
       });
       onAbort = () => cancel(options?.signal?.reason, "cancelled");
@@ -11842,13 +16997,13 @@ var Protocol = class {
         onresumptiontoken,
         headers,
         requestSignal: requestAbort?.signal
-      })).catch((error2) => {
+      })).catch((error3) => {
         this._progressHandlers.delete(messageId);
         scope?.end({
           type: "failed",
-          error: error2
+          error: error3
         });
-        reject(error2);
+        reject(error3);
       });
     }).finally(() => {
       if (onAbort)
@@ -11883,7 +17038,7 @@ var Protocol = class {
         this._pendingDebouncedNotifications.delete(notification.method);
         if (!this._transport)
           return;
-        this._sendNotificationMessage(jsonrpcNotification, options).catch((error2) => this._onerror(error2));
+        this._sendNotificationMessage(jsonrpcNotification, options).catch((error3) => this._onerror(error3));
       });
       return;
     }
@@ -11898,12 +17053,12 @@ var Protocol = class {
       return transport.send(outbound, options);
     try {
       await scope.run(() => transport.send(outbound, options));
-    } catch (error2) {
+    } catch (error3) {
       scope.end({
         type: "failed",
-        error: error2
+        error: error3
       });
-      throw error2;
+      throw error3;
     }
     scope.end({ type: "delivered" });
   }
@@ -11922,7 +17077,7 @@ var Protocol = class {
       ...params !== undefined && { params },
       ...this._operationSession(),
       carrier
-    }), (error2) => this._onerror(error2));
+    }), (error3) => this._onerror(error3));
     if (Object.keys(carrier).length === 0)
       return {
         message,
@@ -11947,12 +17102,12 @@ var Protocol = class {
     if (instrumentation?.receive === undefined)
       return;
     const params = message.params;
-    const meta2 = params?._meta;
+    const meta3 = params?._meta;
     return startScope(() => instrumentation.receive?.({
       method: message.method,
       ..."id" in message && { id: message.id },
       ...params !== undefined && { params },
-      ...isPlainObject$1(meta2) && { meta: meta2 },
+      ...isPlainObject$1(meta3) && { meta: meta3 },
       ...this._operationSession(),
       knownMethod,
       ...extra?.request !== undefined && { httpRequest: extra.request }
@@ -12037,9 +17192,9 @@ var Protocol = class {
     if (this._middlewareFor(method).length === 0)
       return base;
     return this._withMiddleware(method, base ?? (async () => {
-      const error2 = new ProtocolError(ProtocolErrorCode.MethodNotFound, "Method not found");
-      noHandlerErrors.add(error2);
-      throw error2;
+      const error3 = new ProtocolError(ProtocolErrorCode.MethodNotFound, "Method not found");
+      noHandlerErrors.add(error3);
+      throw error3;
     }));
   }
   static {
@@ -12124,19 +17279,19 @@ function mergeCapabilities(base, additional) {
   }
   return result;
 }
-function isPlainObject2(value) {
+function isPlainObject3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function partitionInputResponses(inputResponses) {
   const acceptedEntries = [];
   const droppedKeys = [];
-  if (!isPlainObject2(inputResponses))
+  if (!isPlainObject3(inputResponses))
     return {
       accepted: {},
       droppedKeys
     };
   for (const [key, entry] of Object.entries(inputResponses)) {
-    if (!isPlainObject2(entry) || "method" in entry || "result" in entry) {
+    if (!isPlainObject3(entry) || "method" in entry || "result" in entry) {
       droppedKeys.push(key);
       continue;
     }
@@ -12194,11 +17349,11 @@ var require_content_type = /* @__PURE__ */ __commonJSMin((exports) => {
   var PARAM_REGEXP = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
   var QESC_REGEXP = /\\([\u000b\u0020-\u00ff])/g;
   var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-  exports.parse = parse5;
-  function parse5(string3) {
-    if (!string3)
+  exports.parse = parse9;
+  function parse9(string5) {
+    if (!string5)
       throw new TypeError("argument string is required");
-    var header = typeof string3 === "object" ? getcontenttype(string3) : string3;
+    var header = typeof string5 === "object" ? getcontenttype(string5) : string5;
     if (typeof header !== "string")
       throw new TypeError("argument string is required to be a string");
     var index = header.indexOf(";");
@@ -12305,7 +17460,7 @@ function openTelemetryInstrumentation(scopeName) {
   const tracer = () => import_api.trace.getTracer(scopeName);
   let durations;
   let durationsProvider;
-  const duration3 = (side) => {
+  const duration5 = (side) => {
     const provider = import_api.metrics.getMeterProvider();
     if (durations === undefined || durationsProvider !== provider) {
       durationsProvider = provider;
@@ -12378,7 +17533,7 @@ function openTelemetryInstrumentation(scopeName) {
       delete metricAttributes["gen_ai.prompt.name"];
     }
     span.end();
-    duration3(side).record((performance.now() - started) / 1000, metricAttributes);
+    duration5(side).record((performance.now() - started) / 1000, metricAttributes);
   };
   return {
     send(operation) {
@@ -12482,13 +17637,13 @@ function isReservedErrorCode(code) {
 function isUnexpectedException(cause) {
   return cause instanceof Error && typeof cause.code !== "number";
 }
-function errorTypeOf(error2) {
-  if (!(error2 instanceof Error))
+function errorTypeOf(error3) {
+  if (!(error3 instanceof Error))
     return "_OTHER";
-  const code = error2.code;
+  const code = error3.code;
   if (typeof code === "string" && /^[A-Z][A-Z0-9_]*$/.test(code))
     return code;
-  return STANDARD_ERROR_NAMES.has(error2.name) ? error2.name : "_OTHER";
+  return STANDARD_ERROR_NAMES.has(error3.name) ? error3.name : "_OTHER";
 }
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
@@ -12533,10 +17688,10 @@ var ReadBuffer = class {
       const line = bytes.toString("utf8", 0, index).replace(/\r$/, "");
       try {
         return deserializeMessage(line);
-      } catch (error2) {
-        if (error2 instanceof SyntaxError)
+      } catch (error3) {
+        if (error3 instanceof SyntaxError)
           continue;
-        throw error2;
+        throw error3;
       }
     }
     return null;
@@ -12623,7 +17778,7 @@ function normalizeRawShapeSchema(schema) {
   if (schema === undefined)
     return;
   if (isZodRawShape(schema))
-    return object(schema);
+    return object2(schema);
   if (typeof schema === "object" && schema !== null && !isStandardSchema(schema) && Object.values(schema).some((v) => looksLikeZodV3(v)))
     throw new TypeError("Raw-shape inputSchema/outputSchema/argsSchema fields must be Zod v4 schemas. Got a Zod v3 field schema. Import from `zod/v4` (or upgrade your zod import), or wrap with `z.object({...})` yourself.");
   if (!isStandardSchema(schema))
@@ -12896,8 +18051,8 @@ data: ${JSON.stringify(message)}
       return;
     try {
       this._sse.controller.enqueue(this._sse.encoder.encode(frame));
-    } catch (error2) {
-      this.onerror?.(new Error(`Failed to write to the response stream: ${error2}`, { cause: error2 }));
+    } catch (error3) {
+      this.onerror?.(new Error(`Failed to write to the response stream: ${error3}`, { cause: error3 }));
     }
   }
 };
@@ -12958,12 +18113,12 @@ var require_code$1 = /* @__PURE__ */ __commonJSMin((exports) => {
       return item === "" || item === '""';
     }
     get str() {
-      var _a3;
-      return (_a3 = this._str) !== null && _a3 !== undefined ? _a3 : this._str = this._items.reduce((s, c) => `${s}${c}`, "");
+      var _a5;
+      return (_a5 = this._str) !== null && _a5 !== undefined ? _a5 : this._str = this._items.reduce((s, c) => `${s}${c}`, "");
     }
     get names() {
-      var _a3;
-      return (_a3 = this._names) !== null && _a3 !== undefined ? _a3 : this._names = this._items.reduce((names, c) => {
+      var _a5;
+      return (_a5 = this._names) !== null && _a5 !== undefined ? _a5 : this._names = this._items.reduce((names, c) => {
         if (c instanceof Name)
           names[c.str] = (names[c.str] || 0) + 1;
         return names;
@@ -13102,8 +18257,8 @@ var require_scope = /* @__PURE__ */ __commonJSMin((exports) => {
       return `${prefix}${ng.index++}`;
     }
     _nameGroup(prefix) {
-      var _a3, _b;
-      if (((_b = (_a3 = this._parent) === null || _a3 === undefined ? undefined : _a3._prefixes) === null || _b === undefined ? undefined : _b.has(prefix)) || this._prefixes && !this._prefixes.has(prefix))
+      var _a5, _b;
+      if (((_b = (_a5 = this._parent) === null || _a5 === undefined ? undefined : _a5._prefixes) === null || _b === undefined ? undefined : _b.has(prefix)) || this._prefixes && !this._prefixes.has(prefix))
         throw new Error(`CodeGen: prefix "${prefix}" is not allowed in this scope`);
       return this._names[prefix] = {
         prefix,
@@ -13141,12 +18296,12 @@ var require_scope = /* @__PURE__ */ __commonJSMin((exports) => {
       return new ValueScopeName(prefix, this._newName(prefix));
     }
     value(nameOrPrefix, value) {
-      var _a3;
+      var _a5;
       if (value.ref === undefined)
         throw new Error("CodeGen: ref must be passed in value");
       const name = this.toName(nameOrPrefix);
       const { prefix } = name;
-      const valueKey = (_a3 = value.key) !== null && _a3 !== undefined ? _a3 : value.ref;
+      const valueKey = (_a5 = value.key) !== null && _a5 !== undefined ? _a5 : value.ref;
       let vs = this._values[prefix];
       if (vs) {
         const _name = vs.get(valueKey);
@@ -13383,9 +18538,9 @@ var require_codegen = /* @__PURE__ */ __commonJSMin((exports) => {
     }
   };
   var Throw = class extends Node {
-    constructor(error2) {
+    constructor(error3) {
       super();
-      this.error = error2;
+      this.error = error3;
     }
     render({ _n }) {
       return `throw ${this.error};` + _n;
@@ -13494,8 +18649,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin((exports) => {
       return this;
     }
     optimizeNames(names, constants) {
-      var _a3;
-      this.else = (_a3 = this.else) === null || _a3 === undefined ? undefined : _a3.optimizeNames(names, constants);
+      var _a5;
+      this.else = (_a5 = this.else) === null || _a5 === undefined ? undefined : _a5.optimizeNames(names, constants);
       if (!(super.optimizeNames(names, constants) || this.else))
         return;
       this.condition = optimizeExpr(this.condition, names, constants);
@@ -13597,16 +18752,16 @@ var require_codegen = /* @__PURE__ */ __commonJSMin((exports) => {
       return code;
     }
     optimizeNodes() {
-      var _a3, _b;
+      var _a5, _b;
       super.optimizeNodes();
-      (_a3 = this.catch) === null || _a3 === undefined || _a3.optimizeNodes();
+      (_a5 = this.catch) === null || _a5 === undefined || _a5.optimizeNodes();
       (_b = this.finally) === null || _b === undefined || _b.optimizeNodes();
       return this;
     }
     optimizeNames(names, constants) {
-      var _a3, _b;
+      var _a5, _b;
       super.optimizeNames(names, constants);
-      (_a3 = this.catch) === null || _a3 === undefined || _a3.optimizeNames(names, constants);
+      (_a5 = this.catch) === null || _a5 === undefined || _a5.optimizeNames(names, constants);
       (_b = this.finally) === null || _b === undefined || _b.optimizeNames(names, constants);
       return this;
     }
@@ -13620,9 +18775,9 @@ var require_codegen = /* @__PURE__ */ __commonJSMin((exports) => {
     }
   };
   var Catch = class extends BlockNode {
-    constructor(error2) {
+    constructor(error3) {
       super();
-      this.error = error2;
+      this.error = error3;
     }
     render(opts) {
       return `catch(${this.error})` + super.render(opts);
@@ -13788,9 +18943,9 @@ var require_codegen = /* @__PURE__ */ __commonJSMin((exports) => {
       this._blockNode(node);
       this.code(tryBody);
       if (catchCode) {
-        const error2 = this.name("e");
-        this._currNode = node.catch = new Catch(error2);
-        catchCode(error2);
+        const error3 = this.name("e");
+        this._currNode = node.catch = new Catch(error3);
+        catchCode(error3);
       }
       if (finallyCode) {
         this._currNode = node.finally = new Finally;
@@ -13798,8 +18953,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin((exports) => {
       }
       return this._endBlockNode(Catch, Finally);
     }
-    throw(error2) {
-      return this._leafNode(new Throw(error2));
+    throw(error3) {
+      return this._leafNode(new Throw(error3));
     }
     block(body, nodeCount) {
       this._blockStarts.push(this._nodes.length);
@@ -14013,9 +19168,9 @@ var require_util = /* @__PURE__ */ __commonJSMin((exports) => {
       f(xs);
   }
   exports.eachItem = eachItem;
-  function makeMergeEvaluated({ mergeNames, mergeToName, mergeValues: mergeValues2, resultToName }) {
+  function makeMergeEvaluated({ mergeNames, mergeToName, mergeValues: mergeValues3, resultToName }) {
     return (gen, from, to, toName) => {
-      const res = to === undefined ? from : to instanceof codegen_1.Name ? (from instanceof codegen_1.Name ? mergeNames(gen, from, to) : mergeToName(gen, from, to), to) : from instanceof codegen_1.Name ? (mergeToName(gen, to, from), from) : mergeValues2(from, to);
+      const res = to === undefined ? from : to instanceof codegen_1.Name ? (from instanceof codegen_1.Name ? mergeNames(gen, from, to) : mergeToName(gen, from, to), to) : from instanceof codegen_1.Name ? (mergeToName(gen, to, from), from) : mergeValues3(from, to);
       return toName === codegen_1.Name && !(res instanceof codegen_1.Name) ? resultToName(gen, res) : res;
     };
   }
@@ -14120,20 +19275,20 @@ var require_errors = /* @__PURE__ */ __commonJSMin((exports) => {
   const names_1 = require_names();
   exports.keywordError = { message: ({ keyword }) => (0, codegen_1.str)`must pass "${keyword}" keyword validation` };
   exports.keyword$DataError = { message: ({ keyword, schemaType }) => schemaType ? (0, codegen_1.str)`"${keyword}" keyword must be ${schemaType} ($data)` : (0, codegen_1.str)`"${keyword}" keyword is invalid ($data)` };
-  function reportError(cxt, error2 = exports.keywordError, errorPaths, overrideAllErrors) {
+  function reportError(cxt, error3 = exports.keywordError, errorPaths, overrideAllErrors) {
     const { it } = cxt;
     const { gen, compositeRule, allErrors } = it;
-    const errObj = errorObjectCode(cxt, error2, errorPaths);
+    const errObj = errorObjectCode(cxt, error3, errorPaths);
     if (overrideAllErrors !== null && overrideAllErrors !== undefined ? overrideAllErrors : compositeRule || allErrors)
       addError(gen, errObj);
     else
       returnErrors(it, (0, codegen_1._)`[${errObj}]`);
   }
   exports.reportError = reportError;
-  function reportExtraError(cxt, error2 = exports.keywordError, errorPaths) {
+  function reportExtraError(cxt, error3 = exports.keywordError, errorPaths) {
     const { it } = cxt;
     const { gen, compositeRule, allErrors } = it;
-    addError(gen, errorObjectCode(cxt, error2, errorPaths));
+    addError(gen, errorObjectCode(cxt, error3, errorPaths));
     if (!(compositeRule || allErrors))
       returnErrors(it, names_1.default.vErrors);
   }
@@ -14181,16 +19336,16 @@ var require_errors = /* @__PURE__ */ __commonJSMin((exports) => {
     schema: new codegen_1.Name("schema"),
     parentSchema: new codegen_1.Name("parentSchema")
   };
-  function errorObjectCode(cxt, error2, errorPaths) {
+  function errorObjectCode(cxt, error3, errorPaths) {
     const { createErrors } = cxt.it;
     if (createErrors === false)
       return (0, codegen_1._)`{}`;
-    return errorObject(cxt, error2, errorPaths);
+    return errorObject(cxt, error3, errorPaths);
   }
-  function errorObject(cxt, error2, errorPaths = {}) {
+  function errorObject(cxt, error3, errorPaths = {}) {
     const { gen, it } = cxt;
     const keyValues = [errorInstancePath(it, errorPaths), errorSchemaPath(cxt, errorPaths)];
-    extraErrorProps(cxt, error2, keyValues);
+    extraErrorProps(cxt, error3, keyValues);
     return gen.object(...keyValues);
   }
   function errorInstancePath({ errorPath }, { instancePath }) {
@@ -14327,8 +19482,8 @@ var require_applicability = /* @__PURE__ */ __commonJSMin((exports) => {
   }
   exports.shouldUseGroup = shouldUseGroup;
   function shouldUseRule(schema, rule) {
-    var _a3;
-    return schema[rule.keyword] !== undefined || ((_a3 = rule.definition.implements) === null || _a3 === undefined ? undefined : _a3.some((kwd) => schema[kwd] !== undefined));
+    var _a5;
+    return schema[rule.keyword] !== undefined || ((_a5 = rule.definition.implements) === null || _a5 === undefined ? undefined : _a5.some((kwd) => schema[kwd] !== undefined));
   }
   exports.shouldUseRule = shouldUseRule;
 });
@@ -14689,13 +19844,13 @@ var require_keyword = /* @__PURE__ */ __commonJSMin((exports) => {
   }
   exports.macroKeywordCode = macroKeywordCode;
   function funcKeywordCode(cxt, def) {
-    var _a3;
+    var _a5;
     const { gen, keyword, schema, parentSchema, $data, it } = cxt;
     checkAsyncKeyword(it, def);
     const validateRef = useKeyword(gen, keyword, !$data && def.compile ? def.compile.call(it.self, schema, parentSchema, it) : def.validate);
     const valid = gen.let("valid");
     cxt.block$data(valid, validateKeyword);
-    cxt.ok((_a3 = def.valid) !== null && _a3 !== undefined ? _a3 : valid);
+    cxt.ok((_a5 = def.valid) !== null && _a5 !== undefined ? _a5 : valid);
     function validateKeyword() {
       if (def.errors === false) {
         assignValid();
@@ -14725,9 +19880,9 @@ var require_keyword = /* @__PURE__ */ __commonJSMin((exports) => {
       const passSchema = !(("compile" in def) && !$data || def.schema === false);
       gen.assign(valid, (0, codegen_1._)`${_await}${(0, code_1.callValidateCode)(cxt, validateRef, passCxt, passSchema)}`, def.modifying);
     }
-    function reportErrs(errors3) {
+    function reportErrs(errors5) {
       var _a$1;
-      gen.if((0, codegen_1.not)((_a$1 = def.valid) !== null && _a$1 !== undefined ? _a$1 : valid), errors3);
+      gen.if((0, codegen_1.not)((_a$1 = def.valid) !== null && _a$1 !== undefined ? _a$1 : valid), errors5);
     }
   }
   exports.funcKeywordCode = funcKeywordCode;
@@ -15603,9 +20758,9 @@ var require_validate = /* @__PURE__ */ __commonJSMin((exports) => {
 var require_validation_error = /* @__PURE__ */ __commonJSMin((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var ValidationError = class extends Error {
-    constructor(errors3) {
+    constructor(errors5) {
       super("validation failed");
-      this.errors = errors3;
+      this.errors = errors5;
       this.ajv = this.validation = true;
     }
   };
@@ -15634,7 +20789,7 @@ var require_compile = /* @__PURE__ */ __commonJSMin((exports) => {
   const validate_1 = require_validate();
   var SchemaEnv = class {
     constructor(env) {
-      var _a3;
+      var _a5;
       this.refs = {};
       this.dynamicAnchors = {};
       let schema;
@@ -15643,7 +20798,7 @@ var require_compile = /* @__PURE__ */ __commonJSMin((exports) => {
       this.schema = env.schema;
       this.schemaId = env.schemaId;
       this.root = env.root || this;
-      this.baseId = (_a3 = env.baseId) !== null && _a3 !== undefined ? _a3 : (0, resolve_1.normalizeId)(schema === null || schema === undefined ? undefined : schema[env.schemaId || "$id"]);
+      this.baseId = (_a5 = env.baseId) !== null && _a5 !== undefined ? _a5 : (0, resolve_1.normalizeId)(schema === null || schema === undefined ? undefined : schema[env.schemaId || "$id"]);
       this.schemaPath = env.schemaPath;
       this.localRefs = env.localRefs;
       this.meta = env.meta;
@@ -15746,14 +20901,14 @@ var require_compile = /* @__PURE__ */ __commonJSMin((exports) => {
   }
   exports.compileSchema = compileSchema;
   function resolveRef(root, baseId, ref) {
-    var _a3;
+    var _a5;
     ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
     const schOrFunc = root.refs[ref];
     if (schOrFunc)
       return schOrFunc;
     let _sch = resolve.call(this, root, ref);
     if (_sch === undefined) {
-      const schema = (_a3 = root.localRefs) === null || _a3 === undefined ? undefined : _a3[ref];
+      const schema = (_a5 = root.localRefs) === null || _a5 === undefined ? undefined : _a5[ref];
       const { schemaId } = this.opts;
       if (schema)
         _sch = new SchemaEnv({
@@ -15830,8 +20985,8 @@ var require_compile = /* @__PURE__ */ __commonJSMin((exports) => {
     "definitions"
   ]);
   function getJsonPointer(parsedRef, { baseId, schema, root }) {
-    var _a3;
-    if (((_a3 = parsedRef.fragment) === null || _a3 === undefined ? undefined : _a3[0]) !== "/")
+    var _a5;
+    if (((_a5 = parsedRef.fragment) === null || _a5 === undefined ? undefined : _a5[0]) !== "/")
       return;
     for (const part of parsedRef.fragment.slice(1).split("/")) {
       if (typeof schema === "boolean")
@@ -16592,7 +21747,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
     if (typeof uri === "string")
       uri = normalizeString(uri, options);
     else if (typeof uri === "object")
-      uri = parse5(serialize(uri, options), options);
+      uri = parse9(serialize(uri, options), options);
     return uri;
   }
   function resolve(baseURI, relativeURI, options) {
@@ -16617,8 +21772,8 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
   function resolveComponent(base, relative, options, skipNormalization) {
     const target = {};
     if (!skipNormalization) {
-      base = parse5(serialize(base, options), options);
-      relative = parse5(serialize(relative, options), options);
+      base = parse9(serialize(base, options), options);
+      relative = parse9(serialize(relative, options), options);
     }
     options = options || {};
     if (!options.tolerant && relative.scheme) {
@@ -16910,7 +22065,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
       malformedScheme
     };
   }
-  function parse5(uri, opts) {
+  function parse9(uri, opts) {
     return parseWithStatus(uri, opts).parsed;
   }
   function normalizeString(uri, opts) {
@@ -16946,7 +22101,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
     resolveComponent,
     equal,
     serialize,
-    parse: parse5
+    parse: parse9
   };
   module.exports = fastUri;
   module.exports.default = fastUri;
@@ -17061,9 +22216,9 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
   };
   const MAX_EXPRESSION = 200;
   function requiredOptions(o) {
-    var _a3, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _0;
+    var _a5, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _0;
     const s = o.strict;
-    const _optz = (_a3 = o.code) === null || _a3 === undefined ? undefined : _a3.optimize;
+    const _optz = (_a5 = o.code) === null || _a5 === undefined ? undefined : _a5.optimize;
     const optimize = _optz === true || _optz === undefined ? 1 : _optz || 0;
     const regExp = (_c = (_b = o.code) === null || _b === undefined ? undefined : _b.regExp) !== null && _c !== undefined ? _c : defaultRegExp;
     const uriResolver = (_d = o.uriResolver) !== null && _d !== undefined ? _d : uri_1.default;
@@ -17136,19 +22291,19 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
       this.addKeyword("$async");
     }
     _addDefaultMetaSchema() {
-      const { $data, meta: meta2, schemaId } = this.opts;
+      const { $data, meta: meta3, schemaId } = this.opts;
       let _dataRefSchema = $dataRefSchema;
       if (schemaId === "id") {
         _dataRefSchema = { ...$dataRefSchema };
         _dataRefSchema.id = _dataRefSchema.$id;
         delete _dataRefSchema.$id;
       }
-      if (meta2 && $data)
+      if (meta3 && $data)
         this.addMetaSchema(_dataRefSchema, _dataRefSchema[schemaId], false);
     }
     defaultMeta() {
-      const { meta: meta2, schemaId } = this.opts;
-      return this.opts.defaultMeta = typeof meta2 == "object" ? meta2[schemaId] || meta2 : undefined;
+      const { meta: meta3, schemaId } = this.opts;
+      return this.opts.defaultMeta = typeof meta3 == "object" ? meta3[schemaId] || meta3 : undefined;
     }
     validate(schemaKeyRef, data) {
       let v;
@@ -17167,11 +22322,11 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
       const sch = this._addSchema(schema, _meta);
       return sch.validate || this._compileSchemaEnv(sch);
     }
-    compileAsync(schema, meta2) {
+    compileAsync(schema, meta3) {
       if (typeof this.opts.loadSchema != "function")
         throw new Error("options.loadSchema should be a function");
       const { loadSchema } = this.opts;
-      return runCompileAsync.call(this, schema, meta2);
+      return runCompileAsync.call(this, schema, meta3);
       async function runCompileAsync(_schema, _meta) {
         await loadMetaSchema.call(this, _schema.$schema);
         const sch = this._addSchema(_schema, _meta);
@@ -17201,7 +22356,7 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
         if (!this.refs[ref])
           await loadMetaSchema.call(this, _schema.$schema);
         if (!this.refs[ref])
-          this.addSchema(_schema, ref, meta2);
+          this.addSchema(_schema, ref, meta3);
       }
       async function _loadSchema(ref) {
         const p = this._loading[ref];
@@ -17366,10 +22521,10 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
       this.formats[name] = format;
       return this;
     }
-    errorsText(errors3 = this.errors, { separator = ", ", dataVar = "data" } = {}) {
-      if (!errors3 || errors3.length === 0)
+    errorsText(errors5 = this.errors, { separator = ", ", dataVar = "data" } = {}) {
+      if (!errors5 || errors5.length === 0)
         return "No errors";
-      return errors3.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text, msg) => text + separator + msg);
+      return errors5.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text, msg) => text + separator + msg);
     }
     $dataMetaSchema(metaSchema, keywordsJsonPointers) {
       const rules = this.RULES.all;
@@ -17391,20 +22546,20 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
       }
       return metaSchema;
     }
-    _removeAllSchemas(schemas3, regex) {
-      for (const keyRef in schemas3) {
-        const sch = schemas3[keyRef];
+    _removeAllSchemas(schemas5, regex) {
+      for (const keyRef in schemas5) {
+        const sch = schemas5[keyRef];
         if (!regex || regex.test(keyRef)) {
           if (typeof sch == "string")
-            delete schemas3[keyRef];
+            delete schemas5[keyRef];
           else if (sch && !sch.meta) {
             this._cache.delete(sch.schema);
-            delete schemas3[keyRef];
+            delete schemas5[keyRef];
           }
         }
       }
     }
-    _addSchema(schema, meta2, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
+    _addSchema(schema, meta3, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
       let id;
       const { schemaId } = this.opts;
       if (typeof schema == "object")
@@ -17421,7 +22576,7 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
       sch = new compile_1.SchemaEnv({
         schema,
         schemaId,
-        meta: meta2,
+        meta: meta3,
         baseId,
         localRefs
       });
@@ -17537,7 +22692,7 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
       throw new Error('$data keyword must have "code" or "validate" function');
   }
   function addRule(keyword, definition, dataType) {
-    var _a3;
+    var _a5;
     const post = definition === null || definition === undefined ? undefined : definition.post;
     if (dataType && post)
       throw new Error('keyword with "post" flag cannot have "type"');
@@ -17566,7 +22721,7 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin((exports) => {
     else
       ruleGroup.rules.push(rule);
     RULES.all[keyword] = rule;
-    (_a3 = definition.implements) === null || _a3 === undefined || _a3.forEach((kwd) => this.addKeyword(kwd));
+    (_a5 = definition.implements) === null || _a5 === undefined || _a5.forEach((kwd) => this.addKeyword(kwd));
   }
   function addBeforeRule(ruleGroup, rule, before) {
     const i = ruleGroup.rules.findIndex((_rule) => _rule.keyword === before);
@@ -17690,10 +22845,10 @@ var require_ref = /* @__PURE__ */ __commonJSMin((exports) => {
       gen.assign(names_1.default.errors, (0, codegen_1._)`${names_1.default.vErrors}.length`);
     }
     function addEvaluatedFrom(source) {
-      var _a3;
+      var _a5;
       if (!it.opts.unevaluated)
         return;
-      const schEvaluated = (_a3 = sch === null || sch === undefined ? undefined : sch.validate) === null || _a3 === undefined ? undefined : _a3.evaluated;
+      const schEvaluated = (_a5 = sch === null || sch === undefined ? undefined : sch.validate) === null || _a5 === undefined ? undefined : _a5.evaluated;
       if (it.props !== true)
         if (schEvaluated && !schEvaluated.dynamicProps) {
           if (schEvaluated.props !== undefined)
@@ -17719,7 +22874,7 @@ var require_core$2 = /* @__PURE__ */ __commonJSMin((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   const id_1 = require_id();
   const ref_1 = require_ref();
-  const core2 = [
+  const core3 = [
     "$schema",
     "$id",
     "$defs",
@@ -17729,7 +22884,7 @@ var require_core$2 = /* @__PURE__ */ __commonJSMin((exports) => {
     id_1.default,
     ref_1.default
   ];
-  exports.default = core2;
+  exports.default = core3;
 });
 var require_limitNumber = /* @__PURE__ */ __commonJSMin((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
@@ -18598,13 +23753,13 @@ var require_additionalProperties = /* @__PURE__ */ __commonJSMin((exports) => {
           }
         }
       }
-      function applyAdditionalSchema(key, valid, errors3) {
+      function applyAdditionalSchema(key, valid, errors5) {
         const subschema = {
           keyword: "additionalProperties",
           dataProp: key,
           dataPropType: util_1.Type.Str
         };
-        if (errors3 === false)
+        if (errors5 === false)
           Object.assign(subschema, {
             compositeRule: true,
             createErrors: false,
@@ -19160,7 +24315,7 @@ var require_discriminator = /* @__PURE__ */ __commonJSMin((exports) => {
         return _valid;
       }
       function getMapping() {
-        var _a3;
+        var _a5;
         const oneOfMapping = {};
         const topRequired = hasRequired(parentSchema);
         let tagRequired = true;
@@ -19174,7 +24329,7 @@ var require_discriminator = /* @__PURE__ */ __commonJSMin((exports) => {
             if (sch === undefined)
               throw new ref_error_1.default(it.opts.uriResolver, it.baseId, ref);
           }
-          const propSch = (_a3 = sch === null || sch === undefined ? undefined : sch.properties) === null || _a3 === undefined ? undefined : _a3[tagName];
+          const propSch = (_a5 = sch === null || sch === undefined ? undefined : sch.properties) === null || _a5 === undefined ? undefined : _a5[tagName];
           if (typeof propSch != "object")
             throw new Error(`discriminator: oneOf subschemas (or referenced schemas) must have "properties/${tagName}"`);
           tagRequired = tagRequired && (topRequired || hasRequired(sch));
@@ -19183,8 +24338,8 @@ var require_discriminator = /* @__PURE__ */ __commonJSMin((exports) => {
         if (!tagRequired)
           throw new Error(`discriminator: "${tagName}" must be required`);
         return oneOfMapping;
-        function hasRequired({ required: required2 }) {
-          return Array.isArray(required2) && required2.includes(tagName);
+        function hasRequired({ required: required3 }) {
+          return Array.isArray(required3) && required3.includes(tagName);
         }
         function addMappings(sch, i) {
           if (sch.const)
@@ -19455,7 +24610,7 @@ var require_dynamicAnchor = /* @__PURE__ */ __commonJSMin((exports) => {
   exports.dynamicAnchor = dynamicAnchor;
   function _getValidate(cxt) {
     const { schemaEnv, schema, self: self2 } = cxt.it;
-    const { root, baseId, localRefs, meta: meta2 } = schemaEnv.root;
+    const { root, baseId, localRefs, meta: meta3 } = schemaEnv.root;
     const { schemaId } = self2.opts;
     const sch = new compile_1.SchemaEnv({
       schema,
@@ -19463,7 +24618,7 @@ var require_dynamicAnchor = /* @__PURE__ */ __commonJSMin((exports) => {
       root,
       baseId,
       localRefs,
-      meta: meta2
+      meta: meta3
     });
     compile_1.compileSchema.call(self2, sch);
     return (0, ref_1.getValidate)(cxt, sch);
@@ -19984,7 +25139,7 @@ var require_json_schema_2019_09 = /* @__PURE__ */ __commonJSMin((exports) => {
   const metaSchema = require_schema$1();
   const applicator = require_applicator$1();
   const content = require_content$1();
-  const core2 = require_core$1();
+  const core3 = require_core$1();
   const format = require_format();
   const metadata = require_meta_data$1();
   const validation = require_validation$1();
@@ -19994,7 +25149,7 @@ var require_json_schema_2019_09 = /* @__PURE__ */ __commonJSMin((exports) => {
       metaSchema,
       applicator,
       content,
-      core2,
+      core3,
       with$data(this, format),
       metadata,
       with$data(this, validation)
@@ -20037,8 +25192,8 @@ var require__2019 = /* @__PURE__ */ __commonJSMin((exports, module) => {
     }
     _addDefaultMetaSchema() {
       super._addDefaultMetaSchema();
-      const { $data, meta: meta2 } = this.opts;
-      if (!meta2)
+      const { $data, meta: meta3 } = this.opts;
+      if (!meta3)
         return;
       json_schema_2019_09_1.default.call(this, $data);
       this.refs["http://json-schema.org/schema"] = META_SCHEMA_ID;
@@ -20436,7 +25591,7 @@ var require_json_schema_2020_12 = /* @__PURE__ */ __commonJSMin((exports) => {
   const applicator = require_applicator();
   const unevaluated = require_unevaluated();
   const content = require_content();
-  const core2 = require_core();
+  const core3 = require_core();
   const format = require_format_annotation();
   const metadata = require_meta_data();
   const validation = require_validation();
@@ -20447,7 +25602,7 @@ var require_json_schema_2020_12 = /* @__PURE__ */ __commonJSMin((exports) => {
       applicator,
       unevaluated,
       content,
-      core2,
+      core3,
       with$data(this, format),
       metadata,
       with$data(this, validation)
@@ -20484,8 +25639,8 @@ var require__2020 = /* @__PURE__ */ __commonJSMin((exports, module) => {
     }
     _addDefaultMetaSchema() {
       super._addDefaultMetaSchema();
-      const { $data, meta: meta2 } = this.opts;
-      if (!meta2)
+      const { $data, meta: meta3 } = this.opts;
+      if (!meta3)
         return;
       json_schema_2020_12_1.default.call(this, $data);
       this.refs["http://json-schema.org/schema"] = META_SCHEMA_ID;
@@ -20568,7 +25723,7 @@ var require_formats = /* @__PURE__ */ __commonJSMin((exports) => {
     };
   }
   exports.fullFormats = {
-    date: fmtDef(date3, compareDate),
+    date: fmtDef(date5, compareDate),
     time: fmtDef(getTime(true), compareTime),
     "date-time": fmtDef(getDateTime(true), compareDateTime),
     "iso-time": fmtDef(getTime(), compareIsoTime),
@@ -20638,7 +25793,7 @@ var require_formats = /* @__PURE__ */ __commonJSMin((exports) => {
     30,
     31
   ];
-  function date3(str) {
+  function date5(str) {
     const matches = DATE.exec(str);
     if (!matches)
       return false;
@@ -20658,7 +25813,7 @@ var require_formats = /* @__PURE__ */ __commonJSMin((exports) => {
   }
   const TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
   function getTime(strictTimeZone) {
-    return function time3(str) {
+    return function time5(str) {
       const matches = TIME.exec(str);
       if (!matches)
         return false;
@@ -20704,10 +25859,10 @@ var require_formats = /* @__PURE__ */ __commonJSMin((exports) => {
   }
   const DATE_TIME_SEPARATOR = /t|\s/i;
   function getDateTime(strictTimeZone) {
-    const time3 = getTime(strictTimeZone);
+    const time5 = getTime(strictTimeZone);
     return function date_time(str) {
       const dateTime = str.split(DATE_TIME_SEPARATOR);
-      return dateTime.length === 2 && date3(dateTime[0]) && time3(dateTime[1]);
+      return dateTime.length === 2 && date5(dateTime[0]) && time5(dateTime[1]);
     };
   }
   function compareDateTime(dt1, dt2) {
@@ -20790,7 +25945,7 @@ var require_limit = /* @__PURE__ */ __commonJSMin((exports) => {
       fail: ops.LTE
     }
   };
-  const error2 = {
+  const error3 = {
     message: ({ keyword, schemaCode }) => (0, codegen_1.str)`should be ${KWDs[keyword].okStr} ${schemaCode}`,
     params: ({ keyword, schemaCode }) => (0, codegen_1._)`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`
   };
@@ -20799,7 +25954,7 @@ var require_limit = /* @__PURE__ */ __commonJSMin((exports) => {
     type: "string",
     schemaType: "string",
     $data: true,
-    error: error2,
+    error: error3,
     code(cxt) {
       const { gen, data, schemaCode, keyword, it } = cxt;
       const { opts, self: self2 } = it;
@@ -20869,9 +26024,9 @@ var require_dist = /* @__PURE__ */ __commonJSMin((exports, module) => {
     return f;
   };
   function addFormats(ajv, list, fs, exportName) {
-    var _a3;
+    var _a5;
     var _b;
-    (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== undefined || (_b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`);
+    (_a5 = (_b = ajv.opts.code).formats) !== null && _a5 !== undefined || (_b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`);
     for (const f of list)
       ajv.addFormat(f, fs[f]);
   }
@@ -20935,7 +26090,7 @@ var AjvJsonSchemaValidator = class {
 var Ajv = import_ajv.Ajv;
 
 // node_modules/@modelcontextprotocol/server/dist/shimsNode.mjs
-import process3 from "node:process";
+import process4 from "node:process";
 
 // node_modules/@modelcontextprotocol/server/dist/mcp-BsZdsxbD.mjs
 var COMPLETABLE_SYMBOL = Symbol.for("mcp.completable");
@@ -20962,8 +26117,8 @@ function contextFor(mcp, id, installed) {
     use(method, middleware) {
       useAsExtension(server, method, middleware);
     },
-    setRequestHandler(name, schemas3, handler) {
-      setExtensionRequestHandler(server, id, name, schemas3, handler);
+    setRequestHandler(name, schemas5, handler) {
+      setExtensionRequestHandler(server, id, name, schemas5, handler);
     }
   };
 }
@@ -20987,12 +26142,12 @@ function coerceEmbeddedInputRequest(method, key, entry) {
   if (entry === null || typeof entry !== "object" || typeof entry.method !== "string")
     throw new ProtocolError(ProtocolErrorCode.InternalError, `Handler for ${method} returned an invalid input request '${key}': each inputRequests entry must be an embedded elicitation/create, sampling/createMessage, or roots/list request`);
   const embedded = entry;
-  const required2 = requiredClientCapabilitiesForInputRequest(embedded);
-  if (required2 === undefined)
+  const required3 = requiredClientCapabilitiesForInputRequest(embedded);
+  if (required3 === undefined)
     throw new ProtocolError(ProtocolErrorCode.InternalError, `Handler for ${method} returned an input request '${key}' of kind '${embedded.method}', which is not an embedded request the 2026-07-28 revision defines`);
   return {
     embedded,
-    required: required2
+    required: required3
   };
 }
 function syntheticElicitationId() {
@@ -21040,10 +26195,10 @@ var LegacyInputRequiredShim = class {
         const declared = this._host.resolvedClientCapabilities(ctx);
         const coerced = [];
         for (const [key, entry] of Object.entries(inputRequests)) {
-          const { embedded, required: required2 } = coerceEmbeddedInputRequest(method, key, entry);
+          const { embedded, required: required3 } = coerceEmbeddedInputRequest(method, key, entry);
           if (embedded.method !== "roots/list" && embedded.params === undefined)
             throw new ProtocolError(ProtocolErrorCode.InternalError, `Handler for ${method} returned an input request '${key}' of kind '${embedded.method}' without params`);
-          if (missingClientCapabilities(required2, declared) !== undefined)
+          if (missingClientCapabilities(required3, declared) !== undefined)
             return legacyShimFailure(method, `Cannot request input '${key}' (${embedded.method}): the client on this 2025-era connection did not declare the required capability${declared === undefined ? " (no client capabilities are available on this connection — per-request legacy serving cannot receive server-to-client requests)" : ""}`);
           coerced.push([key, embedded]);
         }
@@ -21059,16 +26214,16 @@ var LegacyInputRequiredShim = class {
           const fulfilled = await Promise.all(coerced.map(async ([key, embedded]) => {
             try {
               return [key, await this._dispatchLeg(embedded, legOptions)];
-            } catch (error2) {
-              roundAbort.abort(error2);
-              throw error2;
+            } catch (error3) {
+              roundAbort.abort(error3);
+              throw error3;
             }
           }));
           responses = Object.fromEntries(fulfilled);
-        } catch (error2) {
+        } catch (error3) {
           if (outerSignal.aborted)
-            throw error2;
-          return legacyShimFailure(method, `Fulfilling input required by '${method}' failed: ${error2 instanceof Error ? error2.message : String(error2)}`);
+            throw error3;
+          return legacyShimFailure(method, `Fulfilling input required by '${method}' failed: ${error3 instanceof Error ? error3.message : String(error3)}`);
         } finally {
           roundAbort.dispose();
         }
@@ -21141,7 +26296,7 @@ var Server = class extends Protocol {
         server._clientVersion = identity.clientInfo;
     };
     installDiscoverHandler = (server, servedModernVersions) => {
-      const missing = servedModernVersions.filter((version2) => !server._supportedProtocolVersions.includes(version2));
+      const missing = servedModernVersions.filter((version3) => !server._supportedProtocolVersions.includes(version3));
       if (missing.length > 0)
         server._supportedProtocolVersions = [...server._supportedProtocolVersions, ...missing];
       server.setRequestHandler("server/discover", () => server._ondiscover());
@@ -21325,13 +26480,13 @@ var Server = class extends Protocol {
     let result;
     try {
       result = await handler(request, ctxForHandler);
-    } catch (error2) {
-      if (error2 instanceof ProtocolError && error2.code === ProtocolErrorCode.UrlElicitationRequired) {
+    } catch (error3) {
+      if (error3 instanceof ProtocolError && error3.code === ProtocolErrorCode.UrlElicitationRequired) {
         if (!servedModern)
-          throw error2;
+          throw error3;
         throw new ProtocolError(ProtocolErrorCode.InternalError, `URL elicitation cannot be signalled by throwing UrlElicitationRequiredError on protocol revision ${this._negotiatedProtocolVersion}: return inputRequired({ inputRequests: { …: inputRequired.elicitUrl(...) } }) from the handler instead. The urlElicitationRequired error (-32042) of earlier revisions is not available on this revision.`);
       }
-      throw error2;
+      throw error3;
     }
     if (!isInputRequiredResult(result))
       return result;
@@ -21348,8 +26503,8 @@ var Server = class extends Protocol {
     if (hasInputRequests) {
       const declared = this._inputRequestCapabilityView(ctx);
       for (const [key, entry] of Object.entries(inputRequests)) {
-        const { embedded, required: required2 } = coerceEmbeddedInputRequest(method, key, entry);
-        const missing = missingClientCapabilities(required2, declared);
+        const { embedded, required: required3 } = coerceEmbeddedInputRequest(method, key, entry);
+        const missing = missingClientCapabilities(required3, declared);
         if (missing !== undefined)
           throw new MissingRequiredClientCapabilityError({ requiredCapabilities: missing }, `Cannot request input '${key}' (${embedded.method}): the request's client capabilities do not declare the required capability`);
       }
@@ -21361,8 +26516,8 @@ var Server = class extends Protocol {
       return;
     try {
       return await this._requestStateVerify(state, ctx);
-    } catch (error2) {
-      this.onerror?.(/* @__PURE__ */ new Error(`requestState verification rejected ${method}: ${error2 instanceof Error ? error2.message : String(error2)}`));
+    } catch (error3) {
+      this.onerror?.(/* @__PURE__ */ new Error(`requestState verification rejected ${method}: ${error3 instanceof Error ? error3.message : String(error3)}`));
       throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Invalid or expired requestState", { reason: "invalid_request_state" });
     }
   }
@@ -21574,10 +26729,10 @@ var Server = class extends Protocol {
             const validationResult = this._jsonSchemaValidator.getValidator(formParams.requestedSchema)(result.content);
             if (!validationResult.valid)
               throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Elicitation response content does not match requested schema: ${validationResult.errorMessage}`);
-          } catch (error2) {
-            if (error2 instanceof ProtocolError)
-              throw error2;
-            throw new ProtocolError(ProtocolErrorCode.InternalError, `Error validating elicitation response: ${error2 instanceof Error ? error2.message : String(error2)}`);
+          } catch (error3) {
+            if (error3 instanceof ProtocolError)
+              throw error3;
+            throw new ProtocolError(ProtocolErrorCode.InternalError, `Error validating elicitation response: ${error3 instanceof Error ? error3.message : String(error3)}`);
           }
         return result;
       }
@@ -21780,13 +26935,13 @@ var McpServer = class {
           return result;
         const completed = withStructuredContentText(result);
         return this.server.projectCallToolResult(completed, tool.outputSchemaJson);
-      } catch (error2) {
-        if (error2 instanceof ProtocolError && error2.code === ProtocolErrorCode.UrlElicitationRequired)
-          throw error2;
-        const version2 = this.server.getNegotiatedProtocolVersion();
-        if (error2 instanceof ProtocolError && error2.code === ProtocolErrorCode.MissingRequiredClientCapability && version2 !== undefined && isModernProtocolVersion(version2))
-          throw error2;
-        return this.createToolError(error2 instanceof Error ? error2.message : String(error2));
+      } catch (error3) {
+        if (error3 instanceof ProtocolError && error3.code === ProtocolErrorCode.UrlElicitationRequired)
+          throw error3;
+        const version3 = this.server.getNegotiatedProtocolVersion();
+        if (error3 instanceof ProtocolError && error3.code === ProtocolErrorCode.MissingRequiredClientCapability && version3 !== undefined && isModernProtocolVersion(version3))
+          throw error3;
+        return this.createToolError(error3 instanceof Error ? error3.message : String(error3));
       }
     });
     this._toolHandlersInitialized = true;
@@ -21975,15 +27130,15 @@ var McpServer = class {
     });
     this._promptHandlersInitialized = true;
   }
-  registerResource(name, uriOrTemplate, config2, readCallback) {
-    const { cacheHint, scopeChallenge, ...resourceMetadata } = config2;
+  registerResource(name, uriOrTemplate, config3, readCallback) {
+    const { cacheHint, scopeChallenge, ...resourceMetadata } = config3;
     const metadata = resourceMetadata;
     if (cacheHint !== undefined)
       assertValidCacheHint(cacheHint, `resource ${name}`);
     if (typeof uriOrTemplate === "string") {
       if (this._registeredResources[uriOrTemplate])
         throw new Error(`Resource ${uriOrTemplate} is already registered`);
-      const registeredResource = this._createRegisteredResource(name, config2.title, uriOrTemplate, metadata, scopeChallenge, readCallback);
+      const registeredResource = this._createRegisteredResource(name, config3.title, uriOrTemplate, metadata, scopeChallenge, readCallback);
       if (cacheHint !== undefined)
         registeredResource.cacheHint = cacheHint;
       this.setResourceRequestHandlers();
@@ -21992,7 +27147,7 @@ var McpServer = class {
     } else {
       if (this._registeredResourceTemplates[name])
         throw new Error(`Resource template ${name} is already registered`);
-      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, config2.title, uriOrTemplate, metadata, scopeChallenge, readCallback);
+      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, config3.title, uriOrTemplate, metadata, scopeChallenge, readCallback);
       if (cacheHint !== undefined)
         registeredResourceTemplate.cacheHint = cacheHint;
       this.setResourceRequestHandlers();
@@ -22221,16 +27376,16 @@ var McpServer = class {
     this.sendToolListChanged();
     return registeredTool;
   }
-  registerTool(name, config2, cb) {
+  registerTool(name, config3, cb) {
     if (this._registeredTools[name])
       throw new Error(`Tool ${name} is already registered`);
-    const { title, description, inputSchema, outputSchema, annotations, icons, scopeChallenge, _meta } = config2;
+    const { title, description, inputSchema, outputSchema, annotations, icons, scopeChallenge, _meta } = config3;
     return this._createRegisteredTool(name, title, description, normalizeRawShapeSchema(inputSchema), normalizeRawShapeSchema(outputSchema), annotations, icons, undefined, scopeChallenge, _meta, cb);
   }
-  registerPrompt(name, config2, cb) {
+  registerPrompt(name, config3, cb) {
     if (this._registeredPrompts[name])
       throw new Error(`Prompt ${name} is already registered`);
-    const { title, description, argsSchema, icons, scopeChallenge, _meta } = config2;
+    const { title, description, argsSchema, icons, scopeChallenge, _meta } = config3;
     const registeredPrompt = this._createRegisteredPrompt(name, title, description, normalizeRawShapeSchema(argsSchema), cb, icons, scopeChallenge, _meta);
     this.setPromptRequestHandlers();
     this.sendPromptListChanged();
@@ -22488,7 +27643,7 @@ var StdioServerTransport = class {
   _readBuffer;
   _started = false;
   _closed = false;
-  constructor(_stdin = process3.stdin, _stdout = process3.stdout, options) {
+  constructor(_stdin = process4.stdin, _stdout = process4.stdout, options) {
     this._stdin = _stdin;
     this._stdout = _stdout;
     this._readBuffer = new ReadBuffer({ maxBufferSize: options?.maxBufferSize });
@@ -22500,18 +27655,18 @@ var StdioServerTransport = class {
     try {
       this._readBuffer.append(chunk);
       this.processReadBuffer();
-    } catch (error2) {
-      this.onerror?.(error2);
+    } catch (error3) {
+      this.onerror?.(error3);
       this.close().catch(() => {});
     }
   };
-  _onerror = (error2) => {
-    this.onerror?.(error2);
+  _onerror = (error3) => {
+    this.onerror?.(error3);
   };
-  _onstdouterror = (error2) => {
+  _onstdouterror = (error3) => {
     if (this._closed)
       return;
-    this.onerror?.(error2);
+    this.onerror?.(error3);
     this.close().catch(() => {});
   };
   _onstdinclose = () => {
@@ -22539,8 +27694,8 @@ var StdioServerTransport = class {
         if (message === null)
           break;
         this.onmessage?.(message);
-      } catch (error2) {
-        this.onerror?.(error2);
+      } catch (error3) {
+        this.onerror?.(error3);
       }
   }
   async close() {
@@ -22563,13 +27718,13 @@ var StdioServerTransport = class {
     return new Promise((resolve, reject) => {
       const json = serializeMessage(message);
       let settled = false;
-      const onError = (error2) => {
+      const onError = (error3) => {
         if (settled)
           return;
         settled = true;
         this._stdout.off("error", onError);
         this._stdout.off("drain", onDrain);
-        reject(error2);
+        reject(error3);
       };
       const onDrain = () => {
         if (settled)
@@ -22617,8 +27772,8 @@ var StdioConnectionChannel = class {
       return;
     return this._wire.send(message, options);
   }
-  setProtocolVersion = (version2) => {
-    this._wire.setProtocolVersion?.(version2);
+  setProtocolVersion = (version3) => {
+    this._wire.setProtocolVersion?.(version3);
   };
   deliver(message, extra) {
     if (this._closed)
@@ -22686,8 +27841,8 @@ function classifyOpeningMessage(message) {
       kind: "legacy",
       reason: "no-claim"
     };
-  const meta2 = requestMetaOf(params);
-  const firstIssue = (meta2 === undefined ? [] : validateEnvelopeMeta(meta2))[0];
+  const meta3 = requestMetaOf(params);
+  const firstIssue = (meta3 === undefined ? [] : validateEnvelopeMeta(meta3))[0];
   if (firstIssue !== undefined)
     return {
       kind: "invalid-envelope",
@@ -22715,9 +27870,9 @@ function serveStdio(factory, options = {}) {
   let discarding;
   let closing = false;
   const isTornDown = () => closing || state.phase === "closed";
-  const reportError = (error2) => {
+  const reportError = (error3) => {
     try {
-      options.onerror?.(error2);
+      options.onerror?.(error3);
     } catch {}
   };
   const writeErrorResponse = (id, code, message, data) => wire.send({
@@ -22728,7 +27883,7 @@ function serveStdio(factory, options = {}) {
       message,
       ...data !== undefined && { data }
     }
-  }).catch((error2) => reportError(toError(error2)));
+  }).catch((error3) => reportError(toError(error3)));
   const listenRouter = new StdioListenRouter(options.maxSubscriptions ?? DEFAULT_MAX_SUBSCRIPTIONS);
   const modernOutboundIntercept = (message) => {
     if (!isJSONRPCNotification(message))
@@ -22740,29 +27895,29 @@ function serveStdio(factory, options = {}) {
       wire.send({
         jsonrpc: "2.0",
         ...stamped
-      }).catch((error2) => reportError(toError(error2)));
+      }).catch((error3) => reportError(toError(error3)));
     return "handled";
   };
   const tryServeListen = async (message) => {
     if (isJSONRPCRequest(message) && message.method === "subscriptions/listen") {
-      const meta2 = requestMetaOf(message.params);
-      const issue2 = hasEnvelopeClaim(message.params) ? (meta2 === undefined ? [] : validateEnvelopeMeta(meta2))[0] : {
+      const meta3 = requestMetaOf(message.params);
+      const issue3 = hasEnvelopeClaim(message.params) ? (meta3 === undefined ? [] : validateEnvelopeMeta(meta3))[0] : {
         key: "_meta",
         problem: "the per-request envelope is required on protocol revision 2026-07-28"
       };
       const claimedVersion = envelopeClaimVersion(message.params);
       let reply;
-      if (issue2 !== undefined)
+      if (issue3 !== undefined)
         reply = {
           jsonrpc: "2.0",
           id: message.id,
           error: {
             code: -32602,
-            message: `Invalid _meta envelope: ${issue2.key}: ${issue2.problem}`
+            message: `Invalid _meta envelope: ${issue3.key}: ${issue3.problem}`
           }
         };
       else if (claimedVersion === undefined || !SUPPORTED_MODERN_PROTOCOL_VERSIONS.includes(claimedVersion)) {
-        const error2 = new UnsupportedProtocolVersionError({
+        const error3 = new UnsupportedProtocolVersionError({
           supported: [...SUPPORTED_MODERN_PROTOCOL_VERSIONS],
           requested: claimedVersion ?? "unknown"
         });
@@ -22770,9 +27925,9 @@ function serveStdio(factory, options = {}) {
           jsonrpc: "2.0",
           id: message.id,
           error: {
-            code: error2.code,
-            message: error2.message,
-            data: error2.data
+            code: error3.code,
+            message: error3.message,
+            data: error3.data
           }
         };
       } else
@@ -22781,7 +27936,7 @@ function serveStdio(factory, options = {}) {
         jsonrpc: "2.0",
         method: reply.method,
         params: reply.params
-      }).catch((error2) => reportError(toError(error2)));
+      }).catch((error3) => reportError(toError(error3)));
       return true;
     }
     if (isJSONRPCNotification(message) && message.method === "notifications/cancelled") {
@@ -22823,15 +27978,15 @@ function serveStdio(factory, options = {}) {
       channel
     };
   };
-  const disposeLateInstance = (instance) => instance.product.close().catch((error2) => reportError(toError(error2)));
+  const disposeLateInstance = (instance) => instance.product.close().catch((error3) => reportError(toError(error3)));
   const discardProbeInstance = async (instance) => {
     discarding = instance.channel;
     try {
       if (!await instance.channel.whenRequestsAnswered(DISCARD_ANSWER_TIMEOUT_MS))
         reportError(/* @__PURE__ */ new Error(`Discarded the probe instance with requests still unanswered after ${DISCARD_ANSWER_TIMEOUT_MS}ms; continuing with the fallback`));
       await instance.product.close();
-    } catch (error2) {
-      reportError(toError(error2));
+    } catch (error3) {
+      reportError(toError(error3));
     } finally {
       discarding = undefined;
     }
@@ -22867,12 +28022,12 @@ function serveStdio(factory, options = {}) {
       }
       case "unsupported-revision":
         if (isJSONRPCRequest(message)) {
-          const error2 = new UnsupportedProtocolVersionError({
+          const error3 = new UnsupportedProtocolVersionError({
             supported: [...SUPPORTED_MODERN_PROTOCOL_VERSIONS],
             requested: opening.requested
           });
-          reportError(error2);
-          await writeErrorResponse(message.id, error2.code, error2.message, error2.data);
+          reportError(error3);
+          await writeErrorResponse(message.id, error3.code, error3.message, error3.data);
         } else
           reportError(/* @__PURE__ */ new Error(`Discarded a notification claiming unsupported protocol revision ${opening.requested}`));
         return;
@@ -22960,10 +28115,10 @@ function serveStdio(factory, options = {}) {
         const message = queue.shift();
         try {
           await processMessage(message);
-        } catch (error2) {
+        } catch (error3) {
           if (isJSONRPCRequest(message))
             await writeErrorResponse(message.id, ProtocolErrorCode.InternalError, "Internal server error");
-          reportError(toError(error2));
+          reportError(toError(error3));
         }
       }
     } finally {
@@ -22977,19 +28132,19 @@ function serveStdio(factory, options = {}) {
     const current = state;
     state = { phase: "closed" };
     for (const result of listenRouter.teardownAll())
-      await wire.send(result).catch((error2) => reportError(toError(error2)));
+      await wire.send(result).catch((error3) => reportError(toError(error3)));
     if (current.phase === "probe" || current.phase === "pinned")
-      await current.instance.product.close().catch((error2) => reportError(toError(error2)));
-    await wire.close().catch((error2) => reportError(toError(error2)));
+      await current.instance.product.close().catch((error3) => reportError(toError(error3)));
+    await wire.close().catch((error3) => reportError(toError(error3)));
   };
   wire.onmessage = (message) => {
     queue.push(message);
     pump();
   };
-  wire.onerror = (error2) => {
-    reportError(error2);
+  wire.onerror = (error3) => {
+    reportError(error3);
     if (state.phase === "probe" || state.phase === "pinned")
-      state.instance.channel.onerror?.(error2);
+      state.instance.channel.onerror?.(error3);
   };
   wire.onclose = () => {
     if (closing || state.phase === "closed")
@@ -22998,11 +28153,11 @@ function serveStdio(factory, options = {}) {
     const current = state;
     state = { phase: "closed" };
     if (current.phase === "probe" || current.phase === "pinned")
-      current.instance.product.close().catch((error2) => reportError(toError(error2)));
+      current.instance.product.close().catch((error3) => reportError(toError(error3)));
   };
-  const started = wire.start().catch((error2) => {
-    reportError(toError(error2));
-    throw error2;
+  const started = wire.start().catch((error3) => {
+    reportError(toError(error3));
+    throw error3;
   });
   started.catch(() => {});
   return { close: async () => {
@@ -23014,7 +28169,7 @@ function toError(value) {
   return value instanceof Error ? value : new Error(String(value));
 }
 // package.json
-var version2 = "0.0.1";
+var version3 = "0.0.1";
 
 // src/data/colors.json
 var colors_default = [
@@ -27183,7 +32338,7 @@ function textScore(item, word) {
   const parts = item.name.split("-");
   if (item.tag === word || parts.some((part) => sameWord(part, word)))
     return 3;
-  if (item.picks.some((pick2) => pick2.toLowerCase().split(/\W+/).some((part) => sameWord(part, word))))
+  if (item.picks.some((pick3) => pick3.toLowerCase().split(/\W+/).some((part) => sameWord(part, word))))
     return 2.5;
   if (word.length >= 3 && parts.some((part) => part.startsWith(word)))
     return 1.5;
@@ -31586,7 +36741,7 @@ var catalog = [...colors_default].sort((a, b) => a.index - b.index).map(({ name,
   name,
   className,
   tag: getCardTags(name)[0],
-  picks: picks.filter((pick2) => pick2.classNames.includes(className)).map((pick2) => pick2.title),
+  picks: picks.filter((pick3) => pick3.classNames.includes(className)).map((pick3) => pick3.title),
   description: describeGradient(name, extractRuleColors(snippets[className].css)),
   colors: extractRuleColors(snippets[className].css),
   url: `${SITE_URL}/gradient/${name}/`,
@@ -31958,6 +37113,5688 @@ ${sections}    </main>
 `;
 }
 
+// node_modules/zod/v4/core/util.js
+var exports_util3 = {};
+__export(exports_util3, {
+  unwrapMessage: () => unwrapMessage3,
+  uint8ArrayToHex: () => uint8ArrayToHex3,
+  uint8ArrayToBase64url: () => uint8ArrayToBase64url3,
+  uint8ArrayToBase64: () => uint8ArrayToBase643,
+  toZod: () => toZod,
+  stringifyPrimitive: () => stringifyPrimitive3,
+  slugify: () => slugify3,
+  sizeCaps: () => sizeCaps,
+  shallowClone: () => shallowClone3,
+  safeExtend: () => safeExtend3,
+  required: () => required3,
+  rawShape: () => rawShape,
+  randomString: () => randomString3,
+  propertyKeyTypes: () => propertyKeyTypes3,
+  promiseAllObject: () => promiseAllObject3,
+  primitiveTypes: () => primitiveTypes3,
+  prefixIssues: () => prefixIssues3,
+  pick: () => pick3,
+  partial: () => partial3,
+  parsedType: () => parsedType3,
+  own: () => own,
+  optionalKeys: () => optionalKeys3,
+  omit: () => omit3,
+  objectClone: () => objectClone3,
+  numKeys: () => numKeys3,
+  nullish: () => nullish3,
+  normalizeParams: () => normalizeParams3,
+  mergeDefs: () => mergeDefs3,
+  merge: () => merge3,
+  members: () => members,
+  jsonStringifyReplacer: () => jsonStringifyReplacer3,
+  joinValues: () => joinValues3,
+  issue: () => issue3,
+  isPlainObject: () => isPlainObject4,
+  isObject: () => isObject3,
+  installLazyProp: () => installLazyProp,
+  hide: () => hide,
+  hexToUint8Array: () => hexToUint8Array3,
+  getSizableOrigin: () => getSizableOrigin3,
+  getParsedType: () => getParsedType3,
+  getLengthableOrigin: () => getLengthableOrigin3,
+  getEnumValues: () => getEnumValues3,
+  getElementAtPath: () => getElementAtPath3,
+  floatSafeRemainder: () => floatSafeRemainder3,
+  finalizeIssue: () => finalizeIssue3,
+  extend: () => extend3,
+  explicitlyAborted: () => explicitlyAborted3,
+  escapeRegex: () => escapeRegex3,
+  esc: () => esc3,
+  derived: () => derived,
+  defineLazyInternal: () => defineLazyInternal,
+  defineLazy: () => defineLazy3,
+  createTransparentProxy: () => createTransparentProxy3,
+  constantCatch: () => constantCatch,
+  codePointLength: () => codePointLength,
+  cloneDef: () => cloneDef3,
+  clone: () => clone3,
+  cleanRegex: () => cleanRegex3,
+  cleanEnum: () => cleanEnum3,
+  captureStackTrace: () => captureStackTrace3,
+  cached: () => cached3,
+  base64urlToUint8Array: () => base64urlToUint8Array3,
+  base64ToUint8Array: () => base64ToUint8Array3,
+  attachSchema: () => attachSchema,
+  assignProp: () => assignProp3,
+  assertNotEqual: () => assertNotEqual3,
+  assertNever: () => assertNever3,
+  assertIs: () => assertIs3,
+  assertEqual: () => assertEqual3,
+  assert: () => assert3,
+  allowsEval: () => allowsEval3,
+  aborted: () => aborted3,
+  NUMBER_FORMAT_RANGES: () => NUMBER_FORMAT_RANGES3,
+  Class: () => Class3,
+  CONSTANT_CATCH: () => CONSTANT_CATCH,
+  BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES3
+});
+function assertEqual3(val) {
+  return val;
+}
+function assertNotEqual3(val) {
+  return val;
+}
+function toZod() {
+  return (schema) => schema;
+}
+function assertIs3(_arg) {}
+function assertNever3(_x) {
+  throw new Error("Unexpected value in exhaustive check");
+}
+function assert3(_) {}
+function getEnumValues3(entries) {
+  const numericValues = Object.values(entries).filter((v) => typeof v === "number");
+  const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
+  return values;
+}
+function joinValues3(array3, separator = "|") {
+  return array3.map((val) => stringifyPrimitive3(val)).join(separator);
+}
+function jsonStringifyReplacer3(_, value) {
+  if (typeof value === "bigint")
+    return value.toString();
+  return value;
+}
+
+class Cached {
+  constructor(getter) {
+    this._getter = getter;
+    this._value = undefined;
+  }
+  get value() {
+    const getter = this._getter;
+    if (getter !== undefined) {
+      this._value = getter();
+      this._getter = undefined;
+    }
+    return this._value;
+  }
+}
+function cached3(getter) {
+  return new Cached(getter);
+}
+function nullish3(input) {
+  return input === null || input === undefined;
+}
+function cleanRegex3(source) {
+  const start = source.startsWith("^") ? 1 : 0;
+  const end = source.endsWith("$") ? source.length - 1 : source.length;
+  return source.slice(start, end);
+}
+function floatSafeRemainder3(val, step) {
+  const ratio = val / step;
+  const roundedRatio = Math.round(ratio);
+  const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(ratio), 1);
+  if (Math.abs(ratio - roundedRatio) < tolerance)
+    return 0;
+  return ratio - roundedRatio;
+}
+var EVALUATING3 = /* @__PURE__ */ Symbol("evaluating");
+function defineLazy3(object3, key, getter) {
+  let value = undefined;
+  Object.defineProperty(object3, key, {
+    get() {
+      if (value === EVALUATING3) {
+        return;
+      }
+      if (value === undefined) {
+        value = EVALUATING3;
+        value = getter();
+      }
+      return value;
+    },
+    set(v) {
+      Object.defineProperty(object3, key, {
+        value: v
+      });
+    },
+    configurable: true
+  });
+}
+function objectClone3(obj) {
+  return Object.create(Object.getPrototypeOf(obj), Object.getOwnPropertyDescriptors(obj));
+}
+function assignProp3(target, prop, value) {
+  Object.defineProperty(target, prop, {
+    value,
+    writable: true,
+    enumerable: true,
+    configurable: true
+  });
+}
+function rawShape(def) {
+  const desc = Object.getOwnPropertyDescriptor(def, "shape");
+  return desc?.get ? desc.get.raw : desc?.value;
+}
+function sourceShape(schema) {
+  return rawShape(schema._zod.def) ?? schema._zod.def.shape;
+}
+function deferProp(target, key, getter) {
+  Object.defineProperty(target, key, {
+    get() {
+      const value = getter();
+      assignProp3(this, key, value);
+      return value;
+    },
+    enumerable: true,
+    configurable: true
+  });
+}
+function putProp(target, key, value) {
+  if (key in target)
+    assignProp3(target, key, value);
+  else
+    target[key] = value;
+}
+function mirrorShape(target, source, keys, wrap) {
+  const raw = sourceShape(source);
+  for (const key of keys) {
+    const desc = Object.getOwnPropertyDescriptor(raw, key);
+    if (!desc.enumerable)
+      continue;
+    if (desc.get) {
+      deferProp(target, key, () => {
+        const value = source._zod.def.shape[key];
+        return wrap ? wrap(value, key) : value;
+      });
+    } else
+      putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
+  }
+}
+function mirrorProps(target, source) {
+  for (const key of Reflect.ownKeys(source)) {
+    const desc = Object.getOwnPropertyDescriptor(source, key);
+    if (!desc.enumerable)
+      continue;
+    if (desc.get)
+      deferProp(target, key, () => source[key]);
+    else
+      putProp(target, key, desc.value);
+  }
+}
+function mergeDefs3(...defs) {
+  const mergedDescriptors = {};
+  for (const def of defs) {
+    const descriptors = Object.getOwnPropertyDescriptors(def);
+    Object.assign(mergedDescriptors, descriptors);
+  }
+  return Object.defineProperties({}, mergedDescriptors);
+}
+function cloneDef3(schema) {
+  return mergeDefs3(schema._zod.def);
+}
+function getElementAtPath3(obj, path2) {
+  if (!path2)
+    return obj;
+  return path2.reduce((acc, key) => acc?.[key], obj);
+}
+function promiseAllObject3(promisesObj) {
+  const keys = Object.keys(promisesObj);
+  const promises = keys.map((key) => promisesObj[key]);
+  return Promise.all(promises).then((results) => {
+    const resolvedObj = {};
+    for (let i = 0;i < keys.length; i++) {
+      resolvedObj[keys[i]] = results[i];
+    }
+    return resolvedObj;
+  });
+}
+function randomString3(length = 10) {
+  const chars = "abcdefghijklmnopqrstuvwxyz";
+  let str = "";
+  for (let i = 0;i < length; i++) {
+    str += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return str;
+}
+function esc3(str) {
+  return JSON.stringify(str);
+}
+function slugify3(input) {
+  return input.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
+}
+var captureStackTrace3 = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {};
+function isObject3(data) {
+  return typeof data === "object" && data !== null && !Array.isArray(data);
+}
+var allowsEval3 = /* @__PURE__ */ cached3(() => {
+  if (globalConfig3.jitless) {
+    return false;
+  }
+  if (typeof navigator !== "undefined" && navigator?.userAgent?.includes("Cloudflare")) {
+    return false;
+  }
+  try {
+    const F = Function;
+    new F("");
+    return true;
+  } catch (_) {
+    return false;
+  }
+});
+function isPlainObject4(o) {
+  if (isObject3(o) === false)
+    return false;
+  const ctor = o.constructor;
+  if (ctor === undefined)
+    return true;
+  if (typeof ctor !== "function")
+    return true;
+  const prot = ctor.prototype;
+  if (isObject3(prot) === false)
+    return false;
+  if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) {
+    return false;
+  }
+  return true;
+}
+function shallowClone3(o) {
+  if (isPlainObject4(o))
+    return { ...o };
+  if (Array.isArray(o))
+    return [...o];
+  if (o instanceof Map)
+    return new Map(o);
+  if (o instanceof Set)
+    return new Set(o);
+  return o;
+}
+function numKeys3(data) {
+  let keyCount = 0;
+  for (const key in data) {
+    if (Object.prototype.hasOwnProperty.call(data, key)) {
+      keyCount++;
+    }
+  }
+  return keyCount;
+}
+var getParsedType3 = (data) => {
+  const t = typeof data;
+  switch (t) {
+    case "undefined":
+      return "undefined";
+    case "string":
+      return "string";
+    case "number":
+      return Number.isNaN(data) ? "nan" : "number";
+    case "boolean":
+      return "boolean";
+    case "function":
+      return "function";
+    case "bigint":
+      return "bigint";
+    case "symbol":
+      return "symbol";
+    case "object":
+      if (Array.isArray(data)) {
+        return "array";
+      }
+      if (data === null) {
+        return "null";
+      }
+      if (data.then && typeof data.then === "function" && data.catch && typeof data.catch === "function") {
+        return "promise";
+      }
+      if (typeof Map !== "undefined" && data instanceof Map) {
+        return "map";
+      }
+      if (typeof Set !== "undefined" && data instanceof Set) {
+        return "set";
+      }
+      if (typeof Date !== "undefined" && data instanceof Date) {
+        return "date";
+      }
+      if (typeof File !== "undefined" && data instanceof File) {
+        return "file";
+      }
+      return "object";
+    default:
+      throw new Error(`Unknown data type: ${t}`);
+  }
+};
+var propertyKeyTypes3 = /* @__PURE__ */ new Set(["string", "number", "symbol"]);
+var primitiveTypes3 = /* @__PURE__ */ new Set([
+  "string",
+  "number",
+  "bigint",
+  "boolean",
+  "symbol",
+  "undefined"
+]);
+function escapeRegex3(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function clone3(inst, def, params) {
+  const cl = new inst._zod.constr(def ?? inst._zod.def);
+  if (!def || params?.parent)
+    cl._zod.parent = inst;
+  return cl;
+}
+function normalizeParams3(_params) {
+  const params = _params;
+  if (!params)
+    return {};
+  if (typeof params === "string")
+    return { error: () => params };
+  if (params?.message !== undefined) {
+    if (params?.error !== undefined)
+      throw new Error("Cannot specify both `message` and `error` params");
+    params.error = params.message;
+  }
+  delete params.message;
+  if (typeof params.error === "string")
+    return { ...params, error: () => params.error };
+  return params;
+}
+function createTransparentProxy3(getter) {
+  let target;
+  return new Proxy({}, {
+    get(_, prop, receiver) {
+      target ?? (target = getter());
+      return Reflect.get(target, prop, receiver);
+    },
+    set(_, prop, value, receiver) {
+      target ?? (target = getter());
+      return Reflect.set(target, prop, value, receiver);
+    },
+    has(_, prop) {
+      target ?? (target = getter());
+      return Reflect.has(target, prop);
+    },
+    deleteProperty(_, prop) {
+      target ?? (target = getter());
+      return Reflect.deleteProperty(target, prop);
+    },
+    ownKeys(_) {
+      target ?? (target = getter());
+      return Reflect.ownKeys(target);
+    },
+    getOwnPropertyDescriptor(_, prop) {
+      target ?? (target = getter());
+      return Reflect.getOwnPropertyDescriptor(target, prop);
+    },
+    defineProperty(_, prop, descriptor) {
+      target ?? (target = getter());
+      return Reflect.defineProperty(target, prop, descriptor);
+    }
+  });
+}
+function stringifyPrimitive3(value) {
+  if (typeof value === "bigint")
+    return value.toString() + "n";
+  if (typeof value === "string")
+    return `"${value}"`;
+  return `${value}`;
+}
+function optionalKeys3(shape) {
+  return Object.keys(shape).filter((k) => {
+    return shape[k]._zod.optin !== undefined && shape[k]._zod.optout === "optional";
+  });
+}
+var NUMBER_FORMAT_RANGES3 = /* @__PURE__ */ (() => ({
+  safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+  int32: [-2147483648, 2147483647],
+  uint32: [0, 4294967295],
+  float32: [-340282346638528860000000000000000000000, 340282346638528860000000000000000000000],
+  float64: [-Number.MAX_VALUE, Number.MAX_VALUE]
+}))();
+var BIGINT_FORMAT_RANGES3 = {
+  int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
+  uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
+};
+function pick3(schema, mask) {
+  const currDef = schema._zod.def;
+  const checks5 = currDef.checks;
+  const hasChecks = checks5 && checks5.length > 0;
+  if (hasChecks) {
+    throw new Error(".pick() cannot be used on object schemas containing refinements");
+  }
+  const newShape = {};
+  mirrorShape(newShape, schema, maskedKeys(schema, mask));
+  return clone3(schema, mergeDefs3(currDef, { shape: newShape, checks: [] }));
+}
+function maskedKeys(schema, mask) {
+  const raw = sourceShape(schema);
+  const keys = [];
+  for (const key of Reflect.ownKeys(mask)) {
+    if (!Object.getOwnPropertyDescriptor(raw, key)?.enumerable) {
+      throw new Error(`Unrecognized key: "${String(key)}"`);
+    }
+    if (mask[key])
+      keys.push(key);
+  }
+  return keys;
+}
+function omit3(schema, mask) {
+  const currDef = schema._zod.def;
+  const checks5 = currDef.checks;
+  const hasChecks = checks5 && checks5.length > 0;
+  if (hasChecks) {
+    throw new Error(".omit() cannot be used on object schemas containing refinements");
+  }
+  const omitted = new Set(maskedKeys(schema, mask));
+  const newShape = {};
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
+  return clone3(schema, mergeDefs3(currDef, { shape: newShape, checks: [] }));
+}
+function extend3(schema, shape) {
+  if (!isPlainObject4(shape)) {
+    throw new Error("Invalid input to extend: expected a plain object");
+  }
+  const checks5 = schema._zod.def.checks;
+  const hasChecks = checks5 && checks5.length > 0;
+  if (hasChecks) {
+    const existingShape = sourceShape(schema);
+    for (const key of Reflect.ownKeys(shape)) {
+      if (Object.getOwnPropertyDescriptor(existingShape, key) !== undefined) {
+        throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
+      }
+    }
+  }
+  return clone3(schema, mergeDefs3(schema._zod.def, { shape: extended(schema, shape) }));
+}
+function extended(schema, shape) {
+  const newShape = {};
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)));
+  mirrorProps(newShape, shape);
+  return newShape;
+}
+function safeExtend3(schema, shape) {
+  if (!isPlainObject4(shape)) {
+    throw new Error("Invalid input to safeExtend: expected a plain object");
+  }
+  return clone3(schema, mergeDefs3(schema._zod.def, { shape: extended(schema, shape) }));
+}
+function merge3(a, b) {
+  if (!b?._zod?.def) {
+    throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
+  }
+  if (a._zod.def.checks?.length) {
+    throw new Error(".merge() cannot be used on object schemas containing refinements. Use .safeExtend() instead.");
+  }
+  const newShape = {};
+  mirrorShape(newShape, a, Reflect.ownKeys(sourceShape(a)));
+  mirrorShape(newShape, b, Reflect.ownKeys(sourceShape(b)));
+  const def = mergeDefs3(a._zod.def, {
+    shape: newShape,
+    get catchall() {
+      return b._zod.def.catchall;
+    },
+    checks: b._zod.def.checks ?? []
+  });
+  return clone3(a, def);
+}
+function partial3(Class3, schema, mask, name = "partial") {
+  const currDef = schema._zod.def;
+  const checks5 = currDef.checks;
+  const hasChecks = checks5 && checks5.length > 0;
+  if (hasChecks) {
+    throw new Error(`.${name}() cannot be used on object schemas containing refinements`);
+  }
+  const selected = mask ? new Set(maskedKeys(schema, mask)) : undefined;
+  const newShape = {};
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class3 && ((value, key) => selected && !selected.has(key) ? value : new Class3({ type: "optional", innerType: value })));
+  return clone3(schema, mergeDefs3(schema._zod.def, { shape: newShape, checks: [] }));
+}
+function required3(Class3, schema, mask) {
+  const selected = mask ? new Set(maskedKeys(schema, mask)) : undefined;
+  const newShape = {};
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key) => selected && !selected.has(key) ? value : new Class3({ type: "nonoptional", innerType: value }));
+  return clone3(schema, mergeDefs3(schema._zod.def, { shape: newShape }));
+}
+function aborted3(x, startIndex = 0) {
+  if (x.aborted === true)
+    return true;
+  for (let i = startIndex;i < x.issues.length; i++) {
+    if (x.issues[i]?.continue !== true) {
+      return true;
+    }
+  }
+  return false;
+}
+function explicitlyAborted3(x, startIndex = 0) {
+  if (x.aborted === true)
+    return true;
+  for (let i = startIndex;i < x.issues.length; i++) {
+    if (x.issues[i]?.continue === false) {
+      return true;
+    }
+  }
+  return false;
+}
+function prefixIssues3(path2, issues) {
+  return issues.map((iss) => {
+    var _a5;
+    (_a5 = iss).path ?? (_a5.path = []);
+    iss.path.unshift(path2);
+    return iss;
+  });
+}
+function unwrapMessage3(message) {
+  return typeof message === "string" ? message : message?.message;
+}
+function sizeCaps(defChecks) {
+  const caps = [];
+  for (const ch of defChecks ?? []) {
+    const d = ch._zod.def;
+    if (!/_(length|size)$|_equals$/.test(d.check))
+      break;
+    const max = d.maximum ?? d.length ?? d.size;
+    if (max >= 0)
+      caps.push([max, ch]);
+  }
+  return caps;
+}
+function attachSchema(issues, start, inst) {
+  var _a5;
+  for (let i = start;i < issues.length; i++) {
+    (_a5 = issues[i]).schema ?? (_a5.schema = inst);
+  }
+}
+function finalizeIssue3(iss, ctx, config3) {
+  var _a5;
+  const traits = iss.inst?._zod?.traits;
+  if (traits?.has("$ZodType")) {
+    if (traits.has("$ZodCheck"))
+      (_a5 = iss).schema ?? (_a5.schema = iss.inst);
+    else
+      iss.schema = iss.inst;
+  }
+  const schemaError = iss.schema !== iss.inst ? iss.schema?._zod.def?.error : undefined;
+  const message = iss.message ? iss.message : unwrapMessage3(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage3(schemaError?.(iss)) ?? unwrapMessage3(ctx?.error?.(iss)) ?? unwrapMessage3(config3.customError?.(iss)) ?? unwrapMessage3(config3.localeError?.(iss)) ?? "Invalid input";
+  const full = {};
+  for (const k of Object.keys(iss)) {
+    if (k === "inst" || k === "schema" || k === "continue" || k === "input" || k === "__proto__")
+      continue;
+    full[k] = iss[k];
+  }
+  full.path ?? (full.path = []);
+  full.message = message;
+  if (ctx?.reportInput) {
+    full.input = iss.input;
+  }
+  return full;
+}
+function getSizableOrigin3(input) {
+  if (input instanceof Set)
+    return "set";
+  if (input instanceof Map)
+    return "map";
+  if (input instanceof File)
+    return "file";
+  return "unknown";
+}
+var highSurrogate = /[\uD800-\uDBFF]/;
+function codePointLength(str) {
+  const units = str.length;
+  if (!highSurrogate.test(str))
+    return units;
+  let count = units;
+  for (let i = 0;i < units - 1; i++) {
+    if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
+      count--;
+      i++;
+    }
+  }
+  return count;
+}
+function getLengthableOrigin3(input) {
+  if (Array.isArray(input))
+    return "array";
+  if (typeof input === "string")
+    return "string";
+  return "unknown";
+}
+function parsedType3(data) {
+  const t = typeof data;
+  switch (t) {
+    case "number": {
+      return Number.isNaN(data) ? "nan" : "number";
+    }
+    case "object": {
+      if (data === null) {
+        return "null";
+      }
+      if (Array.isArray(data)) {
+        return "array";
+      }
+      const obj = data;
+      if (obj && Object.getPrototypeOf(obj) !== Object.prototype && "constructor" in obj && obj.constructor) {
+        return obj.constructor.name;
+      }
+    }
+  }
+  return t;
+}
+function issue3(...args) {
+  const [iss, input, inst] = args;
+  if (typeof iss === "string") {
+    return {
+      message: iss,
+      code: "custom",
+      input,
+      inst
+    };
+  }
+  return { ...iss };
+}
+function cleanEnum3(obj) {
+  return Object.entries(obj).filter(([k, _]) => {
+    return Number.isNaN(Number.parseInt(k, 10));
+  }).map((el) => el[1]);
+}
+function base64ToUint8Array3(base643) {
+  const binaryString = atob(base643);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0;i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes;
+}
+function uint8ArrayToBase643(bytes) {
+  let binaryString = "";
+  for (let i = 0;i < bytes.length; i++) {
+    binaryString += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binaryString);
+}
+function base64urlToUint8Array3(base64url3) {
+  const base643 = base64url3.replace(/-/g, "+").replace(/_/g, "/");
+  const padding = "=".repeat((4 - base643.length % 4) % 4);
+  return base64ToUint8Array3(base643 + padding);
+}
+function uint8ArrayToBase64url3(bytes) {
+  return uint8ArrayToBase643(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+}
+function hexToUint8Array3(hex2) {
+  const cleanHex = hex2.replace(/^0x/, "");
+  if (cleanHex.length % 2 !== 0) {
+    throw new Error("Invalid hex string length");
+  }
+  const bytes = new Uint8Array(cleanHex.length / 2);
+  for (let i = 0;i < cleanHex.length; i += 2) {
+    bytes[i / 2] = Number.parseInt(cleanHex.slice(i, i + 2), 16);
+  }
+  return bytes;
+}
+function uint8ArrayToHex3(bytes) {
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+class Class3 {
+  constructor(..._args) {}
+}
+function members(proto, table) {
+  for (const key in table) {
+    const desc = Object.getOwnPropertyDescriptor(table, key);
+    if (desc.get)
+      Object.defineProperty(proto, key, { ...desc, enumerable: false });
+    else
+      defineBound(proto, key, desc.value);
+  }
+}
+function own(inst, key, value, enumerable = true) {
+  Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
+  return value;
+}
+function hide(inst, key, value) {
+  return own(inst, key, value, false);
+}
+function derived(computes, table) {
+  for (const key in computes) {
+    const compute = computes[key];
+    Object.defineProperty(table, key, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return own(this, key, compute(this));
+      },
+      set(value) {
+        own(this, key, value);
+      }
+    });
+  }
+  return table;
+}
+function defineBound(proto, key, fn) {
+  Object.defineProperty(proto, key, {
+    configurable: true,
+    get() {
+      return this == null ? fn : own(this, key, fn.bind(this));
+    },
+    set(value) {
+      own(this, key, value);
+    }
+  });
+}
+function claim(inst, sentinel) {
+  const proto = Object.getPrototypeOf(inst);
+  return sentinel in proto ? undefined : proto;
+}
+var installing;
+var broke = false;
+var breaker = {
+  configurable: true,
+  get() {
+    broke = true;
+    return;
+  }
+};
+function defineLazyInternal(inst, key, compute) {
+  const proto = Object.getPrototypeOf(inst._zod);
+  if (key in proto && installing !== inst._zod) {
+    installing = undefined;
+    return;
+  }
+  installing = inst._zod;
+  Object.defineProperty(proto, key, {
+    configurable: true,
+    get() {
+      Object.defineProperty(this, key, breaker);
+      const outer = broke;
+      broke = false;
+      try {
+        const value = compute(this);
+        if (broke)
+          delete this[key];
+        else
+          Object.defineProperty(this, key, { configurable: true, writable: true, value });
+        broke = broke || outer;
+        return value;
+      } catch (err) {
+        delete this[key];
+        broke = broke || outer;
+        throw err;
+      }
+    },
+    set(value) {
+      Object.defineProperty(this, key, { configurable: true, writable: true, value });
+    }
+  });
+}
+function installLazyProp(inst, key, make, enumerable) {
+  const proto = claim(inst, key);
+  if (!proto)
+    return;
+  Object.defineProperty(proto, key, {
+    configurable: true,
+    get() {
+      const desc = { configurable: true, writable: true, enumerable, value: undefined };
+      Object.defineProperty(this, key, desc);
+      desc.value = make(this);
+      Object.defineProperty(this, key, desc);
+      return desc.value;
+    },
+    set(value) {
+      Object.defineProperty(this, key, { configurable: true, writable: true, enumerable, value });
+    }
+  });
+}
+var CONSTANT_CATCH = "~constantCatch";
+function constantCatch(value) {
+  const fn = () => value;
+  fn[CONSTANT_CATCH] = true;
+  return fn;
+}
+
+// node_modules/zod/v4/core/core.js
+var _a5;
+var _zodDesc = { value: undefined, enumerable: false };
+var _E = "captureStackTrace" in Error ? Error : null;
+function newError(Definition) {
+  const E = _E;
+  if (E) {
+    const saved = E.stackTraceLimit;
+    if (typeof saved === "number") {
+      try {
+        E.stackTraceLimit = 0;
+      } catch {
+        _E = null;
+        return new Definition;
+      }
+      try {
+        return new Definition;
+      } finally {
+        E.stackTraceLimit = saved;
+      }
+    }
+  }
+  return new Definition;
+}
+function $constructor3(name, initializer5, proto, params) {
+  const zodProto = {};
+  function Internals(def) {
+    this.def = def;
+    this.constr = _;
+    this.traits = new Set;
+  }
+  Internals.prototype = zodProto;
+  const protoMembers = proto;
+  const initialized = protoMembers && new WeakSet;
+  function init(inst, def) {
+    if (!inst._zod) {
+      _zodDesc.value = new Internals(def);
+      try {
+        Object.defineProperty(inst, "_zod", _zodDesc);
+      } finally {
+        _zodDesc.value = undefined;
+      }
+    } else if (inst._zod.traits.has(name)) {
+      return;
+    }
+    inst._zod.traits.add(name);
+    initializer5(inst, def);
+    if (initialized) {
+      const own2 = Object.getPrototypeOf(inst);
+      const ctorProto = inst._zod.constr.prototype;
+      let up = own2;
+      while (up && up !== ctorProto)
+        up = Object.getPrototypeOf(up);
+      const target = up ?? own2;
+      if (!initialized.has(target)) {
+        initialized.add(target);
+        members(target, protoMembers);
+      }
+    }
+    const proto2 = _.prototype;
+    for (const k in proto2) {
+      if (!Object.prototype.hasOwnProperty.call(proto2, k))
+        continue;
+      if (!(k in inst)) {
+        inst[k] = proto2[k].bind(inst);
+      }
+    }
+  }
+  const Parent = params?.Parent ?? Object;
+
+  class Definition extends Parent {
+  }
+  Object.defineProperty(Definition, "name", { value: name });
+  function _(def) {
+    const inst = params?.Parent ? newError(Definition) : this;
+    init(inst, def);
+    const deferred = inst._zod.deferred;
+    if (deferred) {
+      for (const fn of deferred) {
+        fn();
+      }
+      inst._zod.deferred = undefined;
+    }
+    const pp = globalThis.__zod_globalConfig?.postProcessor;
+    if (pp)
+      pp(inst);
+    return inst;
+  }
+  Object.defineProperty(_, "init", { value: init });
+  Object.defineProperty(_, Symbol.hasInstance, {
+    value: (inst) => {
+      if (params?.Parent && inst instanceof params.Parent)
+        return true;
+      return inst?._zod?.traits?.has(name);
+    }
+  });
+  Object.defineProperty(_, "name", { value: name });
+  return _;
+}
+class $ZodAsyncError3 extends Error {
+  constructor() {
+    super(`Encountered Promise during synchronous parse. Use .parseAsync() instead.`);
+  }
+}
+
+class $ZodEncodeError3 extends Error {
+  constructor(name) {
+    super(`Encountered unidirectional transform during encode: ${name}`);
+    this.name = "ZodEncodeError";
+  }
+}
+(_a5 = globalThis).__zod_globalConfig ?? (_a5.__zod_globalConfig = {});
+var globalConfig3 = globalThis.__zod_globalConfig;
+function config3(newConfig) {
+  if (newConfig)
+    Object.assign(globalConfig3, newConfig);
+  return globalConfig3;
+}
+// node_modules/zod/v4/core/errors.js
+function _getMessage() {
+  const internals = this._zod;
+  internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer3, 2));
+  return internals.message;
+}
+function _setMessage(value) {
+  this._zod.message = value;
+}
+var _messageDesc = {
+  get: _getMessage,
+  set: _setMessage,
+  enumerable: true,
+  configurable: true
+};
+var _issuesDesc = { value: undefined, enumerable: false };
+var _installedToString = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
+var initializer5 = (inst, def) => {
+  inst.name = "$ZodError";
+  _issuesDesc.value = def;
+  Object.defineProperty(inst, "issues", _issuesDesc);
+  _issuesDesc.value = undefined;
+  Object.defineProperty(inst, "message", _messageDesc);
+  const proto = Object.getPrototypeOf(inst);
+  if (!_installedToString.has(proto)) {
+    _installedToString.add(proto);
+    Object.defineProperty(proto, "toString", {
+      configurable: true,
+      enumerable: false,
+      get() {
+        const value = () => this.message;
+        Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
+        return value;
+      },
+      set(value) {
+        Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
+      }
+    });
+  }
+};
+var $ZodError3 = $constructor3("$ZodError", initializer5);
+var $ZodRealError3 = $constructor3("$ZodError", initializer5, undefined, {
+  Parent: Error
+});
+function node(obj, key, make) {
+  if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+    if (key === "__proto__") {
+      Object.defineProperty(obj, key, { value: make(), writable: true, enumerable: true, configurable: true });
+    } else {
+      obj[key] = make();
+    }
+  }
+  return obj[key];
+}
+function flattenError3(error3, mapper = (issue4) => issue4.message) {
+  const fieldErrors = {};
+  const formErrors = [];
+  for (const sub of error3.issues) {
+    if (sub.path.length > 0) {
+      node(fieldErrors, sub.path[0], () => []).push(mapper(sub));
+    } else {
+      formErrors.push(mapper(sub));
+    }
+  }
+  return { formErrors, fieldErrors };
+}
+function formatError3(error3, mapper = (issue4) => issue4.message) {
+  const fieldErrors = { _errors: [] };
+  const processError = (error4, path2 = []) => {
+    for (const issue4 of error4.issues) {
+      if (issue4.code === "invalid_union" && issue4.errors.length) {
+        issue4.errors.map((issues) => processError({ issues }, [...path2, ...issue4.path]));
+      } else if (issue4.code === "invalid_key") {
+        processError({ issues: issue4.issues }, [...path2, ...issue4.path]);
+      } else if (issue4.code === "invalid_element") {
+        processError({ issues: issue4.issues }, [...path2, ...issue4.path]);
+      } else {
+        const fullpath = [...path2, ...issue4.path];
+        if (fullpath.length === 0) {
+          fieldErrors._errors.push(mapper(issue4));
+        } else {
+          let curr = fieldErrors;
+          let i = 0;
+          while (i < fullpath.length) {
+            const el = fullpath[i];
+            const terminal = i === fullpath.length - 1;
+            if (el === "_errors") {
+              if (terminal)
+                curr._errors.push(mapper(issue4));
+              i++;
+              continue;
+            }
+            if (!Object.prototype.hasOwnProperty.call(curr, el)) {
+              Object.defineProperty(curr, el, {
+                value: { _errors: [] },
+                enumerable: true,
+                writable: true,
+                configurable: true
+              });
+            }
+            const node2 = curr[el];
+            if (terminal) {
+              node2._errors.push(mapper(issue4));
+            }
+            curr = node2;
+            i++;
+          }
+        }
+      }
+    }
+  };
+  processError(error3);
+  return fieldErrors;
+}
+
+// node_modules/zod/v4/core/parse.js
+function finalizeParams(callee, params) {
+  return { callee: params?.callee ?? callee, Err: params?.Err };
+}
+var _parse3 = (_Err) => {
+  const fn = (schema, value, _ctx, _params) => {
+    const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
+    const result = schema._zod.run({ value, issues: [] }, ctx);
+    if (result instanceof Promise) {
+      throw new $ZodAsyncError3;
+    }
+    if (result.issues.length) {
+      const e = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue3(iss, ctx, config3())));
+      captureStackTrace3(e, _params?.callee ?? fn);
+      throw e;
+    }
+    return result.value;
+  };
+  return fn;
+};
+var _parseAsync3 = (_Err) => {
+  const fn = async (schema, value, _ctx, params) => {
+    const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
+    let result = schema._zod.run({ value, issues: [] }, ctx);
+    if (result instanceof Promise)
+      result = await result;
+    if (result.issues.length) {
+      const e = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue3(iss, ctx, config3())));
+      captureStackTrace3(e, params?.callee ?? fn);
+      throw e;
+    }
+    return result.value;
+  };
+  return fn;
+};
+var _safeParse3 = (_Err) => (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
+  const result = schema._zod.run({ value, issues: [] }, ctx);
+  if (result instanceof Promise) {
+    throw new $ZodAsyncError3;
+  }
+  return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
+};
+function failure(Err, issues, ctx) {
+  let error3;
+  return {
+    success: false,
+    get error() {
+      if (!error3) {
+        error3 = new Err(issues.map((iss) => finalizeIssue3(iss, ctx, config3())));
+        issues = undefined;
+        ctx = undefined;
+      }
+      return error3;
+    },
+    set error(e) {
+      error3 = e;
+      issues = undefined;
+      ctx = undefined;
+    }
+  };
+}
+var _safeParseAsync3 = (_Err) => async (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
+  let result = schema._zod.run({ value, issues: [] }, ctx);
+  if (result instanceof Promise)
+    result = await result;
+  return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
+};
+var COMPILE_INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
+var COMPILE_FALLBACK = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
+var validate = (schema, value, _ctx) => {
+  const validator = schema._zod.bag.validator;
+  if (validator !== undefined) {
+    if (validator(value) !== COMPILE_INVALID)
+      return true;
+    if (validator.definite === true && _ctx === undefined)
+      return false;
+  }
+  return validateFallback(schema, value, _ctx);
+};
+function validateFallback(schema, value, _ctx) {
+  const ctx = _ctx ? { ..._ctx, async: false, abortEarly: true } : { async: false, abortEarly: true };
+  const fallbackRun = schema._zod.bag.fallbackRun;
+  let result;
+  if (fallbackRun) {
+    ctx[COMPILE_FALLBACK] = true;
+    result = fallbackRun({ value, issues: [] }, ctx);
+  } else {
+    result = schema._zod.run({ value, issues: [] }, ctx);
+  }
+  if (result instanceof Promise) {
+    throw new $ZodAsyncError3;
+  }
+  return result.issues.length === 0;
+}
+var validateAsync = async (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, async: true, abortEarly: true } : { async: true, abortEarly: true };
+  let result = schema._zod.run({ value, issues: [] }, ctx);
+  if (result instanceof Promise)
+    result = await result;
+  return result.issues.length === 0;
+};
+var _encode3 = (_Err) => {
+  const parse9 = _parse3(_Err);
+  const fn = (schema, value, _ctx, _params) => {
+    const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+    return parse9(schema, value, ctx, finalizeParams(fn, _params));
+  };
+  return fn;
+};
+var _decode3 = (_Err) => {
+  const parse9 = _parse3(_Err);
+  const fn = (schema, value, _ctx, _params) => {
+    return parse9(schema, value, _ctx, finalizeParams(fn, _params));
+  };
+  return fn;
+};
+var _encodeAsync3 = (_Err) => {
+  const parseAsync5 = _parseAsync3(_Err);
+  const fn = async (schema, value, _ctx, _params) => {
+    const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+    return await parseAsync5(schema, value, ctx, finalizeParams(fn, _params));
+  };
+  return fn;
+};
+var _decodeAsync3 = (_Err) => {
+  const parseAsync5 = _parseAsync3(_Err);
+  const fn = async (schema, value, _ctx, _params) => {
+    return await parseAsync5(schema, value, _ctx, finalizeParams(fn, _params));
+  };
+  return fn;
+};
+var _safeEncode3 = (_Err) => (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+  return _safeParse3(_Err)(schema, value, ctx);
+};
+var _safeDecode3 = (_Err) => (schema, value, _ctx) => {
+  return _safeParse3(_Err)(schema, value, _ctx);
+};
+var _safeEncodeAsync3 = (_Err) => async (schema, value, _ctx) => {
+  const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+  return _safeParseAsync3(_Err)(schema, value, ctx);
+};
+var _safeDecodeAsync3 = (_Err) => async (schema, value, _ctx) => {
+  return _safeParseAsync3(_Err)(schema, value, _ctx);
+};
+// node_modules/zod/v4/core/regexes.js
+var cuid5 = /^[cC][0-9a-z]{6,}$/;
+var cuid23 = /^[0-9a-z]+$/;
+var ulid3 = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
+var xid3 = /^[0-9a-vA-V]{20}$/;
+var ksuid3 = /^[A-Za-z0-9]{27}$/;
+var nanoid3 = /^[a-zA-Z0-9_-]{21}$/;
+function nanoidOfLength(length) {
+  return new RegExp(`^[a-zA-Z0-9_-]{${length}}$`);
+}
+var duration5 = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
+var guid3 = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
+var uuid3 = (version4) => {
+  if (!version4)
+    return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
+  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version4}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
+};
+var email4 = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+var _emoji5 = `^(?=[\\s\\S]*[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\u20E3])[\\p{Extended_Pictographic}\\p{Emoji_Component}]+$`;
+function emoji3() {
+  return new RegExp(_emoji5, "u");
+}
+var ipv43 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
+var ipv63 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
+var cidrv43 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
+var cidrv63 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/;
+var base643 = /^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$/;
+var base64url3 = /^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/;
+var httpProtocol3 = /^https?$/;
+var e1643 = /^\+[1-9]\d{6,14}$/;
+var dateSource3 = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
+function anchor(source) {
+  return new RegExp(`^${source}$`);
+}
+var date5 = /* @__PURE__ */ anchor(dateSource3);
+function timeSource3(args) {
+  const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
+  const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm}` : args.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args.precision}}` : args.seconds ? `${hhmm}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
+  return regex;
+}
+function time5(args) {
+  return new RegExp(`^${timeSource3(args)}$`);
+}
+function datetime5(args) {
+  const opts = ["Z"];
+  if (args.offset)
+    opts.push(`([+-](?:[01]\\d|2[0-3]):[0-5]\\d)`);
+  const qualified = `${timeSource3({ precision: args.precision, seconds: true })}(?:${opts.join("|")})`;
+  const timeRegex = args.local ? `${qualified}|${timeSource3({ precision: args.precision })}` : qualified;
+  return new RegExp(`^${dateSource3}T(?:${timeRegex})$`);
+}
+var anyString = /^[\s\S]{0,}$/;
+var number5 = /^-?\d+(?:\.\d+)?$/;
+var lowercase3 = /^[^A-Z]*$/;
+var uppercase3 = /^[^a-z]*$/;
+
+// node_modules/zod/v4/core/checks.js
+var $ZodCheck3 = /* @__PURE__ */ $constructor3("$ZodCheck", (inst, def) => {
+  var _a6;
+  inst._zod ?? (inst._zod = {});
+  inst._zod.def = def;
+  (_a6 = inst._zod).onattach ?? (_a6.onattach = []);
+});
+var _whenHasLength = (payload) => {
+  const val = payload.value;
+  return !nullish3(val) && val.length !== undefined;
+};
+var numericOriginMap3 = {
+  number: "number",
+  bigint: "bigint",
+  object: "date"
+};
+var $ZodCheckLessThan3 = /* @__PURE__ */ $constructor3("$ZodCheckLessThan", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  const origin = numericOriginMap3[typeof def.value];
+  inst._zod.check = (payload) => {
+    if (def.inclusive ? payload.value <= def.value : payload.value < def.value) {
+      return;
+    }
+    payload.issues.push({
+      origin: numericOriginMap3[typeof payload.value] ?? origin,
+      code: "too_big",
+      maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
+      input: payload.value,
+      inclusive: def.inclusive,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckGreaterThan3 = /* @__PURE__ */ $constructor3("$ZodCheckGreaterThan", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  const origin = numericOriginMap3[typeof def.value];
+  inst._zod.check = (payload) => {
+    if (def.inclusive ? payload.value >= def.value : payload.value > def.value) {
+      return;
+    }
+    payload.issues.push({
+      origin: numericOriginMap3[typeof payload.value] ?? origin,
+      code: "too_small",
+      minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
+      input: payload.value,
+      inclusive: def.inclusive,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckMultipleOf3 = /* @__PURE__ */ $constructor3("$ZodCheckMultipleOf", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  inst._zod.check = (payload) => {
+    if (typeof payload.value !== typeof def.value)
+      throw new Error("Cannot mix number and bigint in multiple_of check.");
+    const isMultiple = typeof payload.value === "bigint" ? def.value !== BigInt(0) && payload.value % def.value === BigInt(0) : floatSafeRemainder3(payload.value, def.value) === 0;
+    if (isMultiple)
+      return;
+    payload.issues.push({
+      origin: typeof payload.value,
+      code: "not_multiple_of",
+      divisor: def.value,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckNumberFormat3 = /* @__PURE__ */ $constructor3("$ZodCheckNumberFormat", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  def.format = def.format || "float64";
+  const isInt = def.format?.includes("int");
+  const origin = isInt ? "int" : "number";
+  const [minimum, maximum] = NUMBER_FORMAT_RANGES3[def.format];
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    if (isInt) {
+      if (!Number.isInteger(input)) {
+        payload.issues.push({
+          expected: origin,
+          format: def.format,
+          code: "invalid_type",
+          continue: false,
+          input,
+          inst
+        });
+        return;
+      }
+      if (!Number.isSafeInteger(input)) {
+        if (input > 0) {
+          payload.issues.push({
+            input,
+            code: "too_big",
+            maximum: Number.MAX_SAFE_INTEGER,
+            note: "Integers must be within the safe integer range.",
+            inst,
+            origin,
+            inclusive: true,
+            continue: !def.abort
+          });
+        } else {
+          payload.issues.push({
+            input,
+            code: "too_small",
+            minimum: Number.MIN_SAFE_INTEGER,
+            note: "Integers must be within the safe integer range.",
+            inst,
+            origin,
+            inclusive: true,
+            continue: !def.abort
+          });
+        }
+        return;
+      }
+    }
+    if (input < minimum) {
+      payload.issues.push({
+        origin: "number",
+        input,
+        code: "too_small",
+        minimum,
+        inclusive: true,
+        inst,
+        continue: !def.abort
+      });
+    }
+    if (input > maximum) {
+      payload.issues.push({
+        origin: "number",
+        input,
+        code: "too_big",
+        maximum,
+        inclusive: true,
+        inst,
+        continue: !def.abort
+      });
+    }
+  };
+});
+var $ZodCheckMaxLength3 = /* @__PURE__ */ $constructor3("$ZodCheckMaxLength", (inst, def) => {
+  var _a6;
+  $ZodCheck3.init(inst, def);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasLength);
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    const units = input.length;
+    const length = typeof input === "string" && units > def.maximum ? codePointLength(input) : units;
+    if (length <= def.maximum)
+      return;
+    const origin = getLengthableOrigin3(input);
+    payload.issues.push({
+      origin,
+      code: "too_big",
+      maximum: def.maximum,
+      inclusive: true,
+      input,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckMinLength3 = /* @__PURE__ */ $constructor3("$ZodCheckMinLength", (inst, def) => {
+  var _a6;
+  $ZodCheck3.init(inst, def);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasLength);
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    const units = input.length;
+    const length = typeof input === "string" && units >= def.minimum && units < def.minimum * 2 ? codePointLength(input) : units;
+    if (length >= def.minimum)
+      return;
+    const origin = getLengthableOrigin3(input);
+    payload.issues.push({
+      origin,
+      code: "too_small",
+      minimum: def.minimum,
+      inclusive: true,
+      input,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckLengthEquals3 = /* @__PURE__ */ $constructor3("$ZodCheckLengthEquals", (inst, def) => {
+  var _a6;
+  $ZodCheck3.init(inst, def);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasLength);
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    const units = input.length;
+    const length = typeof input === "string" && units >= def.length && units <= def.length * 2 ? codePointLength(input) : units;
+    if (length === def.length)
+      return;
+    const origin = getLengthableOrigin3(input);
+    const tooBig = length > def.length;
+    payload.issues.push({
+      origin,
+      ...tooBig ? { code: "too_big", maximum: def.length } : { code: "too_small", minimum: def.length },
+      inclusive: true,
+      exact: true,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckStringFormat3 = /* @__PURE__ */ $constructor3("$ZodCheckStringFormat", (inst, def) => {
+  var _a6, _b;
+  $ZodCheck3.init(inst, def);
+  if (def.pattern)
+    (_a6 = inst._zod).check ?? (_a6.check = (payload) => {
+      def.pattern.lastIndex = 0;
+      if (def.pattern.test(payload.value))
+        return;
+      payload.issues.push({
+        origin: "string",
+        code: "invalid_format",
+        format: def.format,
+        input: payload.value,
+        ...def.pattern ? { pattern: def.pattern.toString() } : {},
+        inst,
+        continue: !def.abort
+      });
+    });
+  else
+    (_b = inst._zod).check ?? (_b.check = () => {});
+});
+var $ZodCheckRegex3 = /* @__PURE__ */ $constructor3("$ZodCheckRegex", (inst, def) => {
+  $ZodCheckStringFormat3.init(inst, def);
+  inst._zod.check = (payload) => {
+    def.pattern.lastIndex = 0;
+    if (def.pattern.test(payload.value))
+      return;
+    payload.issues.push({
+      origin: "string",
+      code: "invalid_format",
+      format: "regex",
+      input: payload.value,
+      pattern: def.pattern.toString(),
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckLowerCase3 = /* @__PURE__ */ $constructor3("$ZodCheckLowerCase", (inst, def) => {
+  def.pattern ?? (def.pattern = lowercase3);
+  $ZodCheckStringFormat3.init(inst, def);
+});
+var $ZodCheckUpperCase3 = /* @__PURE__ */ $constructor3("$ZodCheckUpperCase", (inst, def) => {
+  def.pattern ?? (def.pattern = uppercase3);
+  $ZodCheckStringFormat3.init(inst, def);
+});
+var $ZodCheckIncludes3 = /* @__PURE__ */ $constructor3("$ZodCheckIncludes", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  const escapedRegex = escapeRegex3(def.includes);
+  const pattern = new RegExp(typeof def.position === "number" ? `^.{${def.position},}${escapedRegex}` : escapedRegex);
+  def.pattern = pattern;
+  inst._zod.check = (payload) => {
+    if (payload.value.includes(def.includes, def.position))
+      return;
+    payload.issues.push({
+      origin: "string",
+      code: "invalid_format",
+      format: "includes",
+      includes: def.includes,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckStartsWith3 = /* @__PURE__ */ $constructor3("$ZodCheckStartsWith", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  const pattern = new RegExp(`^${escapeRegex3(def.prefix)}.*`);
+  def.pattern ?? (def.pattern = pattern);
+  inst._zod.check = (payload) => {
+    if (payload.value.startsWith(def.prefix))
+      return;
+    payload.issues.push({
+      origin: "string",
+      code: "invalid_format",
+      format: "starts_with",
+      prefix: def.prefix,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckEndsWith3 = /* @__PURE__ */ $constructor3("$ZodCheckEndsWith", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  const pattern = new RegExp(`.*${escapeRegex3(def.suffix)}$`);
+  def.pattern ?? (def.pattern = pattern);
+  inst._zod.check = (payload) => {
+    if (payload.value.endsWith(def.suffix))
+      return;
+    payload.issues.push({
+      origin: "string",
+      code: "invalid_format",
+      format: "ends_with",
+      suffix: def.suffix,
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodCheckOverwrite3 = /* @__PURE__ */ $constructor3("$ZodCheckOverwrite", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  inst._zod.check = (payload) => {
+    payload.value = def.tx(payload.value);
+  };
+});
+
+// node_modules/zod/v4/core/doc.js
+class Doc3 {
+  constructor(args = [], closed = {}) {
+    this.content = [];
+    this.indent = 0;
+    this.args = args;
+    this.closed = closed;
+  }
+  indented(fn) {
+    this.indent += 1;
+    try {
+      fn(this);
+    } finally {
+      this.indent -= 1;
+    }
+  }
+  write(arg) {
+    if (typeof arg === "function") {
+      arg(this, { execution: "sync" });
+      arg(this, { execution: "async" });
+      return;
+    }
+    const content = arg;
+    const lines = content.split(`
+`).filter((x) => x);
+    const minIndent = Math.min(...lines.map((x) => x.length - x.trimStart().length));
+    const dedented = lines.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
+    for (const line of dedented) {
+      this.content.push(line);
+    }
+  }
+  compile() {
+    const F = Function;
+    const content = this?.content ?? [``];
+    const factory = new F(...Object.keys(this.closed), `return function (${this.args.join(", ")}) {
+${content.join(`
+`)}
+};`);
+    return factory(...Object.values(this.closed));
+  }
+}
+
+// node_modules/zod/v4/core/versions.js
+var version4 = {
+  major: 4,
+  minor: 6,
+  patch: 7
+};
+
+// node_modules/zod/v4/core/schemas.js
+var $ZodType3 = /* @__PURE__ */ $constructor3("$ZodType", (inst, def) => {
+  var _a6;
+  inst ?? (inst = {});
+  inst._zod.def = def;
+  inst._zod.bag = inst._zod.bag || {};
+  inst._zod.version = version4;
+  const defChecks = inst._zod.def.checks;
+  const checks5 = inst._zod.traits.has("$ZodCheck") ? [inst, ...defChecks ?? []] : defChecks?.length ? [...defChecks] : [];
+  for (const ch of checks5) {
+    for (const fn of ch._zod.onattach) {
+      fn(inst);
+    }
+  }
+  if (checks5.length === 0) {
+    (_a6 = inst._zod).deferred ?? (_a6.deferred = []);
+    inst._zod.deferred?.push(() => {
+      inst._zod.run = inst._zod.parse;
+    });
+  } else {
+    const runChecks = (payload, checks6, ctx) => {
+      if (payload.memo)
+        return payload;
+      let isAborted = aborted3(payload);
+      let asyncResult;
+      for (const ch of checks6) {
+        if (ch._zod.def.when) {
+          if (explicitlyAborted3(payload))
+            continue;
+          const shouldRun = ch._zod.def.when(payload);
+          if (!shouldRun)
+            continue;
+        } else if (isAborted) {
+          continue;
+        }
+        const currLen = payload.issues.length;
+        const _ = ch._zod.check(payload);
+        if (_ instanceof Promise && ctx?.async === false) {
+          throw new $ZodAsyncError3;
+        }
+        if (asyncResult || _ instanceof Promise) {
+          asyncResult = (asyncResult ?? Promise.resolve()).then(async () => {
+            await _;
+            const nextLen = payload.issues.length;
+            if (nextLen === currLen)
+              return;
+            attachSchema(payload.issues, currLen, inst);
+            if (!isAborted)
+              isAborted = aborted3(payload, currLen);
+          });
+        } else {
+          const nextLen = payload.issues.length;
+          if (nextLen === currLen)
+            continue;
+          attachSchema(payload.issues, currLen, inst);
+          if (!isAborted)
+            isAborted = aborted3(payload, currLen);
+        }
+      }
+      if (asyncResult) {
+        return asyncResult.then(() => {
+          return payload;
+        });
+      }
+      return payload;
+    };
+    const handleCanaryResult = (canary, payload, ctx) => {
+      if (aborted3(canary)) {
+        canary.aborted = true;
+        return canary;
+      }
+      const checkResult = runChecks(payload, checks5, ctx);
+      if (checkResult instanceof Promise) {
+        if (ctx.async === false)
+          throw new $ZodAsyncError3;
+        return checkResult.then((checkResult2) => inst._zod.parse(checkResult2, ctx));
+      }
+      return inst._zod.parse(checkResult, ctx);
+    };
+    inst._zod.run = (payload, ctx) => {
+      if (ctx.skipChecks) {
+        return inst._zod.parse(payload, ctx);
+      }
+      if (ctx.direction === "backward") {
+        const canary = inst._zod.parse({ value: payload.value, issues: [] }, { ...ctx, skipChecks: true });
+        if (canary instanceof Promise) {
+          return canary.then((canary2) => {
+            return handleCanaryResult(canary2, payload, ctx);
+          });
+        }
+        return handleCanaryResult(canary, payload, ctx);
+      }
+      const result = inst._zod.parse(payload, ctx);
+      if (result instanceof Promise) {
+        if (ctx.async === false)
+          throw new $ZodAsyncError3;
+        return result.then((result2) => runChecks(result2, checks5, ctx));
+      }
+      return runChecks(result, checks5, ctx);
+    };
+  }
+}, {
+  get "~standard"() {
+    return hide(this, "~standard", standardProps(this));
+  },
+  set "~standard"(value) {
+    own(this, "~standard", value);
+  }
+});
+var toStandardResult = (r, ctx) => r.issues.length ? { issues: r.issues.map((iss) => finalizeIssue3(iss, ctx, config3())) } : { value: r.value };
+async function validateAsync2(inst, value) {
+  const ctx = { async: true };
+  return toStandardResult(await inst._zod.run({ value, issues: [] }, ctx), ctx);
+}
+function standardProps(inst) {
+  return {
+    validate: (value) => {
+      const ctx = { async: false };
+      try {
+        const r = inst._zod.run({ value, issues: [] }, ctx);
+        if (!(r instanceof Promise))
+          return toStandardResult(r, ctx);
+      } catch (_) {}
+      return validateAsync2(inst, value);
+    },
+    vendor: "zod",
+    version: 1
+  };
+}
+var $ZodString3 = /* @__PURE__ */ $constructor3("$ZodString", (inst, def) => {
+  $ZodType3.init(inst, def);
+  inst._zod.pattern = def.pattern ?? anyString;
+  inst._zod.parse = (payload, _) => {
+    if (def.coerce)
+      try {
+        payload.value = String(payload.value);
+      } catch (_2) {}
+    if (typeof payload.value === "string")
+      return payload;
+    payload.issues.push({
+      expected: "string",
+      code: "invalid_type",
+      input: payload.value,
+      inst
+    });
+    return payload;
+  };
+});
+var $ZodStringFormat3 = /* @__PURE__ */ $constructor3("$ZodStringFormat", (inst, def) => {
+  $ZodCheckStringFormat3.init(inst, def);
+  $ZodString3.init(inst, def);
+});
+var $ZodGUID3 = /* @__PURE__ */ $constructor3("$ZodGUID", (inst, def) => {
+  def.pattern ?? (def.pattern = guid3);
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodUUID3 = /* @__PURE__ */ $constructor3("$ZodUUID", (inst, def) => {
+  if (def.version) {
+    const versionMap = {
+      v1: 1,
+      v2: 2,
+      v3: 3,
+      v4: 4,
+      v5: 5,
+      v6: 6,
+      v7: 7,
+      v8: 8
+    };
+    const v = versionMap[def.version];
+    if (v === undefined)
+      throw new Error(`Invalid UUID version: "${def.version}"`);
+    def.pattern ?? (def.pattern = uuid3(v));
+  } else
+    def.pattern ?? (def.pattern = uuid3());
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodEmail3 = /* @__PURE__ */ $constructor3("$ZodEmail", (inst, def) => {
+  def.pattern ?? (def.pattern = email4);
+  $ZodStringFormat3.init(inst, def);
+});
+var URL_BAD_FORMAT = 1;
+var URL_UNPARSEABLE = 2;
+function canParseURL(input) {
+  try {
+    if (typeof URL !== "undefined" && typeof URL.canParse === "function")
+      return URL.canParse(input);
+    new URL(input);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function validateURL(trimmed, def) {
+  if (!("normalize" in def) && !("hostname" in def) && !("protocol" in def)) {
+    return canParseURL(trimmed) || URL_UNPARSEABLE;
+  }
+  return parseURLObject(trimmed, def);
+}
+function parseURLObject(trimmed, def) {
+  if (!def.normalize && def.protocol?.source === httpProtocol3.source && !/^https?:\/\//i.test(trimmed)) {
+    return URL_BAD_FORMAT;
+  }
+  try {
+    if (typeof URL !== "undefined") {
+      const URLStatic = URL;
+      if (typeof URLStatic.parse === "function")
+        return URLStatic.parse(trimmed) ?? URL_UNPARSEABLE;
+    }
+    return new URL(trimmed);
+  } catch {
+    return URL_UNPARSEABLE;
+  }
+}
+var asciiTabOrNewline = /[\t\n\r]/g;
+function stripTabAndNewline(value) {
+  return value.replace(asciiTabOrNewline, "");
+}
+function urlHostnameOk(url2, hostname) {
+  hostname.lastIndex = 0;
+  return hostname.test(url2.hostname);
+}
+function urlProtocolOk(url2, protocol) {
+  protocol.lastIndex = 0;
+  return protocol.test(url2.protocol.endsWith(":") ? url2.protocol.slice(0, -1) : url2.protocol);
+}
+var $ZodURL3 = /* @__PURE__ */ $constructor3("$ZodURL", (inst, def) => {
+  $ZodStringFormat3.init(inst, def);
+  inst._zod.check = (payload) => {
+    try {
+      const trimmed = payload.value.trim();
+      const url2 = validateURL(trimmed, def);
+      if (url2 === URL_BAD_FORMAT) {
+        payload.issues.push({
+          code: "invalid_format",
+          format: "url",
+          note: "Invalid URL format",
+          input: payload.value,
+          inst,
+          continue: !def.abort
+        });
+        return;
+      }
+      if (url2 === URL_UNPARSEABLE) {
+        payload.issues.push({
+          code: "invalid_format",
+          format: "url",
+          input: payload.value,
+          inst,
+          continue: !def.abort
+        });
+        return;
+      }
+      if (url2 === true) {
+        payload.value = stripTabAndNewline(trimmed);
+        return;
+      }
+      if (def.hostname && !urlHostnameOk(url2, def.hostname)) {
+        payload.issues.push({
+          code: "invalid_format",
+          format: "url",
+          note: "Invalid hostname",
+          pattern: def.hostname.source,
+          input: payload.value,
+          inst,
+          continue: !def.abort
+        });
+      }
+      if (def.protocol && !urlProtocolOk(url2, def.protocol)) {
+        payload.issues.push({
+          code: "invalid_format",
+          format: "url",
+          note: "Invalid protocol",
+          pattern: def.protocol.source,
+          input: payload.value,
+          inst,
+          continue: !def.abort
+        });
+      }
+      payload.value = def.normalize ? url2.href : stripTabAndNewline(trimmed);
+      return;
+    } catch (_) {
+      payload.issues.push({
+        code: "invalid_format",
+        format: "url",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    }
+  };
+});
+var $ZodEmoji3 = /* @__PURE__ */ $constructor3("$ZodEmoji", (inst, def) => {
+  def.pattern ?? (def.pattern = emoji3());
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodNanoID3 = /* @__PURE__ */ $constructor3("$ZodNanoID", (inst, def) => {
+  if (def.length !== undefined && (!Number.isInteger(def.length) || def.length < 1))
+    throw new Error(`Invalid nanoid length: ${def.length}`);
+  def.pattern ?? (def.pattern = def.length === undefined ? nanoid3 : nanoidOfLength(def.length));
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodCUID5 = /* @__PURE__ */ $constructor3("$ZodCUID", (inst, def) => {
+  def.pattern ?? (def.pattern = cuid5);
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodCUID23 = /* @__PURE__ */ $constructor3("$ZodCUID2", (inst, def) => {
+  def.pattern ?? (def.pattern = cuid23);
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodULID3 = /* @__PURE__ */ $constructor3("$ZodULID", (inst, def) => {
+  def.pattern ?? (def.pattern = ulid3);
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodXID3 = /* @__PURE__ */ $constructor3("$ZodXID", (inst, def) => {
+  def.pattern ?? (def.pattern = xid3);
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodKSUID3 = /* @__PURE__ */ $constructor3("$ZodKSUID", (inst, def) => {
+  def.pattern ?? (def.pattern = ksuid3);
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodISODateTime3 = /* @__PURE__ */ $constructor3("$ZodISODateTime", (inst, def) => {
+  def.pattern ?? (def.pattern = datetime5(def));
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodISODate3 = /* @__PURE__ */ $constructor3("$ZodISODate", (inst, def) => {
+  def.pattern ?? (def.pattern = date5);
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodISOTime3 = /* @__PURE__ */ $constructor3("$ZodISOTime", (inst, def) => {
+  def.pattern ?? (def.pattern = time5(def));
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodISODuration3 = /* @__PURE__ */ $constructor3("$ZodISODuration", (inst, def) => {
+  def.pattern ?? (def.pattern = duration5);
+  $ZodStringFormat3.init(inst, def);
+});
+var $ZodIPv43 = /* @__PURE__ */ $constructor3("$ZodIPv4", (inst, def) => {
+  def.pattern ?? (def.pattern = ipv43);
+  $ZodStringFormat3.init(inst, def);
+});
+var ipv6Alphabet = /^[0-9a-fA-F:.]+$/;
+function isValidIPv6(value) {
+  if (!ipv6Alphabet.test(value))
+    return false;
+  return canParseURL(`http://[${value}]`);
+}
+var $ZodIPv63 = /* @__PURE__ */ $constructor3("$ZodIPv6", (inst, def) => {
+  def.pattern ?? (def.pattern = ipv63);
+  $ZodStringFormat3.init(inst, def);
+  inst._zod.check = (payload) => {
+    if (!isValidIPv6(payload.value)) {
+      payload.issues.push({
+        code: "invalid_format",
+        format: "ipv6",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    }
+  };
+});
+var $ZodCIDRv43 = /* @__PURE__ */ $constructor3("$ZodCIDRv4", (inst, def) => {
+  def.pattern ?? (def.pattern = cidrv43);
+  $ZodStringFormat3.init(inst, def);
+});
+function isValidCIDRv6(value) {
+  const parts = value.split("/");
+  if (parts.length !== 2)
+    return false;
+  const [address, prefix] = parts;
+  if (!prefix)
+    return false;
+  const prefixNum = Number(prefix);
+  if (`${prefixNum}` !== prefix)
+    return false;
+  if (prefixNum < 0 || prefixNum > 128)
+    return false;
+  return isValidIPv6(address);
+}
+var $ZodCIDRv63 = /* @__PURE__ */ $constructor3("$ZodCIDRv6", (inst, def) => {
+  def.pattern ?? (def.pattern = cidrv63);
+  $ZodStringFormat3.init(inst, def);
+  inst._zod.check = (payload) => {
+    if (!isValidCIDRv6(payload.value)) {
+      payload.issues.push({
+        code: "invalid_format",
+        format: "cidrv6",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    }
+  };
+});
+function isValidBase643(data) {
+  if (data === "")
+    return true;
+  if (/\s/.test(data))
+    return false;
+  if (data.length % 4 !== 0)
+    return false;
+  try {
+    atob(data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+var base64Charset = /^[0-9a-zA-Z+/]*={0,2}$/;
+var $ZodBase643 = /* @__PURE__ */ $constructor3("$ZodBase64", (inst, def) => {
+  def.pattern ?? (def.pattern = base64Charset);
+  $ZodStringFormat3.init(inst, def);
+  inst._zod.check = (payload) => {
+    if (isValidBase643(payload.value))
+      return;
+    payload.issues.push({
+      code: "invalid_format",
+      format: "base64",
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var base64urlCharset = /^[A-Za-z0-9_-]*$/;
+function isValidBase64URL3(data) {
+  if (!base64urlCharset.test(data))
+    return false;
+  const base644 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
+  const padded = base644.padEnd(Math.ceil(base644.length / 4) * 4, "=");
+  return isValidBase643(padded);
+}
+var $ZodBase64URL3 = /* @__PURE__ */ $constructor3("$ZodBase64URL", (inst, def) => {
+  def.pattern ?? (def.pattern = base64urlCharset);
+  $ZodStringFormat3.init(inst, def);
+  inst._zod.check = (payload) => {
+    if (isValidBase64URL3(payload.value))
+      return;
+    payload.issues.push({
+      code: "invalid_format",
+      format: "base64url",
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodE1643 = /* @__PURE__ */ $constructor3("$ZodE164", (inst, def) => {
+  def.pattern ?? (def.pattern = e1643);
+  $ZodStringFormat3.init(inst, def);
+});
+function isValidJWT3(token, algorithm = null) {
+  try {
+    const tokensParts = token.split(".");
+    if (tokensParts.length !== 3)
+      return false;
+    const [header] = tokensParts;
+    if (!header)
+      return false;
+    const parsedHeader = JSON.parse(atob(header));
+    if ("typ" in parsedHeader && parsedHeader?.typ !== "JWT")
+      return false;
+    if (!parsedHeader.alg)
+      return false;
+    if (algorithm && (!("alg" in parsedHeader) || parsedHeader.alg !== algorithm))
+      return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+var $ZodJWT3 = /* @__PURE__ */ $constructor3("$ZodJWT", (inst, def) => {
+  $ZodStringFormat3.init(inst, def);
+  inst._zod.check = (payload) => {
+    if (isValidJWT3(payload.value, def.alg))
+      return;
+    payload.issues.push({
+      code: "invalid_format",
+      format: "jwt",
+      input: payload.value,
+      inst,
+      continue: !def.abort
+    });
+  };
+});
+var $ZodNumber3 = /* @__PURE__ */ $constructor3("$ZodNumber", (inst, def) => {
+  $ZodType3.init(inst, def);
+  inst._zod.pattern = number5;
+  inst._zod.parse = (payload, _ctx) => {
+    if (def.coerce)
+      try {
+        payload.value = Number(payload.value);
+      } catch (_) {}
+    const input = payload.value;
+    if (typeof input === "number" && !Number.isNaN(input) && Number.isFinite(input)) {
+      return payload;
+    }
+    const received = typeof input === "number" ? Number.isNaN(input) ? "NaN" : !Number.isFinite(input) ? String(input) : undefined : undefined;
+    payload.issues.push({
+      expected: "number",
+      code: "invalid_type",
+      input,
+      inst,
+      ...received ? { received } : {}
+    });
+    return payload;
+  };
+});
+var $ZodNumberFormat3 = /* @__PURE__ */ $constructor3("$ZodNumberFormat", (inst, def) => {
+  $ZodCheckNumberFormat3.init(inst, def);
+  $ZodNumber3.init(inst, def);
+});
+var $ZodUnknown3 = /* @__PURE__ */ $constructor3("$ZodUnknown", (inst, def) => {
+  $ZodType3.init(inst, def);
+  inst._zod.parse = (payload) => payload;
+});
+var $ZodNever3 = /* @__PURE__ */ $constructor3("$ZodNever", (inst, def) => {
+  $ZodType3.init(inst, def);
+  inst._zod.parse = (payload, _ctx) => {
+    payload.issues.push({
+      expected: "never",
+      code: "invalid_type",
+      input: payload.value,
+      inst
+    });
+    return payload;
+  };
+});
+function capSize(inst, size) {
+  const caps = sizeCaps(inst._zod.def.checks);
+  if (!caps.length)
+    return;
+  const cap = Math.min(...caps.map((c) => c[0]));
+  const parse9 = inst._zod.parse;
+  inst._zod.parse = (payload, ctx) => {
+    const n = size(payload.value);
+    if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
+      for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
+        if (n > max && ch._zod.def.when(payload)) {
+          const start = payload.issues.length;
+          ch._zod.check(payload);
+          payload.issues[start].continue = false;
+          attachSchema(payload.issues, start, inst);
+          return payload;
+        }
+      }
+    }
+    return parse9(payload, ctx);
+  };
+}
+var arraySize = (input) => Array.isArray(input) ? input.length : -1;
+function handleArrayResult3(result, final, index) {
+  if (result.issues.length) {
+    final.issues.push(...prefixIssues3(index, result.issues));
+  }
+  final.value[index] = result.value;
+}
+var $ZodArray3 = /* @__PURE__ */ $constructor3("$ZodArray", (inst, def) => {
+  $ZodType3.init(inst, def);
+  const memo2 = globalConfig3.memoizer;
+  memo2?.attach(inst);
+  inst._zod.parse = (payload, ctx) => {
+    const input = payload.value;
+    if (!Array.isArray(input)) {
+      payload.issues.push({
+        expected: "array",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    }
+    payload.value = memo2 ? memo2.alloc(inst, payload, Array(input.length), ctx) : Array(input.length);
+    const proms = [];
+    const abortEarly = ctx?.abortEarly;
+    for (let i = 0;i < input.length; i++) {
+      const item = input[i];
+      const result = def.element._zod.run({
+        value: item,
+        issues: []
+      }, ctx);
+      if (result instanceof Promise) {
+        proms.push(result.then((result2) => handleArrayResult3(result2, payload, i)));
+      } else {
+        handleArrayResult3(result, payload, i);
+        if (abortEarly && result.issues.length !== 0 && aborted3(result))
+          break;
+      }
+    }
+    if (proms.length) {
+      return Promise.all(proms).then(() => payload);
+    }
+    return payload;
+  };
+  capSize(inst, arraySize);
+});
+function handlePropertyResult3(result, final, key, input, optin, optout) {
+  const isPresent = key in input;
+  const isOptionalOut = optout === "optional";
+  if (!isPresent && isOptionalOut && optin === "optional") {
+    return;
+  }
+  if (result.issues.length) {
+    if (optin !== undefined && isOptionalOut && !isPresent) {
+      return;
+    }
+    final.issues.push(...prefixIssues3(key, result.issues));
+  }
+  if (!isPresent && optin === undefined) {
+    if (!result.issues.length) {
+      final.issues.push({
+        code: "invalid_type",
+        expected: "nonoptional",
+        input: undefined,
+        path: [key]
+      });
+    }
+    return;
+  }
+  if (result.value === undefined) {
+    if (isPresent || optin === "defaulted" && !isOptionalOut) {
+      final.value[key] = undefined;
+    }
+  } else {
+    final.value[key] = result.value;
+  }
+}
+var NO_SYMBOL_KEYS = [];
+function normalizeDef3(def) {
+  const keys = Object.keys(def.shape);
+  const ownSymbols = Object.getOwnPropertySymbols(def.shape);
+  const symbolKeys = ownSymbols.length ? ownSymbols : NO_SYMBOL_KEYS;
+  const allKeys = symbolKeys.length ? [...keys, ...symbolKeys] : keys;
+  for (const k of allKeys) {
+    if (!def.shape?.[k]?._zod?.traits?.has("$ZodType")) {
+      throw new Error(`Invalid element at key "${String(k)}": expected a Zod schema`);
+    }
+  }
+  const okeys = optionalKeys3(def.shape);
+  return {
+    ...def,
+    allKeys,
+    symbolKeys,
+    keySet: new Set(keys),
+    numKeys: keys.length,
+    optionalKeys: new Set(okeys)
+  };
+}
+function handleCatchall3(proms, input, payload, ctx, def, inst, abortEarly) {
+  const unrecognized = [];
+  const keySet = def.keySet;
+  const _catchall = def.catchall._zod;
+  const t = _catchall.def.type;
+  const optin = _catchall.optin;
+  const optout = _catchall.optout;
+  let seen = 0;
+  for (const key in input) {
+    if (abortEarly && payload.issues.length !== seen) {
+      if (aborted3(payload, seen))
+        break;
+      seen = payload.issues.length;
+    }
+    if (keySet.has(key))
+      continue;
+    if (key === "__proto__") {
+      if (t === "never")
+        unrecognized.push(key);
+      continue;
+    }
+    if (t === "never") {
+      unrecognized.push(key);
+      continue;
+    }
+    const r = _catchall.run({ value: input[key], issues: [] }, ctx);
+    if (r instanceof Promise) {
+      proms.push(r.then((r2) => handlePropertyResult3(r2, payload, key, input, optin, optout)));
+    } else {
+      handlePropertyResult3(r, payload, key, input, optin, optout);
+    }
+  }
+  if (unrecognized.length) {
+    payload.issues.push({
+      code: "unrecognized_keys",
+      keys: unrecognized,
+      input,
+      inst,
+      continue: true
+    });
+  }
+  if (!proms.length)
+    return payload;
+  return Promise.all(proms).then(() => {
+    return payload;
+  });
+}
+var $ZodObject3 = /* @__PURE__ */ $constructor3("$ZodObject", (inst, def) => {
+  $ZodType3.init(inst, def);
+  const desc = Object.getOwnPropertyDescriptor(def, "shape");
+  const sh = desc?.get ? desc.get.raw : def.shape ?? {};
+  if (sh) {
+    const get = () => {
+      const newSh = { ...sh };
+      Object.defineProperty(def, "shape", { value: newSh });
+      get.raw = newSh;
+      return newSh;
+    };
+    get.raw = sh;
+    Object.defineProperty(def, "shape", { get });
+  }
+  const _normalized = cached3(() => normalizeDef3(def));
+  defineLazyInternal(inst, "propValues", (zod) => {
+    const shape = zod.def.shape;
+    const propValues = {};
+    for (const key in shape) {
+      const field = shape[key]._zod;
+      if (field.values) {
+        if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
+          assignProp3(propValues, key, new Set);
+        }
+        for (const v of field.values)
+          propValues[key].add(v);
+        if (field.optin !== undefined)
+          propValues[key].add(undefined);
+      }
+    }
+    return propValues;
+  });
+  const isObject4 = isObject3;
+  const catchall = def.catchall;
+  let value;
+  const memo2 = globalConfig3.memoizer;
+  memo2?.attach(inst);
+  inst._zod.parse = (payload, ctx) => {
+    value ?? (value = _normalized.value);
+    const input = payload.value;
+    if (!isObject4(input)) {
+      payload.issues.push({
+        expected: "object",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    }
+    payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
+    const proms = [];
+    const shape = value.shape;
+    const abortEarly = ctx?.abortEarly;
+    let seen = payload.issues.length;
+    for (const key of value.allKeys) {
+      if (abortEarly && payload.issues.length !== seen) {
+        if (aborted3(payload, seen))
+          break;
+        seen = payload.issues.length;
+      }
+      if (key === "__proto__")
+        continue;
+      const el = shape[key];
+      const optin = el._zod.optin;
+      const optout = el._zod.optout;
+      const r = el._zod.run({ value: input[key], issues: [] }, ctx);
+      if (r instanceof Promise) {
+        proms.push(r.then((r2) => handlePropertyResult3(r2, payload, key, input, optin, optout)));
+      } else {
+        handlePropertyResult3(r, payload, key, input, optin, optout);
+      }
+    }
+    if (!catchall) {
+      return proms.length ? Promise.all(proms).then(() => payload) : payload;
+    }
+    return handleCatchall3(proms, input, payload, ctx, _normalized.value, inst, abortEarly === true);
+  };
+});
+var $ZodObjectJIT3 = /* @__PURE__ */ $constructor3("$ZodObjectJIT", (inst, def) => {
+  $ZodObject3.init(inst, def);
+  const superParse = inst._zod.parse;
+  const _normalized = cached3(() => normalizeDef3(def));
+  const memo2 = globalConfig3.memoizer;
+  const generateFastpass = (shape) => {
+    const normalized = _normalized.value;
+    const syms = normalized.symbolKeys;
+    const doc3 = new Doc3(["payload", "ctx"], { shape, inst, memo: memo2, syms });
+    const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
+    const prefixStr = (id, k) => `
+          let ${id}_ab = false;
+          for (let i = 0; i < ${id}.issues.length; i++) {
+            const iss = ${id}.issues[i];
+            iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
+            payload.issues.push(iss);
+            if (iss.continue !== true) ${id}_ab = true;
+          }
+          if (${id}_ab && ctx && ctx.abortEarly) {
+            payload.value = newResult;
+            return payload;
+          }`;
+    doc3.write(`const input = payload.value;`);
+    const ids = Object.create(null);
+    let counter = 0;
+    for (const key of normalized.allKeys) {
+      ids[key] = `key_${counter++}`;
+    }
+    doc3.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
+    for (const key of normalized.allKeys) {
+      if (key === "__proto__")
+        continue;
+      const id = ids[key];
+      const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc3(key);
+      const isPresent = `${k} in input`;
+      const schema = shape[key];
+      const optin = schema?._zod?.optin;
+      const isOptionalIn = optin !== undefined;
+      const isOptionalOut = schema?._zod?.optout === "optional";
+      doc3.write(`const ${id} = ${parseStr(k)};`);
+      if (isOptionalIn && isOptionalOut) {
+        const assign = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
+        doc3.write(`
+        const ${id}_present = ${isPresent};
+        if (!${id}.issues.length || ${id}_present) {
+          if (${id}.issues.length) {${prefixStr(id, k)}
+          }
+
+          if (${assign}) {
+            newResult[${k}] = ${id}.value;
+          }
+        }
+
+      `);
+      } else if (!isOptionalIn) {
+        doc3.write(`
+        const ${id}_present = ${isPresent};
+        if (${id}.issues.length) {${prefixStr(id, k)}
+        }
+        if (!${id}_present && !${id}.issues.length) {
+          payload.issues.push({
+            code: "invalid_type",
+            expected: "nonoptional",
+            input: undefined,
+            path: [${k}]
+          });
+          if (ctx && ctx.abortEarly) {
+            payload.value = newResult;
+            return payload;
+          }
+        }
+
+        if (${id}_present) {
+          newResult[${k}] = ${id}.value;
+        }
+
+      `);
+      } else {
+        doc3.write(`
+        if (${id}.issues.length) {${prefixStr(id, k)}
+        }
+      `);
+        if (optin === "defaulted") {
+          doc3.write(`newResult[${k}] = ${id}.value;`);
+        } else {
+          doc3.write(`
+        if (${id}.value !== undefined || ${isPresent}) {
+          newResult[${k}] = ${id}.value;
+        }
+      `);
+        }
+      }
+    }
+    doc3.write(`payload.value = newResult;`);
+    doc3.write(`return payload;`);
+    return doc3.compile();
+  };
+  let fastpass;
+  const isObject4 = isObject3;
+  const jit = !globalConfig3.jitless;
+  const allowsEval4 = allowsEval3;
+  const fastEnabled = jit && allowsEval4.value;
+  const catchall = def.catchall;
+  let value;
+  inst._zod.parse = (payload, ctx) => {
+    value ?? (value = _normalized.value);
+    const input = payload.value;
+    if (!isObject4(input)) {
+      payload.issues.push({
+        expected: "object",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    }
+    if (jit && fastEnabled && ctx?.async === false && ctx.jitless !== true) {
+      if (!fastpass)
+        fastpass = generateFastpass(def.shape);
+      payload = fastpass(payload, ctx);
+      if (!catchall)
+        return payload;
+      return handleCatchall3([], input, payload, ctx, value, inst, ctx?.abortEarly === true);
+    }
+    return superParse(payload, ctx);
+  };
+});
+function handleUnionResults3(results, final, inst, ctx) {
+  for (const result of results) {
+    if (result.issues.length === 0) {
+      final.value = result.value;
+      return final;
+    }
+  }
+  const nonaborted = results.filter((r) => !aborted3(r));
+  if (nonaborted.length === 1) {
+    final.value = nonaborted[0].value;
+    return nonaborted[0];
+  }
+  final.issues.push({
+    code: "invalid_union",
+    input: final.value,
+    inst,
+    errors: results.map((result) => result.issues.map((iss) => finalizeIssue3(iss, ctx, config3())))
+  });
+  return final;
+}
+var $ZodUnion3 = /* @__PURE__ */ $constructor3("$ZodUnion", (inst, def) => {
+  $ZodType3.init(inst, def);
+  defineLazyInternal(inst, "optin", (zod) => zod.def.options.some((o) => o._zod.optin === "defaulted") ? "defaulted" : zod.def.options.some((o) => o._zod.optin !== undefined) ? "optional" : undefined);
+  defineLazyInternal(inst, "optout", (zod) => zod.def.options.some((o) => o._zod.optout === "optional") ? "optional" : undefined);
+  defineLazyInternal(inst, "values", (zod) => {
+    if (zod.def.options.every((o) => o._zod.values)) {
+      return new Set(zod.def.options.flatMap((option) => Array.from(option._zod.values)));
+    }
+    return;
+  });
+  defineLazyInternal(inst, "pattern", (zod) => {
+    if (zod.def.options.every((o) => o._zod.pattern)) {
+      const patterns = zod.def.options.map((o) => o._zod.pattern);
+      return new RegExp(`^(${patterns.map((p) => cleanRegex3(p.source)).join("|")})$`);
+    }
+    return;
+  });
+  const first = def.options.length === 1 ? def.options[0]._zod.run : null;
+  inst._zod.parse = (payload, ctx) => {
+    if (first) {
+      return first(payload, ctx);
+    }
+    let async = false;
+    const results = [];
+    for (const option of def.options) {
+      const result = option._zod.run({
+        value: payload.value,
+        issues: []
+      }, ctx);
+      if (result instanceof Promise) {
+        results.push(result);
+        async = true;
+      } else {
+        if (result.issues.length === 0)
+          return result;
+        results.push(result);
+      }
+    }
+    if (!async)
+      return handleUnionResults3(results, payload, inst, ctx);
+    return Promise.all(results).then((results2) => {
+      return handleUnionResults3(results2, payload, inst, ctx);
+    });
+  };
+});
+var $ZodIntersection3 = /* @__PURE__ */ $constructor3("$ZodIntersection", (inst, def) => {
+  $ZodType3.init(inst, def);
+  inst._zod.parse = (payload, ctx) => {
+    const input = payload.value;
+    const left = def.left._zod.run({ value: input, issues: [] }, ctx);
+    const right = def.right._zod.run({ value: input, issues: [] }, ctx);
+    const async = left instanceof Promise || right instanceof Promise;
+    if (async) {
+      return Promise.all([left, right]).then(([left2, right2]) => {
+        return handleIntersectionResults3(payload, left2, right2);
+      });
+    }
+    return handleIntersectionResults3(payload, left, right);
+  };
+});
+function mergeValues3(a, b) {
+  if (a === b) {
+    return { valid: true, data: a };
+  }
+  if (a instanceof Date && b instanceof Date && +a === +b) {
+    return { valid: true, data: a };
+  }
+  if (isPlainObject4(a) && isPlainObject4(b)) {
+    const bKeys = Object.keys(b);
+    const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const newObj = { ...a, ...b };
+    if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
+      delete newObj.__proto__;
+    for (const key of sharedKeys) {
+      if (key === "__proto__")
+        continue;
+      const sharedValue = mergeValues3(a[key], b[key]);
+      if (!sharedValue.valid) {
+        return {
+          valid: false,
+          mergeErrorPath: [key, ...sharedValue.mergeErrorPath]
+        };
+      }
+      newObj[key] = sharedValue.data;
+    }
+    return { valid: true, data: newObj };
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) {
+      return { valid: false, mergeErrorPath: [] };
+    }
+    const newArray = [];
+    for (let index = 0;index < a.length; index++) {
+      const itemA = a[index];
+      const itemB = b[index];
+      const sharedValue = mergeValues3(itemA, itemB);
+      if (!sharedValue.valid) {
+        return {
+          valid: false,
+          mergeErrorPath: [index, ...sharedValue.mergeErrorPath]
+        };
+      }
+      newArray.push(sharedValue.data);
+    }
+    return { valid: true, data: newArray };
+  }
+  return { valid: false, mergeErrorPath: [] };
+}
+function handleIntersectionResults3(result, left, right) {
+  const unrecKeys = new Map;
+  let unrecIssue;
+  const keyIssues = new Map;
+  const collect = (iss, side) => {
+    let keys;
+    if (iss.code === "unrecognized_keys" && !iss.path?.length) {
+      unrecIssue ?? (unrecIssue = iss);
+      keys = iss.keys;
+    } else if (iss.code === "invalid_key" && iss.origin === "record" && iss.path?.length === 1) {
+      const k = String(iss.path[0]);
+      if (!keyIssues.has(k))
+        keyIssues.set(k, iss);
+      keys = [k];
+    } else {
+      return false;
+    }
+    for (const k of keys) {
+      if (!unrecKeys.has(k))
+        unrecKeys.set(k, {});
+      unrecKeys.get(k)[side] = true;
+    }
+    return true;
+  };
+  for (const iss of left.issues) {
+    if (!collect(iss, "l"))
+      result.issues.push(iss);
+  }
+  for (const iss of right.issues) {
+    if (!collect(iss, "r"))
+      result.issues.push(iss);
+  }
+  const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
+  if (bothKeys.length) {
+    const aggregated = unrecIssue ? bothKeys.filter((k) => unrecIssue.keys.includes(k)) : [];
+    if (aggregated.length)
+      result.issues.push({ ...unrecIssue, keys: aggregated });
+    for (const k of bothKeys) {
+      if (!aggregated.includes(k) && keyIssues.has(k))
+        result.issues.push(keyIssues.get(k));
+    }
+  }
+  const merged = mergeValues3(left.value, right.value);
+  if (!merged.valid) {
+    if (aborted3(result))
+      return result;
+    throw new Error(`Unmergable intersection. Error path: ` + `${JSON.stringify(merged.mergeErrorPath)}`);
+  }
+  result.value = merged.data;
+  return result;
+}
+var $ZodEnum3 = /* @__PURE__ */ $constructor3("$ZodEnum", (inst, def) => {
+  $ZodType3.init(inst, def);
+  const values = getEnumValues3(def.entries);
+  const valuesSet = new Set(values);
+  inst._zod.values = valuesSet;
+  defineLazyInternal(inst, "pattern", (zod) => {
+    const patternValues = getEnumValues3(zod.def.entries).filter((k) => propertyKeyTypes3.has(typeof k));
+    return new RegExp(patternValues.length ? `^(${patternValues.map((o) => escapeRegex3(o.toString())).join("|")})$` : "^[^\\s\\S]$");
+  });
+  inst._zod.parse = (payload, _ctx) => {
+    const input = payload.value;
+    if (valuesSet.has(input)) {
+      return payload;
+    }
+    payload.issues.push({
+      code: "invalid_value",
+      values,
+      input,
+      inst
+    });
+    return payload;
+  };
+});
+var $ZodTransform3 = /* @__PURE__ */ $constructor3("$ZodTransform", (inst, def) => {
+  $ZodType3.init(inst, def);
+  inst._zod.optin = "optional";
+  globalConfig3.memoizer?.guard(inst);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      throw new $ZodEncodeError3(inst.constructor.name);
+    }
+    const _out = def.transform(payload.value, payload);
+    if (ctx.async) {
+      const output = _out instanceof Promise ? _out : Promise.resolve(_out);
+      return output.then((output2) => {
+        payload.value = output2;
+        return payload;
+      });
+    }
+    if (_out instanceof Promise) {
+      throw new $ZodAsyncError3;
+    }
+    payload.value = _out;
+    return payload;
+  };
+});
+function handleOptionalResult3(payload, result) {
+  payload.value = result.issues.length ? undefined : result.value;
+  return payload;
+}
+var $ZodOptional3 = /* @__PURE__ */ $constructor3("$ZodOptional", (inst, def) => {
+  $ZodType3.init(inst, def);
+  defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
+  inst._zod.optout = "optional";
+  defineLazyInternal(inst, "values", (zod) => {
+    const values = zod.def.innerType._zod.values;
+    return values ? new Set([...values, undefined]) : undefined;
+  });
+  defineLazyInternal(inst, "pattern", (zod) => {
+    const pattern = zod.def.innerType._zod.pattern;
+    return pattern ? new RegExp(`^(${cleanRegex3(pattern.source)})?$`) : undefined;
+  });
+  inst._zod.parse = (payload, ctx) => {
+    if (payload.value === undefined) {
+      if (def.innerType._zod.optin !== "defaulted")
+        return payload;
+      const result = def.innerType._zod.run({ value: payload.value, issues: [] }, ctx);
+      if (result instanceof Promise)
+        return result.then((result2) => handleOptionalResult3(payload, result2));
+      return handleOptionalResult3(payload, result);
+    }
+    return def.innerType._zod.run(payload, ctx);
+  };
+});
+var $ZodExactOptional3 = /* @__PURE__ */ $constructor3("$ZodExactOptional", (inst, def) => {
+  $ZodOptional3.init(inst, def);
+  defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+  defineLazyInternal(inst, "pattern", (zod) => zod.def.innerType._zod.pattern);
+  inst._zod.parse = (payload, ctx) => {
+    return def.innerType._zod.run(payload, ctx);
+  };
+});
+var $ZodNullable3 = /* @__PURE__ */ $constructor3("$ZodNullable", (inst, def) => {
+  $ZodType3.init(inst, def);
+  defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin);
+  defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
+  defineLazyInternal(inst, "pattern", (zod) => {
+    const pattern = zod.def.innerType._zod.pattern;
+    return pattern ? new RegExp(`^(${cleanRegex3(pattern.source)}|null)$`) : undefined;
+  });
+  defineLazyInternal(inst, "values", (zod) => {
+    return zod.def.innerType._zod.values ? new Set([...zod.def.innerType._zod.values, null]) : undefined;
+  });
+  inst._zod.parse = (payload, ctx) => {
+    if (payload.value === null)
+      return payload;
+    return def.innerType._zod.run(payload, ctx);
+  };
+});
+var $ZodDefault3 = /* @__PURE__ */ $constructor3("$ZodDefault", (inst, def) => {
+  $ZodType3.init(inst, def);
+  inst._zod.optin = "defaulted";
+  defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      return def.innerType._zod.run(payload, ctx);
+    }
+    if (payload.value === undefined) {
+      payload.value = def.defaultValue;
+      return payload;
+    }
+    const result = def.innerType._zod.run(payload, ctx);
+    if (result instanceof Promise) {
+      return result.then((result2) => handleDefaultResult3(result2, def));
+    }
+    return handleDefaultResult3(result, def);
+  };
+});
+function handleDefaultResult3(payload, def) {
+  if (payload.value === undefined) {
+    payload.value = def.defaultValue;
+  }
+  return payload;
+}
+var $ZodPrefault3 = /* @__PURE__ */ $constructor3("$ZodPrefault", (inst, def) => {
+  $ZodType3.init(inst, def);
+  inst._zod.optin = "defaulted";
+  defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      return def.innerType._zod.run(payload, ctx);
+    }
+    if (payload.value === undefined) {
+      payload.value = def.defaultValue;
+    }
+    return def.innerType._zod.run(payload, ctx);
+  };
+});
+var $ZodNonOptional3 = /* @__PURE__ */ $constructor3("$ZodNonOptional", (inst, def) => {
+  $ZodType3.init(inst, def);
+  defineLazyInternal(inst, "values", (zod) => {
+    const v = zod.def.innerType._zod.values;
+    return v ? new Set([...v].filter((x) => x !== undefined)) : undefined;
+  });
+  inst._zod.parse = (payload, ctx) => {
+    const result = def.innerType._zod.run(payload, ctx);
+    if (result instanceof Promise) {
+      return result.then((result2) => handleNonOptionalResult3(result2, inst));
+    }
+    return handleNonOptionalResult3(result, inst);
+  };
+});
+function handleNonOptionalResult3(payload, inst) {
+  if (!payload.issues.length && payload.value === undefined) {
+    payload.issues.push({
+      code: "invalid_type",
+      expected: "nonoptional",
+      input: payload.value,
+      inst
+    });
+  }
+  return payload;
+}
+function handleCatchResult(payload, result, def, ctx) {
+  if (!result.issues.length) {
+    payload.value = result.value;
+    if (result.memo)
+      payload.memo = true;
+    return payload;
+  }
+  payload.value = def.catchValue({
+    ...result,
+    value: payload.value,
+    error: {
+      issues: result.issues.map((iss) => finalizeIssue3(iss, ctx, config3()))
+    },
+    input: payload.value
+  });
+  return payload;
+}
+var $ZodCatch3 = /* @__PURE__ */ $constructor3("$ZodCatch", (inst, def) => {
+  $ZodType3.init(inst, def);
+  defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
+  defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
+  defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      return def.innerType._zod.run(payload, ctx);
+    }
+    const result = def.innerType._zod.run({ value: payload.value, issues: [] }, ctx);
+    if (result instanceof Promise) {
+      return result.then((result2) => handleCatchResult(payload, result2, def, ctx));
+    }
+    return handleCatchResult(payload, result, def, ctx);
+  };
+});
+var $ZodPipe3 = /* @__PURE__ */ $constructor3("$ZodPipe", (inst, def) => {
+  $ZodType3.init(inst, def);
+  defineLazyInternal(inst, "values", (zod) => zod.def.in._zod.values);
+  defineLazyInternal(inst, "optin", (zod) => zod.def.in._zod.optin);
+  defineLazyInternal(inst, "optout", (zod) => zod.def.out._zod.optout);
+  defineLazyInternal(inst, "propValues", (zod) => zod.def.in._zod.propValues);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      const right = def.out._zod.run(payload, ctx);
+      if (right instanceof Promise) {
+        return right.then((right2) => handlePipeResult3(right2, def.in, ctx));
+      }
+      return handlePipeResult3(right, def.in, ctx);
+    }
+    const left = def.in._zod.run(payload, ctx);
+    if (left instanceof Promise) {
+      return left.then((left2) => handlePipeResult3(left2, def.out, ctx));
+    }
+    return handlePipeResult3(left, def.out, ctx);
+  };
+});
+function handlePipeResult3(left, next, ctx) {
+  if (left.issues.some((iss) => iss.code !== "unrecognized_keys")) {
+    left.aborted = true;
+    return left;
+  }
+  return next._zod.run({ value: left.value, issues: left.issues }, ctx);
+}
+var $ZodReadonly3 = /* @__PURE__ */ $constructor3("$ZodReadonly", (inst, def) => {
+  $ZodType3.init(inst, def);
+  defineLazyInternal(inst, "propValues", (zod) => zod.def.innerType._zod.propValues);
+  defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+  defineLazyInternal(inst, "optin", (zod) => zod.def.innerType?._zod?.optin);
+  defineLazyInternal(inst, "optout", (zod) => zod.def.innerType?._zod?.optout);
+  inst._zod.parse = (payload, ctx) => {
+    if (ctx.direction === "backward") {
+      return def.innerType._zod.run(payload, ctx);
+    }
+    const result = def.innerType._zod.run(payload, ctx);
+    if (result instanceof Promise) {
+      return result.then(handleReadonlyResult3);
+    }
+    return handleReadonlyResult3(result);
+  };
+});
+function handleReadonlyResult3(payload) {
+  if (!payload.memo)
+    payload.value = Object.freeze(payload.value);
+  return payload;
+}
+var $ZodCustom3 = /* @__PURE__ */ $constructor3("$ZodCustom", (inst, def) => {
+  $ZodCheck3.init(inst, def);
+  $ZodType3.init(inst, def);
+  inst._zod.parse = (payload, _) => {
+    return payload;
+  };
+  inst._zod.check = (payload) => {
+    const input = payload.value;
+    const r = def.fn(input);
+    if (r instanceof Promise) {
+      return r.then((r2) => handleRefineResult3(r2, payload, input, inst));
+    }
+    handleRefineResult3(r, payload, input, inst);
+    return;
+  };
+});
+function handleRefineResult3(result, payload, input, inst) {
+  if (!result) {
+    const _iss = {
+      code: "custom",
+      input,
+      inst,
+      path: [...inst._zod.def.path ?? []],
+      continue: !inst._zod.def.abort
+    };
+    if (inst._zod.def.params)
+      _iss.params = inst._zod.def.params;
+    payload.issues.push(issue3(_iss));
+  }
+}
+// node_modules/zod/v4/core/memoizer.js
+class $ZodCyclicError extends Error {
+  constructor() {
+    super(`Cannot parse a reference cycle that closes through a transform`);
+    this.name = "ZodCyclicError";
+  }
+}
+var STATE = "~memo";
+var NO_ISSUES = [];
+function isRef(value) {
+  return value !== null && typeof value === "object";
+}
+function cloneIssues(issues) {
+  return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
+}
+var recursive = /* @__PURE__ */ new WeakMap;
+var NONE = 0;
+var ASSUMED = 1;
+var PROVEN = 2;
+function isRecursive(inst, stack, resolve) {
+  const cached4 = recursive.get(inst);
+  if (cached4 !== undefined)
+    return cached4 ? PROVEN : NONE;
+  if (stack.has(inst))
+    return PROVEN;
+  stack.add(inst);
+  let result = NONE;
+  const check = (child) => {
+    if (result !== PROVEN && child?._zod) {
+      const answer = isRecursive(child, stack, resolve);
+      if (answer > result)
+        result = answer;
+    }
+  };
+  const shape = (sh, spread) => {
+    let answer = NONE;
+    for (const key of Reflect.ownKeys(sh)) {
+      const desc = Object.getOwnPropertyDescriptor(sh, key);
+      if (spread && !desc.enumerable)
+        continue;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve) : NONE;
+      if (child > answer)
+        answer = child;
+    }
+    return answer;
+  };
+  const merge4 = (answer) => {
+    if (answer > result)
+      result = answer;
+  };
+  const def = inst._zod.def;
+  const kind = def.type;
+  switch (kind) {
+    case "object": {
+      const raw = rawShape(def);
+      merge4(raw ? shape(raw, true) : ASSUMED);
+      check(def.catchall);
+      break;
+    }
+    case "array":
+      check(def.element);
+      break;
+    case "tuple":
+      for (const el of def.items)
+        check(el);
+      check(def.rest);
+      break;
+    case "record":
+    case "map":
+      check(def.keyType);
+      check(def.valueType);
+      break;
+    case "set":
+      check(def.valueType);
+      break;
+    case "union":
+      for (const el of def.options)
+        check(el);
+      break;
+    case "intersection":
+      check(def.left);
+      check(def.right);
+      break;
+    case "optional":
+    case "nullable":
+    case "default":
+    case "prefault":
+    case "catch":
+    case "readonly":
+    case "nonoptional":
+    case "promise":
+    case "success":
+      check(def.innerType);
+      break;
+    case "pipe":
+      check(def.in);
+      check(def.out);
+      break;
+    case "function":
+      check(def.input);
+      check(def.output);
+      break;
+    case "lazy": {
+      const inner = def._cachedInner ?? (resolve ? inst._zod.innerType : undefined);
+      merge4(inner ? isRecursive(inner, stack, false) : ASSUMED);
+      break;
+    }
+    case "template_literal":
+    case "string":
+    case "number":
+    case "int":
+    case "boolean":
+    case "bigint":
+    case "symbol":
+    case "undefined":
+    case "null":
+    case "void":
+    case "never":
+    case "any":
+    case "unknown":
+    case "date":
+    case "nan":
+    case "enum":
+    case "literal":
+    case "file":
+    case "transform":
+    case "custom":
+      break;
+    default: {
+      for (const key in def) {
+        const desc = Object.getOwnPropertyDescriptor(def, key);
+        if (!desc || desc.get)
+          continue;
+        const value = desc.value;
+        if (!value || typeof value !== "object")
+          continue;
+        if (value._zod)
+          check(value);
+        else if (Array.isArray(value))
+          for (const el of value)
+            check(el);
+      }
+    }
+  }
+  stack.delete(inst);
+  return settle(inst, result);
+}
+function settle(inst, answer) {
+  if (answer !== ASSUMED)
+    recursive.set(inst, answer === PROVEN);
+  return answer;
+}
+function bucketFor(state, inst) {
+  let bucket = state.buckets.get(inst);
+  if (!bucket) {
+    bucket = new WeakMap;
+    state.buckets.set(inst, bucket);
+  }
+  return bucket;
+}
+var handoff;
+var open = [];
+var memo2 = {
+  alloc(_inst, payload, empty) {
+    const bucket = handoff;
+    if (!bucket)
+      return empty;
+    handoff = undefined;
+    const entry = { value: empty, issues: null };
+    bucket.set(payload.value, entry);
+    open.push(entry);
+    return empty;
+  },
+  guard(inst) {
+    var _a6;
+    (_a6 = inst._zod).deferred ?? (_a6.deferred = []);
+    inst._zod.deferred.push(() => {
+      const base = inst._zod.parse;
+      const wrapped = (payload, ctx) => {
+        if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
+          throw new $ZodCyclicError;
+        return base(payload, ctx);
+      };
+      inst._zod.parse = wrapped;
+      if (inst._zod.run === base)
+        inst._zod.run = wrapped;
+    });
+  },
+  attach(inst) {
+    var _a6;
+    let isRecursiveInst;
+    let rechecked = false;
+    let lastCtx;
+    let lastBucket;
+    (_a6 = inst._zod).deferred ?? (_a6.deferred = []);
+    inst._zod.deferred.push(() => {
+      const base = inst._zod.parse;
+      const wrapped = (payload, ctx) => {
+        if (isRecursiveInst === undefined) {
+          const walked = isRecursive(inst, new Set, false);
+          if (walked === NONE) {
+            inst._zod.parse = base;
+            if (inst._zod.run === wrapped)
+              inst._zod.run = base;
+            return base(payload, ctx);
+          }
+          if (walked === PROVEN || rechecked)
+            isRecursiveInst = true;
+          else
+            rechecked = true;
+        }
+        const input = payload.value;
+        if (!isRef(input))
+          return base(payload, ctx);
+        let state = ctx[STATE];
+        if (!state) {
+          state = { buckets: new WeakMap, backEdges: undefined };
+          ctx[STATE] = state;
+        }
+        let bucket;
+        if (lastCtx === ctx) {
+          bucket = lastBucket;
+        } else {
+          bucket = bucketFor(state, inst);
+          lastCtx = ctx;
+          lastBucket = bucket;
+        }
+        const hit = bucket.get(input);
+        if (hit) {
+          payload.value = hit.value;
+          if (hit.issues) {
+            if (hit.issues.length)
+              payload.issues.push(...cloneIssues(hit.issues));
+          } else {
+            payload.memo = true;
+            state.backEdges ?? (state.backEdges = new WeakSet);
+            state.backEdges.add(hit.value);
+          }
+          return payload;
+        }
+        handoff = bucket;
+        const depth = open.length;
+        const result = base(payload, ctx);
+        handoff = undefined;
+        const entry = open.length > depth ? open.pop() : undefined;
+        if (result instanceof Promise) {
+          return result.then((r) => {
+            if (entry)
+              entry.issues = r.issues.length ? cloneIssues(r.issues) : NO_ISSUES;
+            return r;
+          });
+        }
+        if (entry)
+          entry.issues = result.issues.length ? cloneIssues(result.issues) : NO_ISSUES;
+        return result;
+      };
+      inst._zod.parse = wrapped;
+      if (inst._zod.run === base)
+        inst._zod.run = wrapped;
+    });
+  }
+};
+function memoizer() {
+  return memo2;
+}
+function isBackEdge(ctx, value) {
+  const backEdges = ctx[STATE]?.backEdges;
+  return backEdges !== undefined && isRef(value) && backEdges.has(value);
+}
+// node_modules/zod/v4/locales/en.js
+var error3 = () => {
+  const Sizable = {
+    string: { unit: "characters", verb: "to have" },
+    file: { unit: "bytes", verb: "to have" },
+    array: { unit: "items", verb: "to have" },
+    set: { unit: "items", verb: "to have" },
+    map: { unit: "entries", verb: "to have" }
+  };
+  function getSizing(origin) {
+    return Sizable[origin] ?? null;
+  }
+  const FormatDictionary = {
+    regex: "input",
+    email: "email address",
+    url: "URL",
+    emoji: "emoji",
+    uuid: "UUID",
+    uuidv4: "UUIDv4",
+    uuidv6: "UUIDv6",
+    nanoid: "nanoid",
+    guid: "GUID",
+    cuid: "cuid",
+    cuid2: "cuid2",
+    ulid: "ULID",
+    xid: "XID",
+    ksuid: "KSUID",
+    datetime: "ISO datetime",
+    date: "ISO date",
+    time: "ISO time",
+    duration: "ISO duration",
+    ipv4: "IPv4 address",
+    ipv6: "IPv6 address",
+    mac: "MAC address",
+    cidrv4: "IPv4 range",
+    cidrv6: "IPv6 range",
+    base64: "base64-encoded string",
+    base64url: "base64url-encoded string",
+    json_string: "JSON string",
+    e164: "E.164 number",
+    currency_code: "currency code",
+    credit_card: "credit card number",
+    iban: "IBAN",
+    jwt: "JWT",
+    template_literal: "input"
+  };
+  const TypeDictionary = {
+    nan: "NaN"
+  };
+  function getTypeName(type, input) {
+    if (type === "number" && typeof input === "number" && !Number.isFinite(input)) {
+      return String(input);
+    }
+    return TypeDictionary[type] ?? type;
+  }
+  return (issue4) => {
+    switch (issue4.code) {
+      case "invalid_type": {
+        const expected = getTypeName(issue4.expected);
+        const receivedType = parsedType3(issue4.input);
+        const received = getTypeName(receivedType, issue4.input);
+        return `Invalid input: expected ${expected}, received ${received}`;
+      }
+      case "invalid_value":
+        if (issue4.values.length === 1)
+          return `Invalid input: expected ${stringifyPrimitive3(issue4.values[0])}`;
+        return `Invalid option: expected one of ${joinValues3(issue4.values, "|")}`;
+      case "too_big": {
+        const adj = issue4.exact ? "exactly " : issue4.inclusive ? "<=" : "<";
+        const sizing = getSizing(issue4.origin);
+        if (sizing)
+          return `Too big: expected ${issue4.origin ?? "value"} to have ${adj}${issue4.maximum.toString()} ${sizing.unit ?? "elements"}`;
+        return `Too big: expected ${issue4.origin ?? "value"} to be ${adj}${issue4.maximum.toString()}`;
+      }
+      case "too_small": {
+        const adj = issue4.exact ? "exactly " : issue4.inclusive ? ">=" : ">";
+        const sizing = getSizing(issue4.origin);
+        if (sizing) {
+          return `Too small: expected ${issue4.origin} to have ${adj}${issue4.minimum.toString()} ${sizing.unit}`;
+        }
+        return `Too small: expected ${issue4.origin} to be ${adj}${issue4.minimum.toString()}`;
+      }
+      case "invalid_format": {
+        const _issue = issue4;
+        if (_issue.format === "starts_with") {
+          return `Invalid string: must start with "${_issue.prefix}"`;
+        }
+        if (_issue.format === "ends_with")
+          return `Invalid string: must end with "${_issue.suffix}"`;
+        if (_issue.format === "includes")
+          return `Invalid string: must include "${_issue.includes}"`;
+        if (_issue.format === "regex")
+          return `Invalid string: must match pattern ${_issue.pattern}`;
+        return `Invalid ${FormatDictionary[_issue.format] ?? issue4.format}`;
+      }
+      case "not_multiple_of":
+        return `Invalid number: must be a multiple of ${issue4.divisor}`;
+      case "unrecognized_keys":
+        return `Unrecognized key${issue4.keys.length > 1 ? "s" : ""}: ${joinValues3(issue4.keys, ", ")}`;
+      case "invalid_key":
+        return `Invalid key in ${issue4.origin}`;
+      case "invalid_union":
+        if (issue4.options && Array.isArray(issue4.options) && issue4.options.length > 0) {
+          const opts = issue4.options.map((o) => `'${o}'`).join(" | ");
+          return `Invalid discriminator value. Expected ${opts}`;
+        }
+        if (issue4.inclusive === false) {
+          return "Invalid input: more than one option matched";
+        }
+        return "Invalid input";
+      case "invalid_element":
+        return `Invalid value in ${issue4.origin}`;
+      default:
+        return `Invalid input`;
+    }
+  };
+};
+function en_default3() {
+  return {
+    localeError: error3()
+  };
+}
+// node_modules/zod/v4/core/registries.js
+var _a6;
+class $ZodRegistry3 {
+  constructor() {
+    this._map = new WeakMap;
+    this._idmap = new Map;
+  }
+  add(schema, ..._meta) {
+    const meta3 = _meta[0];
+    this._map.set(schema, meta3);
+    if (meta3 && typeof meta3 === "object" && "id" in meta3) {
+      this._idmap.set(meta3.id, schema);
+    }
+    return this;
+  }
+  clear() {
+    this._map = new WeakMap;
+    this._idmap = new Map;
+    return this;
+  }
+  remove(schema) {
+    const meta3 = this._map.get(schema);
+    if (meta3 && typeof meta3 === "object" && "id" in meta3) {
+      this._idmap.delete(meta3.id);
+    }
+    this._map.delete(schema);
+    return this;
+  }
+  get(schema) {
+    const p = schema._zod.parent;
+    if (p) {
+      const pm = { ...this.get(p) ?? {} };
+      delete pm.id;
+      const f = { ...pm, ...this._map.get(schema) };
+      return Object.keys(f).length ? f : undefined;
+    }
+    return this._map.get(schema);
+  }
+  has(schema) {
+    return this._map.has(schema);
+  }
+}
+function registry3() {
+  return new $ZodRegistry3;
+}
+(_a6 = globalThis).__zod_globalRegistry ?? (_a6.__zod_globalRegistry = registry3());
+var globalRegistry3 = globalThis.__zod_globalRegistry;
+// node_modules/zod/v4/core/api.js
+function snapshotChecks(def) {
+  if (def.checks)
+    def.checks = [...def.checks];
+  return def;
+}
+function _string3(Class4, params) {
+  return new Class4(snapshotChecks({ type: "string", ...normalizeParams3(params) }));
+}
+function _email3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "email",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _guid3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "guid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _uuid3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "uuid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _uuidv43(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "uuid",
+    check: "string_format",
+    abort: false,
+    version: "v4",
+    ...normalizeParams3(params)
+  });
+}
+function _uuidv63(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "uuid",
+    check: "string_format",
+    abort: false,
+    version: "v6",
+    ...normalizeParams3(params)
+  });
+}
+function _uuidv73(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "uuid",
+    check: "string_format",
+    abort: false,
+    version: "v7",
+    ...normalizeParams3(params)
+  });
+}
+function _url3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "url",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _emoji6(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "emoji",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _nanoid3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "nanoid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _cuid5(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "cuid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _cuid23(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "cuid2",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _ulid3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "ulid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _xid3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "xid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _ksuid3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "ksuid",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _ipv43(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "ipv4",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _ipv63(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "ipv6",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _cidrv43(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "cidrv4",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _cidrv63(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "cidrv6",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _base643(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "base64",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _base64url3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "base64url",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _e1643(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "e164",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _jwt3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "jwt",
+    check: "string_format",
+    abort: false,
+    ...normalizeParams3(params)
+  });
+}
+function _isoDateTime3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "datetime",
+    check: "string_format",
+    offset: false,
+    local: false,
+    precision: null,
+    ...normalizeParams3(params)
+  });
+}
+function _isoDate3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "date",
+    check: "string_format",
+    ...normalizeParams3(params)
+  });
+}
+function _isoTime3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "time",
+    check: "string_format",
+    precision: null,
+    ...normalizeParams3(params)
+  });
+}
+function _isoDuration3(Class4, params) {
+  return new Class4({
+    type: "string",
+    format: "duration",
+    check: "string_format",
+    ...normalizeParams3(params)
+  });
+}
+function _number3(Class4, params) {
+  return new Class4(snapshotChecks({ type: "number", checks: [], ...normalizeParams3(params) }));
+}
+function _int3(Class4, params) {
+  return new Class4({
+    type: "number",
+    check: "number_format",
+    abort: false,
+    format: "safeint",
+    ...normalizeParams3(params)
+  });
+}
+function _unknown3(Class4) {
+  return new Class4({
+    type: "unknown"
+  });
+}
+function _never3(Class4, params) {
+  return new Class4({
+    type: "never",
+    ...normalizeParams3(params)
+  });
+}
+function _lt3(value, params) {
+  return new $ZodCheckLessThan3({
+    check: "less_than",
+    ...normalizeParams3(params),
+    value,
+    inclusive: false
+  });
+}
+function _lte3(value, params) {
+  return new $ZodCheckLessThan3({
+    check: "less_than",
+    ...normalizeParams3(params),
+    value,
+    inclusive: true
+  });
+}
+function _gt3(value, params) {
+  return new $ZodCheckGreaterThan3({
+    check: "greater_than",
+    ...normalizeParams3(params),
+    value,
+    inclusive: false
+  });
+}
+function _gte3(value, params) {
+  return new $ZodCheckGreaterThan3({
+    check: "greater_than",
+    ...normalizeParams3(params),
+    value,
+    inclusive: true
+  });
+}
+function _multipleOf3(value, params) {
+  return new $ZodCheckMultipleOf3({
+    check: "multiple_of",
+    ...normalizeParams3(params),
+    value
+  });
+}
+function _maxLength3(maximum, params) {
+  const ch = new $ZodCheckMaxLength3({
+    check: "max_length",
+    ...normalizeParams3(params),
+    maximum
+  });
+  return ch;
+}
+function _minLength3(minimum, params) {
+  return new $ZodCheckMinLength3({
+    check: "min_length",
+    ...normalizeParams3(params),
+    minimum
+  });
+}
+function _length3(length, params) {
+  return new $ZodCheckLengthEquals3({
+    check: "length_equals",
+    ...normalizeParams3(params),
+    length
+  });
+}
+function _regex3(pattern, params) {
+  return new $ZodCheckRegex3({
+    check: "string_format",
+    format: "regex",
+    ...normalizeParams3(params),
+    pattern
+  });
+}
+function _lowercase3(params) {
+  return new $ZodCheckLowerCase3({
+    check: "string_format",
+    format: "lowercase",
+    ...normalizeParams3(params)
+  });
+}
+function _uppercase3(params) {
+  return new $ZodCheckUpperCase3({
+    check: "string_format",
+    format: "uppercase",
+    ...normalizeParams3(params)
+  });
+}
+function _includes3(includes, params) {
+  return new $ZodCheckIncludes3({
+    check: "string_format",
+    format: "includes",
+    ...normalizeParams3(params),
+    includes
+  });
+}
+function _startsWith3(prefix, params) {
+  return new $ZodCheckStartsWith3({
+    check: "string_format",
+    format: "starts_with",
+    ...normalizeParams3(params),
+    prefix
+  });
+}
+function _endsWith3(suffix, params) {
+  return new $ZodCheckEndsWith3({
+    check: "string_format",
+    format: "ends_with",
+    ...normalizeParams3(params),
+    suffix
+  });
+}
+function _overwrite3(tx) {
+  return new $ZodCheckOverwrite3({
+    check: "overwrite",
+    tx
+  });
+}
+function _normalize3(form) {
+  return _overwrite3((input) => input.normalize(form));
+}
+function _trim3() {
+  return _overwrite3((input) => input.trim());
+}
+function _toLowerCase3() {
+  return _overwrite3((input) => input.toLowerCase());
+}
+function _toUpperCase3() {
+  return _overwrite3((input) => input.toUpperCase());
+}
+function _slugify3() {
+  return _overwrite3((input) => slugify3(input));
+}
+function _array3(Class4, element, params) {
+  return new Class4({
+    type: "array",
+    element,
+    ...normalizeParams3(params)
+  });
+}
+function _refine3(Class4, fn, _params) {
+  const schema = new Class4({
+    type: "custom",
+    check: "custom",
+    fn,
+    ...normalizeParams3(_params)
+  });
+  return schema;
+}
+function _superRefine3(fn, params) {
+  const ch = _check3((payload) => {
+    payload.addIssue = (issue4) => {
+      if (typeof issue4 === "string") {
+        payload.issues.push(issue3(issue4, payload.value, ch._zod.def));
+      } else {
+        const _issue = issue4;
+        if (_issue.fatal)
+          _issue.continue = false;
+        _issue.code ?? (_issue.code = "custom");
+        if (!("input" in _issue))
+          _issue.input = payload.value;
+        _issue.inst ?? (_issue.inst = ch);
+        _issue.continue ?? (_issue.continue = !ch._zod.def.abort);
+        payload.issues.push(issue3(_issue));
+      }
+    };
+    return fn(payload.value, payload);
+  }, params);
+  return ch;
+}
+function _check3(fn, params) {
+  const ch = new $ZodCheck3({
+    check: "custom",
+    ...normalizeParams3(params)
+  });
+  ch._zod.check = fn;
+  return ch;
+}
+// node_modules/zod/v4/core/to-json-schema.js
+function assignProps(target, ...sources) {
+  for (const source of sources) {
+    for (const key of Reflect.ownKeys(source)) {
+      if (Object.prototype.propertyIsEnumerable.call(source, key)) {
+        assignProp3(target, key, source[key]);
+      }
+    }
+  }
+  return target;
+}
+function initializeContext3(params) {
+  let target = params?.target ?? "draft-2020-12";
+  if (target === "draft-4")
+    target = "draft-04";
+  if (target === "draft-7")
+    target = "draft-07";
+  return {
+    processors: params.processors ?? {},
+    metadataRegistry: params?.metadata ?? globalRegistry3,
+    target,
+    unrepresentable: params?.unrepresentable ?? "throw",
+    override: params?.override ?? (() => {}),
+    io: params?.io ?? "output",
+    counter: 0,
+    seen: new Map,
+    sharedDefsExtractedFor: undefined,
+    sharedEmitDoneFor: undefined,
+    cycles: params?.cycles ?? "ref",
+    reused: params?.reused ?? "inline",
+    intersections: [],
+    deferred: [],
+    external: params?.external ?? undefined
+  };
+}
+function handleUnrepresentable(schema, ctx, json, params, message) {
+  const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message }) : ctx.unrepresentable;
+  if (result === "any")
+    return false;
+  if (result === undefined || result === "throw")
+    throw new Error(message);
+  Object.assign(json, result);
+  return true;
+}
+function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
+  var _a7;
+  const def = schema._zod.def;
+  const seen = ctx.seen.get(schema);
+  if (seen) {
+    seen.count++;
+    const isCycle = _params.schemaPath.includes(schema);
+    if (isCycle) {
+      seen.cycle = _params.path;
+    }
+    return seen.schema;
+  }
+  const result = { schema: {}, count: 1, cycle: undefined, path: _params.path };
+  ctx.seen.set(schema, result);
+  ctx.sharedDefsExtractedFor = undefined;
+  ctx.sharedEmitDoneFor = undefined;
+  const overrideSchema = schema._zod.toJSONSchema?.();
+  if (overrideSchema) {
+    result.schema = overrideSchema;
+  } else {
+    const params = {
+      ..._params,
+      schemaPath: [..._params.schemaPath, schema],
+      path: _params.path
+    };
+    if (schema._zod.processJSONSchema) {
+      schema._zod.processJSONSchema(ctx, result.schema, params);
+    } else {
+      const _json = result.schema;
+      const processor = ctx.processors[def.type];
+      if (!processor) {
+        throw new Error(`[toJSONSchema]: Non-representable type encountered: ${def.type}`);
+      }
+      processor(schema, ctx, _json, params);
+    }
+    const parent = schema._zod.parent;
+    if (parent) {
+      if (!result.ref)
+        result.ref = parent;
+      processSchema(parent, ctx, params);
+      ctx.seen.get(parent).isParent = true;
+    }
+  }
+  const meta3 = ctx.metadataRegistry.get(schema);
+  if (meta3)
+    assignProps(result.schema, meta3);
+  if (ctx.io === "input" && isTransforming3(schema)) {
+    delete result.schema.examples;
+    delete result.schema.default;
+  }
+  if (ctx.io === "input" && "_prefault" in result.schema)
+    (_a7 = result.schema).default ?? (_a7.default = result.schema._prefault);
+  delete result.schema._prefault;
+  const _result = ctx.seen.get(schema);
+  return _result.schema;
+}
+function encodeJSONPointerSegment(segment) {
+  return segment.replace(/~/g, "~0").replace(/\//g, "~1");
+}
+function extractDefs3(ctx, schema) {
+  const root = ctx.seen.get(schema);
+  if (!root)
+    throw new Error("Unprocessed schema. This is a bug in Zod.");
+  if (ctx.external && ctx.sharedDefsExtractedFor === ctx.external)
+    return;
+  const idToSchema = new Map;
+  for (const entry of ctx.seen.entries()) {
+    const id = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id) {
+      const existing = idToSchema.get(id);
+      if (existing && existing !== entry[0]) {
+        throw new Error(`Duplicate schema id "${id}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+      }
+      idToSchema.set(id, entry[0]);
+    }
+  }
+  const makeURI = (entry) => {
+    const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
+    if (ctx.external) {
+      const externalId = ctx.external.registry.get(entry[0])?.id;
+      const uriGenerator = ctx.external.uri ?? ((id2) => id2);
+      if (externalId) {
+        return { ref: uriGenerator(externalId) };
+      }
+      const id = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+      entry[1].defId = id;
+      return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id)}` };
+    }
+    const uriPrefix = `#`;
+    const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
+    if (entry[1] === root && !entry[1].schema.id) {
+      return { ref: uriPrefix };
+    }
+    const defId = entry[1].schema.id ?? `__schema${ctx.counter++}`;
+    return { defId, ref: defUriPrefix + encodeJSONPointerSegment(defId) };
+  };
+  const extractToDef = (entry) => {
+    if (entry[1].schema.$ref) {
+      return;
+    }
+    const seen = entry[1];
+    const { ref, defId } = makeURI(entry);
+    seen.def = { ...seen.schema };
+    if (defId)
+      seen.defId = defId;
+    const schema2 = seen.schema;
+    for (const key in schema2) {
+      delete schema2[key];
+    }
+    schema2.$ref = ref;
+  };
+  if (ctx.cycles === "throw") {
+    for (const entry of ctx.seen.entries()) {
+      const seen = entry[1];
+      if (seen.cycle) {
+        throw new Error("Cycle detected: " + `#/${seen.cycle?.join("/")}/<root>` + '\n\nSet the `cycles` parameter to `"ref"` to resolve cyclical schemas with defs.');
+      }
+    }
+  }
+  for (const entry of ctx.seen.entries()) {
+    const seen = entry[1];
+    if (schema === entry[0]) {
+      extractToDef(entry);
+      continue;
+    }
+    if (ctx.external) {
+      const ext = ctx.external.registry.get(entry[0])?.id;
+      if (schema !== entry[0] && ext) {
+        extractToDef(entry);
+        continue;
+      }
+    }
+    const id = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id) {
+      extractToDef(entry);
+      continue;
+    }
+    if (seen.cycle) {
+      extractToDef(entry);
+      continue;
+    }
+    if (seen.count > 1) {
+      if (ctx.reused === "ref") {
+        extractToDef(entry);
+      }
+    }
+  }
+  if (ctx.external)
+    ctx.sharedDefsExtractedFor = ctx.external;
+}
+function compactTypeUnion(schema) {
+  const options = schema.anyOf;
+  if (!Array.isArray(options) || options.length === 0 || schema.type !== undefined)
+    return;
+  const types = [];
+  for (const option of options) {
+    if (!option || typeof option !== "object")
+      return;
+    compactTypeUnion(option);
+    const keys = Object.keys(option);
+    if (keys.length !== 1 || keys[0] !== "type")
+      return;
+    const type = option.type;
+    for (const member of Array.isArray(type) ? type : [type]) {
+      if (typeof member !== "string")
+        return;
+      if (!types.includes(member))
+        types.push(member);
+    }
+  }
+  delete schema.anyOf;
+  schema.type = types.length === 1 ? types[0] : types;
+}
+var FOLDABLE_KEYS = new Set(["type", "properties", "required", "additionalProperties"]);
+var UNION_KEYS = ["oneOf", "anyOf"];
+function undeclaredConstraint(member) {
+  const extra = member.additionalProperties;
+  if (extra === undefined || extra === false || typeof extra !== "object" || extra === null)
+    return null;
+  return Object.keys(extra).length ? extra : null;
+}
+function foldObjects(members2) {
+  const objects = [];
+  for (const member of members2) {
+    if (typeof member !== "object" || member.type !== "object")
+      return null;
+    for (const key in member) {
+      if (!FOLDABLE_KEYS.has(key))
+        return null;
+    }
+    objects.push(member);
+  }
+  const properties = {};
+  const required4 = new Set;
+  for (const object3 of objects) {
+    for (const key in object3.properties) {
+      if (Object.prototype.hasOwnProperty.call(properties, key))
+        continue;
+      const parts = [];
+      for (const other of objects) {
+        const part = other.properties?.[key] ?? undeclaredConstraint(other);
+        if (part === null || part === undefined)
+          continue;
+        if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
+          parts.push(part);
+      }
+      const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
+      assignProp3(properties, key, merged);
+    }
+    for (const key of object3.required ?? [])
+      required4.add(key);
+  }
+  const folded = { type: "object", properties };
+  if (required4.size)
+    folded.required = [...required4];
+  if (objects.every((object3) => object3.additionalProperties === false)) {
+    folded.additionalProperties = false;
+  } else {
+    const constraints = [];
+    for (const object3 of objects) {
+      const constraint = undeclaredConstraint(object3);
+      if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
+        constraints.push(constraint);
+    }
+    if (constraints.length === 1)
+      folded.additionalProperties = constraints[0];
+    else if (constraints.length > 1)
+      folded.additionalProperties = { allOf: constraints };
+  }
+  return folded;
+}
+function foldIntersection(json) {
+  const allOf = json.allOf;
+  if (!Array.isArray(allOf) || allOf.length < 2)
+    return;
+  for (const key of FOLDABLE_KEYS)
+    if (key in json)
+      return;
+  const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
+  let folded = null;
+  if (!unions.length) {
+    folded = foldObjects(allOf);
+  } else {
+    const union3 = unions[0];
+    const keyword = UNION_KEYS.find((k) => Array.isArray(union3[k]));
+    if (Object.keys(union3).length !== 1)
+      return;
+    const rest = allOf.filter((m) => m !== union3);
+    const branches = union3[keyword].map((branch) => foldObjects([...rest, branch]));
+    if (branches.some((b) => !b))
+      return;
+    folded = { [keyword]: branches };
+  }
+  if (!folded)
+    return;
+  delete json.allOf;
+  assignProps(json, folded);
+}
+function finalize3(ctx, schema) {
+  const root = ctx.seen.get(schema);
+  if (!root)
+    throw new Error("Unprocessed schema. This is a bug in Zod.");
+  const flattenRef = (zodSchema) => {
+    const seen = ctx.seen.get(zodSchema);
+    if (seen.ref === null)
+      return;
+    const schema2 = seen.def ?? seen.schema;
+    const _cached = { ...schema2 };
+    const ref = seen.ref;
+    seen.ref = null;
+    if (ref) {
+      flattenRef(ref);
+      const refSeen = ctx.seen.get(ref);
+      const refSchema = refSeen.schema;
+      if (refSchema.$ref && (ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0")) {
+        schema2.allOf = schema2.allOf ?? [];
+        schema2.allOf.push(refSchema);
+      } else {
+        assignProps(schema2, refSchema);
+      }
+      assignProps(schema2, _cached);
+      const isParentRef = zodSchema._zod.parent === ref;
+      if (isParentRef) {
+        for (const key in schema2) {
+          if (key === "$ref" || key === "allOf")
+            continue;
+          if (!(key in _cached)) {
+            delete schema2[key];
+          }
+        }
+      }
+      if (refSchema.$ref && refSeen.def) {
+        for (const key in schema2) {
+          if (key === "$ref" || key === "allOf")
+            continue;
+          if (key in refSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(refSeen.def[key])) {
+            delete schema2[key];
+          }
+        }
+      }
+    }
+    const parent = zodSchema._zod.parent;
+    if (parent && parent !== ref) {
+      flattenRef(parent);
+      const parentSeen = ctx.seen.get(parent);
+      if (parentSeen?.schema.$ref) {
+        schema2.$ref = parentSeen.schema.$ref;
+        if (parentSeen.def) {
+          for (const key in schema2) {
+            if (key === "$ref" || key === "allOf")
+              continue;
+            if (key in parentSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(parentSeen.def[key])) {
+              delete schema2[key];
+            }
+          }
+        }
+      }
+    }
+    ctx.override({
+      zodSchema,
+      jsonSchema: schema2,
+      path: seen.path ?? []
+    });
+  };
+  if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
+    for (const entry of [...ctx.seen.entries()].reverse()) {
+      flattenRef(entry[0]);
+    }
+    if (ctx.target !== "openapi-3.0") {
+      for (const entry of ctx.seen.entries()) {
+        compactTypeUnion(entry[1].def ?? entry[1].schema);
+      }
+    }
+    for (const rewrite of ctx.deferred)
+      rewrite();
+    if (ctx.intersections.length) {
+      const carriers = new Map;
+      for (const seen of ctx.seen.values()) {
+        for (const json of [seen.schema, seen.def]) {
+          const allOf = json?.allOf;
+          if (!Array.isArray(allOf))
+            continue;
+          const existing = carriers.get(allOf);
+          if (existing)
+            existing.push(json);
+          else
+            carriers.set(allOf, [json]);
+        }
+      }
+      for (const allOf of ctx.intersections) {
+        for (const json of carriers.get(allOf) ?? [])
+          foldIntersection(json);
+      }
+    }
+  }
+  const result = {};
+  if (ctx.target === "draft-2020-12") {
+    result.$schema = "https://json-schema.org/draft/2020-12/schema";
+  } else if (ctx.target === "draft-07") {
+    result.$schema = "http://json-schema.org/draft-07/schema#";
+  } else if (ctx.target === "draft-04") {
+    result.$schema = "http://json-schema.org/draft-04/schema#";
+  } else if (ctx.target === "openapi-3.0") {} else {}
+  if (ctx.external?.uri) {
+    const id = ctx.external.registry.get(schema)?.id;
+    if (!id)
+      throw new Error("Schema is missing an `id` property");
+    result.$id = ctx.external.uri(id);
+  }
+  assignProps(result, root.defId ? root.schema : root.def ?? root.schema);
+  const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
+  if (rootMetaId !== undefined && result.id === rootMetaId)
+    delete result.id;
+  const defs = ctx.external?.defs ?? {};
+  if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
+    for (const entry of ctx.seen.entries()) {
+      const seen = entry[1];
+      if (seen.def && seen.defId) {
+        if (seen.def.id === seen.defId)
+          delete seen.def.id;
+        assignProp3(defs, seen.defId, seen.def);
+      }
+    }
+  }
+  if (ctx.external)
+    ctx.sharedEmitDoneFor = ctx.external;
+  if (ctx.external) {} else {
+    if (Object.keys(defs).length > 0) {
+      if (ctx.target === "draft-2020-12") {
+        result.$defs = defs;
+      } else {
+        result.definitions = defs;
+      }
+    }
+  }
+  try {
+    const finalized = JSON.parse(JSON.stringify(result));
+    Object.defineProperty(finalized, "~standard", {
+      value: {
+        ...schema["~standard"],
+        jsonSchema: {
+          input: createStandardJSONSchemaMethod3(schema, "input", ctx.processors),
+          output: createStandardJSONSchemaMethod3(schema, "output", ctx.processors)
+        }
+      },
+      enumerable: false,
+      writable: false
+    });
+    return finalized;
+  } catch (_err) {
+    throw new Error("Error converting schema to JSON.");
+  }
+}
+function isTransforming3(_schema, _ctx) {
+  const ctx = _ctx ?? { seen: new Set };
+  if (ctx.seen.has(_schema))
+    return false;
+  ctx.seen.add(_schema);
+  const def = _schema._zod.def;
+  if (def.type === "transform")
+    return true;
+  if (def.type === "array")
+    return isTransforming3(def.element, ctx);
+  if (def.type === "set")
+    return isTransforming3(def.valueType, ctx);
+  if (def.type === "lazy")
+    return isTransforming3(def.getter(), ctx);
+  if (def.type === "promise" || def.type === "optional" || def.type === "nonoptional" || def.type === "nullable" || def.type === "readonly" || def.type === "default" || def.type === "prefault" || def.type === "catch") {
+    return isTransforming3(def.innerType, ctx);
+  }
+  if (def.type === "intersection") {
+    return isTransforming3(def.left, ctx) || isTransforming3(def.right, ctx);
+  }
+  if (def.type === "record" || def.type === "map") {
+    return isTransforming3(def.keyType, ctx) || isTransforming3(def.valueType, ctx);
+  }
+  if (def.type === "pipe") {
+    if (_schema._zod.traits.has("$ZodCodec"))
+      return true;
+    return isTransforming3(def.in, ctx) || isTransforming3(def.out, ctx);
+  }
+  if (def.type === "object") {
+    for (const key in def.shape) {
+      if (isTransforming3(def.shape[key], ctx))
+        return true;
+    }
+    return false;
+  }
+  if (def.type === "union") {
+    for (const option of def.options) {
+      if (isTransforming3(option, ctx))
+        return true;
+    }
+    return false;
+  }
+  if (def.type === "tuple") {
+    for (const item of def.items) {
+      if (isTransforming3(item, ctx))
+        return true;
+    }
+    if (def.rest && isTransforming3(def.rest, ctx))
+      return true;
+    return false;
+  }
+  return false;
+}
+var createToJSONSchemaMethod3 = (schema, processors = {}) => (params) => {
+  const ctx = initializeContext3({ ...params, processors });
+  processSchema(schema, ctx);
+  extractDefs3(ctx, schema);
+  return finalize3(ctx, schema);
+};
+var createStandardJSONSchemaMethod3 = (schema, io, processors = {}) => (params) => {
+  const { libraryOptions, target } = params ?? {};
+  const ctx = initializeContext3({ ...libraryOptions ?? {}, target, io, processors });
+  processSchema(schema, ctx);
+  extractDefs3(ctx, schema);
+  return finalize3(ctx, schema);
+};
+// node_modules/zod/v4/core/json-schema-processors.js
+var narrowMin = (agg, key, value) => {
+  if (agg[key] === undefined || value > agg[key])
+    agg[key] = value;
+};
+var narrowMax = (agg, key, value) => {
+  if (agg[key] === undefined || value < agg[key])
+    agg[key] = value;
+};
+var narrowBoth = (agg, value) => {
+  narrowMin(agg, "minimum", value);
+  narrowMax(agg, "maximum", value);
+};
+var addDivisor = (agg, value) => {
+  agg.multipleOf ?? (agg.multipleOf = []);
+  if (!agg.multipleOf.includes(value))
+    agg.multipleOf.push(value);
+};
+var addPattern = (agg, pattern) => {
+  agg.patterns ?? (agg.patterns = new Set);
+  agg.patterns.add(pattern);
+};
+var intersectMime = (agg, mime) => {
+  agg.mime = agg.mime ? agg.mime.filter((m) => mime.includes(m)) : [...mime];
+};
+var setFormat = (agg, format) => {
+  agg.format = format;
+  if (format.includes("int"))
+    agg.isInt = true;
+};
+var minContributor = (agg, def) => narrowMin(agg, "minimum", def.minimum);
+var maxContributor = (agg, def) => narrowMax(agg, "maximum", def.maximum);
+var formatContributor = (ranges) => (agg, def) => {
+  setFormat(agg, def.format);
+  const [minimum, maximum] = ranges[def.format];
+  narrowMin(agg, "minimum", minimum);
+  narrowMax(agg, "maximum", maximum);
+};
+var contributors = {
+  greater_than: (agg, def) => narrowMin(agg, def.inclusive ? "minimum" : "exclusiveMinimum", def.value),
+  less_than: (agg, def) => narrowMax(agg, def.inclusive ? "maximum" : "exclusiveMaximum", def.value),
+  multiple_of: (agg, def) => addDivisor(agg, def.value),
+  number_format: formatContributor(NUMBER_FORMAT_RANGES3),
+  bigint_format: formatContributor(BIGINT_FORMAT_RANGES3),
+  min_length: minContributor,
+  max_length: maxContributor,
+  length_equals: (agg, def) => narrowBoth(agg, def.length),
+  min_size: minContributor,
+  max_size: maxContributor,
+  size_equals: (agg, def) => narrowBoth(agg, def.size),
+  string_format: (agg, def) => {
+    setFormat(agg, def.format);
+    if (def.pattern)
+      addPattern(agg, def.pattern);
+    if (def.format === "base64" || def.format === "base64url")
+      agg.contentEncoding = def.format;
+    if (def.local || def.precision === -1)
+      agg.laxFormat = true;
+  },
+  mime_type: (agg, def) => intersectMime(agg, def.mime)
+};
+function aggregateChecks(schema) {
+  const agg = {};
+  const def = schema._zod.def;
+  const list2 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+  for (const ch of list2)
+    contributors[ch._zod.def.check]?.(agg, ch._zod.def);
+  const bag = schema._zod.bag;
+  if (bag.minimum !== undefined)
+    narrowMin(agg, "minimum", bag.minimum);
+  if (bag.exclusiveMinimum !== undefined)
+    narrowMin(agg, "exclusiveMinimum", bag.exclusiveMinimum);
+  if (bag.maximum !== undefined)
+    narrowMax(agg, "maximum", bag.maximum);
+  if (bag.exclusiveMaximum !== undefined)
+    narrowMax(agg, "exclusiveMaximum", bag.exclusiveMaximum);
+  if (bag.multipleOf !== undefined)
+    addDivisor(agg, bag.multipleOf);
+  if (bag.format !== undefined) {
+    agg.format ?? (agg.format = bag.format);
+    if (bag.format.includes("int"))
+      agg.isInt = true;
+  }
+  if (bag.mime)
+    intersectMime(agg, bag.mime);
+  for (const pattern of bag.patterns ?? [])
+    addPattern(agg, pattern);
+  return agg;
+}
+var formatMap3 = {
+  guid: "uuid",
+  url: "uri",
+  datetime: "date-time",
+  json_string: "json-string",
+  regex: ""
+};
+var exactPatterns = new Map([
+  [base64Charset, base643],
+  [base64urlCharset, base64url3]
+]);
+var exactPattern = (p) => exactPatterns.get(p) ?? p;
+var stringProcessor3 = (schema, ctx, _json, _params) => {
+  const json = _json;
+  json.type = "string";
+  const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
+  if (typeof minimum === "number")
+    json.minLength = minimum;
+  if (typeof maximum === "number")
+    json.maxLength = maximum;
+  if (format) {
+    json.format = formatMap3[format] ?? format;
+    if (json.format === "")
+      delete json.format;
+    if (format === "time" || laxFormat) {
+      delete json.format;
+    }
+  }
+  if (contentEncoding)
+    json.contentEncoding = contentEncoding;
+  if (patterns && patterns.size > 0) {
+    const patternList = [...patterns].map(exactPattern);
+    if (patternList.length === 1)
+      json.pattern = patternList[0].source;
+    else if (patternList.length > 1) {
+      json.allOf = [
+        ...patternList.map((regex) => ({
+          ...ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0" ? { type: "string" } : {},
+          pattern: regex.source
+        }))
+      ];
+    }
+  }
+};
+var numberProcessor3 = (schema, ctx, _json, params) => {
+  const json = _json;
+  const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
+  json.type = isInt ? "integer" : "number";
+  const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
+  const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
+  const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
+  if (exMin) {
+    if (legacy) {
+      json.minimum = exclusiveMinimum;
+      json.exclusiveMinimum = true;
+    } else {
+      json.exclusiveMinimum = exclusiveMinimum;
+    }
+  } else if (typeof minimum === "number") {
+    json.minimum = minimum;
+  }
+  if (exMax) {
+    if (legacy) {
+      json.maximum = exclusiveMaximum;
+      json.exclusiveMaximum = true;
+    } else {
+      json.exclusiveMaximum = exclusiveMaximum;
+    }
+  } else if (typeof maximum === "number") {
+    json.maximum = maximum;
+  }
+  if (multipleOf) {
+    const divisors = new Set;
+    for (const divisor of multipleOf) {
+      if (Number.isFinite(divisor) && divisor !== 0)
+        divisors.add(Math.abs(divisor));
+      else
+        handleUnrepresentable(schema, ctx, json, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
+    }
+    const [first, ...rest] = divisors;
+    if (first !== undefined)
+      json.multipleOf = first;
+    if (rest.length)
+      json.allOf = [...json.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
+  }
+};
+var neverProcessor3 = (_schema, _ctx, json, _params) => {
+  json.not = {};
+};
+var unknownProcessor3 = (_schema, _ctx, _json, _params) => {};
+var enumProcessor3 = (schema, _ctx, json, _params) => {
+  const def = schema._zod.def;
+  const values = getEnumValues3(def.entries);
+  if (values.length === 0) {
+    json.not = {};
+    return;
+  }
+  if (values.every((v) => typeof v === "number"))
+    json.type = "number";
+  if (values.every((v) => typeof v === "string"))
+    json.type = "string";
+  json.enum = values;
+};
+var customProcessor3 = (schema, ctx, json, params) => {
+  handleUnrepresentable(schema, ctx, json, params, "Custom types cannot be represented in JSON Schema");
+};
+var transformProcessor3 = (schema, ctx, json, params) => {
+  handleUnrepresentable(schema, ctx, json, params, "Transforms cannot be represented in JSON Schema");
+};
+var arrayProcessor3 = (schema, ctx, _json, params) => {
+  const json = _json;
+  const def = schema._zod.def;
+  const { minimum, maximum } = aggregateChecks(schema);
+  if (typeof minimum === "number")
+    json.minItems = minimum;
+  if (typeof maximum === "number")
+    json.maxItems = maximum;
+  json.type = "array";
+  json.items = processSchema(def.element, ctx, {
+    ...params,
+    path: [...params.path, "items"]
+  });
+};
+function inputOptin(schema) {
+  const def = schema._zod.def;
+  if (def.type === "pipe" && def.in._zod.traits.has("$ZodTransform")) {
+    return inputOptin(def.out);
+  }
+  if (def.type === "catch") {
+    return inputOptin(def.innerType);
+  }
+  return schema._zod.optin;
+}
+var objectProcessor3 = (schema, ctx, _json, params) => {
+  const json = _json;
+  const def = schema._zod.def;
+  const shape = def.shape;
+  const symbolKeys = Object.getOwnPropertySymbols(shape);
+  if (symbolKeys.length && handleUnrepresentable(schema, ctx, json, params, "Symbol keys cannot be represented in JSON Schema")) {
+    return;
+  }
+  json.type = "object";
+  json.properties = {};
+  for (const key in shape) {
+    assignProp3(json.properties, key, processSchema(shape[key], ctx, {
+      ...params,
+      path: [...params.path, "properties", key]
+    }));
+  }
+  const requiredKeys = [];
+  for (const key of Object.keys(shape)) {
+    const field = def.shape[key];
+    if (ctx.io === "input" ? inputOptin(field) === undefined : field._zod.optout === undefined) {
+      requiredKeys.push(key);
+    }
+  }
+  if (requiredKeys.length > 0) {
+    json.required = requiredKeys;
+  }
+  if (def.catchall?._zod.def.type === "never") {
+    json.additionalProperties = false;
+  } else if (!def.catchall) {
+    if (ctx.io === "output")
+      json.additionalProperties = false;
+  } else if (def.catchall) {
+    json.additionalProperties = processSchema(def.catchall, ctx, {
+      ...params,
+      path: [...params.path, "additionalProperties"]
+    });
+  }
+};
+var unionProcessor3 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  const isExclusive = def.inclusive === false;
+  const options = def.options.map((x, i) => processSchema(x, ctx, {
+    ...params,
+    path: [...params.path, isExclusive ? "oneOf" : "anyOf", i]
+  }));
+  if (isExclusive) {
+    json.oneOf = options;
+  } else {
+    json.anyOf = options;
+  }
+};
+var intersectionProcessor3 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  const a = processSchema(def.left, ctx, {
+    ...params,
+    path: [...params.path, "allOf", 0]
+  });
+  const b = processSchema(def.right, ctx, {
+    ...params,
+    path: [...params.path, "allOf", 1]
+  });
+  const isSimpleIntersection = (val) => ("allOf" in val) && Object.keys(val).length === 1;
+  const allOf = [
+    ...isSimpleIntersection(a) ? a.allOf : [a],
+    ...isSimpleIntersection(b) ? b.allOf : [b]
+  ];
+  json.allOf = allOf;
+  ctx.intersections.push(allOf);
+};
+var pendingRecords = new WeakMap;
+var nullableProcessor3 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  const inner = processSchema(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  if (ctx.target === "openapi-3.0") {
+    seen.ref = def.innerType;
+    json.nullable = true;
+  } else {
+    json.anyOf = [inner, { type: "null" }];
+  }
+};
+var nonoptionalProcessor3 = (schema, ctx, _json, params) => {
+  const def = schema._zod.def;
+  processSchema(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+};
+var UNREPRESENTABLE_DEFAULT = Symbol();
+function serializeDefaultValue(value, schema, ctx, json, params) {
+  let unrepresentable = false;
+  const serialized = JSON.stringify(value, (_, val) => {
+    if (typeof val !== "bigint")
+      return val;
+    unrepresentable = true;
+    return null;
+  });
+  if (!unrepresentable)
+    return JSON.parse(serialized);
+  handleUnrepresentable(schema, ctx, json, params, "BigInt defaults cannot be represented in JSON Schema");
+  return UNREPRESENTABLE_DEFAULT;
+}
+var defaultProcessor3 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  processSchema(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+  const value = serializeDefaultValue(def.defaultValue, schema, ctx, json, params);
+  if (value !== UNREPRESENTABLE_DEFAULT)
+    json.default = value;
+};
+var prefaultProcessor3 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  processSchema(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+  if (ctx.io !== "input")
+    return;
+  const value = serializeDefaultValue(def.defaultValue, schema, ctx, json, params);
+  if (value !== UNREPRESENTABLE_DEFAULT)
+    json._prefault = value;
+};
+var catchProcessor3 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  processSchema(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+  let catchValue;
+  try {
+    catchValue = def.catchValue(undefined);
+  } catch {
+    handleUnrepresentable(schema, ctx, json, params, "Dynamic catch values are not supported in JSON Schema");
+    return;
+  }
+  json.default = catchValue;
+};
+var pipeProcessor3 = (schema, ctx, _json, params) => {
+  const def = schema._zod.def;
+  const inIsTransform = def.in._zod.traits.has("$ZodTransform");
+  const innerType = ctx.io === "input" ? inIsTransform ? def.out : def.in : def.out;
+  processSchema(innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = innerType;
+};
+var readonlyProcessor3 = (schema, ctx, json, params) => {
+  const def = schema._zod.def;
+  processSchema(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+  json.readOnly = true;
+};
+var optionalProcessor3 = (schema, ctx, _json, params) => {
+  const def = schema._zod.def;
+  processSchema(def.innerType, ctx, params);
+  const seen = ctx.seen.get(schema);
+  seen.ref = def.innerType;
+};
+// node_modules/zod/v4/classic/errors.js
+var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
+function _lazyMethod(proto, key, make) {
+  Object.defineProperty(proto, key, {
+    configurable: true,
+    enumerable: false,
+    get() {
+      const value = make(this);
+      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+      return value;
+    },
+    set(value) {
+      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+    }
+  });
+}
+var initializer6 = (inst, issues) => {
+  $ZodError3.init(inst, issues);
+  inst.name = "ZodError";
+  const proto = Object.getPrototypeOf(inst);
+  if (_installedErrorProtos.has(proto))
+    return;
+  _installedErrorProtos.add(proto);
+  _lazyMethod(proto, "format", (self2) => (mapper) => formatError3(self2, mapper));
+  _lazyMethod(proto, "flatten", (self2) => (mapper) => flattenError3(self2, mapper));
+  _lazyMethod(proto, "addIssue", (self2) => (issue4) => {
+    self2.issues.push(issue4);
+    self2.message = JSON.stringify(self2.issues, jsonStringifyReplacer3, 2);
+  });
+  _lazyMethod(proto, "addIssues", (self2) => (issues2) => {
+    self2.issues.push(...issues2);
+    self2.message = JSON.stringify(self2.issues, jsonStringifyReplacer3, 2);
+  });
+  Object.defineProperty(proto, "isEmpty", {
+    configurable: true,
+    enumerable: false,
+    get() {
+      return this.issues.length === 0;
+    }
+  });
+};
+var ZodRealError3 = /* @__PURE__ */ $constructor3("ZodError", initializer6, undefined, {
+  Parent: Error
+});
+
+// node_modules/zod/v4/classic/parse.js
+var parse10 = /* @__PURE__ */ _parse3(ZodRealError3);
+var parseAsync5 = /* @__PURE__ */ _parseAsync3(ZodRealError3);
+var safeParse5 = /* @__PURE__ */ _safeParse3(ZodRealError3);
+var safeParseAsync5 = /* @__PURE__ */ _safeParseAsync3(ZodRealError3);
+var encode3 = /* @__PURE__ */ _encode3(ZodRealError3);
+var decode3 = /* @__PURE__ */ _decode3(ZodRealError3);
+var encodeAsync3 = /* @__PURE__ */ _encodeAsync3(ZodRealError3);
+var decodeAsync3 = /* @__PURE__ */ _decodeAsync3(ZodRealError3);
+var safeEncode3 = /* @__PURE__ */ _safeEncode3(ZodRealError3);
+var safeDecode3 = /* @__PURE__ */ _safeDecode3(ZodRealError3);
+var safeEncodeAsync3 = /* @__PURE__ */ _safeEncodeAsync3(ZodRealError3);
+var safeDecodeAsync3 = /* @__PURE__ */ _safeDecodeAsync3(ZodRealError3);
+
+// node_modules/zod/v4/classic/schemas.js
+function _ensureDefaultLocale() {
+  if (!globalConfig3.localeError)
+    config3(en_default3());
+}
+function _ensureDefaultMemoizer() {
+  if (!globalConfig3.memoizer)
+    config3({ memoizer: memoizer() });
+}
+var ZodType3 = /* @__PURE__ */ $constructor3("ZodType", (inst, def) => {
+  _ensureDefaultLocale();
+  $ZodType3.init(inst, def);
+  inst.def = def;
+  inst.type = def.type;
+  return inst;
+}, {
+  check(...chks) {
+    const def = this.def;
+    return this.clone(exports_util3.mergeDefs(def, {
+      checks: [
+        ...def.checks ?? [],
+        ...chks.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
+      ]
+    }), { parent: true });
+  },
+  with(...chks) {
+    return this.check(...chks);
+  },
+  clone(def, params) {
+    return clone3(this, def, params);
+  },
+  brand() {
+    return this;
+  },
+  register(reg, meta4) {
+    reg.add(this, meta4);
+    return this;
+  },
+  refine(check, params) {
+    return this.check(refine3(check, params));
+  },
+  superRefine(refinement, params) {
+    return this.check(superRefine3(refinement, params));
+  },
+  overwrite(fn) {
+    return this.check(_overwrite3(fn));
+  },
+  optional() {
+    return optional3(this);
+  },
+  exactOptional() {
+    return exactOptional3(this);
+  },
+  nullable() {
+    return nullable3(this);
+  },
+  nullish() {
+    return optional3(nullable3(this));
+  },
+  nonoptional(params) {
+    return nonoptional3(this, params);
+  },
+  array() {
+    return array3(this);
+  },
+  or(arg) {
+    return union3([this, arg]);
+  },
+  and(arg) {
+    return intersection3(this, arg);
+  },
+  transform(tx) {
+    return pipe3(this, transform3(tx));
+  },
+  default(d) {
+    return _default3(this, d);
+  },
+  prefault(d) {
+    return prefault3(this, d);
+  },
+  catch(params) {
+    return _catch3(this, params);
+  },
+  pipe(target) {
+    return pipe3(this, target);
+  },
+  readonly() {
+    return readonly3(this);
+  },
+  describe(description) {
+    const cl = this.clone();
+    globalRegistry3.add(cl, { description });
+    return cl;
+  },
+  meta(...args) {
+    if (args.length === 0)
+      return globalRegistry3.get(this);
+    const cl = this.clone();
+    globalRegistry3.add(cl, args[0]);
+    return cl;
+  },
+  isOptional() {
+    return this.safeParse(undefined).success;
+  },
+  isNullable() {
+    return this.safeParse(null).success;
+  },
+  apply(fn, ...args) {
+    return args.length === 0 ? fn(this) : fn(this, ...args);
+  },
+  get "~standard"() {
+    return exports_util3.hide(this, "~standard", {
+      ...standardProps(this),
+      jsonSchema: {
+        input: createStandardJSONSchemaMethod3(this, "input"),
+        output: createStandardJSONSchemaMethod3(this, "output")
+      }
+    });
+  },
+  set "~standard"(value) {
+    exports_util3.own(this, "~standard", value);
+  },
+  parse: function _parse4(data, params) {
+    return parse10(this, data, params, { callee: _parse4 });
+  },
+  parseAsync: async function _parseAsync4(data, params) {
+    return await parseAsync5(this, data, params, { callee: _parseAsync4 });
+  },
+  safeParse(data, params) {
+    return safeParse5(this, data, params);
+  },
+  async safeParseAsync(data, params) {
+    return safeParseAsync5(this, data, params);
+  },
+  get spa() {
+    return this?.safeParseAsync;
+  },
+  set spa(value) {
+    exports_util3.own(this, "spa", value);
+  },
+  validate(data, params) {
+    return validate(this, data, params);
+  },
+  validateAsync(data, params) {
+    return validateAsync(this, data, params);
+  },
+  encode: function _encode4(data, params) {
+    return encode3(this, data, params, { callee: _encode4 });
+  },
+  decode: function _decode4(data, params) {
+    return decode3(this, data, params, { callee: _decode4 });
+  },
+  encodeAsync: async function _encodeAsync4(data, params) {
+    return await encodeAsync3(this, data, params, { callee: _encodeAsync4 });
+  },
+  decodeAsync: async function _decodeAsync4(data, params) {
+    return await decodeAsync3(this, data, params, { callee: _decodeAsync4 });
+  },
+  safeEncode(data, params) {
+    return safeEncode3(this, data, params);
+  },
+  safeDecode(data, params) {
+    return safeDecode3(this, data, params);
+  },
+  async safeEncodeAsync(data, params) {
+    return safeEncodeAsync3(this, data, params);
+  },
+  async safeDecodeAsync(data, params) {
+    return safeDecodeAsync3(this, data, params);
+  },
+  toJSONSchema(params) {
+    return createToJSONSchemaMethod3(this, {})(params);
+  },
+  get description() {
+    return globalRegistry3.get(this)?.description;
+  },
+  get _def() {
+    return this._zod.def;
+  }
+});
+var _ZodString3 = /* @__PURE__ */ $constructor3("_ZodString", (inst, def) => {
+  $ZodString3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => stringProcessor3(inst, ctx, json, params);
+}, /* @__PURE__ */ exports_util3.derived({
+  format: (inst) => aggregateChecks(inst).format ?? null,
+  minLength: (inst) => aggregateChecks(inst).minimum ?? null,
+  maxLength: (inst) => aggregateChecks(inst).maximum ?? null
+}, {
+  regex(...args) {
+    return this.check(_regex3(...args));
+  },
+  includes(...args) {
+    return this.check(_includes3(...args));
+  },
+  startsWith(...args) {
+    return this.check(_startsWith3(...args));
+  },
+  endsWith(...args) {
+    return this.check(_endsWith3(...args));
+  },
+  min(...args) {
+    return this.check(_minLength3(...args));
+  },
+  max(...args) {
+    return this.check(_maxLength3(...args));
+  },
+  length(...args) {
+    return this.check(_length3(...args));
+  },
+  nonempty(...args) {
+    return this.check(_minLength3(1, ...args));
+  },
+  lowercase(params) {
+    return this.check(_lowercase3(params));
+  },
+  uppercase(params) {
+    return this.check(_uppercase3(params));
+  },
+  trim() {
+    return this.check(_trim3());
+  },
+  normalize(...args) {
+    return this.check(_normalize3(...args));
+  },
+  toLowerCase() {
+    return this.check(_toLowerCase3());
+  },
+  toUpperCase() {
+    return this.check(_toUpperCase3());
+  },
+  slugify() {
+    return this.check(_slugify3());
+  }
+}));
+var ZodString3 = /* @__PURE__ */ $constructor3("ZodString", (inst, def) => {
+  $ZodString3.init(inst, def);
+  _ZodString3.init(inst, def);
+}, {
+  email(params) {
+    return this.check(_email3(ZodEmail3, params));
+  },
+  url(params) {
+    return this.check(_url3(ZodURL3, params));
+  },
+  jwt(params) {
+    return this.check(_jwt3(ZodJWT3, params));
+  },
+  emoji(params) {
+    return this.check(_emoji6(ZodEmoji3, params));
+  },
+  guid(params) {
+    return this.check(_guid3(ZodGUID3, params));
+  },
+  uuid(params) {
+    return this.check(_uuid3(ZodUUID3, params));
+  },
+  uuidv4(params) {
+    return this.check(_uuidv43(ZodUUID3, params));
+  },
+  uuidv6(params) {
+    return this.check(_uuidv63(ZodUUID3, params));
+  },
+  uuidv7(params) {
+    return this.check(_uuidv73(ZodUUID3, params));
+  },
+  nanoid(params) {
+    return this.check(_nanoid3(ZodNanoID3, params));
+  },
+  cuid(params) {
+    return this.check(_cuid5(ZodCUID5, params));
+  },
+  cuid2(params) {
+    return this.check(_cuid23(ZodCUID23, params));
+  },
+  ulid(params) {
+    return this.check(_ulid3(ZodULID3, params));
+  },
+  base64(params) {
+    return this.check(_base643(ZodBase643, params));
+  },
+  base64url(params) {
+    return this.check(_base64url3(ZodBase64URL3, params));
+  },
+  xid(params) {
+    return this.check(_xid3(ZodXID3, params));
+  },
+  ksuid(params) {
+    return this.check(_ksuid3(ZodKSUID3, params));
+  },
+  ipv4(params) {
+    return this.check(_ipv43(ZodIPv43, params));
+  },
+  ipv6(params) {
+    return this.check(_ipv63(ZodIPv63, params));
+  },
+  cidrv4(params) {
+    return this.check(_cidrv43(ZodCIDRv43, params));
+  },
+  cidrv6(params) {
+    return this.check(_cidrv63(ZodCIDRv63, params));
+  },
+  e164(params) {
+    return this.check(_e1643(ZodE1643, params));
+  },
+  datetime(params) {
+    return this.check(_isoDateTime3(ZodISODateTime3, params));
+  },
+  date(params) {
+    return this.check(_isoDate3(ZodISODate3, params));
+  },
+  time(params) {
+    return this.check(_isoTime3(ZodISOTime3, params));
+  },
+  duration(params) {
+    return this.check(_isoDuration3(ZodISODuration3, params));
+  }
+});
+function string6(params) {
+  return _string3(ZodString3, params);
+}
+var ZodStringFormat3 = /* @__PURE__ */ $constructor3("ZodStringFormat", (inst, def) => {
+  $ZodStringFormat3.init(inst, def);
+  _ZodString3.init(inst, def);
+});
+var ZodISODateTime3 = /* @__PURE__ */ $constructor3("ZodISODateTime", (inst, def) => {
+  $ZodISODateTime3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodISODate3 = /* @__PURE__ */ $constructor3("ZodISODate", (inst, def) => {
+  $ZodISODate3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodISOTime3 = /* @__PURE__ */ $constructor3("ZodISOTime", (inst, def) => {
+  $ZodISOTime3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodISODuration3 = /* @__PURE__ */ $constructor3("ZodISODuration", (inst, def) => {
+  $ZodISODuration3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodEmail3 = /* @__PURE__ */ $constructor3("ZodEmail", (inst, def) => {
+  $ZodEmail3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodGUID3 = /* @__PURE__ */ $constructor3("ZodGUID", (inst, def) => {
+  $ZodGUID3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodUUID3 = /* @__PURE__ */ $constructor3("ZodUUID", (inst, def) => {
+  $ZodUUID3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodURL3 = /* @__PURE__ */ $constructor3("ZodURL", (inst, def) => {
+  $ZodURL3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodEmoji3 = /* @__PURE__ */ $constructor3("ZodEmoji", (inst, def) => {
+  $ZodEmoji3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodNanoID3 = /* @__PURE__ */ $constructor3("ZodNanoID", (inst, def) => {
+  $ZodNanoID3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodCUID5 = /* @__PURE__ */ $constructor3("ZodCUID", (inst, def) => {
+  $ZodCUID5.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodCUID23 = /* @__PURE__ */ $constructor3("ZodCUID2", (inst, def) => {
+  $ZodCUID23.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodULID3 = /* @__PURE__ */ $constructor3("ZodULID", (inst, def) => {
+  $ZodULID3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodXID3 = /* @__PURE__ */ $constructor3("ZodXID", (inst, def) => {
+  $ZodXID3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodKSUID3 = /* @__PURE__ */ $constructor3("ZodKSUID", (inst, def) => {
+  $ZodKSUID3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodIPv43 = /* @__PURE__ */ $constructor3("ZodIPv4", (inst, def) => {
+  $ZodIPv43.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodIPv63 = /* @__PURE__ */ $constructor3("ZodIPv6", (inst, def) => {
+  $ZodIPv63.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodCIDRv43 = /* @__PURE__ */ $constructor3("ZodCIDRv4", (inst, def) => {
+  $ZodCIDRv43.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodCIDRv63 = /* @__PURE__ */ $constructor3("ZodCIDRv6", (inst, def) => {
+  $ZodCIDRv63.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodBase643 = /* @__PURE__ */ $constructor3("ZodBase64", (inst, def) => {
+  $ZodBase643.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodBase64URL3 = /* @__PURE__ */ $constructor3("ZodBase64URL", (inst, def) => {
+  $ZodBase64URL3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodE1643 = /* @__PURE__ */ $constructor3("ZodE164", (inst, def) => {
+  $ZodE1643.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodJWT3 = /* @__PURE__ */ $constructor3("ZodJWT", (inst, def) => {
+  $ZodJWT3.init(inst, def);
+  ZodStringFormat3.init(inst, def);
+});
+var ZodNumber3 = /* @__PURE__ */ $constructor3("ZodNumber", (inst, def) => {
+  $ZodNumber3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => numberProcessor3(inst, ctx, json, params);
+  inst.isFinite = true;
+}, /* @__PURE__ */ exports_util3.derived({
+  minValue: (inst) => {
+    const { minimum, exclusiveMinimum } = aggregateChecks(inst);
+    return Math.max(minimum ?? Number.NEGATIVE_INFINITY, exclusiveMinimum ?? Number.NEGATIVE_INFINITY);
+  },
+  maxValue: (inst) => {
+    const { maximum, exclusiveMaximum } = aggregateChecks(inst);
+    return Math.min(maximum ?? Number.POSITIVE_INFINITY, exclusiveMaximum ?? Number.POSITIVE_INFINITY);
+  },
+  isInt: (inst) => {
+    const { isInt, multipleOf } = aggregateChecks(inst);
+    return !!isInt || !!multipleOf?.some(Number.isSafeInteger);
+  },
+  format: (inst) => aggregateChecks(inst).format ?? null
+}, {
+  gt(value, params) {
+    return this.check(_gt3(value, params));
+  },
+  gte(value, params) {
+    return this.check(_gte3(value, params));
+  },
+  min(value, params) {
+    return this.check(_gte3(value, params));
+  },
+  lt(value, params) {
+    return this.check(_lt3(value, params));
+  },
+  lte(value, params) {
+    return this.check(_lte3(value, params));
+  },
+  max(value, params) {
+    return this.check(_lte3(value, params));
+  },
+  int(params) {
+    return this.check(int3(params));
+  },
+  safe(params) {
+    return this.check(int3(params));
+  },
+  positive(params) {
+    return this.check(_gt3(0, params));
+  },
+  nonnegative(params) {
+    return this.check(_gte3(0, params));
+  },
+  negative(params) {
+    return this.check(_lt3(0, params));
+  },
+  nonpositive(params) {
+    return this.check(_lte3(0, params));
+  },
+  multipleOf(value, params) {
+    return this.check(_multipleOf3(value, params));
+  },
+  step(value, params) {
+    return this.check(_multipleOf3(value, params));
+  },
+  finite() {
+    return this;
+  }
+}));
+function number6(params) {
+  return _number3(ZodNumber3, params);
+}
+var ZodNumberFormat3 = /* @__PURE__ */ $constructor3("ZodNumberFormat", (inst, def) => {
+  $ZodNumberFormat3.init(inst, def);
+  ZodNumber3.init(inst, def);
+});
+function int3(params) {
+  return _int3(ZodNumberFormat3, params);
+}
+var ZodUnknown3 = /* @__PURE__ */ $constructor3("ZodUnknown", (inst, def) => {
+  $ZodUnknown3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => unknownProcessor3(inst, ctx, json, params);
+});
+function unknown3() {
+  return _unknown3(ZodUnknown3);
+}
+var ZodNever3 = /* @__PURE__ */ $constructor3("ZodNever", (inst, def) => {
+  $ZodNever3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => neverProcessor3(inst, ctx, json, params);
+});
+function never3(params) {
+  return _never3(ZodNever3, params);
+}
+var ZodArray3 = /* @__PURE__ */ $constructor3("ZodArray", (inst, def) => {
+  _ensureDefaultMemoizer();
+  $ZodArray3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => arrayProcessor3(inst, ctx, json, params);
+  inst.element = def.element;
+}, {
+  min(n, params) {
+    return this.check(_minLength3(n, params));
+  },
+  nonempty(params) {
+    return this.check(_minLength3(1, params));
+  },
+  max(n, params) {
+    return this.check(_maxLength3(n, params));
+  },
+  length(n, params) {
+    return this.check(_length3(n, params));
+  },
+  unwrap() {
+    return this.element;
+  }
+});
+function array3(element, params) {
+  return _array3(ZodArray3, element, params);
+}
+var ZodObject3 = /* @__PURE__ */ $constructor3("ZodObject", (inst, def) => {
+  _ensureDefaultMemoizer();
+  $ZodObjectJIT3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => objectProcessor3(inst, ctx, json, params);
+  exports_util3.installLazyProp(inst, "shape", (self2) => self2._zod.def.shape, false);
+}, {
+  keyof() {
+    return _enum3(Object.keys(this._zod.def.shape));
+  },
+  catchall(catchall) {
+    return this.clone(exports_util3.mergeDefs(this._zod.def, { catchall }));
+  },
+  passthrough() {
+    return this.clone(exports_util3.mergeDefs(this._zod.def, { catchall: unknown3() }));
+  },
+  loose() {
+    return this.clone(exports_util3.mergeDefs(this._zod.def, { catchall: unknown3() }));
+  },
+  strict() {
+    return this.clone(exports_util3.mergeDefs(this._zod.def, { catchall: never3() }));
+  },
+  strip() {
+    return this.clone(exports_util3.mergeDefs(this._zod.def, { catchall: undefined }));
+  },
+  extend(incoming) {
+    return exports_util3.extend(this, incoming);
+  },
+  safeExtend(incoming) {
+    return exports_util3.safeExtend(this, incoming);
+  },
+  merge(other) {
+    return exports_util3.merge(this, other);
+  },
+  pick(mask) {
+    return exports_util3.pick(this, mask);
+  },
+  omit(mask) {
+    return exports_util3.omit(this, mask);
+  },
+  partial(...args) {
+    return exports_util3.partial(ZodOptional3, this, args[0]);
+  },
+  exactPartial(...args) {
+    return exports_util3.partial(ZodExactOptional3, this, args[0], "exactPartial");
+  },
+  required(...args) {
+    return exports_util3.required(ZodNonOptional3, this, args[0]);
+  }
+});
+function object3(shape, params) {
+  const def = {
+    type: "object",
+    shape: shape ?? {},
+    ...exports_util3.normalizeParams(params)
+  };
+  return new ZodObject3(def);
+}
+var ZodUnion3 = /* @__PURE__ */ $constructor3("ZodUnion", (inst, def) => {
+  $ZodUnion3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => unionProcessor3(inst, ctx, json, params);
+  inst.options = def.options;
+});
+function union3(options, params) {
+  return new ZodUnion3({
+    type: "union",
+    options,
+    ...exports_util3.normalizeParams(params)
+  });
+}
+var ZodIntersection3 = /* @__PURE__ */ $constructor3("ZodIntersection", (inst, def) => {
+  $ZodIntersection3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => intersectionProcessor3(inst, ctx, json, params);
+});
+function intersection3(left, right) {
+  return new ZodIntersection3({
+    type: "intersection",
+    left,
+    right
+  });
+}
+var ZodEnum3 = /* @__PURE__ */ $constructor3("ZodEnum", (inst, def) => {
+  $ZodEnum3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => enumProcessor3(inst, ctx, json, params);
+  inst.enum = def.entries;
+  inst.options = [...inst._zod.values];
+  const keys = new Set(Object.keys(def.entries));
+  inst.extract = (values, params) => {
+    const newEntries = {};
+    for (const value of values) {
+      if (keys.has(value)) {
+        newEntries[value] = def.entries[value];
+      } else
+        throw new Error(`Key ${value} not found in enum`);
+    }
+    return new ZodEnum3({
+      ...def,
+      checks: [],
+      ...exports_util3.normalizeParams(params),
+      entries: newEntries
+    });
+  };
+  inst.exclude = (values, params) => {
+    const newEntries = { ...def.entries };
+    for (const value of values) {
+      if (keys.has(value)) {
+        delete newEntries[value];
+      } else
+        throw new Error(`Key ${value} not found in enum`);
+    }
+    return new ZodEnum3({
+      ...def,
+      checks: [],
+      ...exports_util3.normalizeParams(params),
+      entries: newEntries
+    });
+  };
+});
+function _enum3(values, params) {
+  const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
+  return new ZodEnum3({
+    type: "enum",
+    entries,
+    ...exports_util3.normalizeParams(params)
+  });
+}
+var ZodTransform3 = /* @__PURE__ */ $constructor3("ZodTransform", (inst, def) => {
+  _ensureDefaultMemoizer();
+  $ZodTransform3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => transformProcessor3(inst, ctx, json, params);
+  inst._zod.parse = (payload, _ctx) => {
+    if (_ctx.direction === "backward") {
+      throw new $ZodEncodeError3(inst.constructor.name);
+    }
+    payload.addIssue = (issue4) => {
+      if (typeof issue4 === "string") {
+        payload.issues.push(exports_util3.issue(issue4, payload.value, def));
+      } else {
+        const _issue = issue4;
+        if (_issue.fatal)
+          _issue.continue = false;
+        _issue.code ?? (_issue.code = "custom");
+        if (!("input" in _issue))
+          _issue.input = payload.value;
+        _issue.inst ?? (_issue.inst = inst);
+        payload.issues.push(exports_util3.issue(_issue));
+      }
+    };
+    const output = def.transform(payload.value, payload);
+    if (output instanceof Promise) {
+      return output.then((output2) => {
+        payload.value = output2;
+        return payload;
+      });
+    }
+    payload.value = output;
+    return payload;
+  };
+});
+function transform3(fn) {
+  return new ZodTransform3({
+    type: "transform",
+    transform: fn
+  });
+}
+var ZodOptional3 = /* @__PURE__ */ $constructor3("ZodOptional", (inst, def) => {
+  $ZodOptional3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => optionalProcessor3(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function optional3(innerType) {
+  return new ZodOptional3({
+    type: "optional",
+    innerType
+  });
+}
+var ZodExactOptional3 = /* @__PURE__ */ $constructor3("ZodExactOptional", (inst, def) => {
+  $ZodExactOptional3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => optionalProcessor3(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function exactOptional3(innerType) {
+  return new ZodExactOptional3({
+    type: "optional",
+    innerType
+  });
+}
+var ZodNullable3 = /* @__PURE__ */ $constructor3("ZodNullable", (inst, def) => {
+  $ZodNullable3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => nullableProcessor3(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function nullable3(innerType) {
+  return new ZodNullable3({
+    type: "nullable",
+    innerType
+  });
+}
+var ZodDefault3 = /* @__PURE__ */ $constructor3("ZodDefault", (inst, def) => {
+  $ZodDefault3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => defaultProcessor3(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+  inst.removeDefault = inst.unwrap;
+});
+function _default3(innerType, defaultValue) {
+  return new ZodDefault3({
+    type: "default",
+    innerType,
+    get defaultValue() {
+      return typeof defaultValue === "function" ? defaultValue() : exports_util3.shallowClone(defaultValue);
+    }
+  });
+}
+var ZodPrefault3 = /* @__PURE__ */ $constructor3("ZodPrefault", (inst, def) => {
+  $ZodPrefault3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => prefaultProcessor3(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function prefault3(innerType, defaultValue) {
+  return new ZodPrefault3({
+    type: "prefault",
+    innerType,
+    get defaultValue() {
+      return typeof defaultValue === "function" ? defaultValue() : exports_util3.shallowClone(defaultValue);
+    }
+  });
+}
+var ZodNonOptional3 = /* @__PURE__ */ $constructor3("ZodNonOptional", (inst, def) => {
+  $ZodNonOptional3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => nonoptionalProcessor3(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function nonoptional3(innerType, params) {
+  return new ZodNonOptional3({
+    type: "nonoptional",
+    innerType,
+    ...exports_util3.normalizeParams(params)
+  });
+}
+var ZodCatch3 = /* @__PURE__ */ $constructor3("ZodCatch", (inst, def) => {
+  $ZodCatch3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => catchProcessor3(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+  inst.removeCatch = inst.unwrap;
+});
+function _catch3(innerType, catchValue) {
+  return new ZodCatch3({
+    type: "catch",
+    innerType,
+    catchValue: typeof catchValue === "function" ? catchValue : exports_util3.constantCatch(catchValue)
+  });
+}
+var ZodPipe3 = /* @__PURE__ */ $constructor3("ZodPipe", (inst, def) => {
+  $ZodPipe3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => pipeProcessor3(inst, ctx, json, params);
+  inst.in = def.in;
+  inst.out = def.out;
+});
+function pipe3(in_, out) {
+  return new ZodPipe3({
+    type: "pipe",
+    in: in_,
+    out
+  });
+}
+var ZodReadonly3 = /* @__PURE__ */ $constructor3("ZodReadonly", (inst, def) => {
+  $ZodReadonly3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => readonlyProcessor3(inst, ctx, json, params);
+  inst.unwrap = () => inst._zod.def.innerType;
+});
+function readonly3(innerType) {
+  return new ZodReadonly3({
+    type: "readonly",
+    innerType
+  });
+}
+var ZodCustom3 = /* @__PURE__ */ $constructor3("ZodCustom", (inst, def) => {
+  $ZodCustom3.init(inst, def);
+  ZodType3.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json, params) => customProcessor3(inst, ctx, json, params);
+});
+function refine3(fn, _params = {}) {
+  return _refine3(ZodCustom3, fn, _params);
+}
+function superRefine3(fn, params) {
+  return _superRefine3(fn, params);
+}
+
 // mcp/picture.ts
 import { deflateSync } from "node:zlib";
 var ROW_HEIGHT = 56;
@@ -32137,12 +42974,12 @@ function summarize(item) {
 }
 var TOKEN_LANGUAGES = { css: "css", tailwind: "css", scss: "scss", json: "json", figma: "json" };
 var CODE_LANGUAGES = { css: "css", tailwind: "html", react: "js" };
-var colorInput = string2().describe("Hex, rgb(), hsl(), oklch() or a CSS color name");
-var notationInput = _enum(["hex", "oklch"]).default("hex").describe("How color values are written");
-var seedInput = number2().int().min(0).optional().describe("Same seed, same result. Leave out for a new one each time");
-var paletteNameInput = string2().default("palette").describe("Token prefix, for example brand");
-var tokenFormatInput = _enum(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables");
-var radiusInput = number2().min(0).max(2).default(DEFAULT_RADIUS).describe("Corner radius in rem: 0 is square, 1 is very round");
+var colorInput = string6().describe("Hex, rgb(), hsl(), oklch() or a CSS color name");
+var notationInput = _enum3(["hex", "oklch"]).default("hex").describe("How color values are written");
+var seedInput = number6().int().min(0).optional().describe("Same seed, same result. Leave out for a new one each time");
+var paletteNameInput = string6().default("palette").describe("Token prefix, for example brand");
+var tokenFormatInput = _enum3(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables");
+var radiusInput = number6().min(0).max(2).default(DEFAULT_RADIUS).describe("Corner radius in rem: 0 is square, 1 is very round");
 var newSeed = () => Math.floor(Math.random() * 1e6);
 var toHexStrict = (color) => rgbToHex(requireColor(color));
 function describePalette(colors, name, format, notation) {
@@ -32156,7 +42993,7 @@ function describePalette(colors, name, format, notation) {
   ];
 }
 var brandInput = colorInput.optional().describe("Main color for buttons. Stays exact unless it would disappear on the page. Can be left out when there is a palette");
-var paletteInput = array(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).optional().describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
+var paletteInput = array3(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).optional().describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
 function themeFrom(brand, palette3, neutral) {
   const main = brand ?? (palette3 && pickBrand(palette3));
   if (!main)
@@ -32182,16 +43019,16 @@ function gradientCode(item, format) {
 }
 var readOnly = { readOnlyHint: true, openWorldHint: false };
 function createServer() {
-  const server = new McpServer({ name: "color-xima", title: "color.xima", version: version2, websiteUrl: SITE_URL }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "color-xima", title: "color.xima", version: version3, websiteUrl: SITE_URL }, { instructions: INSTRUCTIONS });
   server.registerTool("search_gradients", {
     title: "Search gradients",
     description: "Find ready-made CSS gradients by words, by colors, or both. Returns names, colors and preview links; call get_gradient for the code. If none shows the wanted colors together, make one with create_gradient.",
-    inputSchema: object({
-      query: string2().optional().describe('Mood, material, color or use case, for example "purple aurora", "dark hero", "buttons"'),
-      colors: array(string2()).max(5).optional().describe('Colors the gradient should contain, for example ["#7c3aed", "cyan"]'),
-      tag: _enum(tagOrder).optional().describe("Limit to one family; see list_collections"),
-      tone: _enum(["light", "dark"]).optional().describe("Only light or only dark gradients"),
-      limit: number2().int().min(1).max(30).default(8)
+    inputSchema: object3({
+      query: string6().optional().describe('Mood, material, color or use case, for example "purple aurora", "dark hero", "buttons"'),
+      colors: array3(string6()).max(5).optional().describe('Colors the gradient should contain, for example ["#7c3aed", "cyan"]'),
+      tag: _enum3(tagOrder).optional().describe("Limit to one family; see list_collections"),
+      tone: _enum3(["light", "dark"]).optional().describe("Only light or only dark gradients"),
+      limit: number6().int().min(1).max(30).default(8)
     }),
     annotations: readOnly
   }, (input) => {
@@ -32207,9 +43044,9 @@ function createServer() {
   server.registerTool("get_gradient", {
     title: "Get gradient code",
     description: "Get copy-ready code for one gradient in CSS, Tailwind CSS v4, React style object, SCSS, SwiftUI or Flutter.",
-    inputSchema: object({
-      name: string2().describe('Gradient name from search_gradients, for example "glow-siri-halo"'),
-      format: _enum(GRADIENT_FORMATS).default("css")
+    inputSchema: object3({
+      name: string6().describe('Gradient name from search_gradients, for example "glow-siri-halo"'),
+      format: _enum3(GRADIENT_FORMATS).default("css")
     }),
     annotations: readOnly
   }, ({ name, format }) => {
@@ -32223,17 +43060,17 @@ function createServer() {
   }, () => text(`Families, use as tag in search_gradients:
 ${listCollections().map(({ tag, count, example }) => `- ${tag}: ${count}, for example ${example}`).join(`
 `)}`, `Picks by use case:
-${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
-  ${pick2.classNames.map((name) => getGradient(name).name).join(", ")}`).join(`
+${picks.map((pick4) => `- ${pick4.title}: ${pick4.description}
+  ${pick4.classNames.map((name) => getGradient(name).name).join(", ")}`).join(`
 `)}`));
   server.registerTool("search_palettes", {
     title: "Search ready palettes",
     description: "Find hand-picked five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
-    inputSchema: object({
-      query: string2().optional().describe('Business, mood or color in English, for example "bakery", "dark luxury", "ocean"'),
-      mood: _enum(paletteMoods).optional(),
-      colors: array(string2()).max(5).optional().describe("Colors the palette should contain"),
-      limit: number2().int().min(1).max(20).default(5)
+    inputSchema: object3({
+      query: string6().optional().describe('Business, mood or color in English, for example "bakery", "dark luxury", "ocean"'),
+      mood: _enum3(paletteMoods).optional(),
+      colors: array3(string6()).max(5).optional().describe("Colors the palette should contain"),
+      limit: number6().int().min(1).max(20).default(5)
     }),
     annotations: readOnly
   }, ({ limit, ...search }) => {
@@ -32252,11 +43089,11 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   server.registerTool("generate_palette", {
     title: "Generate a color palette",
     description: "Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser. Ask for several options when the person has not decided yet.",
-    inputSchema: object({
+    inputSchema: object3({
       base: colorInput.optional().describe("Brand or starting color; it stays in the palette unchanged"),
-      harmony: _enum(HARMONIES).optional().describe("Defaults to analogous with a base, random without"),
-      size: number2().int().min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).default(5),
-      options: number2().int().min(1).max(HARMONIES.length).default(1).describe("How many palettes to choose from. With a base color each one uses another harmony. Several come without tokens"),
+      harmony: _enum3(HARMONIES).optional().describe("Defaults to analogous with a base, random without"),
+      size: number6().int().min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).default(5),
+      options: number6().int().min(1).max(HARMONIES.length).default(1).describe("How many palettes to choose from. With a base color each one uses another harmony. Several come without tokens"),
       seed: seedInput,
       name: paletteNameInput,
       format: tokenFormatInput,
@@ -32278,17 +43115,17 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     const colors = base ? createPalette(base, harmony, size) : randomPalette({ size, harmony, random: createRandom(seed) });
     return withPicture(palettePicture([colors]), ...describePalette(colors, name, format, notation), ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
   });
-  const amountInput = number2().min(-100).max(100).default(0);
+  const amountInput = number6().min(-100).max(100).default(0);
   server.registerTool("adjust_palette", {
     title: "Adjust a palette",
     description: "Change a whole palette at once when the person likes it but wants it lighter, darker, more vivid, calmer, warmer, cooler, or in another hue. 20 is a visible change, 50 a strong one. Returns the new colors and a link to edit them in the browser.",
-    inputSchema: object({
-      colors: array(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).describe("The palette as it is now"),
-      keep: array(colorInput).default([]).describe("Colors from the palette that must not change, for example the brand color"),
+    inputSchema: object3({
+      colors: array3(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).describe("The palette as it is now"),
+      keep: array3(colorInput).default([]).describe("Colors from the palette that must not change, for example the brand color"),
       lightness: amountInput.describe("-100 darker, 100 lighter"),
       vividness: amountInput.describe("-100 gray, 100 twice as vivid"),
       warmth: amountInput.describe("-100 cooler (blue), 100 warmer (orange)"),
-      hue: number2().min(-180).max(180).default(0).describe("Degrees around the color wheel"),
+      hue: number6().min(-180).max(180).default(0).describe("Degrees around the color wheel"),
       name: paletteNameInput,
       format: tokenFormatInput,
       notation: notationInput
@@ -32311,10 +43148,10 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   server.registerTool("create_scale", {
     title: "Create a 50-950 color scale",
     description: "Turn one color into an 11-step Tailwind-style scale. The color itself stays unchanged on its closest step.",
-    inputSchema: object({
+    inputSchema: object3({
       color: colorInput,
-      name: string2().default("brand").describe("Token name, for example brand gives brand-500"),
-      format: _enum(TOKEN_FORMATS).default("tailwind").describe("figma is a JSON file to import into Figma variables"),
+      name: string6().default("brand").describe("Token name, for example brand gives brand-500"),
+      format: _enum3(TOKEN_FORMATS).default("tailwind").describe("figma is a JSON file to import into Figma variables"),
       notation: notationInput
     }),
     annotations: readOnly
@@ -32328,10 +43165,10 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   server.registerTool("check_contrast", {
     title: "Check text contrast",
     description: "WCAG contrast between a text color and a background. When it is too low, suggests the closest text color that passes.",
-    inputSchema: object({
+    inputSchema: object3({
       foreground: colorInput.describe("Text or icon color"),
       background: colorInput,
-      target: number2().min(1).max(21).default(4.5).describe("4.5 for body text, 3 for large text and icons, 7 for AAA")
+      target: number6().min(1).max(21).default(4.5).describe("4.5 for body text, 3 for large text and icons, 7 for AAA")
     }),
     annotations: readOnly
   }, ({ foreground: written, background, target }) => {
@@ -32352,7 +43189,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   server.registerTool("convert_color", {
     title: "Convert a color",
     description: "One color in hex, rgb, hsl and oklch, with its nearest CSS name and the text color that reads best on it.",
-    inputSchema: object({ color: colorInput }),
+    inputSchema: object3({ color: colorInput }),
     annotations: readOnly
   }, ({ color }) => text([
     `hex: ${toHexStrict(color)}`,
@@ -32366,15 +43203,15 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   server.registerTool("create_gradient", {
     title: "Create a custom gradient",
     description: "Turn 2-10 colors into a linear, radial, conic or mesh gradient. For something ready-made, use search_gradients instead.",
-    inputSchema: object({
-      colors: array(colorInput).min(2).max(10).describe("In order, from start to end"),
-      type: _enum([...GRADIENT_TYPES, "mesh"]).default("linear"),
-      angle: number2().min(0).max(360).default(135).describe("Degrees, for linear and conic"),
-      space: _enum(GRADIENT_SPACES).default("srgb").describe("Blending space, not used by mesh. oklch avoids a grey middle, but needs a browser from 2023 or later"),
+    inputSchema: object3({
+      colors: array3(colorInput).min(2).max(10).describe("In order, from start to end"),
+      type: _enum3([...GRADIENT_TYPES, "mesh"]).default("linear"),
+      angle: number6().min(0).max(360).default(135).describe("Degrees, for linear and conic"),
+      space: _enum3(GRADIENT_SPACES).default("srgb").describe("Blending space, not used by mesh. oklch avoids a grey middle, but needs a browser from 2023 or later"),
       background: colorInput.optional().describe("Mesh only: the color behind the blobs"),
       seed: seedInput,
-      format: _enum(CODE_FORMATS).default("css"),
-      name: string2().default("gradient").describe("CSS class name")
+      format: _enum3(CODE_FORMATS).default("css"),
+      name: string6().default("gradient").describe("CSS class name")
     }),
     annotations: readOnly
   }, ({ colors, type, angle, space, background, seed = newSeed(), format, name }) => {
@@ -32387,18 +43224,18 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     const spec = { type, angle, space, x: 50, y: 50, stops: evenStops(colors) };
     return text(codeBlock(CODE_LANGUAGES[format], formatBackground(gradientStyle(spec), format, className)), `Edit in the browser: ${SITE_URL}/generator/gradient/?${encodeGradient(spec)}`);
   });
-  const neutralInput = _enum(NEUTRALS).default("tinted").describe("tinted gives greys a hint of the brand color, gray keeps them pure");
+  const neutralInput = _enum3(NEUTRALS).default("tinted").describe("tinted gives greys a hint of the brand color, gray keeps them pure");
   server.registerTool("create_theme", {
     title: "Create a light and dark theme",
     description: "Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
-    inputSchema: object({
+    inputSchema: object3({
       brand: brandInput,
       palette: paletteInput,
       neutral: neutralInput,
       radius: radiusInput,
-      format: _enum([...THEME_FORMATS, "shadcn"]).default("css").describe("css for plain variables, shadcn for a shadcn/ui project (a file its CLI installs), tailwind to paste into shadcn/ui or Tailwind CSS v4 by hand, json for anything else"),
+      format: _enum3([...THEME_FORMATS, "shadcn"]).default("css").describe("css for plain variables, shadcn for a shadcn/ui project (a file its CLI installs), tailwind to paste into shadcn/ui or Tailwind CSS v4 by hand, json for anything else"),
       notation: notationInput,
-      dark_mode: _enum(["class", "media"]).default("class").describe("class switches with .dark on <html>, media follows the operating system")
+      dark_mode: _enum3(["class", "media"]).default("class").describe("class switches with .dark on <html>, media follows the operating system")
     }),
     annotations: readOnly
   }, ({ brand, palette: palette3, neutral, radius, format, notation, dark_mode }) => {
@@ -32411,24 +43248,24 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   server.registerTool("create_starter_site", {
     title: "Create a starter site",
     description: "Get a complete one-file landing page (HTML and CSS, no build step) in a theme made from the brand color or the chosen palette, with a gradient visual. Write real copy for the person's project in the arguments, save the result as index.html, and open it in a browser.",
-    inputSchema: object({
-      name: string2().min(1).describe("Project name"),
-      headline: string2().min(1).describe("What it does, in one short sentence"),
-      tagline: string2().min(1).describe("One or two sentences that support the headline"),
+    inputSchema: object3({
+      name: string6().min(1).describe("Project name"),
+      headline: string6().min(1).describe("What it does, in one short sentence"),
+      tagline: string6().min(1).describe("One or two sentences that support the headline"),
       brand: brandInput,
       palette: paletteInput,
-      action: string2().min(1).optional().describe("Main button label. It leads to the contact section, or to the steps"),
-      features: array(object({ title: string2().min(1), text: string2().min(1) })).min(1).max(9).describe("Real features of the project. Do not invent numbers, customers or quotes"),
-      steps: array(object({ title: string2().min(1), text: string2().min(1) })).max(6).optional().describe("How it works, in order: what the visitor does first, second, third"),
-      faq: array(object({ question: string2().min(1), answer: string2().min(1) })).max(10).optional().describe("Real questions with answers you know to be true"),
-      contact: object({
-        headline: string2().min(1).describe("For example: Order a cake"),
-        text: string2().min(1),
-        action: string2().min(1).describe("Button label"),
-        link: string2().min(1).describe("Email address, https:// link or tel: number the person gave you")
+      action: string6().min(1).optional().describe("Main button label. It leads to the contact section, or to the steps"),
+      features: array3(object3({ title: string6().min(1), text: string6().min(1) })).min(1).max(9).describe("Real features of the project. Do not invent numbers, customers or quotes"),
+      steps: array3(object3({ title: string6().min(1), text: string6().min(1) })).max(6).optional().describe("How it works, in order: what the visitor does first, second, third"),
+      faq: array3(object3({ question: string6().min(1), answer: string6().min(1) })).max(10).optional().describe("Real questions with answers you know to be true"),
+      contact: object3({
+        headline: string6().min(1).describe("For example: Order a cake"),
+        text: string6().min(1),
+        action: string6().min(1).describe("Button label"),
+        link: string6().min(1).describe("Email address, https:// link or tel: number the person gave you")
       }).optional().describe("The last section, and where the main button leads"),
-      gradient: string2().optional().describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
-      appearance: _enum(STARTER_APPEARANCES).default("system").describe("system follows the visitor's device. Choose light or dark when the person wants the page to look one way for everyone"),
+      gradient: string6().optional().describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
+      appearance: _enum3(STARTER_APPEARANCES).default("system").describe("system follows the visitor's device. Choose light or dark when the person wants the page to look one way for everyone"),
       neutral: neutralInput,
       radius: radiusInput,
       seed: seedInput
@@ -32451,9 +43288,9 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   server.registerPrompt("build_site", {
     title: "Build a site from a color",
     description: "Pick colors together, then get a working page you can keep editing.",
-    argsSchema: object({
-      project: string2().describe("What the site is about"),
-      color: string2().optional().describe("Brand color, if you have one")
+    argsSchema: object3({
+      project: string6().describe("What the site is about"),
+      color: string6().optional().describe("Brand color, if you have one")
     })
   }, ({ project, color }) => ({
     messages: [
@@ -32480,7 +43317,7 @@ function clientConfig() {
   const server = { command: process.execPath, args: [fileURLToPath(import.meta.url)] };
   return JSON.stringify({ mcpServers: { "color-xima": server } }, null, 2);
 }
-var HELP = `color.xima MCP server ${version2}
+var HELP = `color.xima MCP server ${version3}
 
 Your editor or AI app starts this program by itself. To connect it:
   Claude Code      claude mcp add -s user color-xima -- node "${fileURLToPath(import.meta.url)}"
@@ -32491,9 +43328,9 @@ Guide: ${SITE_URL}/mcp/`;
 if (process.argv.includes("--config")) {
   console.log(clientConfig());
 } else if (process.argv.includes("--version")) {
-  console.log(version2);
+  console.log(version3);
 } else if (process.argv.includes("--help") || process.stdin.isTTY) {
   console.log(HELP);
 } else {
-  serveStdio(createServer, { onerror: (error2) => console.error(`[color-xima] ${error2.message}`) });
+  serveStdio(createServer, { onerror: (error4) => console.error(`[color-xima] ${error4.message}`) });
 }
