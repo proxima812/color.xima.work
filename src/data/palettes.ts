@@ -82,6 +82,14 @@ export const readyPalettes: readonly ReadyPalette[] = [
 	palette("dark", "noir-rouge", "0b0b0c 2b2b2f c1121f e9a5a0 f5f1ee", "cinema, theater, wine"),
 	palette("warm", "chili-chocolate", "2a1210 5c241c c3342b e88d67 f7e4d4", "chocolate, food, restaurant"),
 	palette("muted", "pressed-flowers", "2e2a33 77678a b08ea2 d9c9bd f8f4f1", "stationery, craft"),
+	palette("vivid", "neon-city", "120428 ff2a7f 7a2bf0 12d6e8 f7f4ff", "cyberpunk, game, esports"),
+	palette("earthy", "matcha-latte", "242e1a 6b8a3a a8bf76 dfe6c0 f9f8ee", "matcha, tea, cafe"),
+	palette("cool", "mediterranean-shore", "0b2545 1763b8 58aee0 f0dfbf fdfcf8", "mediterranean, hotel, seafood"),
+	palette("pastel", "sakura", "4a2c3a f3aec2 f9d6df c8dbbe fffafa", "japanese, spring, sushi"),
+	palette("dark", "pumpkin-night", "130c16 2f1c40 f07019 f8b46c f9f1e6", "halloween, party"),
+	palette("warm", "burgundy-cellar", "2a0f16 7a1c3a bd4a4a e6b98a fbf4ea", "burgundy, winery, restaurant"),
+	palette("muted", "mustard-cardigan", "2b2923 8b6f2a c9a13b a7b0a0 f7f2e4", "mustard, retro, vinyl"),
+	palette("vivid", "christmas-eve", "1a1c18 b71f2e 1d6b46 dca33c fcf7ec", "christmas, gifts"),
 ];
 
 /** What people call their business or wish for, by the uses and moods above. */
@@ -115,7 +123,7 @@ const RELATED_WORDS: Record<string, readonly string[]> = {
 	"course courses tutor teacher university kindergarten learning": ["education", "school"],
 	"news magazine newspaper writer author journal": ["blog", "writing"],
 	"airline airbnb tourism tour vacation": ["travel"],
-	"car cars auto garage motorcycle": ["sport", "leather"],
+	"car cars auto automotive garage motorcycle bike": ["sport", "leather"],
 	"cleaning laundry pool": ["water"],
 	"film movie video": ["cinema"],
 	"dj radio concert": ["music"],
@@ -127,6 +135,21 @@ const RELATED_WORDS: Record<string, readonly string[]> = {
 	"cute gentle tender soft": ["pastel"],
 	"elegant premium expensive": ["luxury"],
 	"retro": ["vintage"],
+	"synthwave vaporwave 80s neon": ["cyberpunk", "club"],
+	"xmas holiday holidays": ["christmas"],
+	"valentine valentines love romantic": ["wedding", "florist"],
+	"easter": ["spring"],
+	"ice gelato": ["sweets"],
+	"ski skiing snowboard mountain mountains": ["outdoor", "hiking"],
+	"surf surfing surfer tropical island": ["beach"],
+	"band album": ["music"],
+	"theatre": ["theater"],
+	"library bookstore": ["books"],
+	"cloud devops": ["hosting"],
+	"logistics shipping government": ["corporate"],
+	"church parish": ["museum", "wedding"],
+	"energy solar sustainable": ["eco"],
+	"boho bohemian": ["ceramics", "vintage"],
 };
 
 const relatedWords = Object.entries(RELATED_WORDS).map(([words, uses]) => ({ words: words.split(" "), uses }));
