@@ -27169,7 +27169,7 @@ function colorScore(item, word) {
   if (!hex2)
     return 0;
   const { c, h } = hexToOklch(hex2);
-  if (!EVERYDAY_COLORS.get(word) && (word.startsWith("#") || c < 0.03)) {
+  if (!EVERYDAY_COLORS.get(word) && (word.startsWith("#") || c < 0.05)) {
     return Math.max(0, 1 - gradientColorDistance(item.colors, [hex2]) / 0.2) * 3;
   }
   const share = hueShare(item.colors, h);
@@ -27196,6 +27196,7 @@ function rankGradients(items, { query = "", colors: wanted = [], tag, tone, ever
   if (words.length === 0 && /[^\p{Script=Latin}\P{L}]/u.test(latin) && !tone && !wanted.length)
     return [];
   const colorWords = rest.filter((word) => EVERYDAY_COLORS.has(word)).length;
+  const several = colorWords > 1;
   const targetTone = tone ?? wordTone;
   const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
   const scored = items.filter((item) => (!tag || item.tag === tag) && (!targetTone || toneOf(item) === targetTone)).map((item) => {
@@ -27203,6 +27204,7 @@ function rankGradients(items, { query = "", colors: wanted = [], tag, tone, ever
     let matchedWords = 0;
     let named = false;
     let missingColors = 0;
+    let leastColor = Number.POSITIVE_INFINITY;
     for (const word of rest) {
       const color = colorScore(item, word);
       const misnamed = EVERYDAY_COLORS.has(word) && color === 0;
@@ -27214,11 +27216,19 @@ function rankGradients(items, { query = "", colors: wanted = [], tag, tone, ever
         named = true;
       if (EVERYDAY_COLORS.has(word) && color === 0)
         missingColors += 1;
+      if (several && EVERYDAY_COLORS.has(word)) {
+        leastColor = Math.min(leastColor, color);
+        score += color + text * 0.3;
+        continue;
+      }
       score += Math.max(text, color, related) + Math.min(text, color) * 0.3;
     }
+    const waitingFlag = item.tag === "flag" && tag !== "flag" && !named;
+    if (several && !missingColors && !waitingFlag)
+      score += 3 + leastColor;
     if (missingColors)
       score *= 0.3 ** (missingColors / colorWords);
-    if (item.tag === "flag" && tag !== "flag" && !named)
+    if (waitingFlag)
       score -= FLAG_PENALTY;
     const distance = explicit.length ? gradientColorDistance(item.colors, explicit) : 0;
     const narrowed = rest.length === 0 || Boolean(targetTone) || explicit.length > 0;
@@ -32174,7 +32184,7 @@ function createServer() {
   const server = new McpServer({ name: "color-xima", title: "color.xima", version: version2, websiteUrl: SITE_URL }, { instructions: INSTRUCTIONS });
   server.registerTool("search_gradients", {
     title: "Search gradients",
-    description: "Find ready-made CSS gradients by words, by colors, or both. Returns names, colors and preview links; call get_gradient for the code.",
+    description: "Find ready-made CSS gradients by words, by colors, or both. Returns names, colors and preview links; call get_gradient for the code. If none shows the wanted colors together, make one with create_gradient.",
     inputSchema: object({
       query: string2().optional().describe('Mood, material, color or use case, for example "purple aurora", "dark hero", "buttons"'),
       colors: array(string2()).max(5).optional().describe('Colors the gradient should contain, for example ["#7c3aed", "cyan"]'),

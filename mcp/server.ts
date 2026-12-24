@@ -176,7 +176,7 @@ export function createServer(): McpServer {
 		{
 			title: "Search gradients",
 			description:
-				"Find ready-made CSS gradients by words, by colors, or both. Returns names, colors and preview links; call get_gradient for the code.",
+				"Find ready-made CSS gradients by words, by colors, or both. Returns names, colors and preview links; call get_gradient for the code. If none shows the wanted colors together, make one with create_gradient.",
 			inputSchema: z.object({
 				query: z
 					.string()
