@@ -21,6 +21,8 @@ export interface GradientSearch {
 	plainTone?: boolean;
 }
 
+const FLAG_PENALTY = 2;
+
 /** Words that say nothing about which gradient fits. */
 const STOP_WORDS = new Set("a an and background backgrounds color colors css for gradient gradients in of on or the to with".split(" "));
 
@@ -121,6 +123,7 @@ export function rankGradients<T extends SearchableGradient>(
 	const rest = words.filter((word) => word !== wordTone);
 	// A search in another language must not look as if it found the whole catalog.
 	if (words.length === 0 && /[^\p{Script=Latin}\P{L}]/u.test(latin) && !tone && !wanted.length) return [];
+	const colorWords = rest.filter((word) => word in EVERYDAY_COLORS).length;
 	const targetTone = tone ?? wordTone;
 	const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
 
@@ -129,15 +132,23 @@ export function rankGradients<T extends SearchableGradient>(
 		.map((item) => {
 			let score = 0;
 			let matchedWords = 0;
+			let named = false;
+			let missingColors = 0;
 			for (const word of rest) {
 				const color = colorScore(item, word);
 				// Some gradients are named after a color they do not show; looks win over the name.
 				const misnamed = word in EVERYDAY_COLORS && color === 0;
 				const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
 				if (text || color) matchedWords += 1;
+				if (text) named = true;
+				if (word in EVERYDAY_COLORS && color === 0) missingColors += 1;
 				// A gradient that is called blue and looks blue beats one that only does either.
 				score += Math.max(text, color) + Math.min(text, color) * 0.3;
 			}
+			// "purple aurora" means purple: a green aurora comes after everything clearly purple.
+			if (missingColors) score *= 0.3 ** (missingColors / colorWords);
+			// Flags hold the purest reds and blues, but nobody looks for a background there unless they say so.
+			if (item.tag === "flag" && tag !== "flag" && !named) score -= FLAG_PENALTY;
 			const distance = explicit.length ? gradientColorDistance(item.colors, explicit) : 0;
 			// Tone and colors already narrow the list, so unknown words must not empty it.
 			const narrowed = rest.length === 0 || Boolean(targetTone) || explicit.length > 0;

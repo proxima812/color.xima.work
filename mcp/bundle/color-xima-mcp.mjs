@@ -27065,6 +27065,7 @@ var picks = [
 ];
 
 // src/data/search.ts
+var FLAG_PENALTY = 2;
 var STOP_WORDS = new Set("a an and background backgrounds color colors css for gradient gradients in of on or the to with".split(" "));
 function toneOf(item) {
   const lightness = gradientLightness(item.colors);
@@ -27144,19 +27145,30 @@ function rankGradients(items, { query = "", colors: wanted = [], tag, tone, ever
   const rest = words.filter((word) => word !== wordTone);
   if (words.length === 0 && /[^\p{Script=Latin}\P{L}]/u.test(latin) && !tone && !wanted.length)
     return [];
+  const colorWords = rest.filter((word) => (word in EVERYDAY_COLORS)).length;
   const targetTone = tone ?? wordTone;
   const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
   const scored = items.filter((item) => (!tag || item.tag === tag) && (!targetTone || toneOf(item) === targetTone)).map((item) => {
     let score = 0;
     let matchedWords = 0;
+    let named = false;
+    let missingColors = 0;
     for (const word of rest) {
       const color = colorScore(item, word);
       const misnamed = word in EVERYDAY_COLORS && color === 0;
       const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
       if (text || color)
         matchedWords += 1;
+      if (text)
+        named = true;
+      if (word in EVERYDAY_COLORS && color === 0)
+        missingColors += 1;
       score += Math.max(text, color) + Math.min(text, color) * 0.3;
     }
+    if (missingColors)
+      score *= 0.3 ** (missingColors / colorWords);
+    if (item.tag === "flag" && tag !== "flag" && !named)
+      score -= FLAG_PENALTY;
     const distance = explicit.length ? gradientColorDistance(item.colors, explicit) : 0;
     const narrowed = rest.length === 0 || Boolean(targetTone) || explicit.length > 0;
     return { item, score: score - distance * 12, matchedWords, relevant: narrowed || matchedWords > 0 };
