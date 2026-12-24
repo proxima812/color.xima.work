@@ -295,6 +295,34 @@ describe("saved palettes", () => {
 	});
 });
 
+describe("saved gradients", () => {
+	test("a gradient and a mesh saved in their generators open from Favorites and can be removed", async () => {
+		const { page, errors } = await site.open("/generator/gradient/?type=linear&angle=90&stops=ff0000.0-0000ff.100");
+		const save = page.locator("[data-save-gradient]");
+		await save.click();
+		expect(await save.getAttribute("aria-pressed")).toBe("true");
+		await page.click("[data-builder-reverse]");
+		expect(await save.getAttribute("aria-pressed")).toBe("false");
+
+		await page.goto(`${site.url}/generator/mesh/?base=101010&spread=60&points=ff8800.20.30-0088ff.70.70`);
+		await save.click();
+		await page.goto(`${site.url}/favorites/`);
+		expect((await page.locator("[data-favorites-count]").textContent())!.trim()).toBe("2");
+		const saved = page.locator("[data-saved-custom-list] a");
+		expect(await saved.nth(1).evaluate((link) => getComputedStyle(link).backgroundImage)).toBe(
+			"linear-gradient(90deg, rgb(255, 0, 0) 0%, rgb(0, 0, 255) 100%)",
+		);
+		await saved.nth(0).click();
+		await page.waitForURL("**/generator/mesh/?base=101010&spread=60&points=ff8800.20.30-0088ff.70.70");
+		await page.goBack();
+		await page.click("[aria-label='Remove mesh gradient']");
+		await page.click("[aria-label='Remove linear gradient']");
+		await page.locator("[data-favorites-empty]").waitFor();
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("stars badge", () => {
 	test("shows no placeholder when GitHub does not answer", async () => {
 		const { page } = await site.open("/mcp/");

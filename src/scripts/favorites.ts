@@ -1,9 +1,10 @@
 const GRADIENTS_KEY = "xima:favorites";
 const PALETTES_KEY = "xima:palettes";
+const CUSTOM_KEY = "xima:custom-gradients";
 export const FAVORITES_EVENT = "xima:favorites-changed";
 
 export interface FavoritesChangedDetail {
-	/** A gradient slug, or an encoded palette such as `1a1a40-d62728`. */
+	/** A gradient slug, an encoded palette such as `1a1a40-d62728`, or a custom gradient. */
 	slug: string;
 	favorited: boolean;
 }
@@ -42,3 +43,24 @@ const PALETTE = /^[0-9a-f]{6}(-[0-9a-f]{6})+$/;
 export const getSavedPalettes = () => readList(PALETTES_KEY).filter((palette) => PALETTE.test(palette));
 export const isPaletteSaved = (palette: string) => getSavedPalettes().includes(palette);
 export const togglePalette = (palette: string) => toggle(PALETTES_KEY, palette);
+
+const CUSTOM = /^(gradient|mesh)\?[\w=&.%-]+$/;
+
+/** Gradients built in a generator, as the end of their link: `mesh?base=...`. Oldest first. */
+export const getSavedGradients = () => readList(CUSTOM_KEY).filter((link) => CUSTOM.test(link));
+export const toggleGradient = (link: string) => toggle(CUSTOM_KEY, link);
+
+/** Keeps a Save button in step with the gradient on screen. Call the result after every change. */
+export function linkSaveButton(button: HTMLButtonElement, currentLink: () => string): () => void {
+	const label = button.querySelector("[data-save-label]")!;
+	const show = () => {
+		const saved = getSavedGradients().includes(currentLink());
+		button.setAttribute("aria-pressed", String(saved));
+		label.textContent = saved ? "Saved" : "Save";
+	};
+	button.addEventListener("click", () => {
+		toggleGradient(currentLink());
+		show();
+	});
+	return show;
+}
