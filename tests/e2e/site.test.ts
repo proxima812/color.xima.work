@@ -651,6 +651,23 @@ describe("search by words", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("the header search finds palettes, first when no gradient has that name", async () => {
+		const { page, errors } = await site.open("/pantone/");
+		await page.click("[data-search-open]");
+		const input = page.locator("[data-search-overlay] [data-search-input]");
+		const links = page.locator("[data-search-results] a");
+		await input.fill("bakery");
+		await links.getByText("Bakery morning").waitFor();
+		expect(await links.first().getAttribute("href")).toBe("/palettes/bakery-morning/");
+		await input.fill("ocean");
+		await page.locator("[data-search-results] a[href^='/palettes/']").first().waitFor();
+		expect(await links.first().getAttribute("href")).toStartWith("/gradient/");
+		await input.fill("zqxzqx");
+		await page.getByText("Nothing found").waitFor();
+		expect(errors).toEqual([]);
+		await page.context().close();
+	});
+
 	test("the header search answers color words too", async () => {
 		const { page } = await site.open("/mcp/");
 		await page.click("[data-search-open]");

@@ -44,6 +44,8 @@ export interface CatalogIndex {
 	items: CatalogItem[];
 	/** Best first. A color such as #7c3aed puts the closest gradients first. Words are ranked like in the MCP server; typos and ids fall back to fuzzy matching. */
 	search(query: string): CatalogItem[];
+	/** False when `search` could only guess at the spelling. */
+	knows(query: string): boolean;
 }
 
 /** A color typed into a search box, such as #7c3aed or rgb(124 58 237). Words stay a text search. */
@@ -64,15 +66,17 @@ export async function loadIndex(): Promise<CatalogIndex> {
 			{ name: "visibleId", weight: 0.04 },
 		],
 	});
+	const rank = (query: string) => rankGradients(items, { query, everyWord: true });
 	return {
 		items,
+		knows: (query) => Boolean(typedColor(query)) || rank(query).length > 0,
 		search(query) {
 			const color = typedColor(query);
 			if (color) {
 				const distance = new Map(items.map((item) => [item, gradientColorDistance(item.colors, [color])]));
 				return items.toSorted((a, b) => distance.get(a)! - distance.get(b)!);
 			}
-			const ranked = rankGradients(items, { query, everyWord: true });
+			const ranked = rank(query);
 			return ranked.length ? ranked : fuse.search(query).map(({ item }) => item);
 		},
 	};
