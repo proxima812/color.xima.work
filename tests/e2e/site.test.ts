@@ -427,6 +427,36 @@ describe("adjusting the palette", () => {
 	}, 20_000);
 });
 
+describe("typing a color code", () => {
+	const type = async (page: Page, selector: string, value: string) => {
+		await page.fill(selector, value);
+		await page.keyboard.press("Tab");
+	};
+
+	test("the gradient and mesh generators take a typed color and drop a wrong one", async () => {
+		const { page, errors } = await site.open("/generator/gradient/?type=linear&angle=90&colors=ff0000-0000ff");
+		const first = "[data-builder-stop='0'] [data-stop-text]";
+		await type(page, first, "tomato");
+		expect(await page.textContent("[data-builder-code]")).toContain("#ff6347");
+		await type(page, first, "nope");
+		expect(await page.inputValue(first)).toBe("#ff6347");
+		await page.click("[data-builder-reverse]");
+		expect(await page.inputValue(first)).toBe("#0000ff");
+
+		await page.goto(`${site.url}/generator/mesh/`);
+		await type(page, "[aria-label='Code of point 1 color']", "#ABCDEF");
+		await type(page, "[data-mesh-base-text]", "white");
+		const background = await page.locator("[data-mesh-preview]").evaluate((element) => {
+			const { backgroundColor, backgroundImage } = getComputedStyle(element);
+			return backgroundColor + backgroundImage;
+		});
+		expect(background).toContain("rgb(255, 255, 255)");
+		expect(background).toContain("rgb(171, 205, 239)");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("palette from an image", () => {
 	const colorsIn = (page: Page) => new URL(page.url()).searchParams.get("colors");
 	const svg = (body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${body}</svg>`);

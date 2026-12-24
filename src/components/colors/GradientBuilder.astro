@@ -171,9 +171,17 @@ const sliders = [
 								<input
 									type="color"
 									value={stop?.color ?? "#000000"}
-									class="h-8 w-10 shrink-0 cursor-pointer rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900"
+									class="h-8 w-9 shrink-0 cursor-pointer rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900"
 									data-stop-color
 									aria-label={`Color ${index + 1}`}
+								/>
+								<input
+									value={stop?.color}
+									class="h-8 w-18 shrink-0 rounded-xl border border-zinc-200 bg-white px-2 text-xs text-zinc-900 tabular-nums outline-none transition focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
+									autocomplete="off"
+									spellcheck="false"
+									data-stop-text
+									aria-label={`Code of color ${index + 1}`}
 								/>
 								<input
 									type="range"
@@ -184,10 +192,10 @@ const sliders = [
 									data-stop-position
 									aria-label={`Position of color ${index + 1}, percent`}
 								/>
-								<span class="w-9 shrink-0 text-right text-xs tabular-nums text-zinc-500 dark:text-zinc-400" data-stop-value />
+								<span class="w-8 shrink-0 text-right text-xs tabular-nums text-zinc-500 dark:text-zinc-400" data-stop-value />
 								<button
 									type="button"
-									class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-zinc-500 transition hover:bg-zinc-200 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-100"
+									class="inline-flex h-8 w-7 shrink-0 cursor-pointer items-center justify-center rounded-xl text-zinc-500 transition hover:bg-zinc-200 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-100"
 									data-stop-remove
 									aria-label={`Remove color ${index + 1}`}
 								>
@@ -221,6 +229,7 @@ const sliders = [
 		type GradientType,
 	} from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
+	import { linkColorText } from "@/scripts/color-text";
 	import { renderBackground, saveFile, toPng } from "@/scripts/image";
 
 	const root = document.querySelector<HTMLElement>("[data-gradient-builder]")!;
@@ -235,6 +244,9 @@ const sliders = [
 	const formatButtons = findAll<HTMLButtonElement>("[data-builder-format]");
 	const rows = findAll("[data-builder-stop]");
 	const sliders = findAll("[data-builder-slider]");
+	const showColorText = rows.map((row) =>
+		linkColorText(row.querySelector("[data-stop-text]")!, row.querySelector("[data-stop-color]")!),
+	);
 
 	let spec = decodeGradient(window.location.search);
 	let format: CodeFormat = "css";
@@ -268,6 +280,7 @@ const sliders = [
 			row.hidden = !stop;
 			if (!stop) return;
 			row.querySelector<HTMLInputElement>("[data-stop-color]")!.value = stop.color;
+			showColorText[index]();
 			row.querySelector<HTMLInputElement>("[data-stop-position]")!.value = String(stop.position);
 			row.querySelector("[data-stop-value]")!.textContent = `${Math.round(stop.position)}%`;
 			row.querySelector<HTMLButtonElement>("[data-stop-remove]")!.disabled = spec.stops.length <= MIN_STOPS;
