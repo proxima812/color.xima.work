@@ -894,6 +894,10 @@ describe("theme generator", () => {
 		const { page, errors } = await site.open("/generator/theme/?color=0f766e");
 		const command = page.locator("[data-shadcn-command]");
 		await command.getByText("./theme.json").waitFor();
+		// Right under the previews, before the code.
+		const topOf = async (selector: string) => (await page.locator(selector).boundingBox())!.y;
+		expect(await topOf("[data-shadcn-command]")).toBeGreaterThan(await topOf("[data-theme-preview=dark]"));
+		expect(await topOf("[data-shadcn-command]")).toBeLessThan(await topOf("[data-theme-copy]"));
 		await page.selectOption("[data-theme-radius]", "0");
 		const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-shadcn-file]")]);
 		expect(file.suggestedFilename()).toBe("theme.json");
