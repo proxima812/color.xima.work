@@ -62,8 +62,17 @@ function splitTopLevel(value: string, separator: "," | " "): string[] {
 	return parts;
 }
 
+/**
+ * An address with quotes ends `class="..."` early, and Tailwind keeps `_` as it is inside `url()`, so
+ * everything that would need a quote or a space is percent-encoded instead.
+ */
+function bareUrl(address: string): string {
+	return address.replace(/[\s"'()]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
 function toArbitraryValue(value: string): string {
 	return value
+		.replace(/url\("([^"]*)"\)/g, (_, address: string) => `url(${bareUrl(address)})`)
 		.replace(/\s*,\s*/g, ",")
 		.replace(/\s+/g, "_")
 		.replace(/\\_/g, "_");

@@ -25409,8 +25409,11 @@ function splitTopLevel(value, separator) {
     parts.push(current.trim());
   return parts;
 }
+function bareUrl(address) {
+  return address.replace(/[\s"'()]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
+}
 function toArbitraryValue(value) {
-  return value.replace(/\s*,\s*/g, ",").replace(/\s+/g, "_").replace(/\\_/g, "_");
+  return value.replace(/url\("([^"]*)"\)/g, (_, address) => `url(${bareUrl(address)})`).replace(/\s*,\s*/g, ",").replace(/\s+/g, "_").replace(/\\_/g, "_");
 }
 function toTailwindBorderClasses(value) {
   const borderParts = value.match(/^(.+?)\s+(solid|dashed|dotted|double|none)\s+(.+)$/i);
