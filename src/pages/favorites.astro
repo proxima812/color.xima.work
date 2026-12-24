@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { ColorsGrid } from "@/components/colors";
-import { getCardsPath, getFavoritesPath, getGeneratorPalettePath } from "@/config";
+import { getCardsPath, getFavoritesPath, getGeneratorGradientPath, getGeneratorPalettePath } from "@/config";
 import { buildColorCards } from "@/data";
 import { BaseLayout } from "@/layouts";
 import { Icon } from "astro-icon/components";
@@ -25,12 +25,16 @@ const linkButton =
 			<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Favorites</p>
 			<h1 class="text-5xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Your saved colors</h1>
 			<p class="text-lg text-zinc-500 dark:text-zinc-400">
-				Saved locally in this browser — tap the heart on any gradient, or Save in the palette generator.
+				Saved locally in this browser — tap the heart on any gradient, or Save in a generator.
 			</p>
 		</header>
 		<section class="space-y-4" data-saved-palettes hidden>
 			<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Palettes</h2>
 			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-saved-palettes-list></ul>
+		</section>
+		<section class="space-y-4" data-saved-custom hidden>
+			<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Your gradients</h2>
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-saved-custom-list></ul>
 		</section>
 		<template data-saved-palette-template>
 			<li class="flex items-center gap-2">
@@ -45,7 +49,7 @@ const linkButton =
 				</button>
 			</li>
 		</template>
-		<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50" data-saved-gradients-title hidden>Gradients</h2>
+		<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50" data-saved-gradients-title hidden>Catalog gradients</h2>
 		<div id="colors-gallery-root" data-favorites-root>
 			<ColorsGrid items={cards} />
 			<div
@@ -56,12 +60,13 @@ const linkButton =
 				<div class="space-y-1">
 					<p class="text-sm font-medium text-zinc-900 dark:text-zinc-100">No favorites yet</p>
 					<p class="text-sm text-zinc-500 dark:text-zinc-400">
-						Save a gradient from the catalog, or a palette from the generator.
+						Save a gradient from the catalog, or your own from a generator.
 					</p>
 				</div>
 				<div class="flex flex-wrap justify-center gap-2">
 					<a href={getCardsPath()} class={linkButton}>Browse the catalog</a>
 					<a href={getGeneratorPalettePath()} class={linkButton}>Generate a palette</a>
+					<a href={getGeneratorGradientPath()} class={linkButton}>Build a gradient</a>
 				</div>
 			</div>
 		</div>
@@ -70,8 +75,15 @@ const linkButton =
 
 <script>
 	import { getGeneratorPalettePath } from "@/config";
-	import { decodePalette } from "@/lib/color";
-	import { FAVORITES_EVENT, getFavoriteSlugs, getSavedPalettes, togglePalette } from "@/scripts/favorites";
+	import { decodeGradient, decodeMesh, decodePalette, gradientStyle, meshStyle } from "@/lib/color";
+	import {
+		FAVORITES_EVENT,
+		getFavoriteSlugs,
+		getSavedGradients,
+		getSavedPalettes,
+		toggleGradient,
+		togglePalette,
+	} from "@/scripts/favorites";
 
 	const root = document.querySelector("[data-favorites-root]");
 	const items = root?.querySelectorAll<HTMLElement>("[data-color-item]");
@@ -79,6 +91,8 @@ const linkButton =
 
 	const palettes = document.querySelector<HTMLElement>("[data-saved-palettes]");
 	const paletteList = document.querySelector("[data-saved-palettes-list]");
+	const custom = document.querySelector<HTMLElement>("[data-saved-custom]");
+	const customList = document.querySelector("[data-saved-custom-list]");
 	const paletteTemplate = document.querySelector<HTMLTemplateElement>("[data-saved-palette-template]");
 	const gradientsTitle = document.querySelector<HTMLElement>("[data-saved-gradients-title]");
 
@@ -111,6 +125,32 @@ const linkButton =
 		return saved.length;
 	}
 
+	/** Gradients built in the generators, newest first. Returns how many there are. */
+	function renderCustom(): number {
+		if (!custom || !customList || !paletteTemplate) return 0;
+		const cards = getSavedGradients()
+			.toReversed()
+			.flatMap((saved) => {
+				const [page, search] = saved.split("?");
+				const mesh = page === "mesh" ? decodeMesh(search) : null;
+				if (page === "mesh" && !mesh) return [];
+				const card = paletteTemplate.content.cloneNode(true) as DocumentFragment;
+				const name = mesh ? "mesh gradient" : `${decodeGradient(search).type} gradient`;
+				const link = card.querySelector("a")!;
+				link.href = `/generator/${page}/?${search}`;
+				link.classList.replace("h-16", "h-28");
+				link.setAttribute("aria-label", `Open ${name}`);
+				Object.assign(link.style, mesh ? meshStyle(mesh) : gradientStyle(decodeGradient(search)));
+				const remove = card.querySelector("button")!;
+				remove.setAttribute("aria-label", `Remove ${name}`);
+				remove.addEventListener("click", () => toggleGradient(saved));
+				return [card];
+			});
+		customList.replaceChildren(...cards);
+		custom.hidden = cards.length === 0;
+		return cards.length;
+	}
+
 	function applyFavoritesFilter() {
 		if (!items) return;
 		const favoriteSlugs = new Set(getFavoriteSlugs());
@@ -123,9 +163,9 @@ const linkButton =
 			if (visible) visibleCount += 1;
 		});
 
-		const paletteCount = renderPalettes();
-		if (gradientsTitle) gradientsTitle.hidden = paletteCount === 0 || visibleCount === 0;
-		if (emptyState) emptyState.hidden = visibleCount + paletteCount > 0;
+		const otherCount = renderPalettes() + renderCustom();
+		if (gradientsTitle) gradientsTitle.hidden = otherCount === 0 || visibleCount === 0;
+		if (emptyState) emptyState.hidden = visibleCount + otherCount > 0;
 	}
 
 	applyFavoritesFilter();

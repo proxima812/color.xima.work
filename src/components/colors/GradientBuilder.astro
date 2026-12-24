@@ -13,6 +13,7 @@ import {
 } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 import CopyFormatIcon from "./CopyFormatIcon.astro";
+import SaveButton from "./SaveButton.astro";
 
 // Rendered on the server, so the page shows the default gradient before the script runs.
 const initial = DEFAULT_GRADIENT;
@@ -67,9 +68,10 @@ const sliders = [
 					<Icon name="mdi:swap-horizontal" class="h-4 w-4" aria-hidden="true" />
 					Reverse
 				</button>
-				<button type="button" class={`${ghostButton} sm:ml-auto`} data-builder-png>
+				<SaveButton class={`${ghostButton} sm:ml-auto`} />
+				<button type="button" class={ghostButton} data-builder-png>
 					<Icon name="mdi:download" class="h-4 w-4" aria-hidden="true" />
-					<span data-builder-png-label>PNG image</span>
+					<span data-builder-png-label>PNG</span>
 				</button>
 				<button type="button" class={ghostButton} data-builder-share>
 					<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
@@ -230,6 +232,7 @@ const sliders = [
 	} from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 	import { linkColorText } from "@/scripts/color-text";
+	import { linkSaveButton } from "@/scripts/favorites";
 	import { renderBackground, saveFile, toPng } from "@/scripts/image";
 
 	const root = document.querySelector<HTMLElement>("[data-gradient-builder]")!;
@@ -251,6 +254,7 @@ const sliders = [
 	let spec = decodeGradient(window.location.search);
 	let format: CodeFormat = "css";
 	let urlTimer: number | undefined;
+	const showSaved = linkSaveButton(find("[data-save-gradient]"), () => `gradient?${encodeGradient(spec)}`);
 
 	function currentUrl(): string {
 		const url = new URL(window.location.href);
@@ -262,6 +266,7 @@ const sliders = [
 		const style = gradientStyle(spec);
 		preview.style.backgroundImage = style.backgroundImage;
 		codeElement.textContent = formatBackground(style, format);
+		showSaved();
 
 		typeButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.builderType === spec.type)));
 		formatButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.builderFormat === format)));

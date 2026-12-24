@@ -1,0 +1,13 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	class: string;
+}
+---
+
+<button type="button" class={`${Astro.props.class} group`} aria-pressed="false" data-save-gradient>
+	<Icon name="mdi:heart-outline" class="group-aria-pressed:hidden" aria-hidden="true" />
+	<Icon name="mdi:heart" class="hidden group-aria-pressed:block" aria-hidden="true" />
+	<span data-save-label>Save</span>
+</button>
