@@ -385,6 +385,41 @@ describe("site tools", () => {
 		expect((await call("create_starter_site", copy)).isError).toBe(true);
 	});
 
+	for (const brand of ["#0f766e", "#ff5a1f"]) {
+		test(`${brand} stays the main color from the palette to the site`, async () => {
+			/** Follows a theme link the way the theme page reads it. */
+			const linked = (text: string) =>
+				[...text.matchAll(/https:\S+\/generator\/theme\/\S+/g)].map(([link]) => {
+					const { searchParams } = new URL(link);
+					return { color: `#${searchParams.get("color")}`, palette: decodePalette(searchParams.get("colors"))! };
+				});
+			const { text: options } = await call("generate_palette", { base: brand, options: 6 });
+			const { text: single } = await call("generate_palette", { base: brand });
+			const themes = [...linked(options), ...linked(single)];
+			expect(themes).toHaveLength(7);
+			for (const text of [options, single]) expect(text).toContain(`pass brand: ${brand}`);
+			for (const { color, palette } of themes) {
+				expect(color).toBe(brand);
+				expect(palette).toContain(brand);
+				const { text } = await call("create_theme", { brand, palette });
+				expect(text).toContain(`--primary: ${brand};`);
+				expect(text).not.toContain("No brand was given");
+				expect(linked(text)).toEqual([{ color: brand, palette }]);
+			}
+			const { palette } = themes[0];
+			const { text: page } = await call("create_starter_site", { ...site, brand, palette, seed: 1 });
+			expect(htmlOf(page)).toContain(`--primary: ${brand};`);
+			expect(page).not.toContain("No brand was given");
+
+			// Without the brand another color leads, so the answer has to say it.
+			const { brand: _, ...copy } = site;
+			for (const { text } of [await call("create_theme", { palette }), await call("create_starter_site", { ...copy, palette })]) {
+				expect(text).not.toContain(`--primary: ${brand};`);
+				expect(text).toContain("No brand was given");
+			}
+		});
+	}
+
 	test("starter site escapes copy and is self-contained", async () => {
 		const { text } = await call("create_starter_site", { ...site, seed: 1 });
 		const html = htmlOf(text);
@@ -452,7 +487,7 @@ describe("site tools", () => {
 			const { messages } = await client.getPrompt({ name: "build_site", arguments: args });
 			return (messages[0].content as { text: string }).text;
 		};
-		expect(await textOf({ project: "a bakery", color: "tomato" })).toContain("My brand color is tomato");
+		expect(await textOf({ project: "a bakery", color: "tomato" })).toContain("pass brand: tomato every time you call create_theme or create_starter_site");
 		expect(await textOf({ project: "a bakery" })).toContain("no brand color yet");
 	});
 });

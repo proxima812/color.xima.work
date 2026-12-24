@@ -5,7 +5,7 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { searchPalettes } from "@/data/palettes";
-import { contrastRatio, createPalette, createScale, createTheme, formatTheme, shadcnItem } from "@/lib/color";
+import { contrastRatio, createPalette, createScale, createTheme, encodePalette, formatTheme, shadcnItem } from "@/lib/color";
 import { searchCatalog } from "../../mcp/catalog";
 import { createPainter } from "../../mcp/terminal";
 
@@ -120,6 +120,21 @@ describe.concurrent("commands give the answers of the site", () => {
 		const triad = await run(["palette", "dark", "green", "--size=3", "--harmony", "triadic", "--json"]);
 		expect(JSON.parse(triad.out).colors).toEqual(createPalette("darkgreen", "triadic", 3));
 		expect((await run(["palette", "a4501f", "--format", "css", "--name", "brand"])).out).toStartWith(":root {\n  --brand-1: #");
+	});
+
+	test.each(["#0f766e", "#ff5a1f"])("%s stays the main color when its palette becomes a theme", async (brand) => {
+		const { out } = await run(["palette", brand]);
+		const code = encodePalette(createPalette(brand));
+		const link = `/generator/theme/?color=${brand.slice(1)}&colors=${code}`;
+		expect(out).toContain(link);
+		expect(JSON.parse((await run(["palette", brand, "--json"])).out).themeUrl).toEndWith(link);
+		// The printed command, as a person would copy it.
+		const args = out.match(/Get that theme: color-xima (.+)/)![1].split(" ");
+		const theme = await run(args);
+		expect(theme.out).toContain(`--primary: ${brand};`);
+		expect(theme.err).toContain(link);
+		expect(theme.err).not.toContain("picked from the palette");
+		expect((await run(args.slice(0, args.indexOf("--brand")))).err).toContain("picked from the palette. For your own color add --brand.");
 	});
 
 	test("a random palette can be repeated by its seed", async () => {
