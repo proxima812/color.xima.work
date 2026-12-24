@@ -183,7 +183,7 @@ export function createServer(): McpServer {
 		(input) => {
 			const found = searchCatalog(input);
 			if (found.length === 0) {
-				return text("Nothing matches. Drop the tag or tone, try a color instead of words, or call list_collections.");
+				return text("Nothing matches. Search words are in English. Drop the tag or tone, try a color instead of words, or call list_collections.");
 			}
 			return text(...found.map(summarize));
 		},
@@ -235,7 +235,7 @@ export function createServer(): McpServer {
 			description:
 				"Find hand-picked five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
 			inputSchema: z.object({
-				query: z.string().optional().describe('Business, mood or color, for example "bakery", "dark luxury", "ocean"'),
+				query: z.string().optional().describe('Business, mood or color in English, for example "bakery", "dark luxury", "ocean"'),
 				mood: z.enum(paletteMoods).optional(),
 				colors: z.array(z.string()).max(5).optional().describe("Colors the palette should contain"),
 				limit: z.number().int().min(1).max(20).default(5),
@@ -245,7 +245,7 @@ export function createServer(): McpServer {
 		({ limit, ...search }) => {
 			const found = searchPalettes(search).slice(0, limit);
 			if (found.length === 0) {
-				return text("No ready palette matches. Try another word or a mood, or make one with generate_palette.");
+				return text("No ready palette matches. Search words are in English. Try another word or a mood, or make one with generate_palette.");
 			}
 			return text(
 				...found.map(({ name, tag, picks, colors }) =>

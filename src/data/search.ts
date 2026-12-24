@@ -112,11 +112,15 @@ export function rankGradients<T extends SearchableGradient>(
 	items: readonly T[],
 	{ query = "", colors: wanted = [], tag, tone, everyWord = false, plainTone = false }: GradientSearch,
 ): T[] {
-	const words = query.toLowerCase().split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
+	// "café" is "cafe". Letters of other alphabets match nothing here.
+	const latin = query.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();
+	const words = latin.split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
 	const wordTone = plainTone
 		? undefined
 		: (words.find((word) => word === "dark" || word === "light") as "dark" | "light" | undefined);
 	const rest = words.filter((word) => word !== wordTone);
+	// A search in another language must not look as if it found the whole catalog.
+	if (words.length === 0 && /[^\p{Script=Latin}\P{L}]/u.test(latin) && !tone && !wanted.length) return [];
 	const targetTone = tone ?? wordTone;
 	const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
 

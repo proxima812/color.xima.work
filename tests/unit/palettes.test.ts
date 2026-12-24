@@ -33,6 +33,32 @@ describe("ready palettes", () => {
 		expect(searchPalettes({})).toEqual([...readyPalettes]);
 	});
 
+	test("search understands businesses that no palette names", () => {
+		const uses = (query: string) => searchPalettes({ query }).slice(0, 3).flatMap(({ picks, tag }) => [...picks, tag]);
+		for (const [query, use] of [
+			["barbershop", "luxury"],
+			["yoga studio", "yoga"],
+			["law firm website", "law"],
+			["Dental clinic", "clinic"],
+			["photographer portfolio", "portfolio"],
+			["my coffee shop", "coffee"],
+			["café", "cafe"],
+			["wedding photographer", "wedding"],
+			["minimalist blog", "blog"],
+			["cozy bakery", "bakery"],
+			["real estate", "real estate"],
+		]) {
+			expect(uses(query), query).toContain(use);
+		}
+		expect(searchPalettes({ query: "wedding photographer" })[0].picks).toContain("wedding");
+		// The extra words help to search and are not shown.
+		expect(searchPalettes({ query: "barbershop" })[0].picks).not.toContain("barbershop");
+	});
+
+	test("a word nobody knows, or another alphabet, finds nothing instead of everything", () => {
+		for (const query of ["zzzz", "пекарня", "面包店"]) expect(searchPalettes({ query }), query).toEqual([]);
+	});
+
 	test("titles read like words", () => {
 		expect(paletteTitle("clay-and-sage")).toBe("Clay and sage");
 	});

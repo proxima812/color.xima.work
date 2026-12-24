@@ -83,6 +83,64 @@ export const readyPalettes: readonly ReadyPalette[] = [
 	palette("muted", "pressed-flowers", "2e2a33 77678a b08ea2 d9c9bd f8f4f1", "stationery, craft"),
 ];
 
+/** What people call their business or wish for, by the uses and moods above. */
+const RELATED_WORDS: Record<string, readonly string[]> = {
+	"barber barbershop tattoo": ["luxury", "leather", "vintage"],
+	"salon hairdresser hair nails makeup manicure": ["beauty", "cosmetics"],
+	"lawyer attorney legal notary firm": ["law"],
+	"accountant accounting tax investment fintech broker": ["finance", "insurance"],
+	"doctor medical medicine hospital pharmacy dental veterinary": ["health", "clinic"],
+	"therapist therapy psychologist meditation massage pilates": ["wellness", "spa"],
+	"pet pets dog cat": ["kids", "plants"],
+	"photographer photo designer design artist freelancer freelance illustrator": ["portfolio", "photography"],
+	"art gallery history antiques": ["museum", "vintage"],
+	"studio marketing": ["agency", "portfolio"],
+	"crossfit boxing running football cycling training trainer": ["fitness", "sport"],
+	"clothes clothing boutique shoes jeans": ["fashion"],
+	"store ecommerce marketplace": ["shop", "fashion"],
+	"cake cakes dessert desserts candy cookies pastry": ["sweets", "bakery"],
+	"burger grill bbq kitchen catering chef cooking sushi pasta italian": ["restaurant", "recipes"],
+	"tea brunch breakfast": ["cafe"],
+	"pub brewery": ["bar", "beer"],
+	"winery": ["wine"],
+	"garden gardening flowers flower nursery": ["plants", "florist"],
+	"furniture decor home carpenter wood": ["interior", "craft"],
+	"construction builder building engineering industrial factory renovation": ["architecture", "corporate"],
+	"realtor apartment property housing": ["real estate"],
+	"tech software api programming coding code devtools": ["developer", "saas"],
+	"dashboard crm analytics": ["saas", "finance"],
+	"robot robotics space astronomy": ["ai", "science"],
+	"charity nonprofit environment climate": ["eco"],
+	"course courses tutor teacher university kindergarten learning": ["education", "school"],
+	"news magazine newspaper writer author journal": ["blog", "writing"],
+	"airline airbnb tourism tour vacation": ["travel"],
+	"car cars auto garage motorcycle": ["sport", "leather"],
+	"cleaning laundry pool": ["water"],
+	"film movie video": ["cinema"],
+	"dj radio concert": ["music"],
+	"minimal minimalist minimalistic monochrome calm quiet neutral": ["muted"],
+	"cozy autumn fall": ["warm"],
+	"fresh winter": ["cool"],
+	"bold bright fun playful colorful": ["vivid"],
+	"natural rustic": ["earthy"],
+	"cute gentle tender soft": ["pastel"],
+	"elegant premium expensive": ["luxury"],
+	"retro": ["vintage"],
+};
+
+const relatedWords = Object.entries(RELATED_WORDS).map(([words, uses]) => ({ words: words.split(" "), uses }));
+
+/** Say nothing about the colors, as long as there is another word. */
+const FILLER = new Set(
+	"brand business company firm landing local modern my new online our page portal shop site small startup store studio website".split(" "),
+);
+
+function withoutFiller(query: string): string {
+	const words = query.split(/\s+/).filter(Boolean);
+	const kept = words.filter((word) => !FILLER.has(word.toLowerCase()));
+	return (kept.length ? kept : words).join(" ");
+}
+
 /** `clay-and-sage` -> `Clay and sage` */
 export function paletteTitle(name: string): string {
 	const words = name.replaceAll("-", " ");
@@ -99,12 +157,21 @@ export interface PaletteSearch {
 export function searchPalettes({ query = "", colors = [], mood }: PaletteSearch): ReadyPalette[] {
 	// Every palette starts near black and ends near white, so words are judged by the accents in between.
 	const exact = colors.length > 0 || query.includes("#");
-	const candidates = readyPalettes.map((source) => ({
+	const direct = (source: ReadyPalette) => source.picks.some((use) => query.toLowerCase().includes(use));
+	// Ranking keeps the order of equals, so a use named in the query goes before a related one.
+	const ordered = readyPalettes.toSorted((a, b) => Number(direct(b)) - Number(direct(a)));
+	const candidates = ordered.map((source) => ({
 		...source,
+		picks: [
+			...source.picks,
+			...relatedWords.flatMap(({ words, uses }) =>
+				uses.some((use) => use === source.tag || source.picks.includes(use)) ? words : [],
+			),
+		],
 		colors: exact ? source.colors : source.colors.slice(1, -1),
 		source,
 	}));
 	const words = query.replace(/\blight\b/gi, "pastel").replace(/\b(palettes?|schemes?)\b/gi, "");
-	const found = rankGradients(candidates, { query: words, colors, tag: mood, everyWord: true, plainTone: true });
+	const found = rankGradients(candidates, { query: withoutFiller(words), colors, tag: mood, everyWord: true, plainTone: true });
 	return found.map(({ source }) => source);
 }
