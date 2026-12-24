@@ -5,12 +5,26 @@ export interface StarterFeature {
 	text: string;
 }
 
+export interface StarterContact {
+	headline: string;
+	text: string;
+	/** Button label. */
+	action: string;
+	/** An email address, or a link that starts with https:// or tel: */
+	link: string;
+}
+
 export interface StarterSiteOptions {
 	name: string;
 	headline: string;
 	tagline: string;
-	action: string;
+	/** Main button. It leads to the contact section, or to the steps when there is none. */
+	action?: string;
 	features: readonly StarterFeature[];
+	/** What happens first, second and third. */
+	steps?: readonly StarterFeature[];
+	faq?: readonly { question: string; answer: string }[];
+	contact?: StarterContact;
 	theme: Theme;
 	/** Corner radius in rem. */
 	radius?: number;
@@ -33,6 +47,14 @@ function indent(value: string, spaces: number): string {
 	return value.replace(/\n/g, `\n${" ".repeat(spaces)}`);
 }
 
+/** Only addresses that are safe to click; a bare email becomes `mailto:`. */
+function contactHref(link: string): string {
+	const value = link.trim();
+	if (/^(https?:\/\/|mailto:|tel:)/i.test(value)) return value;
+	if (/^[^\s@/:]+@[^\s@/:]+\.[^\s@/:]+$/.test(value)) return `mailto:${value}`;
+	throw new Error(`"${link}" is not a contact link. Use an email address, https://... or tel:...`);
+}
+
 /**
  * A complete one-file landing page: no build step, no external requests, light and dark by system
  * setting. The gradient sits in its own panel, never behind text, so any gradient stays readable.
@@ -47,6 +69,63 @@ export function createStarterSite(options: StarterSiteOptions): string {
         </li>`,
 		)
 		.join("\n");
+
+	const { steps = [], faq = [], contact } = options;
+	const nav = [
+		["features", "Features"],
+		...(steps.length ? [["steps", "How it works"]] : []),
+		...(faq.length ? [["faq", "Questions"]] : []),
+		...(contact ? [["contact", "Contact"]] : []),
+	]
+		.map(([id, label]) => `<a href="#${id}">${label}</a>`)
+		.join("\n          ");
+	const sections = [
+		...(steps.length
+			? [
+					`      <section class="wrap" id="steps">
+        <h2>How it works</h2>
+        <ol>
+${steps
+	.map(
+		({ title, text }) => `          <li>
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(text)}</p>
+          </li>`,
+	)
+	.join("\n")}
+        </ol>
+      </section>
+`,
+				]
+			: []),
+		...(faq.length
+			? [
+					`      <section class="wrap" id="faq">
+        <h2>Questions</h2>
+${faq
+	.map(
+		({ question, answer }) => `        <details>
+          <summary>${escapeHtml(question)}</summary>
+          <p>${escapeHtml(answer)}</p>
+        </details>`,
+	)
+	.join("\n")}
+      </section>
+`,
+				]
+			: []),
+		...(contact
+			? [
+					`      <section class="wrap" id="contact">
+        <h2>${escapeHtml(contact.headline)}</h2>
+        <p>${escapeHtml(contact.text)}</p>
+        <a class="button" href="${escapeHtml(contactHref(contact.link))}">${escapeHtml(contact.action)}</a>
+      </section>
+`,
+				]
+			: []),
+	].join("");
+	const target = contact ? "contact" : steps.length ? "steps" : "features";
 
 	return `<!doctype html>
 <html lang="en">
@@ -67,8 +146,9 @@ export function createStarterSite(options: StarterSiteOptions): string {
       .wrap { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
       a { color: var(--link); }
       :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-      header .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 1.25rem; }
+      header .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; justify-content: space-between; padding-block: 1.25rem; }
       header strong { font-size: 1.125rem; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
       .hero { padding-block: clamp(3rem, 9vw, 6rem) 3rem; }
       h1 { max-width: 18ch; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
       .hero p { max-width: 55ch; margin-block: 1.25rem 2rem; color: var(--muted-foreground); font-size: 1.125rem; }
@@ -88,9 +168,11 @@ export function createStarterSite(options: StarterSiteOptions): string {
         border-radius: calc(var(--radius) * 1.5);
         ${indent(options.heroBackground, 8)}
       }
-      .features { padding-block: 3rem 5rem; }
+      section { scroll-margin-top: 1rem; }
+      .features, #steps, #faq, #contact { padding-block: 3rem; }
+      main { padding-bottom: 2rem; }
       h2 { font-size: 1.75rem; letter-spacing: -0.02em; }
-      .features ul {
+      .features ul, #steps ol {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
         gap: 1.25rem;
@@ -99,7 +181,15 @@ export function createStarterSite(options: StarterSiteOptions): string {
         list-style: none;
       }
       .features li { padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-      .features p { margin-top: 0.5rem; color: var(--muted-foreground); }
+      #steps ol { counter-reset: step; }
+      #steps li { counter-increment: step; }
+      #steps h3::before { content: counter(step) ". "; color: var(--link); }
+      #steps p, .features p { margin-top: 0.5rem; color: var(--muted-foreground); }
+      details { max-width: 48rem; border-bottom: 1px solid var(--border); padding-block: 1rem; }
+      h2 + details { margin-top: 1rem; }
+      summary { cursor: pointer; font-weight: 600; }
+      details p { margin-top: 0.5rem; color: var(--muted-foreground); }
+      #contact p { max-width: 55ch; margin-block: 0.75rem 1.5rem; color: var(--muted-foreground); }
       footer { border-top: 1px solid var(--border); padding-block: 1.5rem; color: var(--muted-foreground); font-size: 0.875rem; }
     </style>
   </head>
@@ -107,14 +197,16 @@ export function createStarterSite(options: StarterSiteOptions): string {
     <header>
       <div class="wrap">
         <strong>${name}</strong>
-        <nav aria-label="Main"><a href="#features">Features</a></nav>
+        <nav aria-label="Main">
+          ${nav}
+        </nav>
       </div>
     </header>
     <main>
       <section class="hero wrap">
         <h1>${escapeHtml(options.headline)}</h1>
         <p>${escapeHtml(options.tagline)}</p>
-        <a class="button" href="#features">${escapeHtml(options.action)}</a>
+        <a class="button" href="#${target}">${escapeHtml(options.action ?? contact?.action ?? "See how it works")}</a>
         <div class="visual" aria-hidden="true"></div>
       </section>
       <section class="features wrap" id="features">
@@ -123,7 +215,7 @@ export function createStarterSite(options: StarterSiteOptions): string {
 ${features}
         </ul>
       </section>
-    </main>
+${sections}    </main>
     <footer>
       <div class="wrap">${name}</div>
     </footer>

@@ -715,7 +715,7 @@ describe("theme generator", () => {
 		await page.selectOption("[data-theme-radius]", "0");
 		expect(await corner()).toBe("0px");
 		expect(await page.textContent("[data-theme-code]")).toContain("--radius: 0rem;");
-		const button = page.frameLocator("[data-starter-preview]").locator(".button");
+		const button = page.frameLocator("[data-starter-preview]").locator(".hero .button");
 		await page.waitForURL("**/?color=0f766e&radius=0");
 		await page.reload();
 		expect(await corner()).toBe("0px");
@@ -732,7 +732,7 @@ describe("theme generator", () => {
 		await frame.locator("header strong", { hasText: "Tea & Co" }).waitFor();
 		// An empty headline keeps the sample one.
 		expect(await frame.locator("h1").textContent()).toBe("Say what you do in one sentence");
-		expect(await frame.locator(".button").evaluate((button) => getComputedStyle(button).backgroundColor)).toBe("rgb(15, 118, 110)");
+		expect(await frame.locator(".hero .button").evaluate((button) => getComputedStyle(button).backgroundColor)).toBe("rgb(15, 118, 110)");
 
 		const download = async () => {
 			const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-starter-download]")]);

@@ -31073,6 +31073,14 @@ function indent(value, spaces) {
   return value.replace(/\n/g, `
 ${" ".repeat(spaces)}`);
 }
+function contactHref(link) {
+  const value = link.trim();
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(value))
+    return value;
+  if (/^[^\s@/:]+@[^\s@/:]+\.[^\s@/:]+$/.test(value))
+    return `mailto:${value}`;
+  throw new Error(`"${link}" is not a contact link. Use an email address, https://... or tel:...`);
+}
 function createStarterSite(options) {
   const name = escapeHtml(options.name);
   const features = options.features.map(({ title, text }) => `        <li>
@@ -31080,6 +31088,49 @@ function createStarterSite(options) {
           <p>${escapeHtml(text)}</p>
         </li>`).join(`
 `);
+  const { steps = [], faq = [], contact } = options;
+  const nav = [
+    ["features", "Features"],
+    ...steps.length ? [["steps", "How it works"]] : [],
+    ...faq.length ? [["faq", "Questions"]] : [],
+    ...contact ? [["contact", "Contact"]] : []
+  ].map(([id, label]) => `<a href="#${id}">${label}</a>`).join(`
+          `);
+  const sections = [
+    ...steps.length ? [
+      `      <section class="wrap" id="steps">
+        <h2>How it works</h2>
+        <ol>
+${steps.map(({ title, text }) => `          <li>
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(text)}</p>
+          </li>`).join(`
+`)}
+        </ol>
+      </section>
+`
+    ] : [],
+    ...faq.length ? [
+      `      <section class="wrap" id="faq">
+        <h2>Questions</h2>
+${faq.map(({ question, answer }) => `        <details>
+          <summary>${escapeHtml(question)}</summary>
+          <p>${escapeHtml(answer)}</p>
+        </details>`).join(`
+`)}
+      </section>
+`
+    ] : [],
+    ...contact ? [
+      `      <section class="wrap" id="contact">
+        <h2>${escapeHtml(contact.headline)}</h2>
+        <p>${escapeHtml(contact.text)}</p>
+        <a class="button" href="${escapeHtml(contactHref(contact.link))}">${escapeHtml(contact.action)}</a>
+      </section>
+`
+    ] : []
+  ].join("");
+  const target = contact ? "contact" : steps.length ? "steps" : "features";
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -31099,8 +31150,9 @@ function createStarterSite(options) {
       .wrap { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
       a { color: var(--link); }
       :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-      header .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 1.25rem; }
+      header .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; justify-content: space-between; padding-block: 1.25rem; }
       header strong { font-size: 1.125rem; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
       .hero { padding-block: clamp(3rem, 9vw, 6rem) 3rem; }
       h1 { max-width: 18ch; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
       .hero p { max-width: 55ch; margin-block: 1.25rem 2rem; color: var(--muted-foreground); font-size: 1.125rem; }
@@ -31120,9 +31172,11 @@ function createStarterSite(options) {
         border-radius: calc(var(--radius) * 1.5);
         ${indent(options.heroBackground, 8)}
       }
-      .features { padding-block: 3rem 5rem; }
+      section { scroll-margin-top: 1rem; }
+      .features, #steps, #faq, #contact { padding-block: 3rem; }
+      main { padding-bottom: 2rem; }
       h2 { font-size: 1.75rem; letter-spacing: -0.02em; }
-      .features ul {
+      .features ul, #steps ol {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
         gap: 1.25rem;
@@ -31131,7 +31185,15 @@ function createStarterSite(options) {
         list-style: none;
       }
       .features li { padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-      .features p { margin-top: 0.5rem; color: var(--muted-foreground); }
+      #steps ol { counter-reset: step; }
+      #steps li { counter-increment: step; }
+      #steps h3::before { content: counter(step) ". "; color: var(--link); }
+      #steps p, .features p { margin-top: 0.5rem; color: var(--muted-foreground); }
+      details { max-width: 48rem; border-bottom: 1px solid var(--border); padding-block: 1rem; }
+      h2 + details { margin-top: 1rem; }
+      summary { cursor: pointer; font-weight: 600; }
+      details p { margin-top: 0.5rem; color: var(--muted-foreground); }
+      #contact p { max-width: 55ch; margin-block: 0.75rem 1.5rem; color: var(--muted-foreground); }
       footer { border-top: 1px solid var(--border); padding-block: 1.5rem; color: var(--muted-foreground); font-size: 0.875rem; }
     </style>
   </head>
@@ -31139,14 +31201,16 @@ function createStarterSite(options) {
     <header>
       <div class="wrap">
         <strong>${name}</strong>
-        <nav aria-label="Main"><a href="#features">Features</a></nav>
+        <nav aria-label="Main">
+          ${nav}
+        </nav>
       </div>
     </header>
     <main>
       <section class="hero wrap">
         <h1>${escapeHtml(options.headline)}</h1>
         <p>${escapeHtml(options.tagline)}</p>
-        <a class="button" href="#features">${escapeHtml(options.action)}</a>
+        <a class="button" href="#${target}">${escapeHtml(options.action ?? contact?.action ?? "See how it works")}</a>
         <div class="visual" aria-hidden="true"></div>
       </section>
       <section class="features wrap" id="features">
@@ -31155,7 +31219,7 @@ function createStarterSite(options) {
 ${features}
         </ul>
       </section>
-    </main>
+${sections}    </main>
     <footer>
       <div class="wrap">${name}</div>
     </footer>
@@ -31454,8 +31518,16 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
       tagline: string2().min(1).describe("One or two sentences that support the headline"),
       brand: brandInput,
       palette: paletteInput,
-      action: string2().default("See how it works").describe("Button label"),
+      action: string2().min(1).optional().describe("Main button label. It leads to the contact section, or to the steps"),
       features: array(object({ title: string2().min(1), text: string2().min(1) })).min(1).max(9).describe("Real features of the project. Do not invent numbers, customers or quotes"),
+      steps: array(object({ title: string2().min(1), text: string2().min(1) })).max(6).optional().describe("How it works, in order: what the visitor does first, second, third"),
+      faq: array(object({ question: string2().min(1), answer: string2().min(1) })).max(10).optional().describe("Real questions with answers you know to be true"),
+      contact: object({
+        headline: string2().min(1).describe("For example: Order a cake"),
+        text: string2().min(1),
+        action: string2().min(1).describe("Button label"),
+        link: string2().min(1).describe("Email address, https:// link or tel: number the person gave you")
+      }).optional().describe("The last section, and where the main button leads"),
       gradient: string2().optional().describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
       neutral: neutralInput,
       radius: radiusInput,
@@ -31494,7 +31566,7 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
 Work with me step by step, using the color-xima tools:
 1. ${color ? `My brand color is ${color}. Call generate_palette with it and show me the preview link.` : "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette. If I like one but want it warmer, lighter or calmer, use adjust_palette."}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
-3. Call create_starter_site with the palette I chose and copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.
+3. Call create_starter_site with the palette I chose and copy about my project. Add steps, faq and contact when they fit. Ask me when you do not know a fact or how people should reach me; do not make up customers, numbers or quotes.
 4. Save it as index.html, open it, and ask me what to change. Check any new text and background pair with check_contrast.`
         }
       }
