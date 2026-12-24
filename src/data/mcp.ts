@@ -2,6 +2,9 @@
 export const MCP_BUNDLE_URL =
 	"https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima-mcp.mjs";
 
+export const MCP_EXTENSION_URL =
+	"https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima.mcpb";
+
 export const mcpTools = [
 	{ name: "search_gradients", text: "Finds catalog gradients by words, by color, or by light and dark." },
 	{ name: "get_gradient", text: "Gives the code as CSS, Tailwind, React, SCSS, SwiftUI, or Flutter." },
