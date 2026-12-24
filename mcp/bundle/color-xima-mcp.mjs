@@ -31334,7 +31334,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     const prefix = slugifyTokenName(name);
     const tokens = scale2.map(({ step, hex: hex2 }) => ({ name: `${prefix}-${step}`, hex: hex2 }));
     const base = scale2.find((entry) => entry.base);
-    return text(codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })), `Your color is ${prefix}-${base?.step}.`);
+    return text(codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })), `Your color is ${prefix}-${base?.step}.`, `See it in light and dark: ${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`);
   });
   server.registerTool("check_contrast", {
     title: "Check text contrast",

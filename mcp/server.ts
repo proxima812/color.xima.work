@@ -296,6 +296,7 @@ export function createServer(): McpServer {
 			return text(
 				codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })),
 				`Your color is ${prefix}-${base?.step}.`,
+				`See it in light and dark: ${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`,
 			);
 		},
 	);

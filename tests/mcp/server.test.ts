@@ -193,6 +193,7 @@ describe("color tools", () => {
 		const { text } = await call("create_scale", { color: "#7c3aed", name: "violet" });
 		expect(text).toContain("--color-violet-600: #7c3aed;");
 		expect(text).toContain("Your color is violet-600.");
+		expect(text).toContain("/generator/scale/?color=7c3aed&name=violet");
 	});
 
 	test("contrast passes, fixes, or says it cannot be done", async () => {
