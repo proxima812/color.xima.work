@@ -415,6 +415,11 @@ describe("site tools", () => {
 		const firstStop = gradient.match(/radial-gradient\([^#]*#[0-9a-fA-F]{6}|rgba\([^)]*\)/)![0];
 		expect(htmlOf(text)).toContain(firstStop.trim().split("\n")[0]);
 		expect((await call("create_starter_site", { ...site, gradient: "nope" })).isError).toBe(true);
+
+		const dark = htmlOf((await call("create_starter_site", { ...site, appearance: "dark" })).text);
+		expect(dark).not.toContain("prefers-color-scheme");
+		expect(dark).toContain("color-scheme: dark;");
+		expect(hexToOklch(dark.match(/--background: (#\w+)/)![1]).l).toBeLessThan(0.3);
 	});
 
 	test("names survive spaces and other alphabets", async () => {

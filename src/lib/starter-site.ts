@@ -14,6 +14,9 @@ export interface StarterContact {
 	link: string;
 }
 
+export const STARTER_APPEARANCES = ["system", "light", "dark"] as const;
+export type StarterAppearance = (typeof STARTER_APPEARANCES)[number];
+
 export interface StarterSiteOptions {
 	name: string;
 	headline: string;
@@ -26,6 +29,8 @@ export interface StarterSiteOptions {
 	faq?: readonly { question: string; answer: string }[];
 	contact?: StarterContact;
 	theme: Theme;
+	/** `system` follows the visitor's device. */
+	appearance?: StarterAppearance;
 	/** Corner radius in rem. */
 	radius?: number;
 	/** Declarations only, for example `background-image: ...;`. */
@@ -57,7 +62,7 @@ function contactHref(link: string): string {
 
 /**
  * A complete one-file landing page: no build step, no external requests, light and dark by system
- * setting. The gradient sits in its own panel, never behind text, so any gradient stays readable.
+ * setting unless one of them is chosen. The gradient sits in its own panel, never behind text, so any gradient stays readable.
  */
 export function createStarterSite(options: StarterSiteOptions): string {
 	const name = escapeHtml(options.name);
@@ -70,7 +75,7 @@ export function createStarterSite(options: StarterSiteOptions): string {
 		)
 		.join("\n");
 
-	const { steps = [], faq = [], contact } = options;
+	const { steps = [], faq = [], contact, appearance = "system" } = options;
 	const nav = [
 		["features", "Features"],
 		...(steps.length ? [["steps", "How it works"]] : []),
@@ -135,7 +140,7 @@ ${faq
     <title>${name}</title>
     <meta name="description" content="${escapeHtml(options.tagline)}" />
     <style>
-      ${indent(formatTheme(options.theme, "css", { darkMode: "media", radius: options.radius }), 6)}
+      ${indent(formatTheme(options.theme, "css", { darkMode: "media", only: appearance === "system" ? undefined : appearance, radius: options.radius }), 6)}
 
       * { box-sizing: border-box; margin: 0; }
       body {
