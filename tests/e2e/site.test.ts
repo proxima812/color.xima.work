@@ -949,6 +949,27 @@ describe("palette generator", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("a whole palette can be pasted or typed", async () => {
+		const { page } = await site.open("/generator/palette/");
+		const paste = (selector: string, text: string) =>
+			page.locator(selector).evaluate((element, value) => {
+				const clipboardData = new DataTransfer();
+				clipboardData.setData("text/plain", value);
+				element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+			}, text);
+		await paste("body", "https://coolors.co/264653-2a9d8f-e9c46a");
+		expect(await colorsOf(page)).toEqual(["#264653", "#2a9d8f", "#e9c46a"]);
+		await page.fill("[data-palette-base]", "tomato, navy");
+		await page.keyboard.press("Enter");
+		expect(await colorsOf(page)).toEqual(["#ff6347", "#000080"]);
+		await paste("[data-palette-base]", Array.from({ length: 12 }, (_, index) => `#0000${(index + 10).toString(16).padStart(2, "0")}`).join("\n"));
+		expect(await colorsOf(page)).toHaveLength(10);
+		expect(await page.textContent("[data-palette-base-error]")).toContain("There were 12 colors");
+		await page.click("[data-palette-undo]");
+		expect(await colorsOf(page)).toEqual(["#ff6347", "#000080"]);
+		await page.context().close();
+	}, 20_000);
+
 	test("a shared link reopens the same palette, and junk falls back to the default", async () => {
 		const { page } = await site.open("/generator/palette/?colors=111111-ff0000-eeeeee");
 		expect(await colorsOf(page)).toEqual(["#111111", "#ff0000", "#eeeeee"]);
