@@ -4,12 +4,12 @@ import {
 	getCardsPath,
 	getCollectionPath,
 	getDailyPath,
-	getFavoritesPath,
 	getGeneratorGradientPath,
 	getGeneratorInstagramPath,
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
 	getGeneratorPresetsPath,
+	getGeneratorScalePath,
 	getGeneratorThemePath,
 	getMcpPath,
 	getPalettesPath,
@@ -20,7 +20,7 @@ import {
 import { buildColorCards, pantoneYears, picks, tagOrder, type TagId } from "@/data";
 import { readyPalettes } from "@/data/palettes";
 import { BaseLayout } from "@/layouts";
-import { createPalette, createTheme, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
+import { createPalette, createScale, createTheme, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 
@@ -95,6 +95,15 @@ const sections = [
 		swatches: [],
 	},
 	{
+		title: "Tailwind scale",
+		description: "Turn one color into every shade from 50 to 950 and copy it as a Tailwind CSS v4 theme.",
+		href: getGeneratorScalePath(),
+		icon: "mdi:gradient-vertical",
+		preview: "palette" as const,
+		colors: createScale("#7c3aed").map(({ hex }) => hex),
+		swatches: [],
+	},
+	{
 		title: "Presets generator",
 		description: "Open any catalog gradient, preview it as a block or as gradient text, and copy Tailwind, CSS3, or React.",
 		href: getGeneratorPresetsPath(),
@@ -153,14 +162,6 @@ const sections = [
 		preview: "single" as const,
 		swatches: [swatch(60)],
 	},
-	{
-		title: "Favorites",
-		description: "Tap the heart on a gradient or save a palette; they stay in this browser, ready to copy.",
-		href: getFavoritesPath(),
-		icon: "mdi:heart-outline",
-		preview: "single" as const,
-		swatches: [swatch(268)],
-	},
 ];
 ---
 
@@ -171,7 +172,7 @@ const sections = [
 >
 	<section class="mx-auto max-w-3xl space-y-6 text-center">
 		<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-			{cards.length} gradients · Tailwind, CSS3, React
+			{cards.length} gradients · {readyPalettes.length} palettes · 8 generators
 		</p>
 		<h1
 			class="text-5xl font-semibold leading-none tracking-tight text-zinc-950 sm:text-8xl dark:text-zinc-50"
@@ -179,8 +180,8 @@ const sections = [
 			color.xima
 		</h1>
 		<p class="text-xl leading-relaxed text-zinc-500 dark:text-zinc-400">
-			Gradients that vibe for modern UI, cards, hero sections, copy-ready CSS, Tailwind
-			classes, and generators for palettes and gradients.
+			Color palettes, gradients, and themes for your next site. Copy them as CSS or Tailwind, or{" "}
+			<a class={captionLinkClass} href={getMcpPath()}>let your AI agent pick</a>.
 		</p>
 		<div class="flex flex-wrap items-center justify-center gap-2 pt-2">
 			<a
@@ -222,8 +223,8 @@ const sections = [
 				Pick one, or generate your own
 			</h2>
 			<p class="text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-				One catalog feeds everything on the site: the gallery, six generators, curated picks,
-				and the favorites you keep locally.
+				One catalog feeds everything on the site: the gallery, eight generators, curated picks,
+				and the favorites you keep in your browser.
 			</p>
 		</header>
 
