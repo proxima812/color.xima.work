@@ -24,6 +24,20 @@ describe("gradient search", () => {
 		expect(names({ query: "glow ocean", everyWord: true }).length).toBeGreaterThan(1);
 	});
 
+	test("a named color counts more than another word, and flags wait until they are asked for", () => {
+		const more = [
+			gradient("glow-aurora", ["#10b981", "#34d399"]),
+			gradient("linear-plum", ["#7e22ce", "#a855f7"]),
+			gradient("flag-france", ["#7e22ce", "#7e22ce"]),
+			gradient("mesh-aurora", ["#9333ea", "#c084fc"]),
+		];
+		const ranked = (search: Parameters<typeof rankGradients>[1]) => rankGradients(more, search).map((item) => item.name);
+		expect(ranked({ query: "purple aurora" }).slice(0, 2)).toEqual(["mesh-aurora", "linear-plum"]);
+		expect(ranked({ query: "purple" }).at(-1)).toBe("flag-france");
+		expect(ranked({ colors: ["#7e22ce"] })[0]).toBe("linear-plum");
+		expect(ranked({ query: "purple flag" })[0]).toBe("flag-france");
+	});
+
 	test("tone, tag and nonsense", () => {
 		expect(names({ query: "dark green", everyWord: true })).toEqual(["glow-three"]);
 		expect(names({ tag: "mesh" })).toEqual(["mesh-ocean"]);
