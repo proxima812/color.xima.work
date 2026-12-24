@@ -249,6 +249,15 @@ const starterFields = [
 				</p>
 			</div>
 			<div class="flex flex-wrap gap-2">
+				<select
+					class="h-9 cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:focus-visible:outline-zinc-100"
+					aria-label="Light or dark"
+					data-starter-appearance
+				>
+					<option value="system">Light or dark, by device</option>
+					<option value="light">Always light</option>
+					<option value="dark">Always dark</option>
+				</select>
 				<button type="button" class={ghostButton} data-starter-shuffle>
 					<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
 					New picture
@@ -290,7 +299,7 @@ const starterFields = [
 	import { readyPalettes } from "@/data/palettes";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 	import { saveFile } from "@/scripts/image";
-	import { createStarterSite, starterBackground } from "@/lib/starter-site";
+	import { createStarterSite, starterBackground, type StarterAppearance } from "@/lib/starter-site";
 
 	const root = document.querySelector<HTMLElement>("[data-theme-generator]")!;
 	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -354,6 +363,7 @@ const starterFields = [
 		);
 	}
 
+	const starterAppearance = find<HTMLSelectElement>("[data-starter-appearance]");
 	let starterSeed = 1;
 	let starterTimer: number | undefined;
 
@@ -389,6 +399,7 @@ const starterFields = [
 				link: "hello@example.com",
 			},
 			theme,
+			appearance: starterAppearance.value as StarterAppearance,
 			radius: radius(),
 			heroBackground: starterBackground(theme.light.primary, palette, starterSeed),
 		});
@@ -402,6 +413,7 @@ const starterFields = [
 		}, 200);
 	}
 
+	starterAppearance.addEventListener("change", renderStarter);
 	findAll("[data-starter-field]").forEach((input) => input.addEventListener("input", renderStarter));
 	find("[data-starter-shuffle]").addEventListener("click", () => {
 		starterSeed += 1;

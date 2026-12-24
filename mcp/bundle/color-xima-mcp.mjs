@@ -26707,7 +26707,7 @@ var SIDEBAR_ALIASES = [
 ];
 var THEME_FORMATS = ["css", "tailwind", "json"];
 var DEFAULT_RADIUS = 0.75;
-function formatTheme(theme, format, { notation = "hex", darkMode = "class", radius = DEFAULT_RADIUS } = {}) {
+function formatTheme(theme, format, { notation = "hex", darkMode = "class", only, radius = DEFAULT_RADIUS } = {}) {
   if (format === "json")
     return JSON.stringify(theme, null, 2);
   const variables = (colors, indent) => [
@@ -26715,11 +26715,14 @@ function formatTheme(theme, format, { notation = "hex", darkMode = "class", radi
     ...format === "tailwind" ? SIDEBAR_ALIASES.map(([name, source]) => `${indent}--${name}: var(--${source});`) : []
   ].join(`
 `);
-  const light = `:root {
-  color-scheme: light;
+  const root = (mode) => `:root {
+  color-scheme: ${mode};
   --radius: ${radius}rem;
-${variables(theme.light, "  ")}
+${variables(theme[mode], "  ")}
 }`;
+  if (only && format === "css")
+    return root(only);
+  const light = root("light");
   const dark = darkMode === "media" ? `@media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -31175,6 +31178,7 @@ function searchPalettes({ query = "", colors = [], mood }) {
 }
 
 // src/lib/starter-site.ts
+var STARTER_APPEARANCES = ["system", "light", "dark"];
 function starterBackground(primary, palette3, seed) {
   const colors = palette3.length ? palette3.slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
   const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
@@ -31203,7 +31207,7 @@ function createStarterSite(options) {
           <p>${escapeHtml(text)}</p>
         </li>`).join(`
 `);
-  const { steps = [], faq = [], contact } = options;
+  const { steps = [], faq = [], contact, appearance = "system" } = options;
   const nav = [
     ["features", "Features"],
     ...steps.length ? [["steps", "How it works"]] : [],
@@ -31254,7 +31258,7 @@ ${faq.map(({ question, answer }) => `        <details>
     <title>${name}</title>
     <meta name="description" content="${escapeHtml(options.tagline)}" />
     <style>
-      ${indent(formatTheme(options.theme, "css", { darkMode: "media", radius: options.radius }), 6)}
+      ${indent(formatTheme(options.theme, "css", { darkMode: "media", only: appearance === "system" ? undefined : appearance, radius: options.radius }), 6)}
 
       * { box-sizing: border-box; margin: 0; }
       body {
@@ -32217,6 +32221,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
         link: string2().min(1).describe("Email address, https:// link or tel: number the person gave you")
       }).optional().describe("The last section, and where the main button leads"),
       gradient: string2().optional().describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
+      appearance: _enum(STARTER_APPEARANCES).default("system").describe("system follows the visitor's device. Choose light or dark when the person wants the page to look one way for everyone"),
       neutral: neutralInput,
       radius: radiusInput,
       seed: seedInput
@@ -32234,7 +32239,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
       heroBackground = starterBackground(primary, palette3?.map(toHexStrict) ?? [], seed);
     }
     const html = createStarterSite({ ...copy, theme: theme2, heroBackground });
-    return text(codeBlock("html", html.trimEnd()), "Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media).");
+    return text(codeBlock("html", html.trimEnd()), "Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media)." + (copy.appearance === "system" ? "" : ` This page is always ${copy.appearance}, so keep only the ${copy.appearance} values of that output.`));
   });
   server.registerPrompt("build_site", {
     title: "Build a site from a color",

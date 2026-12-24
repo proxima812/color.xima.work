@@ -744,6 +744,17 @@ describe("theme generator", () => {
 		expect(html).toContain("<title>Tea &amp; Co</title>");
 		await page.click("[data-starter-shuffle]");
 		expect(await download()).not.toBe(html);
+
+		// One look for everyone, whatever the device of the visitor prefers.
+		for (const [mode, isLight] of [["light", true], ["dark", false]] as const) {
+			await page.selectOption("[data-starter-appearance]", mode);
+			const looksLight = () =>
+				frame.locator("body").evaluate((body) => Number(getComputedStyle(body).backgroundColor.match(/\d+/)![0]) > 128);
+			// The frame reloads a moment after the choice.
+			for (let tries = 0; tries < 40 && (await looksLight()) !== isLight; tries++) await page.waitForTimeout(50);
+			expect(await looksLight()).toBe(isLight);
+		}
+		expect(await download()).not.toContain("prefers-color-scheme");
 		expect(errors).toEqual([]);
 		await page.context().close();
 	});

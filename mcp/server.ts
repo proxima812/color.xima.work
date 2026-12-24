@@ -53,7 +53,7 @@ import {
 	type Theme,
 	type TokenFormat,
 } from "@/lib/color";
-import { createStarterSite, starterBackground } from "@/lib/starter-site";
+import { createStarterSite, STARTER_APPEARANCES, starterBackground } from "@/lib/starter-site";
 import * as z from "zod/v4";
 import { version } from "../package.json" with { type: "json" };
 import { gradientPicture, palettePicture } from "./picture";
@@ -587,6 +587,10 @@ export function createServer(): McpServer {
 					.string()
 					.optional()
 					.describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
+				appearance: z
+					.enum(STARTER_APPEARANCES)
+					.default("system")
+					.describe("system follows the visitor's device. Choose light or dark when the person wants the page to look one way for everyone"),
 				neutral: neutralInput,
 				radius: radiusInput,
 				seed: seedInput,
@@ -610,7 +614,8 @@ export function createServer(): McpServer {
 			const html = createStarterSite({ ...copy, theme, heroBackground });
 			return text(
 				codeBlock("html", html.trimEnd()),
-				"Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media).",
+				"Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media)." +
+					(copy.appearance === "system" ? "" : ` This page is always ${copy.appearance}, so keep only the ${copy.appearance} values of that output.`),
 			);
 		},
 	);

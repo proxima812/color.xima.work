@@ -273,6 +273,8 @@ export interface FormatThemeOptions {
 	notation?: "hex" | "oklch";
 	/** `class` switches with `.dark` on `<html>`, `media` follows the operating system. */
 	darkMode?: "class" | "media";
+	/** Plain CSS only: one mode for everyone, with no switch. */
+	only?: "light" | "dark";
 	/** In rem. Cards and buttons in shadcn/ui follow it. */
 	radius?: number;
 }
@@ -289,7 +291,7 @@ export interface ShadcnItemOptions extends Pick<FormatThemeOptions, "notation" |
 export function formatTheme(
 	theme: Theme,
 	format: ThemeFormat,
-	{ notation = "hex", darkMode = "class", radius = DEFAULT_RADIUS }: FormatThemeOptions = {},
+	{ notation = "hex", darkMode = "class", only, radius = DEFAULT_RADIUS }: FormatThemeOptions = {},
 ): string {
 	if (format === "json") return JSON.stringify(theme, null, 2);
 
@@ -300,7 +302,10 @@ export function formatTheme(
 			),
 			...(format === "tailwind" ? SIDEBAR_ALIASES.map(([name, source]) => `${indent}--${name}: var(--${source});`) : []),
 		].join("\n");
-	const light = `:root {\n  color-scheme: light;\n  --radius: ${radius}rem;\n${variables(theme.light, "  ")}\n}`;
+	const root = (mode: "light" | "dark") =>
+		`:root {\n  color-scheme: ${mode};\n  --radius: ${radius}rem;\n${variables(theme[mode], "  ")}\n}`;
+	if (only && format === "css") return root(only);
+	const light = root("light");
 	const dark =
 		darkMode === "media"
 			? `@media (prefers-color-scheme: dark) {\n  :root {\n    color-scheme: dark;\n${variables(theme.dark, "    ")}\n  }\n}`
