@@ -146,6 +146,14 @@ const VISION_LABELS: Record<VisionType, string> = {
 						<div class="flex items-center sm:flex-col">
 							<button
 								type="button"
+								class={`${swatchButton} touch-none active:cursor-grabbing! cursor-grab!`}
+								data-swatch-move
+								aria-label={`Move color ${index + 1}. Use the arrow keys`}
+							>
+								<Icon name="mdi:drag" class="h-5 w-5" aria-hidden="true" />
+							</button>
+							<button
+								type="button"
 								class={`${swatchButton} [&[aria-pressed=true]_[data-lock-icon=closed]]:block [&[aria-pressed=true]_[data-lock-icon=open]]:hidden`}
 								data-swatch-lock
 								aria-pressed="false"
@@ -597,6 +605,14 @@ const VISION_LABELS: Record<VisionType, string> = {
 		syncUrl();
 	}
 
+	/** The palette with one color taken out and put back at another place, its lock included. */
+	function moved(from: number, to: number): State {
+		return {
+			colors: state.colors.toSpliced(from, 1).toSpliced(to, 0, state.colors[from]),
+			locked: state.locked.toSpliced(from, 1).toSpliced(to, 0, state.locked[from]),
+		};
+	}
+
 	swatches.forEach((swatch, index) => {
 		const replaceAt = (patch: { color?: string; locked?: boolean }): State => ({
 			colors: state.colors.map((color, i) => (i === index ? (patch.color ?? color) : color)),
@@ -627,6 +643,45 @@ const VISION_LABELS: Record<VisionType, string> = {
 			if (beforePick) state = beforePick;
 			beforePick = null;
 			commit(next);
+		});
+
+		const handle = swatch.querySelector<HTMLButtonElement>("[data-swatch-move]")!;
+		handle.addEventListener("keydown", (event) => {
+			const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+			if (!step) return;
+			event.preventDefault();
+			const target = index + step;
+			if (target < 0 || target >= state.colors.length) return;
+			commit(moved(index, target));
+			status.textContent = `${state.colors[target]} is now color ${target + 1} of ${state.colors.length}`;
+			swatches[target].querySelector<HTMLButtonElement>("[data-swatch-move]")!.focus();
+		});
+		// Colors trade places while the pointer moves; the whole drag is one undo step.
+		handle.addEventListener("pointerdown", (event) => {
+			if (event.button !== 0) return;
+			const before = state;
+			let from = index;
+			handle.setPointerCapture(event.pointerId);
+			const drag = ({ clientX, clientY }: PointerEvent) => {
+				const target = swatches.findIndex((other) => {
+					const { left, right, top, bottom } = other.getBoundingClientRect();
+					return clientX >= left && clientX < right && clientY >= top && clientY < bottom;
+				});
+				if (target < 0 || target === from) return;
+				state = moved(from, target);
+				from = target;
+				renderSwatches();
+			};
+			const drop = () => {
+				handle.removeEventListener("pointermove", drag);
+				handle.removeEventListener("lostpointercapture", drop);
+				const next = state;
+				state = before;
+				if (from !== index) commit(next);
+				else renderSwatches();
+			};
+			handle.addEventListener("pointermove", drag);
+			handle.addEventListener("lostpointercapture", drop);
 		});
 
 		swatch.querySelector("[data-swatch-remove]")!.addEventListener("click", () => {
