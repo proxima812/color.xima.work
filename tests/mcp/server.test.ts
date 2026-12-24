@@ -261,6 +261,20 @@ describe("color tools", () => {
 		expect((await call("adjust_palette", { colors, keep: ["#ffffff"], hue: 20 })).text).toContain("not in the palette");
 	});
 
+	test("several options to choose from, each can be asked for again", async () => {
+		const listed = (text: string) => [...text.matchAll(/^\d\. (#.+)$/gm)].map((match) => match[1].split(" "));
+		const options = await call("generate_palette", { base: "#0f766e", options: 4 });
+		const palettes = listed(options.text);
+		expect(new Set(palettes.map(String)).size).toBe(4);
+		for (const palette of palettes) expect(palette).toContain("#0f766e");
+		const last = options.text.match(/harmony: (\S+)/g)![3].slice(9);
+		expect((await call("generate_palette", { base: "#0f766e", harmony: last })).text).toContain(`${palettes[3][1]}  near`);
+		const random = await call("generate_palette", { options: 3, seed: 7 });
+		expect(listed(random.text)).toHaveLength(3);
+		expect((await call("generate_palette", { seed: 9 })).text).toContain(`${listed(random.text)[2][1]}  near`);
+		expect(listed((await call("generate_palette", { base: "#808080", options: 6 })).text).length).toBeGreaterThan(0);
+	});
+
 	test("a random palette can be repeated by its seed", async () => {
 		const first = await call("generate_palette");
 		const seed = Number(first.text.match(/Seed: (\d+)/)![1]);
