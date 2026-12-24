@@ -57,5 +57,7 @@ describe("gradient search", () => {
 		expect(names({ query: "dark green", everyWord: true })).toEqual(["glow-three"]);
 		expect(names({ tag: "mesh" })).toEqual(["mesh-ocean"]);
 		expect(names({ query: "zzz" })).toEqual([]);
+		for (const query of ["constructor", "toString", "__proto__", "hasOwnProperty"]) expect(names({ query }), query).toEqual([]);
+		expect(names({ query: "constructor buttons" })).toEqual(["glow-two"]);
 	});
 });

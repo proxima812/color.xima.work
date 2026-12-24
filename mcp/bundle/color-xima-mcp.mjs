@@ -27080,7 +27080,8 @@ function toneOf(item) {
     return "dark";
   return lightness > 0.78 ? "light" : null;
 }
-var EVERYDAY_COLORS = {
+var lookup = (words) => new Map(Object.entries(words));
+var EVERYDAY_COLORS = lookup({
   red: "#ef4444",
   orange: "#f97316",
   yellow: "#facc15",
@@ -27096,8 +27097,8 @@ var EVERYDAY_COLORS = {
   purple: "#9333ea",
   magenta: "#d946ef",
   pink: "#ec4899"
-};
-var MOOD_COLORS = {
+});
+var MOOD_COLORS = lookup({
   ocean: ["blue", "cyan", "teal"],
   sea: ["blue", "cyan", "teal"],
   water: ["blue", "cyan"],
@@ -27126,8 +27127,8 @@ var MOOD_COLORS = {
   instagram: ["purple", "pink", "orange"],
   fintech: ["blue"],
   mustard: ["gold"]
-};
-var RELATED_WORDS = Object.fromEntries([
+});
+var RELATED_WORDS = new Map([
   ["grain grainy", "noise"],
   ["glassmorphism frosted blur", "glass frost"],
   ["holographic hologram iridescent", "opaline prism pearl"],
@@ -27155,20 +27156,20 @@ var RELATED_WORDS = Object.fromEntries([
 ].flatMap(([words, names]) => words.split(" ").map((word) => [word, names.split(" ")])));
 var hueOf = (hex2) => hexToOklch(hex2).h;
 function moodScore(item, word) {
-  const hues = MOOD_COLORS[word]?.map((color) => hueOf(EVERYDAY_COLORS[color]));
+  const hues = MOOD_COLORS.get(word)?.map((color) => hueOf(EVERYDAY_COLORS.get(color)));
   if (!hues || item.colors.length === 0)
     return 0;
   const share = item.colors.reduce((sum, color) => sum + Math.max(...hues.map((hue) => hueShare([color], hue))), 0) / item.colors.length;
   return share < 0.5 ? 0 : share * 2;
 }
 function colorScore(item, word) {
-  if (MOOD_COLORS[word])
+  if (MOOD_COLORS.get(word))
     return moodScore(item, word);
-  const hex2 = EVERYDAY_COLORS[word] ?? toHex(word);
+  const hex2 = EVERYDAY_COLORS.get(word) ?? toHex(word);
   if (!hex2)
     return 0;
   const { c, h } = hexToOklch(hex2);
-  if (!EVERYDAY_COLORS[word] && (word.startsWith("#") || c < 0.03)) {
+  if (!EVERYDAY_COLORS.get(word) && (word.startsWith("#") || c < 0.03)) {
     return Math.max(0, 1 - gradientColorDistance(item.colors, [hex2]) / 0.2) * 3;
   }
   const share = hueShare(item.colors, h);
@@ -27194,7 +27195,7 @@ function rankGradients(items, { query = "", colors: wanted = [], tag, tone, ever
   const rest = words.filter((word) => word !== wordTone);
   if (words.length === 0 && /[^\p{Script=Latin}\P{L}]/u.test(latin) && !tone && !wanted.length)
     return [];
-  const colorWords = rest.filter((word) => (word in EVERYDAY_COLORS)).length;
+  const colorWords = rest.filter((word) => EVERYDAY_COLORS.has(word)).length;
   const targetTone = tone ?? wordTone;
   const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
   const scored = items.filter((item) => (!tag || item.tag === tag) && (!targetTone || toneOf(item) === targetTone)).map((item) => {
@@ -27204,14 +27205,14 @@ function rankGradients(items, { query = "", colors: wanted = [], tag, tone, ever
     let missingColors = 0;
     for (const word of rest) {
       const color = colorScore(item, word);
-      const misnamed = word in EVERYDAY_COLORS && color === 0;
+      const misnamed = EVERYDAY_COLORS.has(word) && color === 0;
       const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
-      const related = Math.max(0, ...(RELATED_WORDS[word] ?? []).map((name) => textScore(item, name))) * 0.7;
+      const related = Math.max(0, ...(RELATED_WORDS.get(word) ?? []).map((name) => textScore(item, name))) * 0.7;
       if (text || color || related)
         matchedWords += 1;
       if (text)
         named = true;
-      if (word in EVERYDAY_COLORS && color === 0)
+      if (EVERYDAY_COLORS.has(word) && color === 0)
         missingColors += 1;
       score += Math.max(text, color, related) + Math.min(text, color) * 0.3;
     }
