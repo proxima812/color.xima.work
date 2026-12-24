@@ -1,3 +1,4 @@
+import { gradientColorDistance } from "./gradient-colors";
 import { rankGradients } from "./search";
 
 /**
@@ -174,4 +175,15 @@ export function searchPalettes({ query = "", colors = [], mood }: PaletteSearch)
 	const words = query.replace(/\blight\b/gi, "pastel").replace(/\b(palettes?|schemes?)\b/gi, "");
 	const found = rankGradients(candidates, { query: withoutFiller(words), colors, tag: mood, everyWord: true, plainTone: true });
 	return found.map(({ source }) => source);
+}
+
+/** The palettes with the closest accents. Text and background colors are alike everywhere, so they do not count. */
+export function similarPalettes(palette: ReadyPalette, limit = 3): ReadyPalette[] {
+	const accents = (source: ReadyPalette) => source.colors.slice(1, -1);
+	const distance = (other: ReadyPalette) =>
+		gradientColorDistance(accents(other), accents(palette)) + gradientColorDistance(accents(palette), accents(other));
+	return readyPalettes
+		.filter((other) => other.name !== palette.name)
+		.toSorted((a, b) => distance(a) - distance(b))
+		.slice(0, limit);
 }

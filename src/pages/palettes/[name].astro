@@ -1,0 +1,185 @@
+---
+import CommandLine from "@/components/CommandLine.astro";
+import { getGeneratorPalettePath, getGeneratorThemePath, getPalettePath, getPalettesPath, SITE_URL } from "@/config";
+import { paletteTitle, readyPalettes, similarPalettes } from "@/data/palettes";
+import { BaseLayout } from "@/layouts";
+import {
+	contrastRatio,
+	createTheme,
+	encodePalette,
+	formatRatio,
+	formatTokens,
+	paletteTokens,
+	pickBrand,
+	readableTextColor,
+} from "@/lib/color";
+import { Icon } from "astro-icon/components";
+
+export function getStaticPaths() {
+	return readyPalettes.map((palette) => ({ params: { name: palette.name }, props: { palette } }));
+}
+
+const { palette } = Astro.props;
+const { name, tag, picks, colors } = palette;
+const title = paletteTitle(name);
+const code = encodePalette(colors);
+const theme = createTheme(pickBrand(colors), "tinted", colors);
+const tokens = paletteTokens(colors, name);
+const uses = new Intl.ListFormat("en", { type: "conjunction" }).format(picks);
+const article = /^[aeiou]/.test(tag) ? "An" : "A";
+const roles = ["Text", "Accent", "Accent", "Accent", "Background"];
+const ratio = formatRatio(contrastRatio(colors[0], colors.at(-1)!));
+
+const action =
+	"inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100";
+const sectionTitle = "text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50";
+---
+
+<BaseLayout
+	title={`${title} color palette - color.xima`}
+	description={`${article} ${tag} color palette for ${uses} projects: ${colors.join(", ")}. See it on a page, then copy it as CSS, Tailwind or a shadcn/ui theme.`}
+	canonicalPath={getPalettePath(name)}
+>
+	<div class="space-y-12" data-palette-page>
+		<header class="space-y-6">
+			<a href={getPalettesPath()} class={action}>
+				<Icon name="mdi:arrow-left" aria-hidden="true" />
+				All palettes
+			</a>
+			<div class="space-y-4">
+				<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Color palette</p>
+				<h1 class="text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">{title}</h1>
+				<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+					{`${article} ${tag} palette for ${uses} projects.`} The darkest color reads on the lightest at {ratio}.
+				</p>
+			</div>
+			<div class="flex flex-wrap gap-2">
+				<a href={`${getGeneratorPalettePath()}?colors=${code}`} class={action}>
+					<Icon name="mdi:palette" aria-hidden="true" />
+					Edit palette
+				</a>
+				<a href={`${getGeneratorThemePath()}?colors=${code}`} class={action}>
+					<Icon name="mdi:theme-light-dark" aria-hidden="true" />
+					Make a theme
+				</a>
+				<button type="button" class={`${action} group`} data-palette-page-save={code} aria-pressed="false">
+					<Icon name="mdi:heart-outline" class="group-aria-pressed:hidden" aria-hidden="true" />
+					<Icon name="mdi:heart" class="hidden group-aria-pressed:block" aria-hidden="true" />
+					Save
+				</button>
+			</div>
+		</header>
+
+		<ul class="grid overflow-hidden rounded-xl border border-zinc-200 sm:grid-cols-5 dark:border-zinc-800">
+			{
+				colors.map((hex, index) => (
+					<li>
+						<button
+							type="button"
+							class="flex w-full cursor-pointer items-center justify-between gap-1 p-4 text-left text-sm focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current sm:h-56 sm:flex-col sm:items-start sm:justify-end"
+							style={`background:${hex};color:${readableTextColor([hex])}`}
+							data-copy-text={hex}
+						>
+							<span>
+								{roles[index]}
+								<span class="sr-only">, copy</span>
+							</span>
+							<span class="font-semibold tabular-nums" data-copy-label>{hex}</span>
+						</button>
+					</li>
+				))
+			}
+		</ul>
+
+		<section class="space-y-4">
+			<h2 class={sectionTitle}>On a page</h2>
+			<div class="grid gap-4 md:grid-cols-2">
+				{
+					(["light", "dark"] as const).map((mode) => {
+						const t = theme[mode];
+						return (
+							<div class="space-y-5 rounded-xl border p-6" style={`background:${t.background};color:${t.foreground};border-color:${t.border}`}>
+								<div class="space-y-2">
+									<p class="text-2xl font-semibold tracking-tight">{title}</p>
+									<p class="text-sm leading-6" style={`color:${t["muted-foreground"]}`}>
+										Longer text uses a quieter color, and still reads well in {mode} mode.
+									</p>
+								</div>
+								<div class="flex flex-wrap items-center gap-3 text-sm font-medium">
+									<span class="rounded-xl px-4 py-2" style={`background:${t.primary};color:${t["primary-foreground"]}`}>
+										Main button
+									</span>
+									<span class="rounded-xl px-4 py-2" style={`background:${t.secondary};color:${t["secondary-foreground"]}`}>
+										Second button
+									</span>
+									<span class="underline underline-offset-4" style={`color:${t.link}`}>
+										Link
+									</span>
+								</div>
+								<div class="flex gap-2 rounded-xl border p-4" style={`background:${t.card};border-color:${t.border}`} aria-hidden="true">
+									{([1, 2, 3, 4, 5] as const).map((index) => (
+										<span class="h-10 flex-1 rounded-lg" style={`background:${t[`chart-${index}`]}`} />
+									))}
+								</div>
+							</div>
+						);
+					})
+				}
+			</div>
+		</section>
+
+		<section class="space-y-4">
+			<h2 class={sectionTitle}>Copy it</h2>
+			<CommandLine label="Tailwind CSS v4" kind="code" code={formatTokens(tokens, "tailwind")} />
+			<CommandLine label="CSS variables" kind="code" code={formatTokens(tokens, "css")} />
+			<CommandLine label="shadcn/ui theme, light and dark" code={`npx shadcn@latest add ${SITE_URL}/r/${name}.json`} />
+		</section>
+
+		<section class="space-y-4">
+			<h2 class={sectionTitle}>Similar palettes</h2>
+			<ul class="grid gap-6 sm:grid-cols-3">
+				{
+					similarPalettes(palette).map((other) => (
+						<li>
+							<a
+								href={getPalettePath(other.name)}
+								class="group block overflow-hidden rounded-xl border border-zinc-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:focus-visible:outline-zinc-100"
+							>
+								<span class="flex h-20" aria-hidden="true">
+									{other.colors.map((hex) => (
+										<span class="flex-1" style={`background:${hex}`} />
+									))}
+								</span>
+								<span class="block p-4">
+									<span class="block font-medium text-zinc-900 group-hover:underline group-hover:underline-offset-4 dark:text-zinc-100">
+										{paletteTitle(other.name)}
+									</span>
+									<span class="mt-0.5 block text-sm text-zinc-500 dark:text-zinc-400">{other.picks.join(", ")}</span>
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</div>
+</BaseLayout>
+
+<script>
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+	import { isPaletteSaved, togglePalette } from "@/scripts/favorites";
+
+	const root = document.querySelector<HTMLElement>("[data-palette-page]")!;
+	root.querySelectorAll<HTMLButtonElement>("[data-copy-text]").forEach((button) => {
+		button.addEventListener("click", async () => {
+			const label = button.querySelector<HTMLElement>("[data-copy-label]");
+			if ((await copyText(button.dataset.copyText ?? "")) && label) flashLabel(label);
+		});
+	});
+
+	const save = root.querySelector<HTMLButtonElement>("[data-palette-page-save]")!;
+	const code = save.dataset.palettePageSave!;
+	save.addEventListener("click", () => save.setAttribute("aria-pressed", String(togglePalette(code))));
+	// A page restored by Back keeps an old heart after a change elsewhere.
+	window.addEventListener("pageshow", () => save.setAttribute("aria-pressed", String(isPaletteSaved(code))));
+</script>
