@@ -449,12 +449,13 @@ describe("landing hero", () => {
 		await page.context().close();
 	}, 20_000);
 
-	test("works as a plain form without JavaScript", async () => {
+	test("opens the theme page without JavaScript, which says that it shows an example", async () => {
 		const { page } = await site.open("/", { javaScriptEnabled: false });
 		expect(await page.locator("[data-hero-picker]").isVisible()).toBe(false);
 		await page.fill("[data-hero-color]", "#0f766e");
 		await page.click("[data-hero-form] button");
 		await page.waitForURL("**/generator/theme/?color=%230f766e");
+		expect(await page.locator("noscript p", { hasText: "needs JavaScript to use your color" }).isVisible()).toBe(true);
 		await page.context().close();
 	}, 20_000);
 });
