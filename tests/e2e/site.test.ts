@@ -664,6 +664,29 @@ describe("data files", () => {
 	}, 20_000);
 });
 
+describe("llms.txt", () => {
+	test("every link opens, and generators open with the colors from the link", async () => {
+		const { page } = await site.open("/generator/");
+		const { origin } = new URL(page.url());
+		const text = await (await page.request.get(`${origin}/llms.txt`)).text();
+		const links = [...text.matchAll(/\]\((https:\/\/color\.xima\.work[^)]+)\)/g)].map((match) => new URL(match[1]));
+		expect(links.length).toBeGreaterThan(9);
+		for (const link of links) {
+			const address = `${origin}${link.pathname}${link.search}`;
+			expect((await page.request.get(address)).status(), address).toBe(200);
+			const colors = link.search.match(/\b[0-9a-f]{6}\b/g);
+			if (!colors) continue;
+			await page.goto(address);
+			const shown = await page.evaluate(
+				() => document.body.innerText + [...document.querySelectorAll("input")].map((input) => ` ${input.value}`).join(""),
+			);
+			// The examples avoid the default colors, or a link that is ignored would pass.
+			for (const color of colors) expect(shown.toLowerCase(), address).toContain(`#${color}`);
+		}
+		await page.context().close();
+	}, 30_000);
+});
+
 describe("theme generator", () => {
 	const backgroundOf = (page: Page, mode: string) =>
 		page.locator(`[data-theme-preview=${mode}]`).evaluate((element) => getComputedStyle(element).backgroundColor);
