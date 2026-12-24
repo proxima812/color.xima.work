@@ -11,6 +11,7 @@ export const mcpTools = [
 	{ name: "list_collections", text: "Lists gradient families and the hand-made picks." },
 	{ name: "search_palettes", text: "Finds ready palettes for a business, a mood, or a color." },
 	{ name: "generate_palette", text: "Makes a palette from your brand color, or a random one, with a link to edit it here." },
+	{ name: "adjust_palette", text: "Makes a palette lighter, calmer, warmer, or shifts its hue, and keeps the colors you name." },
 	{ name: "create_scale", text: "Turns one color into a 50-950 scale." },
 	{ name: "check_contrast", text: "Checks text against its background and suggests a color that passes." },
 	{ name: "convert_color", text: "Converts between hex, rgb, hsl, and oklch." },
@@ -22,6 +23,7 @@ export const mcpTools = [
 export const mcpPrompts = [
 	"Use color-xima. I am building a site for my bakery and have no colors yet. Show me three palettes with links and let me choose.",
 	"Use color-xima to make a light and dark theme from #0f766e for my shadcn/ui project, and put it in my CSS.",
+	"I like the second palette, but make it a little warmer and calmer, and keep the green as it is.",
 	"Find a dark gradient with purple and blue for my hero section and add it as a Tailwind class.",
 	"Check every text color in this file against its background, and fix the ones that are hard to read.",
 ] as const;
