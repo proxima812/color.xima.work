@@ -71,8 +71,10 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 	const colorClear = root?.querySelector<HTMLButtonElement>("[data-color-clear]");
 	const catalogOrder = Array.from(root?.querySelectorAll<HTMLElement>("[data-color-item]") ?? []);
 
-	let activeTag = "all";
-	let pickedColor = toHex(new URLSearchParams(window.location.search).get("color") ?? "");
+	const params = new URLSearchParams(window.location.search);
+	const tagInLink = Array.from(tagButtons ?? []).some((button) => button.getAttribute("data-tag-filter") === params.get("tag"));
+	let activeTag = tagInLink ? params.get("tag")! : "all";
+	let pickedColor = toHex(params.get("color") ?? "");
 	let arranged = "";
 	let colorFrame = 0;
 
@@ -107,10 +109,18 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 		if (colorClear) colorClear.hidden = !color;
 	}
 
-	function syncColorUrl() {
+	/** Keeps the search in the address, so a link or the Back button brings it back. */
+	function syncUrl() {
 		const url = new URL(window.location.href);
-		if (pickedColor) url.searchParams.set("color", pickedColor.slice(1));
-		else url.searchParams.delete("color");
+		const state = {
+			q: searchInput?.value.trim(),
+			tag: activeTag === "all" ? "" : activeTag,
+			color: pickedColor?.slice(1),
+		};
+		for (const [name, value] of Object.entries(state)) {
+			if (value) url.searchParams.set(name, value);
+			else url.searchParams.delete(name);
+		}
 		window.history.replaceState(null, "", url);
 	}
 
@@ -178,7 +188,12 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 		if (emptyState) emptyState.hidden = visibleCount > 0;
 	}
 
-	if (searchInput) searchInput.addEventListener("input", applyFilters);
+	if (searchInput) {
+		searchInput.addEventListener("input", () => {
+			applyFilters();
+			syncUrl();
+		});
+	}
 	searchInput?.addEventListener("focus", () => void ensureIndex().catch(() => {}), { once: true });
 
 	// Dragging inside the picker fires faster than 388 cards can move.
@@ -192,12 +207,12 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 	colorPicker?.addEventListener("change", () => {
 		setPickedColor(colorPicker.value);
 		applyFilters();
-		syncColorUrl();
+		syncUrl();
 	});
 	colorClear?.addEventListener("click", () => {
 		setPickedColor(null);
 		applyFilters();
-		syncColorUrl();
+		syncUrl();
 		colorPicker?.focus();
 	});
 
@@ -205,7 +220,7 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 		if (searchInput) searchInput.value = "";
 		activeTag = "all";
 		setPickedColor(null);
-		syncColorUrl();
+		syncUrl();
 		updateTagButtons();
 		applyFilters();
 		focusSearch();
@@ -219,11 +234,13 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 				activeTag = tag;
 				updateTagButtons();
 				applyFilters();
+				syncUrl();
 			});
 		});
 	}
 
 	// ── Init ──────────────────────────────────────────────
+	if (searchInput && params.has("q")) searchInput.value = params.get("q")!;
 	setPickedColor(pickedColor);
 	updateTagButtons();
 	applyFilters();
