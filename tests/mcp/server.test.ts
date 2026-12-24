@@ -31,7 +31,7 @@ async function call(name: string, args: Record<string, unknown> = {}): Promise<R
 	return { text, isError: Boolean(result.isError) };
 }
 
-const namesIn = (text: string) => [...text.matchAll(/^([a-z0-9-]+) \(/gm)].map((match) => match[1]);
+const namesIn = (text: string) => [...text.matchAll(/^(?:\d+\. )?([a-z0-9-]+) \(/gm)].map((match) => match[1]);
 
 describe("server", () => {
 	test("introduces itself and documents every tool and argument", async () => {
@@ -126,6 +126,8 @@ describe("catalog tools", () => {
 		const conic = namesIn((await call("search_gradients", { tag: "conic", limit: 5 })).text);
 		expect(conic).toHaveLength(5);
 		expect(conic.every((name) => name.startsWith("conic-"))).toBe(true);
+		const { content } = await client.callTool({ name: "search_gradients", arguments: { query: "aurora" } });
+		expect(JSON.stringify(content)).toContain('"mimeType":"image/png"');
 	});
 
 	test("ready palettes by business, with an edit link", async () => {

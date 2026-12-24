@@ -7,10 +7,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import packageJson from "../package.json" with { type: "json" };
 import { mcpTools } from "../src/data/mcp";
+import { updateThumbs } from "./mcp-thumbs";
 import { createZip } from "./zip";
 
 const root = path.resolve(import.meta.dir, "..");
 const outputDir = path.join(root, "mcp/bundle");
+
+const check = process.argv.includes("--check");
+await updateThumbs(check);
 
 const result = await Bun.build({
 	entrypoints: [path.join(root, "mcp/index.ts")],
@@ -75,7 +79,7 @@ const files: Record<string, Uint8Array> = {
 	}),
 };
 
-if (process.argv.includes("--check")) {
+if (check) {
 	for (const [name, content] of Object.entries(files)) {
 		const file = Bun.file(path.join(outputDir, name));
 		if (!(await file.exists()) || !Buffer.from(await file.bytes()).equals(content)) {

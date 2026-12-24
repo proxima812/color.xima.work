@@ -38,7 +38,7 @@ bun run dev
 
    The start of the name picks the category: `glow-`, `mesh-`, `linear-`, `radial-`, `conic-`, `repeating-`, `multi-stop-`, `transparent-`, `border-`, `noise-overlay-`, `femme-`, `masc-` or `flag-`. The id becomes the page address, so it never changes later.
 
-3. Run `bun run mcp:build`, so the MCP server knows the gradient too, and commit the changed bundle.
+3. Run `bun run mcp:build`, so the MCP server knows the gradient too, and commit the changed files. It opens Chrome for a moment to take a small picture of every gradient.
 
 The CSS, Tailwind and React code, the page, the similar gradients and the search all come from these two entries. There is nothing else to write.
 
