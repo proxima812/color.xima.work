@@ -522,6 +522,23 @@ describe("theme generator", () => {
 	const backgroundOf = (page: Page, mode: string) =>
 		page.locator(`[data-theme-preview=${mode}]`).evaluate((element) => getComputedStyle(element).backgroundColor);
 
+	test("a palette becomes the theme, any of its colors can lead, and one color can replace it", async () => {
+		const { page } = await site.open("/palettes/?q=bakery");
+		await page.click("[data-palette-name=bakery-morning] a:has-text('Theme')");
+		const code = page.locator("[data-theme-code]");
+		// The click returns before the new page has run its script.
+		await code.getByText("--primary").waitFor();
+		expect(await code.textContent()).toContain("--background: #fff8ec;");
+		expect(await code.textContent()).toContain("--primary: #a4501f;");
+		await page.click("[aria-label='Use #e8a24c as the main color']");
+		expect(await code.textContent()).toContain("--primary: #e8a24c;");
+		await page.waitForURL("**/?color=e8a24c&colors=3b2314-a4501f-e8a24c-f6d9a8-fff8ec");
+		await page.click("[data-theme-palette-remove]");
+		expect(await code.textContent()).not.toContain("--background: #fff8ec;");
+		await page.waitForURL("**/?color=e8a24c");
+		await page.context().close();
+	});
+
 	test("a typed color changes both previews and the code, and the link reopens it", async () => {
 		const { page, errors } = await site.open("/generator/theme/");
 		const before = await backgroundOf(page, "dark");

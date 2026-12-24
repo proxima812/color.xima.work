@@ -13,7 +13,7 @@ export const mcpTools = [
 	{ name: "convert_color", text: "Converts between hex, rgb, hsl, and oklch." },
 	{ name: "create_gradient", text: "Builds a linear, radial, conic, or mesh gradient from any colors." },
 	{ name: "create_theme", text: "Makes a light and dark theme with shadcn/ui variable names." },
-	{ name: "create_starter_site", text: "Writes a complete landing page in your colors, as one HTML file." },
+	{ name: "create_starter_site", text: "Writes a complete landing page from your palette, as one HTML file." },
 ] as const;
 
 export const mcpPrompts = [

@@ -67,6 +67,11 @@ const colorGroups = [
 				<span data-theme-share-label>Copy link</span>
 			</button>
 		</form>
+		<div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400" data-theme-palette hidden>
+			<span>Built from your palette. Click a color to make it the main one.</span>
+			<span class="flex overflow-hidden rounded-xl" data-theme-palette-colors></span>
+			<button type="button" class={ghostButton} data-theme-palette-remove>Use one color</button>
+		</div>
 		<p id="theme-brand-error" class="text-sm text-zinc-600 dark:text-zinc-300" role="alert" data-theme-error hidden></p>
 
 		<div class="grid gap-4 md:grid-cols-2">
@@ -196,7 +201,7 @@ const colorGroups = [
 </section>
 
 <script>
-	import { createTheme, formatTheme, randomPalette, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
+	import { createTheme, decodePalette, encodePalette, formatTheme, pickBrand, randomPalette, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 
 	const root = document.querySelector<HTMLElement>("[data-theme-generator]")!;
@@ -219,7 +224,8 @@ const colorGroups = [
 	};
 
 	const params = new URLSearchParams(window.location.search);
-	let brand = toHex(params.get("color") ?? "") ?? picker.value;
+	let palette = decodePalette(params.get("colors")) ?? [];
+	let brand = toHex(params.get("color") ?? "") ?? (palette.length ? pickBrand(palette) : picker.value);
 	let format: ThemeFormat = "tailwind";
 	let urlTimer: number | undefined;
 	neutralToggle.checked = params.get("neutral") === "gray";
@@ -228,12 +234,31 @@ const colorGroups = [
 		const url = new URL(window.location.href);
 		url.search = "";
 		url.searchParams.set("color", brand.slice(1));
+		if (palette.length) url.searchParams.set("colors", encodePalette(palette));
 		if (neutralToggle.checked) url.searchParams.set("neutral", "gray");
 		return url.toString();
 	}
 
+	const currentTheme = () => createTheme(brand, neutralToggle.checked ? "gray" : "tinted", palette);
+
+	function renderPalette() {
+		find("[data-theme-palette]").hidden = palette.length === 0;
+		find("[data-theme-palette-colors]").replaceChildren(
+			...palette.map((color) => {
+				const button = document.createElement("button");
+				button.type = "button";
+				button.className = "h-9 w-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white";
+				button.style.backgroundColor = color;
+				button.title = color;
+				button.setAttribute("aria-label", `Use ${color} as the main color`);
+				button.addEventListener("click", () => setBrand(color));
+				return button;
+			}),
+		);
+	}
+
 	function render() {
-		const theme = createTheme(brand, neutralToggle.checked ? "gray" : "tinted");
+		const theme = currentTheme();
 		for (const mode of ["light", "dark"] as const) {
 			const preview = find(`[data-theme-preview=${mode}]`);
 			for (const token of THEME_TOKENS) preview.style.setProperty(`--t-${token}`, theme[mode][token]);
@@ -293,6 +318,8 @@ const colorGroups = [
 		finishTyping();
 	});
 	find("[data-theme-random]").addEventListener("click", () => {
+		palette = [];
+		renderPalette();
 		const colors = randomPalette({ size: 5 });
 		setBrand(colors[Math.floor(Math.random() * colors.length)]);
 	});
@@ -315,10 +342,18 @@ const colorGroups = [
 		const label = button.querySelector<HTMLElement>("[data-token-hex]")!;
 		button.addEventListener("click", async () => {
 			const token = button.dataset.themeToken as ThemeToken;
-			const hex = createTheme(brand, neutralToggle.checked ? "gray" : "tinted")[button.dataset.themeMode as "light" | "dark"][token];
+			const hex = currentTheme()[button.dataset.themeMode as "light" | "dark"][token];
 			if (await copyText(hex)) flashLabel(label);
 		});
 	});
 
+	find("[data-theme-palette-remove]").addEventListener("click", () => {
+		palette = [];
+		renderPalette();
+		render();
+		brandInput.focus();
+	});
+
+	renderPalette();
 	setBrand(brand);
 </script>

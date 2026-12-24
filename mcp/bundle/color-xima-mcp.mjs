@@ -26298,6 +26298,18 @@ function nearestColorName(input) {
   }
   return best;
 }
+function mixColors(a, b, amount = 0.5) {
+  const from = hexToOklch(a);
+  const to = hexToOklch(b);
+  const start = from.c === 0 ? to.h : from.h;
+  const end = to.c === 0 ? from.h : to.h;
+  const arc = (end - start + 540) % 360 - 180;
+  return oklchToHex({
+    l: from.l + (to.l - from.l) * amount,
+    c: from.c + (to.c - from.c) * amount,
+    h: normalizeHue(start + arc * amount)
+  });
+}
 
 // src/lib/color/contrast.ts
 function relativeLuminance(input) {
@@ -26614,43 +26626,26 @@ function readableOn(color, backgrounds, target = 4.5) {
 function textOn(background) {
   return ensureContrast(bestTextColor(background), background);
 }
-function createTheme(brand, neutral = "tinted") {
-  const primary = rgbToHex(requireColor(brand));
+function readPalette(palette) {
+  const colors = [...new Set(palette.map((color) => rgbToHex(requireColor(color))))].sort((a, b) => hexToOklch(a).l - hexToOklch(b).l);
+  const ink = colors[0];
+  const paper = colors.at(-1);
+  const middle = colors.slice(1, -1);
+  const accents = (middle.length ? middle : colors).toSorted((a, b) => hexToOklch(b).c - hexToOklch(a).c);
+  return { ink, paper, accents };
+}
+function pickBrand(palette) {
+  const { paper, accents } = readPalette(palette);
+  const vivid = (color) => hexToOklch(color).c >= hexToOklch(accents[0]).c * 0.4;
+  return accents.find((color) => vivid(color) && contrastRatio(color, paper) >= 3) ?? accents[0];
+}
+function brandParts(primary, neutral) {
   const { c, h } = hexToOklch(primary);
   const tint = neutral === "tinted" ? Math.min(1, c / 0.1) : 0;
   const grey = (l, chroma) => oklchToHex({ l, c: chroma * tint, h });
   const accent = Math.min(c, 0.12);
-  const charts = (l) => CHART_HUES.map((offset) => oklchToHex({ l, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }));
-  const build2 = (tokens) => ({
-    background: tokens.background,
-    foreground: tokens.foreground,
-    card: tokens.card,
-    "card-foreground": tokens.foreground,
-    popover: tokens.card,
-    "popover-foreground": tokens.foreground,
-    primary: tokens.primary,
-    "primary-foreground": textOn(tokens.primary),
-    secondary: tokens.secondary,
-    "secondary-foreground": tokens.foreground,
-    muted: tokens.muted,
-    "muted-foreground": readableOn(tokens.mutedText, [tokens.muted, tokens.background, tokens.card]),
-    accent: tokens.accent,
-    "accent-foreground": readableOn(tokens.accentText, [tokens.accent]),
-    destructive: tokens.destructive,
-    "destructive-foreground": textOn(tokens.destructive),
-    border: tokens.border,
-    input: tokens.input,
-    ring: readableOn(primary, [tokens.background, tokens.card], 3),
-    link: readableOn(primary, [tokens.background, tokens.card]),
-    "chart-1": tokens.charts[0],
-    "chart-2": tokens.charts[1],
-    "chart-3": tokens.charts[2],
-    "chart-4": tokens.charts[3],
-    "chart-5": tokens.charts[4]
-  });
-  const darkBackground = grey(0.16, 0.012);
   return {
-    light: build2({
+    light: {
       background: grey(0.99, 0.003),
       foreground: grey(0.18, 0.02),
       card: "#ffffff",
@@ -26660,13 +26655,10 @@ function createTheme(brand, neutral = "tinted") {
       accent: oklchToHex({ l: 0.945, c: accent * 0.3, h }),
       accentText: oklchToHex({ l: 0.35, c: accent, h }),
       border: grey(0.915, 0.008),
-      input: grey(0.87, 0.01),
-      primary,
-      destructive: "#dc2626",
-      charts: charts(0.6)
-    }),
-    dark: build2({
-      background: darkBackground,
+      input: grey(0.87, 0.01)
+    },
+    dark: {
+      background: grey(0.16, 0.012),
       foreground: grey(0.97, 0.004),
       card: grey(0.205, 0.014),
       secondary: grey(0.275, 0.016),
@@ -26675,12 +26667,80 @@ function createTheme(brand, neutral = "tinted") {
       accent: oklchToHex({ l: 0.31, c: accent * 0.45, h }),
       accentText: oklchToHex({ l: 0.92, c: accent * 0.4, h }),
       border: grey(0.29, 0.014),
-      input: grey(0.34, 0.016),
-      primary: ensureContrast(primary, darkBackground, 3),
-      destructive: "#ef4444",
-      charts: charts(0.7)
-    })
+      input: grey(0.34, 0.016)
+    }
   };
+}
+function paletteParts(palette, primary) {
+  const { ink, paper, accents } = readPalette(palette);
+  const second = accents.find((color) => color !== primary) ?? primary;
+  const page = hexToOklch(paper);
+  const night = hexToOklch(ink);
+  const light = oklchToHex({ ...page, l: Math.max(page.l, 0.95), c: Math.min(page.c, 0.04) });
+  const dark = oklchToHex({ ...night, l: Math.min(night.l, 0.2), c: Math.min(night.c, 0.05) });
+  const parts = (background, foreground, card, tint) => {
+    const accent = mixColors(background, second, tint);
+    const step = (amount) => mixColors(background, foreground, amount);
+    return {
+      background,
+      foreground,
+      card,
+      secondary: step(0.08),
+      muted: step(0.05),
+      mutedText: step(0.62),
+      accent,
+      accentText: readableOn(foreground, [accent]),
+      border: step(0.14),
+      input: step(0.22)
+    };
+  };
+  return {
+    light: parts(light, ensureContrast(ink, light, 9), mixColors(light, "#ffffff", 0.7), 0.18),
+    dark: parts(dark, ensureContrast(light, dark, 9), mixColors(dark, light, 0.05), 0.28)
+  };
+}
+function createTheme(brand, neutral = "tinted", palette = []) {
+  const primary = rgbToHex(requireColor(brand));
+  const { c, h } = hexToOklch(primary);
+  const usePalette = palette.length > 1;
+  const plain = brandParts(primary, neutral);
+  const colored = usePalette ? paletteParts(palette, primary) : plain;
+  const accents = usePalette ? readPalette(palette).accents.filter((color) => color !== primary) : [];
+  const build2 = (mode, destructive, chartLightness) => {
+    const parts = neutral === "gray" ? plain[mode] : colored[mode];
+    const { background, foreground, card } = parts;
+    const modePrimary = mode === "light" ? primary : ensureContrast(primary, background, 3);
+    const derived = CHART_HUES.map((offset) => oklchToHex({ l: chartLightness, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }));
+    const charts = usePalette ? [primary, ...accents, ...derived.slice(1)].map((color) => ensureContrast(color, card, 2)).slice(0, 5) : derived;
+    return {
+      background,
+      foreground,
+      card,
+      "card-foreground": foreground,
+      popover: card,
+      "popover-foreground": foreground,
+      primary: modePrimary,
+      "primary-foreground": textOn(modePrimary),
+      secondary: parts.secondary,
+      "secondary-foreground": foreground,
+      muted: parts.muted,
+      "muted-foreground": readableOn(parts.mutedText, [parts.muted, background, card]),
+      accent: parts.accent,
+      "accent-foreground": readableOn(parts.accentText, [parts.accent]),
+      destructive,
+      "destructive-foreground": textOn(destructive),
+      border: parts.border,
+      input: parts.input,
+      ring: readableOn(primary, [background, card], 3),
+      link: readableOn(primary, [background, card]),
+      "chart-1": charts[0],
+      "chart-2": charts[1],
+      "chart-3": charts[2],
+      "chart-4": charts[3],
+      "chart-5": charts[4]
+    };
+  };
+  return { light: build2("light", "#dc2626", 0.6), dark: build2("dark", "#ef4444", 0.7) };
 }
 var SIDEBAR_ALIASES = [
   ["sidebar", "card"],
@@ -31118,7 +31178,7 @@ var INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradien
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
 For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
-To build a site: create_theme gives light and dark design tokens from one brand color (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
+To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
 function text(...parts) {
@@ -31148,6 +31208,14 @@ var notationInput = _enum(["hex", "oklch"]).default("hex").describe("How color v
 var seedInput = number2().int().min(0).optional().describe("Same seed, same result. Leave out for a new one each time");
 var newSeed = () => Math.floor(Math.random() * 1e6);
 var toHexStrict = (color) => rgbToHex(requireColor(color));
+var brandInput = colorInput.optional().describe("Main color for buttons, unchanged in light mode. Can be left out when there is a palette");
+var paletteInput = array(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).optional().describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
+function themeFrom(brand, palette3, neutral) {
+  const main = brand ?? (palette3 && pickBrand(palette3));
+  if (!main)
+    throw new Error("Give a brand color, a palette, or both.");
+  return createTheme(main, neutral, palette3);
+}
 var LANGUAGES = {
   css: "css",
   tailwind: "html",
@@ -31327,49 +31395,53 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   const neutralInput = _enum(NEUTRALS).default("tinted").describe("tinted gives greys a hint of the brand color, gray keeps them pure");
   server.registerTool("create_theme", {
     title: "Create a light and dark theme",
-    description: "Turn one brand color into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
+    description: "Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
     inputSchema: object({
-      brand: colorInput.describe("Becomes --primary, unchanged in light mode"),
+      brand: brandInput,
+      palette: paletteInput,
       neutral: neutralInput,
       format: _enum(THEME_FORMATS).default("css").describe("css for plain variables, tailwind for shadcn/ui or Tailwind CSS v4 projects, json for anything else"),
       notation: notationInput,
       dark_mode: _enum(["class", "media"]).default("class").describe("class switches with .dark on <html>, media follows the operating system")
     }),
     annotations: readOnly
-  }, ({ brand, neutral, format, notation, dark_mode }) => {
-    const theme2 = createTheme(brand, neutral);
+  }, ({ brand, palette: palette3, neutral, format, notation, dark_mode }) => {
+    const theme2 = themeFrom(brand, palette3, neutral);
     const code = formatTheme(theme2, format, { notation, darkMode: dark_mode });
     const lightened = theme2.dark.primary !== theme2.light.primary;
-    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${lightened ? ` In dark mode primary is ${theme2.dark.primary}, because the brand color would disappear there.` : ""}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme2.light.primary.slice(1)}${neutral === "gray" ? "&neutral=gray" : ""}`);
+    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${lightened ? ` In dark mode primary is ${theme2.dark.primary}, because the brand color would disappear there.` : ""}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme2.light.primary.slice(1)}${palette3 ? `&colors=${encodePalette(palette3)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}`);
   });
   server.registerTool("create_starter_site", {
     title: "Create a starter site",
-    description: "Get a complete one-file landing page (HTML and CSS, no build step) in a theme made from the brand color, with a gradient visual. Write real copy for the person's project in the arguments, save the result as index.html, and open it in a browser.",
+    description: "Get a complete one-file landing page (HTML and CSS, no build step) in a theme made from the brand color or the chosen palette, with a gradient visual. Write real copy for the person's project in the arguments, save the result as index.html, and open it in a browser.",
     inputSchema: object({
       name: string2().min(1).describe("Project name"),
       headline: string2().min(1).describe("What it does, in one short sentence"),
       tagline: string2().min(1).describe("One or two sentences that support the headline"),
-      brand: colorInput,
+      brand: brandInput,
+      palette: paletteInput,
       action: string2().default("See how it works").describe("Button label"),
       features: array(object({ title: string2().min(1), text: string2().min(1) })).min(1).max(9).describe("Real features of the project. Do not invent numbers, customers or quotes"),
-      gradient: string2().optional().describe("Catalog gradient name for the visual. Leave out for a mesh made from the brand color"),
+      gradient: string2().optional().describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
       neutral: neutralInput,
       seed: seedInput
     }),
     annotations: readOnly
-  }, ({ brand, gradient: gradient2, neutral, seed = newSeed(), ...copy }) => {
+  }, ({ brand, palette: palette3, gradient: gradient2, neutral, seed = newSeed(), ...copy }) => {
+    const theme2 = themeFrom(brand, palette3, neutral);
+    const primary = theme2.light.primary;
     let heroBackground;
     if (gradient2) {
       heroBackground = getGradient(gradient2).snippets.css.split(`
 `).slice(1, -1).map((line) => line.trim()).join(`
 `);
     } else {
-      const colors = createPalette(brand, "analogous", 5).slice(1);
-      const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: toHexStrict(brand), spread: 60 });
+      const colors = palette3 ? palette3.map(toHexStrict).slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
+      const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
       heroBackground = `background-color: ${style.backgroundColor};
 background-image: ${style.backgroundImage};`;
     }
-    const html = createStarterSite({ ...copy, theme: createTheme(brand, neutral), heroBackground });
+    const html = createStarterSite({ ...copy, theme: theme2, heroBackground });
     return text(codeBlock("html", html.trimEnd()), "Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media).");
   });
   server.registerPrompt("build_site", {
@@ -31388,9 +31460,9 @@ background-image: ${style.backgroundImage};`;
           text: `Help me build a website: ${project}
 
 Work with me step by step, using the color-xima tools:
-1. ${color ? `My brand color is ${color}. Call generate_palette with it and show me the preview link.` : "I have no brand color yet. Call generate_palette three times without a base, show me the three preview links with one line on the mood of each, and let me choose."}
+1. ${color ? `My brand color is ${color}. Call generate_palette with it and show me the preview link.` : "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette."}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
-3. Call create_starter_site with copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.
+3. Call create_starter_site with the palette I chose and copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.
 4. Save it as index.html, open it, and ask me what to change. Check any new text and background pair with check_contrast.`
         }
       }

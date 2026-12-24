@@ -34,6 +34,7 @@ import {
 	nearestColorName,
 	NEUTRALS,
 	paletteTokens,
+	pickBrand,
 	randomPalette,
 	requireColor,
 	rgbToHex,
@@ -43,6 +44,8 @@ import {
 	TOKEN_FORMATS,
 	VISION_TYPES,
 	type CodeFormat,
+	type Neutral,
+	type Theme,
 	type TokenFormat,
 } from "@/lib/color";
 import * as z from "zod/v4";
@@ -57,7 +60,7 @@ const INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradi
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
 For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
-To build a site: create_theme gives light and dark design tokens from one brand color (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
+To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
 
@@ -88,6 +91,22 @@ const seedInput = z.number().int().min(0).optional().describe("Same seed, same r
 
 const newSeed = () => Math.floor(Math.random() * 1_000_000);
 const toHexStrict = (color: string) => rgbToHex(requireColor(color));
+
+const brandInput = colorInput
+	.optional()
+	.describe("Main color for buttons, unchanged in light mode. Can be left out when there is a palette");
+const paletteInput = z
+	.array(colorInput)
+	.min(MIN_PALETTE_SIZE)
+	.max(MAX_PALETTE_SIZE)
+	.optional()
+	.describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
+
+function themeFrom(brand: string | undefined, palette: string[] | undefined, neutral: Neutral): Theme {
+	const main = brand ?? (palette && pickBrand(palette));
+	if (!main) throw new Error("Give a brand color, a palette, or both.");
+	return createTheme(main, neutral, palette);
+}
 
 const LANGUAGES: Record<GradientFormat, string> = {
 	css: "css",
@@ -384,9 +403,10 @@ export function createServer(): McpServer {
 		{
 			title: "Create a light and dark theme",
 			description:
-				"Turn one brand color into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
+				"Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
 			inputSchema: z.object({
-				brand: colorInput.describe("Becomes --primary, unchanged in light mode"),
+				brand: brandInput,
+				palette: paletteInput,
 				neutral: neutralInput,
 				format: z
 					.enum(THEME_FORMATS)
@@ -400,8 +420,8 @@ export function createServer(): McpServer {
 			}),
 			annotations: readOnly,
 		},
-		({ brand, neutral, format, notation, dark_mode }) => {
-			const theme = createTheme(brand, neutral);
+		({ brand, palette, neutral, format, notation, dark_mode }) => {
+			const theme = themeFrom(brand, palette, neutral);
 			const code = formatTheme(theme, format, { notation, darkMode: dark_mode });
 			const lightened = theme.dark.primary !== theme.light.primary;
 			return text(
@@ -409,7 +429,7 @@ export function createServer(): McpServer {
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
 					lightened ? ` In dark mode primary is ${theme.dark.primary}, because the brand color would disappear there.` : ""
 				}`,
-				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme.light.primary.slice(1)}${neutral === "gray" ? "&neutral=gray" : ""}`,
+				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme.light.primary.slice(1)}${palette ? `&colors=${encodePalette(palette)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}`,
 			);
 		},
 	);
@@ -419,12 +439,13 @@ export function createServer(): McpServer {
 		{
 			title: "Create a starter site",
 			description:
-				"Get a complete one-file landing page (HTML and CSS, no build step) in a theme made from the brand color, with a gradient visual. Write real copy for the person's project in the arguments, save the result as index.html, and open it in a browser.",
+				"Get a complete one-file landing page (HTML and CSS, no build step) in a theme made from the brand color or the chosen palette, with a gradient visual. Write real copy for the person's project in the arguments, save the result as index.html, and open it in a browser.",
 			inputSchema: z.object({
 				name: z.string().min(1).describe("Project name"),
 				headline: z.string().min(1).describe("What it does, in one short sentence"),
 				tagline: z.string().min(1).describe("One or two sentences that support the headline"),
-				brand: colorInput,
+				brand: brandInput,
+				palette: paletteInput,
 				action: z.string().default("See how it works").describe("Button label"),
 				features: z
 					.array(z.object({ title: z.string().min(1), text: z.string().min(1) }))
@@ -434,13 +455,15 @@ export function createServer(): McpServer {
 				gradient: z
 					.string()
 					.optional()
-					.describe("Catalog gradient name for the visual. Leave out for a mesh made from the brand color"),
+					.describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
 				neutral: neutralInput,
 				seed: seedInput,
 			}),
 			annotations: readOnly,
 		},
-		({ brand, gradient, neutral, seed = newSeed(), ...copy }) => {
+		({ brand, palette, gradient, neutral, seed = newSeed(), ...copy }) => {
+			const theme = themeFrom(brand, palette, neutral);
+			const primary = theme.light.primary;
 			let heroBackground: string;
 			if (gradient) {
 				// The rule body without its selector line and closing brace.
@@ -450,11 +473,11 @@ export function createServer(): McpServer {
 					.map((line) => line.trim())
 					.join("\n");
 			} else {
-				const colors = createPalette(brand, "analogous", 5).slice(1);
-				const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: toHexStrict(brand), spread: 60 });
+				const colors = palette ? palette.map(toHexStrict).slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
+				const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
 				heroBackground = `background-color: ${style.backgroundColor};\nbackground-image: ${style.backgroundImage};`;
 			}
-			const html = createStarterSite({ ...copy, theme: createTheme(brand, neutral), heroBackground });
+			const html = createStarterSite({ ...copy, theme, heroBackground });
 			return text(
 				codeBlock("html", html.trimEnd()),
 				"Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media).",
@@ -484,10 +507,10 @@ Work with me step by step, using the color-xima tools:
 1. ${
 							color
 								? `My brand color is ${color}. Call generate_palette with it and show me the preview link.`
-								: "I have no brand color yet. Call generate_palette three times without a base, show me the three preview links with one line on the mood of each, and let me choose."
+								: "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette."
 						}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
-3. Call create_starter_site with copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.
+3. Call create_starter_site with the palette I chose and copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.
 4. Save it as index.html, open it, and ask me what to change. Check any new text and background pair with check_contrast.`,
 					},
 				},

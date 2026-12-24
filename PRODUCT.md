@@ -48,7 +48,7 @@ Routes (all prerendered, `output: "static"`):
 - `/generator/palette/` — color palette generator: spacebar or button for a new palette, per-color lock, native color picker, six harmonies, start from a brand color or an image (picked, dropped or pasted; read in the browser, never uploaded), undo/redo, 50-950 scales, WCAG contrast table, color blindness preview with the pairs that merge, CSS / Tailwind v4 / SCSS / JSON export, PNG and SVG images, and a shareable `?colors=` URL. Hands its colors to the mesh generator through `?seed=`.
 - `/palettes/` — hand-picked five-color palettes (`src/data/palettes.ts`), text color to background: search by business, mood or color, mood filter, `?q=` and `?mood=` in the URL, copy hex, save. Each opens in the palette generator.
 - `/generator/gradient/` — linear, radial, or conic gradient from 2-10 stops: angle, center, sRGB / OKLab / OKLCH blending, random colors, CSS / Tailwind / React code, PNG, state in the URL. `?colors=` accepts a palette.
-- `/generator/theme/` — light and dark shadcn/ui theme from one brand color (`?color=7c3aed`, `&neutral=gray`): two live interface samples, every token with copy, output for shadcn/ui, plain CSS, or JSON.
+- `/generator/theme/` — light and dark shadcn/ui theme from one brand color (`?color=7c3aed`, `&neutral=gray`) or a whole palette (`?colors=`: lightest for the page, darkest for text, the rest for accents): two live interface samples, every token with copy, output for shadcn/ui, plain CSS, or JSON.
 - `/generator/presets/` — block and text generator for catalog gradients.
 - `/generator/mesh/` — custom mesh gradient from color points, with its state in the URL.
 - `/generator/instagram/` — gradient framed at Instagram size, exported as PNG.

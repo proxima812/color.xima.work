@@ -54,7 +54,7 @@ Then ask in plain words:
 | `convert_color` | Converts between hex, rgb, hsl and oklch |
 | `create_gradient` | Builds a linear, radial, conic or mesh gradient from any colors |
 | `create_theme` | Makes a light and dark theme with shadcn/ui variable names |
-| `create_starter_site` | Writes a complete landing page in your colors, as one HTML file |
+| `create_starter_site` | Writes a complete landing page from your palette, as one HTML file |
 
 The server also has a `build_site` prompt that goes from "no colors yet" to a working page step by step.
 
