@@ -27094,9 +27094,12 @@ function textScore(item, word) {
   return 0;
 }
 function rankGradients(items, { query = "", colors: wanted = [], tag, tone, everyWord = false, plainTone = false }) {
-  const words = query.toLowerCase().split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
+  const latin = query.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();
+  const words = latin.split(/[^a-z0-9#]+/).filter((word) => word && !STOP_WORDS.has(word));
   const wordTone = plainTone ? undefined : words.find((word) => word === "dark" || word === "light");
   const rest = words.filter((word) => word !== wordTone);
+  if (words.length === 0 && /[^\p{Script=Latin}\P{L}]/u.test(latin) && !tone && !wanted.length)
+    return [];
   const targetTone = tone ?? wordTone;
   const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
   const scored = items.filter((item) => (!tag || item.tag === tag) && (!targetTone || toneOf(item) === targetTone)).map((item) => {
@@ -31043,19 +31046,75 @@ var readyPalettes = [
   palette2("warm", "chili-chocolate", "2a1210 5c241c c3342b e88d67 f7e4d4", "chocolate, food, restaurant"),
   palette2("muted", "pressed-flowers", "2e2a33 77678a b08ea2 d9c9bd f8f4f1", "stationery, craft")
 ];
+var RELATED_WORDS = {
+  "barber barbershop tattoo": ["luxury", "leather", "vintage"],
+  "salon hairdresser hair nails makeup manicure": ["beauty", "cosmetics"],
+  "lawyer attorney legal notary firm": ["law"],
+  "accountant accounting tax investment fintech broker": ["finance", "insurance"],
+  "doctor medical medicine hospital pharmacy dental veterinary": ["health", "clinic"],
+  "therapist therapy psychologist meditation massage pilates": ["wellness", "spa"],
+  "pet pets dog cat": ["kids", "plants"],
+  "photographer photo designer design artist freelancer freelance illustrator": ["portfolio", "photography"],
+  "art gallery history antiques": ["museum", "vintage"],
+  "studio marketing": ["agency", "portfolio"],
+  "crossfit boxing running football cycling training trainer": ["fitness", "sport"],
+  "clothes clothing boutique shoes jeans": ["fashion"],
+  "store ecommerce marketplace": ["shop", "fashion"],
+  "cake cakes dessert desserts candy cookies pastry": ["sweets", "bakery"],
+  "burger grill bbq kitchen catering chef cooking sushi pasta italian": ["restaurant", "recipes"],
+  "tea brunch breakfast": ["cafe"],
+  "pub brewery": ["bar", "beer"],
+  winery: ["wine"],
+  "garden gardening flowers flower nursery": ["plants", "florist"],
+  "furniture decor home carpenter wood": ["interior", "craft"],
+  "construction builder building engineering industrial factory renovation": ["architecture", "corporate"],
+  "realtor apartment property housing": ["real estate"],
+  "tech software api programming coding code devtools": ["developer", "saas"],
+  "dashboard crm analytics": ["saas", "finance"],
+  "robot robotics space astronomy": ["ai", "science"],
+  "charity nonprofit environment climate": ["eco"],
+  "course courses tutor teacher university kindergarten learning": ["education", "school"],
+  "news magazine newspaper writer author journal": ["blog", "writing"],
+  "airline airbnb tourism tour vacation": ["travel"],
+  "car cars auto garage motorcycle": ["sport", "leather"],
+  "cleaning laundry pool": ["water"],
+  "film movie video": ["cinema"],
+  "dj radio concert": ["music"],
+  "minimal minimalist minimalistic monochrome calm quiet neutral": ["muted"],
+  "cozy autumn fall": ["warm"],
+  "fresh winter": ["cool"],
+  "bold bright fun playful colorful": ["vivid"],
+  "natural rustic": ["earthy"],
+  "cute gentle tender soft": ["pastel"],
+  "elegant premium expensive": ["luxury"],
+  retro: ["vintage"]
+};
+var relatedWords = Object.entries(RELATED_WORDS).map(([words, uses]) => ({ words: words.split(" "), uses }));
+var FILLER = new Set("brand business company firm landing local modern my new online our page portal shop site small startup store studio website".split(" "));
+function withoutFiller(query) {
+  const words = query.split(/\s+/).filter(Boolean);
+  const kept = words.filter((word) => !FILLER.has(word.toLowerCase()));
+  return (kept.length ? kept : words).join(" ");
+}
 function paletteTitle(name) {
   const words = name.replaceAll("-", " ");
   return words[0].toUpperCase() + words.slice(1);
 }
 function searchPalettes({ query = "", colors = [], mood }) {
   const exact = colors.length > 0 || query.includes("#");
-  const candidates = readyPalettes.map((source) => ({
+  const direct = (source) => source.picks.some((use) => query.toLowerCase().includes(use));
+  const ordered = readyPalettes.toSorted((a, b) => Number(direct(b)) - Number(direct(a)));
+  const candidates = ordered.map((source) => ({
     ...source,
+    picks: [
+      ...source.picks,
+      ...relatedWords.flatMap(({ words: words2, uses }) => uses.some((use) => use === source.tag || source.picks.includes(use)) ? words2 : [])
+    ],
     colors: exact ? source.colors : source.colors.slice(1, -1),
     source
   }));
   const words = query.replace(/\blight\b/gi, "pastel").replace(/\b(palettes?|schemes?)\b/gi, "");
-  const found = rankGradients(candidates, { query: words, colors, tag: mood, everyWord: true, plainTone: true });
+  const found = rankGradients(candidates, { query: withoutFiller(words), colors, tag: mood, everyWord: true, plainTone: true });
   return found.map(({ source }) => source);
 }
 
@@ -31319,7 +31378,7 @@ function createServer() {
   }, (input) => {
     const found = searchCatalog(input);
     if (found.length === 0) {
-      return text("Nothing matches. Drop the tag or tone, try a color instead of words, or call list_collections.");
+      return text("Nothing matches. Search words are in English. Drop the tag or tone, try a color instead of words, or call list_collections.");
     }
     return text(...found.map(summarize));
   });
@@ -31349,7 +31408,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     title: "Search ready palettes",
     description: "Find hand-picked five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
     inputSchema: object({
-      query: string2().optional().describe('Business, mood or color, for example "bakery", "dark luxury", "ocean"'),
+      query: string2().optional().describe('Business, mood or color in English, for example "bakery", "dark luxury", "ocean"'),
       mood: _enum(paletteMoods).optional(),
       colors: array(string2()).max(5).optional().describe("Colors the palette should contain"),
       limit: number2().int().min(1).max(20).default(5)
@@ -31358,7 +31417,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
   }, ({ limit, ...search }) => {
     const found = searchPalettes(search).slice(0, limit);
     if (found.length === 0) {
-      return text("No ready palette matches. Try another word or a mood, or make one with generate_palette.");
+      return text("No ready palette matches. Search words are in English. Try another word or a mood, or make one with generate_palette.");
     }
     return text(...found.map(({ name, tag, picks: picks2, colors }) => [
       `${paletteTitle(name)} (${tag})`,
