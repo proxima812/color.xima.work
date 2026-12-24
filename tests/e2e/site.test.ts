@@ -74,7 +74,27 @@ describe("link previews", () => {
 			if (own && pathname !== `/og/${own[1] === "palettes" ? "palette" : "gradient"}/${own[2]}.jpg`) wrong.push(`${file}: shares ${pathname}`);
 		}
 		expect(wrong).toEqual([]);
-		expect(used.size).toBe(colors.length + readyPalettes.length + 1);
+		expect(used.size).toBe(colors.length + readyPalettes.length + 2);
+	});
+});
+
+describe("titles", () => {
+	test("the landing page and the gallery say what they are", async () => {
+		const head = async (route: string) => {
+			const html = await Bun.file(`dist${route}index.html`).text();
+			return { title: html.match(/<title>([^<]*)/)![1], description: html.match(/<meta name="description" content="([^"]*)"/)![1], canonical: html.match(/rel="canonical" href="([^"]*)"/)![1] };
+		};
+		const home = await head("/");
+		expect(home.title).toContain("One brand color to a light and dark theme");
+		expect(home.description).toContain(`${colors.length} CSS gradients`);
+		expect(new URL(home.canonical).pathname).toBe("/");
+		const cards = await head("/cards/");
+		expect(cards.title).toContain(`${colors.length} CSS gradients`);
+		expect(new URL(cards.canonical).pathname).toBe("/cards/");
+		for (const { title, description } of [home, cards]) {
+			expect(title.length).toBeLessThanOrEqual(60);
+			expect(description.length).toBeLessThanOrEqual(160);
+		}
 	});
 });
 

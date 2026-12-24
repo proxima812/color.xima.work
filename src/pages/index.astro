@@ -16,6 +16,7 @@ import {
 	getPantonePath,
 	getPicksPath,
 	getRandomPath,
+	SEO_CONFIG,
 } from "@/config";
 import { buildColorCards, pantoneYears, picks, tagOrder, type TagId } from "@/data";
 import { readyPalettes } from "@/data/palettes";
@@ -168,8 +169,8 @@ const sections = [
 ---
 
 <BaseLayout
-	title="color.xima — gradients that vibe"
-	description="Generate color palettes and browse a curated gallery of gradients for cards, hero sections, and modern user interfaces."
+	title={SEO_CONFIG.defaultTitle}
+	description={`Turn one brand color into a light and dark site theme. Plus ${readyPalettes.length} ready palettes and ${cards.length} CSS gradients to copy. Free, open source, no account.`}
 	canonicalPath="/"
 >
 	<section class="space-y-6 text-center sm:space-y-8">

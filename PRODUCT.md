@@ -87,16 +87,16 @@ Constraints:
 
 - Static Astro 7 build, Vercel deployment, Bun as package manager. No server runtime, database, auth, or analytics in the repository.
 - Client JavaScript is deliberately small: inline scripts for header behaviour and redirects; bundled scripts for search, copy, favorites, and the generators.
-- SEO is first-class: canonical URLs, sitemap, robots, per-page titles/descriptions, OG and Twitter metadata with a 1200x630 picture: every gradient and ready palette has its own (`public/og/`), other pages share `/og-default.jpg` (overridable per page via the layout's `ogImage` and `ogImageAlt` props). Route behaviour, slugs, class names, and canonicals are load-bearing.
+- SEO is first-class: canonical URLs, sitemap, robots, per-page titles/descriptions, OG and Twitter metadata with a 1200x630 picture: every gradient and ready palette has its own (`public/og/`), the theme generator has `/og-theme.jpg`, other pages share `/og-default.jpg` (overridable per page via the layout's `ogImage` and `ogImageAlt` props). Route behaviour, slugs, class names, and canonicals are load-bearing.
 - All visible UI copy is English.
 - The site is dark only: `class="dark"` is fixed on `<html>` in `BaseLayout.astro`. The toggle was removed on purpose in August 2026; components keep their light values.
 - Site URL is `https://color.xima.work`, overridable via `PUBLIC_SITE_URL`.
-- `public/og-default.jpg` is generated, not hand-made: `bun run og` (`scripts/generate-og.mjs`) renders it from the real `src/styles/gradients.css` with Playwright. Regenerate it rather than editing the image.
+- `public/og-default.jpg` and `public/og-theme.jpg` are generated, not hand-made: `bun run og` (`scripts/generate-og.mjs`) renders them from the real `createTheme`, `src/styles/gradients.css` and ready palettes with Playwright. Regenerate them rather than editing the images.
 - `public/og/` is generated too: `bun run og:pages` (`scripts/og-pages.ts`) makes the pictures that are missing or changed. They are committed because the build machines have no Chrome, and kept near 10 KB each because every plugin install clones the repository. A unit test fails when one is missing or stale.
 
 ## Brand Commitments
 
-- Name and wordmark: `color.xima` / `color.xima.work`; default title "color.xima — gradients that vibe" (`src/config/seo.ts`).
+- Name and wordmark: `color.xima` / `color.xima.work`; default title "One brand color to a light and dark theme - color.xima" (`src/config/seo.ts`).
 - Custom SVG logotype (`src/components/logotype.astro`), filled `#222222` in light and white in dark; favicon set in `public/favicons/`, mask-icon colour `#222222`.
 - Author credit in the footer: proxima812, linked to GitHub; the header carries a GitHub stars badge for `proxima812/color.xima.work`.
 - Voice in existing copy is short, lowercase-leaning, and factual ("gradients that vibe", "Type to search...", "No gradients found").
