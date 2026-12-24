@@ -132,11 +132,13 @@ function moodScore(item: SearchableGradient, word: string): number {
 
 function colorScore(item: SearchableGradient, word: string): number {
 	if (MOOD_COLORS.get(word)) return moodScore(item, word);
-	const hex = EVERYDAY_COLORS.get(word) ?? toHex(word);
+	// CSS `brown` is a red, and real brown has the hue of orange, so its lightness matters too.
+	const brown = word === "brown";
+	const hex = brown ? "#855a3c" : (EVERYDAY_COLORS.get(word) ?? toHex(word));
 	if (!hex) return 0;
 	const { c, h } = hexToOklch(hex);
 	// An exact hex, or a word with hardly any hue such as "white" or "beige", is compared as a color.
-	if (!EVERYDAY_COLORS.get(word) && (word.startsWith("#") || c < 0.05)) {
+	if (!EVERYDAY_COLORS.get(word) && (brown || word.startsWith("#") || c < 0.05)) {
 		return Math.max(0, 1 - gradientColorDistance(item.colors, [hex]) / 0.2) * 3;
 	}
 	const share = hueShare(item.colors, h);

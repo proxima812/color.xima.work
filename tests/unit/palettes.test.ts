@@ -28,6 +28,10 @@ describe("ready palettes", () => {
 		expect(first("coffee").name).toBe("coffee-break");
 		expect(first("#1f4fd8").name).toBe("blueprint");
 		expect(first("dark green").tag).toBe("dark");
+		expect(first("brown").tag).toBe("earthy");
+		expect(first("brown and cream").tag).toBe("earthy");
+		expect(first("black and white").tag).toBe("muted");
+		expect(searchPalettes({ query: "red and white" })).toEqual(searchPalettes({ query: "red" }));
 		expect(searchPalettes({ query: "ocean" }).length).toBeGreaterThan(4);
 		expect(searchPalettes({ mood: "vivid", colors: ["#e63946"] })[0].name).toBe("primary-school");
 		expect(searchPalettes({})).toEqual([...readyPalettes]);

@@ -27165,11 +27165,12 @@ function moodScore(item, word) {
 function colorScore(item, word) {
   if (MOOD_COLORS.get(word))
     return moodScore(item, word);
-  const hex2 = EVERYDAY_COLORS.get(word) ?? toHex(word);
+  const brown = word === "brown";
+  const hex2 = brown ? "#855a3c" : EVERYDAY_COLORS.get(word) ?? toHex(word);
   if (!hex2)
     return 0;
   const { c, h } = hexToOklch(hex2);
-  if (!EVERYDAY_COLORS.get(word) && (word.startsWith("#") || c < 0.05)) {
+  if (!EVERYDAY_COLORS.get(word) && (brown || word.startsWith("#") || c < 0.05)) {
     return Math.max(0, 1 - gradientColorDistance(item.colors, [hex2]) / 0.2) * 3;
   }
   const share = hueShare(item.colors, h);
@@ -31749,7 +31750,7 @@ var RELATED_WORDS2 = {
   "boho bohemian": ["ceramics", "vintage"]
 };
 var relatedWords = Object.entries(RELATED_WORDS2).map(([words, uses]) => ({ words: words.split(" "), uses }));
-var FILLER = new Set("brand business company firm landing local modern my new online our page portal shop site small startup store studio website".split(" "));
+var FILLER = new Set("a and or the with for black white cream brand business company firm landing local modern my new online our page portal shop site small startup store studio website".split(" "));
 function withoutFiller(query) {
   const words = query.split(/\s+/).filter(Boolean);
   const kept = words.filter((word) => !FILLER.has(word.toLowerCase()));
@@ -31772,7 +31773,7 @@ function searchPalettes({ query = "", colors = [], mood }) {
     colors: exact ? source.colors : source.colors.slice(1, -1),
     source
   }));
-  const words = query.replace(/\blight\b/gi, "pastel").replace(/\b(palettes?|schemes?)\b/gi, "");
+  const words = query.replace(/\bblack (and|&) white\b/gi, "monochrome").replace(/\blight\b/gi, "pastel").replace(/\b(palettes?|schemes?)\b/gi, "");
   const found = rankGradients(candidates, { query: withoutFiller(words), colors, tag: mood, everyWord: true, plainTone: true });
   return found.map(({ source }) => source);
 }
