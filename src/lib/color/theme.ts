@@ -94,9 +94,8 @@ const INVISIBLE = 1.2;
 
 /** The brand color for buttons on this page, changed only when it would disappear there. */
 function visiblePrimary(brand: string, mode: "light" | "dark", { background, foreground }: ThemeParts): string {
-	if (mode === "dark") return ensureContrast(brand, background, 3);
-	if (contrastRatio(brand, background) >= INVISIBLE) return brand;
-	// White has no darker version of its own; a dark button is how white brands do it.
+	if (contrastRatio(brand, background) >= (mode === "dark" ? 3 : INVISIBLE)) return brand;
+	// White has no darker version of its own, and a lighter black looks switched off. Such brands turn the button around.
 	return hexToOklch(brand).c < 0.02 ? foreground : ensureContrast(brand, background, 3);
 }
 

@@ -466,6 +466,10 @@ describe("site tools", () => {
 
 		const plain = htmlOf((await call("create_starter_site", { ...site, seed: 1 })).text);
 		expect(plain).not.toContain("<details>");
+		// The label names the place it leads to.
+		expect(plain).toContain('href="#features">See the features</a>');
+		const guided = htmlOf((await call("create_starter_site", { ...site, steps: more.steps, seed: 1 })).text);
+		expect(guided).toContain('href="#steps">See how it works</a>');
 		for (const link of ["javascript:alert(1)", "just call"]) {
 			const refused = await call("create_starter_site", { ...site, contact: { ...contact, link } });
 			expect(refused.isError, link).toBe(true);
@@ -487,6 +491,14 @@ describe("site tools", () => {
 		expect(picture).toContain("#f985e0");
 		expect(picture).not.toContain("#0f766e");
 		expect(picture).not.toContain("#33163a");
+
+		// Darker relatives of a light brand are brown and olive, and white alone would look like a picture that failed to load.
+		for (const [brand, palette] of [["#facc15"], ["#fef9c3"], ["#fafafa"], ["#facc15", ["#3a1e13", "#72460d", "#269c1b", "#afc229", "#facc15"]]] as const) {
+			const light = htmlOf((await call("create_starter_site", { ...site, brand, palette, seed: 1 })).text);
+			const colors = light.match(/background-image: [^;]+/)![0].match(/#[0-9a-f]{6}/g)!.map((hex) => hexToOklch(hex).l);
+			expect(Math.min(...colors), brand).toBeGreaterThan(0.7);
+			expect(Math.min(...colors), brand).toBeLessThan(0.9);
+		}
 
 		const dark = htmlOf((await call("create_starter_site", { ...site, appearance: "dark" })).text);
 		expect(dark).not.toContain("prefers-color-scheme");

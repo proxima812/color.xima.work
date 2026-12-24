@@ -109,6 +109,9 @@ describe("theme", () => {
 		const white = createTheme("#ffffff");
 		expect(white.light.primary).toBe(white.light.foreground);
 		expect(white.dark.primary).toBe("#ffffff");
+		const black = createTheme("#000000");
+		expect(black.light.primary).toBe("#000000");
+		expect(black.dark.primary).toBe(black.dark.foreground);
 		for (const pale of ["#fef9c3", "#f0f9ff", "#fdf2f8"]) {
 			const { light } = createTheme(pale);
 			expect(contrastRatio(light.primary, light.background), pale).toBeGreaterThanOrEqual(3);

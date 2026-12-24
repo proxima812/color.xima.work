@@ -560,7 +560,7 @@ export function createServer(): McpServer {
 				tagline: z.string().min(1).describe("One or two sentences that support the headline"),
 				brand: brandInput,
 				palette: paletteInput,
-				action: z.string().min(1).optional().describe("Main button label. It leads to the contact section, or to the steps"),
+				action: z.string().min(1).optional().describe("Main button label. It leads to the contact section, without one to the steps, and without both to the features, so it must fit that"),
 				features: z
 					.array(z.object({ title: z.string().min(1), text: z.string().min(1) }))
 					.min(1)
@@ -601,7 +601,6 @@ export function createServer(): McpServer {
 		},
 		({ brand, palette, gradient, neutral, seed = newSeed(), ...copy }) => {
 			const theme = themeFrom(brand, palette, neutral);
-			const primary = theme.light.primary;
 			let heroBackground: string;
 			if (gradient) {
 				// The rule body without its selector line and closing brace.
@@ -611,7 +610,7 @@ export function createServer(): McpServer {
 					.map((line) => line.trim())
 					.join("\n");
 			} else {
-				heroBackground = starterBackground(primary, palette?.map(toHexStrict) ?? [], seed);
+				heroBackground = starterBackground(toHexStrict(brand ?? pickBrand(palette!)), palette?.map(toHexStrict) ?? [], seed);
 			}
 			const html = createStarterSite({ ...copy, theme, heroBackground });
 			return text(

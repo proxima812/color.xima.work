@@ -31744,9 +31744,7 @@ function pickBrand(palette) {
 }
 var INVISIBLE = 1.2;
 function visiblePrimary(brand, mode, { background, foreground }) {
-  if (mode === "dark")
-    return ensureContrast(brand, background, 3);
-  if (contrastRatio(brand, background) >= INVISIBLE)
+  if (contrastRatio(brand, background) >= (mode === "dark" ? 3 : INVISIBLE))
     return brand;
   return hexToOklch(brand).c < 0.02 ? foreground : ensureContrast(brand, background, 3);
 }
@@ -37478,19 +37476,41 @@ var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 
 // src/lib/starter-site.ts
 var STARTER_APPEARANCES = ["system", "light", "dark"];
+var LIGHT = 0.74;
+var GRAY = 0.03;
 function meshColors(primary, palette3) {
-  const hue = hexToOklch(primary).h;
+  const main = hexToOklch(primary);
   const darkest = [...palette3].sort((a, b) => hexToOklch(a).l - hexToOklch(b).l)[0];
   return palette3.filter((hex2) => {
     const { l, c, h } = hexToOklch(hex2);
-    const apart = Math.abs((h - hue + 540) % 360 - 180);
-    return hex2 !== darkest && l > 0.3 && (c < 0.06 || apart <= 100);
+    const apart = Math.abs((h - main.h + 540) % 360 - 180);
+    return hex2 !== darkest && l > (main.l >= LIGHT ? 0.7 : 0.3) && (c < 0.06 || apart <= 100);
   }).slice(0, 6);
 }
-function starterBackground(primary, palette3, seed) {
-  const related = meshColors(primary, palette3);
-  const colors = related.length > 1 ? related : createPalette(primary, "analogous", 5).slice(1);
-  const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
+function meshShades(brand) {
+  const { l, c, h } = hexToOklch(brand);
+  if (c < GRAY) {
+    const shades = l >= 0.5 ? [0.98, 0.84, 0.93, 0.78] : [0.82, 0.4, 0.66, 0.28];
+    return shades.map((lightness) => oklchToHex({ l: lightness, c, h }));
+  }
+  const vividness = Math.min(1, c / maxChroma(l, h));
+  return [
+    { l: 0.96, h },
+    { l: 0.82, h: h - 15 },
+    { l: 0.92, h: h + 8 },
+    { l: 0.87, h: h - 8 }
+  ].map((shade) => {
+    const hue = normalizeHue(shade.h);
+    return oklchToHex({ l: shade.l, c: Math.min(0.17, maxChroma(shade.l, hue) * vividness * 0.9), h: hue });
+  });
+}
+function starterBackground(brand, palette3, seed) {
+  const { l, c } = hexToOklch(brand);
+  const related = meshColors(brand, palette3);
+  const shades = (l >= LIGHT || c < GRAY) && related.filter((color) => color !== brand).length < 2;
+  const colors = shades ? meshShades(brand) : related.length > 1 ? related : createPalette(brand, "analogous", 5).slice(1);
+  const base = shades && c < GRAY ? colors[1] : brand;
+  const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base, spread: 60 });
   return `background-color: ${style.backgroundColor};
 background-image: ${style.backgroundImage};`;
 }
@@ -37522,13 +37542,14 @@ function createStarterSite(options) {
     ...steps.length ? [["steps", "How it works"]] : [],
     ...faq.length ? [["faq", "Questions"]] : [],
     ...contact ? [["contact", "Contact"]] : []
-  ].map(([id, label]) => `<a href="#${id}">${label}</a>`).join(`
+  ].map(([id, label2]) => `<a href="#${id}">${label2}</a>`).join(`
           `);
+  const columns2 = (count) => count === 2 || count === 4 ? ' class="pairs"' : "";
   const sections = [
     ...steps.length ? [
       `      <section class="wrap" id="steps">
         <h2>How it works</h2>
-        <ol>
+        <ol${columns2(steps.length)}>
 ${steps.map(({ title, text }) => `          <li>
             <h3>${escapeHtml(title)}</h3>
             <p>${escapeHtml(text)}</p>
@@ -37541,24 +37562,30 @@ ${steps.map(({ title, text }) => `          <li>
     ...faq.length ? [
       `      <section class="wrap" id="faq">
         <h2>Questions</h2>
-${faq.map(({ question, answer }) => `        <details>
-          <summary>${escapeHtml(question)}</summary>
-          <p>${escapeHtml(answer)}</p>
-        </details>`).join(`
+        <div>
+${faq.map(({ question, answer }) => `          <details>
+            <summary>${escapeHtml(question)}</summary>
+            <p>${escapeHtml(answer)}</p>
+          </details>`).join(`
 `)}
+        </div>
       </section>
 `
     ] : [],
     ...contact ? [
       `      <section class="wrap" id="contact">
-        <h2>${escapeHtml(contact.headline)}</h2>
-        <p>${escapeHtml(contact.text)}</p>
-        <a class="button" href="${escapeHtml(contactHref(contact.link))}">${escapeHtml(contact.action)}</a>
+        <div class="card">
+          <div>
+            <h2>${escapeHtml(contact.headline)}</h2>
+            <p>${escapeHtml(contact.text)}</p>
+          </div>
+          <a class="button" href="${escapeHtml(contactHref(contact.link))}">${escapeHtml(contact.action)}</a>
+        </div>
       </section>
 `
     ] : []
   ].join("");
-  const target = contact ? "contact" : steps.length ? "steps" : "features";
+  const [target, label] = contact ? ["contact", contact.action] : steps.length ? ["steps", "See how it works"] : ["features", "See the features"];
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -37574,55 +37601,97 @@ ${faq.map(({ question, answer }) => `        <details>
         background: var(--background);
         color: var(--foreground);
         font: 1rem/1.6 ui-sans-serif, system-ui, sans-serif;
+        overflow-wrap: break-word;
       }
-      .wrap { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
-      a { color: var(--link); }
+      .wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
       :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-      header .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; justify-content: space-between; padding-block: 1.25rem; }
-      header strong { font-size: 1.125rem; }
-      nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
-      .hero { padding-block: clamp(3rem, 9vw, 6rem) 3rem; }
-      h1 { max-width: 18ch; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
-      .hero p { max-width: 55ch; margin-block: 1.25rem 2rem; color: var(--muted-foreground); font-size: 1.125rem; }
+      h1, h2, h3 { text-wrap: balance; }
+      h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1.05; letter-spacing: -0.03em; }
+      h2 { font-size: clamp(1.625rem, 3vw, 2.125rem); line-height: 1.2; letter-spacing: -0.02em; }
+      h3 { font-size: 1.125rem; line-height: 1.4; }
+      p { text-wrap: pretty; }
+
+      header .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: center; justify-content: space-between; padding-block: 1.25rem; }
+      header strong { font-size: 1.125rem; letter-spacing: -0.01em; }
+      nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+      nav a { padding-block: 0.375rem; color: var(--foreground); font-size: 0.9375rem; text-decoration: none; }
+      nav a:hover, nav a:focus-visible { text-decoration: underline; text-underline-offset: 0.3em; }
+
       .button {
         display: inline-block;
-        padding: 0.75rem 1.25rem;
+        padding: 0.75rem 1.5rem;
         border-radius: var(--radius);
         background: var(--primary);
         color: var(--primary-foreground);
         font-weight: 600;
+        text-align: center;
         text-decoration: none;
       }
       .button:hover { opacity: 0.9; }
+
+      .hero { display: grid; gap: 3rem; padding-block: clamp(2.5rem, 6vw, 4rem) clamp(2.5rem, 6vw, 4rem); }
+      .hero > *, .card > * { min-width: 0; }
+      .hero p { max-width: 34rem; margin-block: 1.25rem 2rem; color: var(--muted-foreground); font-size: 1.1875rem; }
       .visual {
-        height: clamp(14rem, 40vw, 26rem);
-        margin-top: 3rem;
-        border-radius: calc(var(--radius) * 1.5);
+        min-height: clamp(16rem, 45vw, 24rem);
+        border-radius: calc(var(--radius) * 2);
         ${indent(options.heroBackground, 8)}
       }
-      section { scroll-margin-top: 1rem; }
-      .features, #steps, #faq, #contact { padding-block: 3rem; }
-      main { padding-bottom: 2rem; }
-      h2 { font-size: 1.75rem; letter-spacing: -0.02em; }
-      .features ul, #steps ol {
+
+      section:not(.hero) { padding-block: clamp(2rem, 5vw, 3.5rem); }
+      ul, ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; margin-top: 1.75rem; padding: 0; list-style: none; }
+      li p { margin-top: 0.5rem; color: var(--muted-foreground); }
+      .features li, .card { border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.5); background: var(--card); color: var(--card-foreground); }
+      .features li { padding: 1.75rem; }
+
+      #steps ol { gap: 2rem; counter-reset: step; }
+      #steps li { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center; counter-increment: step; }
+      #steps li p { grid-column: 2; margin-top: 0.25rem; }
+      #steps li::before {
+        content: counter(step);
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-        gap: 1.25rem;
-        margin-top: 1.5rem;
-        padding: 0;
-        list-style: none;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--accent-foreground);
+        font-weight: 600;
       }
-      .features li { padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-      #steps ol { counter-reset: step; }
-      #steps li { counter-increment: step; }
-      #steps h3::before { content: counter(step) ". "; color: var(--link); }
-      #steps p, .features p { margin-top: 0.5rem; color: var(--muted-foreground); }
-      details { max-width: 48rem; border-bottom: 1px solid var(--border); padding-block: 1rem; }
-      h2 + details { margin-top: 1rem; }
-      summary { cursor: pointer; font-weight: 600; }
-      details p { margin-top: 0.5rem; color: var(--muted-foreground); }
-      #contact p { max-width: 55ch; margin-block: 0.75rem 1.5rem; color: var(--muted-foreground); }
-      footer { border-top: 1px solid var(--border); padding-block: 1.5rem; color: var(--muted-foreground); font-size: 0.875rem; }
+
+      #faq { display: grid; gap: 1rem 3rem; }
+      details { border-bottom: 1px solid var(--border); }
+      summary { display: flex; gap: 1.5rem; align-items: center; justify-content: space-between; padding-block: 1.125rem; font-weight: 600; cursor: pointer; list-style: none; }
+      summary::-webkit-details-marker { display: none; }
+      summary::after {
+        content: "";
+        flex: none;
+        width: 0.5rem;
+        height: 0.5rem;
+        margin: -0.25rem 0.25rem 0;
+        border: solid var(--muted-foreground);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      [open] > summary::after { margin-top: 0.25rem; transform: rotate(225deg); }
+      details p { max-width: 42rem; padding-bottom: 1.25rem; color: var(--muted-foreground); }
+
+      .card { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; padding: clamp(1.5rem, 5vw, 3rem); }
+      .card p { max-width: 36rem; margin-top: 0.5rem; color: var(--muted-foreground); }
+
+      footer { margin-top: clamp(1rem, 4vw, 2.5rem); border-top: 1px solid var(--border); padding-block: 1.75rem; color: var(--muted-foreground); font-size: 0.875rem; }
+
+      @media (min-width: 40rem) {
+        .pairs { grid-template-columns: 1fr 1fr; }
+        #steps li { display: block; }
+        #steps li::before { margin-bottom: 1rem; }
+      }
+      @media (min-width: 56rem) {
+        .hero { grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: center; }
+        .visual { min-height: 30rem; }
+        #faq { grid-template-columns: 1fr 2fr; }
+        #faq details:first-child summary { padding-top: 0.5rem; }
+      }
     </style>
   </head>
   <body>
@@ -37636,14 +37705,16 @@ ${faq.map(({ question, answer }) => `        <details>
     </header>
     <main>
       <section class="hero wrap">
-        <h1>${escapeHtml(options.headline)}</h1>
-        <p>${escapeHtml(options.tagline)}</p>
-        <a class="button" href="#${target}">${escapeHtml(options.action ?? contact?.action ?? "See how it works")}</a>
+        <div>
+          <h1>${escapeHtml(options.headline)}</h1>
+          <p>${escapeHtml(options.tagline)}</p>
+          <a class="button" href="#${target}">${escapeHtml(options.action ?? label)}</a>
+        </div>
         <div class="visual" aria-hidden="true"></div>
       </section>
       <section class="features wrap" id="features">
         <h2>Features</h2>
-        <ul>
+        <ul${columns2(options.features.length)}>
 ${features}
         </ul>
       </section>
@@ -43775,7 +43846,7 @@ ${picks.map((pick4) => `- ${pick4.title}: ${pick4.description}
       tagline: string6().min(1).describe("One or two sentences that support the headline"),
       brand: brandInput,
       palette: paletteInput,
-      action: string6().min(1).optional().describe("Main button label. It leads to the contact section, or to the steps"),
+      action: string6().min(1).optional().describe("Main button label. It leads to the contact section, without one to the steps, and without both to the features, so it must fit that"),
       features: array3(object3({ title: string6().min(1), text: string6().min(1) })).min(1).max(9).describe("Real features of the project. Do not invent numbers, customers or quotes"),
       steps: array3(object3({ title: string6().min(1), text: string6().min(1) })).max(6).optional().describe("How it works, in order: what the visitor does first, second, third"),
       faq: array3(object3({ question: string6().min(1), answer: string6().min(1) })).max(10).optional().describe("Real questions with answers you know to be true"),
@@ -43794,14 +43865,13 @@ ${picks.map((pick4) => `- ${pick4.title}: ${pick4.description}
     annotations: readOnly
   }, ({ brand, palette: palette3, gradient: gradient2, neutral, seed = newSeed(), ...copy }) => {
     const theme2 = themeFrom(brand, palette3, neutral);
-    const primary = theme2.light.primary;
     let heroBackground;
     if (gradient2) {
       heroBackground = getGradient(gradient2).snippets.css.split(`
 `).slice(1, -1).map((line) => line.trim()).join(`
 `);
     } else {
-      heroBackground = starterBackground(primary, palette3?.map(toHexStrict) ?? [], seed);
+      heroBackground = starterBackground(toHexStrict(brand ?? pickBrand(palette3)), palette3?.map(toHexStrict) ?? [], seed);
     }
     const html = createStarterSite({ ...copy, theme: theme2, heroBackground });
     return text(codeBlock("html", html.trimEnd()), "Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media)." + (copy.appearance === "system" ? "" : ` This page is always ${copy.appearance}, so keep only the ${copy.appearance} values of that output.`), ...pickedBrand(brand, palette3));
