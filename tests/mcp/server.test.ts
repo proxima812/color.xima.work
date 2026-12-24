@@ -62,6 +62,23 @@ test("COLOR_XIMA_URL moves preview links to a local site", async () => {
 	await local.close();
 }, 20_000);
 
+test("the Claude Desktop extension unpacks and starts the way its manifest says", async () => {
+	const folder = await mkdtemp(path.join(tmpdir(), "color-xima-"));
+	const unzip = Bun.spawnSync(["unzip", "-q", path.join(root, "mcp/bundle/color-xima.mcpb"), "-d", folder]);
+	expect(unzip.exitCode).toBe(0);
+	const manifest = await Bun.file(path.join(folder, "manifest.json")).json();
+	expect(await Bun.file(path.join(folder, manifest.icon)).exists()).toBe(true);
+	const { command, args } = manifest.server.mcp_config;
+	const extension = new Client({ name: "test", version: "1.0.0" });
+	await extension.connect(
+		new StdioClientTransport({ command, args: args.map((arg: string) => arg.replace("${__dirname}", folder)), cwd: "/" }),
+	);
+	const { tools } = await extension.listTools();
+	expect(tools.map((tool) => tool.name).sort()).toEqual(manifest.tools.map((tool: { name: string }) => tool.name).sort());
+	await extension.close();
+	await rm(folder, { recursive: true });
+}, 20_000);
+
 test("the bundle works on plain Node, alone in an empty folder", async () => {
 	const folder = await mkdtemp(path.join(tmpdir(), "color-xima-"));
 	const file = path.join(folder, "mcp.mjs");

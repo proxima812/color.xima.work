@@ -1,7 +1,7 @@
 ---
 import CommandLine from "@/components/CommandLine.astro";
 import { getGeneratorPalettePath, getMcpPath } from "@/config";
-import { MCP_BUNDLE_URL, mcpPrompts, mcpTools } from "@/data/mcp";
+import { MCP_BUNDLE_URL, MCP_EXTENSION_URL, mcpPrompts, mcpTools } from "@/data/mcp";
 import { BaseLayout } from "@/layouts";
 import { Icon } from "astro-icon/components";
 
@@ -21,16 +21,16 @@ const downloads = [
 const clients = [
 	{ label: "Claude Code", code: `claude mcp add -s user color-xima -- node ${file}` },
 	{ label: "Codex", code: `codex mcp add color-xima -- node ${file}` },
-	{ label: "Claude Desktop, Cursor, VS Code", code: `node ${file} --config` },
+	{ label: "Cursor, VS Code, and other apps", code: `node ${file} --config` },
 ];
 
 const configFiles = [
-	["Claude Desktop", "Settings, Developer, Edit Config"],
 	["Cursor", "~/.cursor/mcp.json"],
 	["VS Code", "~/.copilot/mcp-config.json"],
 ] as const;
 
 const stepTitle = "text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50";
+const subTitle = "text-base font-semibold text-zinc-900 dark:text-zinc-100";
 const bodyText = "max-w-2xl text-base leading-relaxed text-zinc-500 dark:text-zinc-400";
 const inlineLink =
 	"font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition hover:decoration-zinc-900 dark:text-zinc-100 dark:decoration-zinc-600 dark:hover:decoration-zinc-300";
@@ -55,16 +55,31 @@ const code = "rounded-sm bg-zinc-100 px-1 py-0.5 text-sm text-zinc-800 dark:bg-z
 		</header>
 
 		<section class="space-y-4">
-			<h2 class={stepTitle}>1. Download the server</h2>
+			<h2 class={stepTitle}>Claude Desktop</h2>
+			<p class={bodyText}>
+				Download the extension, open it, and press Install. There is nothing else to set up.
+			</p>
+			<a
+				href={MCP_EXTENSION_URL}
+				class="inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100"
+			>
+				<Icon name="mdi:download" class="h-4 w-4" aria-hidden="true" />
+				Download the extension
+			</a>
+			<p class="max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+				If your computer does not know the file, open Claude, go to Settings, Extensions, and drop it there.
+			</p>
+		</section>
+
+		<section class="space-y-4">
+			<h2 class={stepTitle}>Every other app</h2>
+			<h3 class={subTitle}>Download the server</h3>
 			<p class={bodyText}>
 				One file. You need{" "}<a class={inlineLink} href="https://nodejs.org" target="_blank" rel="noreferrer noopener">Node.js 20 or newer</a>.
 				Run the command again later to update.
 			</p>
 			{downloads.map((entry) => <CommandLine {...entry} />)}
-		</section>
-
-		<section class="space-y-4">
-			<h2 class={stepTitle}>2. Connect your app</h2>
+			<h3 class={`${subTitle} pt-4`}>Connect your app</h3>
 			{clients.map((entry) => <CommandLine {...entry} />)}
 			<p class={bodyText}>
 				The last command prints a settings block with the right paths for your computer. Paste it into the app's
@@ -84,7 +99,7 @@ const code = "rounded-sm bg-zinc-100 px-1 py-0.5 text-sm text-zinc-800 dark:bg-z
 		</section>
 
 		<section class="space-y-4">
-			<h2 class={stepTitle}>3. Ask for something</h2>
+			<h2 class={stepTitle}>Ask for something</h2>
 			<p class={bodyText}>
 				Copy one of these, or say it your own way. Palettes come back with a link that opens them in the{" "}
 				<a class={inlineLink} href={getGeneratorPalettePath()}>palette generator</a>, so you can keep tuning by eye.

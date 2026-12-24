@@ -54,7 +54,7 @@ Routes (all prerendered, `output: "static"`):
 - `/generator/presets/` — block and text generator for catalog gradients.
 - `/generator/mesh/` — custom mesh gradient from color points, with its state in the URL.
 - `/generator/instagram/` — gradient framed at Instagram size, exported as PNG.
-- `/mcp/` — how to connect the MCP server: download, per-app setup, example prompts, tool list (`src/data/mcp.ts`, kept in step with the server by a test).
+- `/mcp/` — how to connect the MCP server: one-click extension for Claude Desktop (`mcp/bundle/color-xima.mcpb`), download and per-app setup for the rest, example prompts, tool list (`src/data/mcp.ts`, kept in step with the server by a test).
 - `/daily/` — deterministic gradient of the day (redirect page).
 - `/random/` — random gradient (redirect page, `noindex`).
 - `/robots.txt` — robots policy with sitemap link.

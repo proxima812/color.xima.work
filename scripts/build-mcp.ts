@@ -1,9 +1,13 @@
 /**
- * Bundles the MCP server into one file that runs on plain Node, plus the licenses of what is inside.
+ * Bundles the MCP server into one file that runs on plain Node, plus the licenses of what is inside, and
+ * packs both as an extension that Claude Desktop installs by double click.
  * Usage: `bun run mcp:build`, or `bun run mcp:build --check` to fail when the committed files are stale.
  */
 import { existsSync } from "node:fs";
 import path from "node:path";
+import packageJson from "../package.json" with { type: "json" };
+import { mcpTools } from "../src/data/mcp";
+import { createZip } from "./zip";
 
 const root = path.resolve(import.meta.dir, "..");
 const outputDir = path.join(root, "mcp/bundle");
@@ -31,15 +35,50 @@ const licenses = await Promise.all(
 	}),
 );
 
-const files = {
-	"color-xima-mcp.mjs": code,
-	"THIRD_PARTY_LICENSES.txt": licenses.join(`\n${"-".repeat(80)}\n\n`),
+const notices = licenses.join(`\n${"-".repeat(80)}\n\n`);
+
+// https://github.com/modelcontextprotocol/mcpb/blob/main/MANIFEST.md
+const manifest = {
+	manifest_version: "0.3",
+	name: "color-xima",
+	display_name: "color.xima",
+	version: packageJson.version,
+	description: "Color palettes, gradients, themes and starter sites, picked together with Claude.",
+	author: { name: "proxima812", url: "https://github.com/proxima812" },
+	repository: { type: "git", url: "https://github.com/proxima812/color.xima.work.git" },
+	homepage: "https://color.xima.work",
+	documentation: "https://color.xima.work/mcp/",
+	support: "https://github.com/proxima812/color.xima.work/issues",
+	icon: "icon.png",
+	server: {
+		type: "node",
+		entry_point: "server.mjs",
+		mcp_config: { command: "node", args: ["${__dirname}/server.mjs"] },
+	},
+	tools: mcpTools.map(({ name, text }) => ({ name, description: text })),
+	prompts_generated: true,
+	keywords: ["color", "palette", "gradient", "tailwind", "shadcn"],
+	license: "MIT",
+	compatibility: { platforms: ["darwin", "win32", "linux"], runtimes: { node: ">=20.0.0" } },
+};
+
+const text = (value: string) => new TextEncoder().encode(value);
+const files: Record<string, Uint8Array> = {
+	"color-xima-mcp.mjs": text(code),
+	"THIRD_PARTY_LICENSES.txt": text(notices),
+	"color-xima.mcpb": createZip({
+		"manifest.json": text(`${JSON.stringify(manifest, null, 2)}\n`),
+		"server.mjs": text(code),
+		"icon.png": await Bun.file(path.join(root, "public/favicons/apple-touch-icon.png")).bytes(),
+		LICENSE: await Bun.file(path.join(root, "LICENSE")).bytes(),
+		"THIRD_PARTY_LICENSES.txt": text(notices),
+	}),
 };
 
 if (process.argv.includes("--check")) {
 	for (const [name, content] of Object.entries(files)) {
 		const file = Bun.file(path.join(outputDir, name));
-		if (!(await file.exists()) || (await file.text()) !== content) {
+		if (!(await file.exists()) || !Buffer.from(await file.bytes()).equals(content)) {
 			console.error(`mcp/bundle/${name} is out of date. Run \`bun run mcp:build\` and commit the result.`);
 			process.exit(1);
 		}
