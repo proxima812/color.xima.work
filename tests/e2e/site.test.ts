@@ -1176,6 +1176,59 @@ describe("palette generator", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("the color a palette started from leads its theme, also after a reload and from Favorites", async () => {
+		const { page, errors } = await site.open("/generator/palette/");
+		const themePrimary = async () => {
+			await page.click("[data-palette-theme]");
+			await page.waitForURL("**/generator/theme/**");
+			const code = page.locator("[data-theme-code]");
+			await code.getByText("--primary").waitFor();
+			return (await code.textContent())!.match(/--primary: (#\w+)/)![1];
+		};
+		for (const brand of ["#0f766e", "#ff5a1f"]) {
+			await page.goto(`${site.url}/generator/palette/`);
+			await page.fill("[data-palette-base]", brand);
+			await page.keyboard.press("Enter");
+			// New colors around a locked one keep it in the lead.
+			await page.locator("body").press("Space");
+			await page.reload();
+			expect(await colorsOf(page)).toContain(brand);
+			await page.click("[data-palette-save]");
+			expect(await themePrimary()).toBe(brand);
+			await page.goto(`${site.url}/favorites/`);
+			await page.locator("[data-saved-palettes-list] a").first().click();
+			await page.waitForURL("**/generator/palette/**");
+			expect(await themePrimary()).toBe(brand);
+		}
+		await page.goto(`${site.url}/pantone/`);
+		await page.click("#y2023 a:has-text('Palette')");
+		await page.waitForURL("**/generator/palette/**");
+		expect(await themePrimary()).toBe("#bb2649");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 30_000);
+
+	test("locks choose the main color of a theme when no color started the palette", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-2a9d8f-e63946-eeeeee");
+		const lead = async () => new URL((await page.getAttribute("[data-palette-theme]", "href"))!, site.url).searchParams.get("color");
+		const lock = (index: number) => page.locator("[data-swatch-lock]").nth(index).click();
+		expect(await lead()).toBeNull();
+		await lock(3);
+		expect(await lead()).toBeNull();
+		await lock(1);
+		expect(await lead()).toBe("2a9d8f");
+		await lock(2);
+		expect(await lead()).toBe("e63946");
+		// Pasting a palette forgets the color before it.
+		await page.fill("[data-palette-base]", "#7c3aed");
+		await page.keyboard.press("Enter");
+		expect(await lead()).toBe("7c3aed");
+		await page.fill("[data-palette-base]", "tomato, navy");
+		await page.keyboard.press("Enter");
+		expect(await lead()).toBeNull();
+		await page.context().close();
+	}, 20_000);
+
 	test("a whole palette can be pasted or typed", async () => {
 		const { page } = await site.open("/generator/palette/");
 		const paste = (selector: string, text: string) =>
