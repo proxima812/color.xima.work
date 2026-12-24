@@ -8,6 +8,7 @@ import {
 	createScale,
 	DEFAULT_PALETTE_SIZE,
 	DEFAULT_RADIUS,
+	encodePalette,
 	formatRatio,
 	formatTheme,
 	formatTokens,
@@ -28,6 +29,7 @@ import {
 	type ThemeToken,
 } from "@/lib/color";
 import {
+	brandThemeLink,
 	changedPrimary,
 	checkContrast,
 	contrastLink,
@@ -176,13 +178,19 @@ const commands: Record<string, Command> = {
 			const colors = base ? createPalette(base, harmony, size) : randomPalette({ size, harmony, random: createRandom(seed) });
 			const merging = mergingColors(colors);
 			if (options.json) {
-				print(json({ colors, ...(base ? {} : { seed }), url: paletteLink(colors) }));
+				print(json({ colors, ...(base ? {} : { seed }), url: paletteLink(colors), ...(base ? { themeUrl: brandThemeLink(base, colors) } : {}) }));
 				return OK;
 			}
 			const about = [
 				...(merging.length ? [`Hard to tell apart with color blindness, so add a label or icon: ${list(merging)}.`] : []),
 				...(base ? [] : [`Random palette. Add --seed ${seed} to get it again. For your own color: ${program} palette "#a4501f"`]),
 				`Edit in the browser: ${paletteLink(colors)}`,
+				...(base
+					? [
+							`See it as a theme: ${brandThemeLink(base, colors)}`,
+							`Get that theme: ${program} theme ${encodePalette(colors).replaceAll("-", " ")} --brand ${toHexStrict(base).slice(1)}`,
+						]
+					: []),
 			];
 			if (format) {
 				note(...colorRows(colors, paintNote), "", ...about, "");
@@ -332,6 +340,7 @@ const commands: Record<string, Command> = {
 			const main = toHexStrict(brand ?? pickBrand(colors));
 			if (paintNote.enabled) note(themeRow("light", theme.light, paintNote), themeRow("dark", theme.dark, paintNote), "");
 			note(
+				...(brand ? [] : [`Buttons use ${main}, picked from the palette. For your own color add --brand.`]),
 				...changedPrimary(theme, main),
 				...(format === "shadcn" ? ["Save this as theme.json in your project, then run: npx shadcn@latest add ./theme.json"] : []),
 				"For text links use --link, not --primary: it is adjusted until it reads on the page.",

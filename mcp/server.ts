@@ -47,6 +47,7 @@ import * as z from "zod/v4";
 import { version } from "../package.json" with { type: "json" };
 import { gradientPicture, palettePicture } from "./picture";
 import {
+	brandThemeLink,
 	changedPrimary,
 	checkContrast,
 	contrastLink,
@@ -68,6 +69,7 @@ const INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradi
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
 For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+When the person has a brand color, pass it as brand to create_theme and create_starter_site every time, also together with a palette, and as keep to adjust_palette. From a palette alone the button color is a guess.
 To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Palettes and found gradients come with a picture, numbered like the list. Gradients in it are small and soft; the page behind the link shows them exactly. If the app does not show it to the person, the preview links do.
@@ -113,6 +115,10 @@ const tokenFormatInput = z
 
 const radiusInput = z.number().min(0).max(2).default(DEFAULT_RADIUS).describe("Corner radius in rem: 0 is square, 1 is very round");
 
+/** Said after a palette made from a brand color. Without it the next tool picks another color of that palette. */
+const keepBrand = (base: string) =>
+	`For a theme or a site from it, pass brand: ${toHexStrict(base)} together with the palette, or another color can become the button color.`;
+
 /** What every tool that makes a palette says about it. */
 function describePalette(colors: string[], name: string, format: TokenFormat, notation: "hex" | "oklch"): string[] {
 	const merging = mergingColors(colors);
@@ -128,13 +134,21 @@ function describePalette(colors: string[], name: string, format: TokenFormat, no
 
 const brandInput = colorInput
 	.optional()
-	.describe("Main color for buttons. Stays exact unless it would disappear on the page. Can be left out when there is a palette");
+	.describe(
+		"The person's brand color, for buttons. Stays exact unless it would disappear on the page. Always pass it when they gave one, also with a palette made from it. Without it a palette color is picked",
+	);
 const paletteInput = z
 	.array(colorInput)
 	.min(MIN_PALETTE_SIZE)
 	.max(MAX_PALETTE_SIZE)
 	.optional()
 	.describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
+
+/** From a palette alone the button color is a guess, so the agent hears which one it was and how to change it. */
+const pickedBrand = (brand: string | undefined, palette: string[] | undefined): string[] =>
+	brand || !palette
+		? []
+		: [`No brand was given, so ${toHexStrict(pickBrand(palette))} from the palette is the button color. If the person has a brand color, call again with brand.`];
 
 const LANGUAGES: Record<GradientFormat, string> = {
 	css: "css",
@@ -266,7 +280,7 @@ export function createServer(): McpServer {
 		{
 			title: "Generate a color palette",
 			description:
-				"Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser. Ask for several options when the person has not decided yet.",
+				"Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser. With a base also a theme link that keeps it as the button color. Ask for several options when the person has not decided yet.",
 			inputSchema: z.object({
 				base: colorInput.optional().describe("Brand or starting color; it stays in the palette unchanged"),
 				harmony: z.enum(HARMONIES).optional().describe("Defaults to analogous with a base, random without"),
@@ -304,8 +318,9 @@ export function createServer(): McpServer {
 					palettePicture(different.map(({ colors }) => colors)),
 					...different.map(
 						({ colors, again }, index) =>
-							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${paletteLink(colors)}`,
+							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${paletteLink(colors)}${base ? `\n  theme: ${brandThemeLink(base, colors)}` : ""}`,
 					),
+					...(base ? [keepBrand(base)] : []),
 					`For tokens of the chosen one, call again with its ${base ? "harmony" : "seed"} and without options.`,
 				);
 			}
@@ -315,6 +330,7 @@ export function createServer(): McpServer {
 			return withPicture(
 				palettePicture([colors]),
 				...describePalette(colors, name, format, notation),
+				...(base ? [`See it as a theme: ${brandThemeLink(base, colors)}`, keepBrand(base)] : []),
 				...(base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]),
 			);
 		},
@@ -524,6 +540,7 @@ export function createServer(): McpServer {
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
 					changed.join("")
 				}`,
+				...pickedBrand(brand, palette),
 				`See it on a sample interface: ${themeLink(main, palette, neutral, radius)}`,
 			);
 		},
@@ -599,6 +616,7 @@ export function createServer(): McpServer {
 				codeBlock("html", html.trimEnd()),
 				"Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media)." +
 					(copy.appearance === "system" ? "" : ` This page is always ${copy.appearance}, so keep only the ${copy.appearance} values of that output.`),
+				...pickedBrand(brand, palette),
 			);
 		},
 	);
@@ -624,7 +642,7 @@ export function createServer(): McpServer {
 Work with me step by step, using the color-xima tools:
 1. ${
 							color
-								? `My brand color is ${color}. Call generate_palette with it and options: 4, show me the picture and the links, and let me choose.`
+								? `My brand color is ${color}. Call generate_palette with it and options: 4, show me the picture and the links, and let me choose. It stays my main color: pass brand: ${color} every time you call create_theme or create_starter_site, and keep it when you use adjust_palette.`
 								: "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette. If I like one but want it warmer, lighter or calmer, use adjust_palette."
 						}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.

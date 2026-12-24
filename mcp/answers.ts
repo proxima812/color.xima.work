@@ -96,3 +96,6 @@ export const contrastLink = ({ foreground, background }: ContrastCheck) =>
 
 export const themeLink = (main: string, palette: string[] | undefined, neutral: Neutral, radius: number) =>
 	`${SITE_URL}/generator/theme/?color=${main.slice(1)}${palette ? `&colors=${encodePalette(palette)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`;
+
+/** A palette made from a brand color, as a theme where that color stays the main one. */
+export const brandThemeLink = (brand: string, palette: string[]) => themeLink(toHexStrict(brand), palette, "tinted", DEFAULT_RADIUS);

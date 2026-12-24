@@ -9,12 +9,22 @@ interface Props {
 	description: string;
 	canonicalPath: string;
 	noindex?: boolean;
+	/** Link preview picture, 1200 by 630, and what it shows. */
 	ogImage?: string;
+	ogImageAlt?: string;
 }
 
-const { title, description, canonicalPath, noindex = false, ogImage = SEO_CONFIG.defaultOgImage } = Astro.props;
+const {
+	title,
+	description,
+	canonicalPath,
+	noindex = false,
+	ogImage = SEO_CONFIG.defaultOgImage,
+	ogImageAlt = SEO_CONFIG.defaultOgImageAlt,
+} = Astro.props;
 
 const canonical = new URL(canonicalPath, `${SITE_URL}/`).toString();
+const image = `${SITE_URL}${ogImage}`;
 ---
 
 <html lang="en" class="dark">
@@ -44,9 +54,10 @@ const canonical = new URL(canonicalPath, `${SITE_URL}/`).toString();
 				basic: {
 					title,
 					type: "website",
-					image: `${SITE_URL}${ogImage}`,
+					image,
 					url: canonical,
 				},
+				image: { type: "image/jpeg", ...SEO_CONFIG.ogImageSize, alt: ogImageAlt },
 				optional: {
 					description,
 					locale: "en_US",
@@ -57,7 +68,8 @@ const canonical = new URL(canonicalPath, `${SITE_URL}/`).toString();
 				card: SEO_CONFIG.twitterCard,
 				title,
 				description,
-				image: `${SITE_URL}${ogImage}`,
+				image,
+				imageAlt: ogImageAlt,
 			}}
 		/>
 	</head>

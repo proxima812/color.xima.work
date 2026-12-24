@@ -45,6 +45,53 @@ describe("every page", () => {
 	}
 });
 
+describe("link previews", () => {
+	test("every page has a picture that exists, with its size and a description", async () => {
+		const pages = [...new Bun.Glob("**/*.html").scanSync("dist")];
+		const wrong: string[] = [];
+		const used = new Set<string>();
+		for (const file of pages) {
+			const html = await Bun.file(`dist/${file}`).text();
+			const meta = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+			const image = meta("og:image");
+			// Redirect pages have no head of their own.
+			if (!image) {
+				if (!html.includes('http-equiv="refresh"') && !/^(daily|random)\//.test(file)) wrong.push(`${file}: no og:image`);
+				continue;
+			}
+			const { pathname } = new URL(image);
+			used.add(pathname);
+			const complete =
+				meta("twitter:card") === "summary_large_image" &&
+				meta("twitter:image") === image &&
+				meta("og:image:width") === "1200" &&
+				meta("og:image:height") === "630" &&
+				meta("og:image:alt") &&
+				meta("twitter:image:alt") === meta("og:image:alt");
+			if (!complete) wrong.push(`${file}: incomplete metadata`);
+			if (!(await Bun.file(`dist${pathname}`).exists())) wrong.push(`${file}: ${pathname} is missing`);
+			const own = file.match(/^(gradient|palettes)\/([^/]+)\/index\.html$/);
+			if (own && pathname !== `/og/${own[1] === "palettes" ? "palette" : "gradient"}/${own[2]}.jpg`) wrong.push(`${file}: shares ${pathname}`);
+		}
+		expect(wrong).toEqual([]);
+		expect(used.size).toBe(colors.length + readyPalettes.length + 1);
+	});
+});
+
+describe("MCP page", () => {
+	test("shows the exchange above the install steps, with both pictures", async () => {
+		const { page } = await site.open("/mcp/", { viewport: { width: 320, height: 800 } });
+		expect(await page.locator("h2").first().textContent()).toBe("How it looks");
+		const example = page.locator("[data-mcp-example]");
+		expect(await example.locator("ol ol a").count()).toBe(3);
+		await example.locator("figure img").scrollIntoViewIfNeeded();
+		await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>("[data-mcp-example] img")].every((image) => image.complete && image.naturalWidth > 0));
+		await example.locator("ol ol a").nth(1).click();
+		await page.waitForURL("**/generator/palette/?colors=4b3b57-f2a7bb-b8a1e3-a5dccb-fff7f9");
+		await page.context().close();
+	});
+});
+
 describe("accessibility", () => {
 	test("axe finds nothing serious on any page", async () => {
 		const axe = await Bun.file(require.resolve("axe-core/axe.min.js")).text();

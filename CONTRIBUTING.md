@@ -40,6 +40,8 @@ bun run dev
 
 3. Run `bun run mcp:build`, so the MCP server knows the gradient too, and commit the changed files. It opens Chrome for a moment to take a small picture of every gradient.
 
+4. Run `bun run og:pages` and commit the new file in `public/og/` together with `scripts/og-pages.json`. It is the picture people see when someone shares a link to the gradient. The command opens Chrome too, and makes only what is missing or changed.
+
 The CSS, Tailwind and React code, the page, the similar gradients and the search all come from these two entries. There is nothing else to write.
 
 What gets accepted: a gradient that looks clearly different from the ones already here, with colors that blend without a muddy gray middle. Compare it in the gallery with **Find by color** first.
@@ -55,7 +57,7 @@ bun run test:e2e
 
 CI runs the same commands, in Chrome. To test Safari's engine or Firefox, run `bunx playwright-core install webkit firefox` once, then `E2E_BROWSER=webkit bun run test:e2e`.
 
-If you changed anything in `mcp/`, `src/lib/color/`, `src/data/` or `gradients.css`, run `bun run mcp:build` as well: CI fails when the bundle is out of date.
+If you changed anything in `mcp/`, `src/lib/color/`, `src/data/` or `gradients.css`, run `bun run mcp:build` as well: CI fails when the bundle is out of date. If you changed a gradient or a ready palette, run `bun run og:pages` too: `bun run test` names the link preview pictures that are missing or out of date.
 
 For interface changes, add a screenshot and read [DESIGN.md](DESIGN.md): the interface stays gray, so the gradients are the only color on the page. Color math belongs in `src/lib/color`, with a unit test.
 

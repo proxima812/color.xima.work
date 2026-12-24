@@ -6,8 +6,10 @@ import { inflateSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { CLAUDE_CODE_INSTALL, CLAUDE_CODE_UPDATE, mcpTools } from "@/data/mcp";
+import example from "@/data/mcp-example.json";
 import { getGradientsCssText } from "@/data/css-snippets";
 import { contrastRatio, decodeGradient, decodeMesh, decodePalette, gradientStyle, hexToOklch, toHex } from "@/lib/color";
+import { askServer } from "../../scripts/mcp-example";
 
 /** Talks to the server the way an editor does: a child process over stdio, started from another folder. */
 const root = path.resolve(import.meta.dir, "../..");
@@ -385,6 +387,48 @@ describe("site tools", () => {
 		expect((await call("create_starter_site", copy)).isError).toBe(true);
 	});
 
+	for (const brand of ["#0f766e", "#ff5a1f"]) {
+		test(`${brand} stays the main color from the palette to the site`, async () => {
+			/** Follows a theme link the way the theme page reads it. */
+			const linked = (text: string) =>
+				[...text.matchAll(/https:\S+\/generator\/theme\/\S+/g)].map(([link]) => {
+					const { searchParams } = new URL(link);
+					return { color: `#${searchParams.get("color")}`, palette: decodePalette(searchParams.get("colors"))! };
+				});
+			const { text: options } = await call("generate_palette", { base: brand, options: 6 });
+			const { text: single } = await call("generate_palette", { base: brand });
+			const themes = [...linked(options), ...linked(single)];
+			expect(themes).toHaveLength(7);
+			for (const text of [options, single]) expect(text).toContain(`pass brand: ${brand}`);
+			for (const { color, palette } of themes) {
+				expect(color).toBe(brand);
+				expect(palette).toContain(brand);
+				const { text } = await call("create_theme", { brand, palette });
+				expect(text).toContain(`--primary: ${brand};`);
+				expect(text).not.toContain("No brand was given");
+				expect(linked(text)).toEqual([{ color: brand, palette }]);
+			}
+			const { palette } = themes[0];
+			const { text: page } = await call("create_starter_site", { ...site, brand, palette, seed: 1 });
+			expect(htmlOf(page)).toContain(`--primary: ${brand};`);
+			expect(page).not.toContain("No brand was given");
+
+			// Without the brand another color leads, so the answer has to say it.
+			const { brand: _, ...copy } = site;
+			for (const { text } of [await call("create_theme", { palette }), await call("create_starter_site", { ...copy, palette })]) {
+				expect(text).not.toContain(`--primary: ${brand};`);
+				expect(text).toContain("No brand was given");
+			}
+		});
+	}
+
+	test("the exchange on /mcp/ is what the server answers today", async () => {
+		const { html, ...now } = await askServer(async (name, args) => (await client.callTool({ name, arguments: args })).content as never);
+		const { width: _, height: __, ...shown } = example;
+		expect(shown, "Run `bun run mcp:example` and commit the result").toEqual(now);
+		expect(html).toContain("--background: #fff7f9;");
+	});
+
 	test("starter site escapes copy and is self-contained", async () => {
 		const { text } = await call("create_starter_site", { ...site, seed: 1 });
 		const html = htmlOf(text);
@@ -452,7 +496,7 @@ describe("site tools", () => {
 			const { messages } = await client.getPrompt({ name: "build_site", arguments: args });
 			return (messages[0].content as { text: string }).text;
 		};
-		expect(await textOf({ project: "a bakery", color: "tomato" })).toContain("My brand color is tomato");
+		expect(await textOf({ project: "a bakery", color: "tomato" })).toContain("pass brand: tomato every time you call create_theme or create_starter_site");
 		expect(await textOf({ project: "a bakery" })).toContain("no brand color yet");
 	});
 });
