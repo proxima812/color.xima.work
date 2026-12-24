@@ -20,7 +20,8 @@ import FigmaFiles from "./FigmaFiles.astro";
 const initialColors = createPalette("#7c3aed", "analogous", DEFAULT_PALETTE_SIZE);
 const slots = Array.from({ length: MAX_PALETTE_SIZE }, (_, index) => initialColors[index] ?? null);
 
-const formatLabels: Record<TokenFormat, string> = {
+const formatLabels: Record<TokenFormat | "prompt", string> = {
+	prompt: "AI",
 	css: "CSS",
 	tailwind: "Tailwind v4",
 	scss: "SCSS",
@@ -222,11 +223,13 @@ const VISION_LABELS: Record<VisionType, string> = {
 					aria-label="Export format"
 				>
 					{
-						TOKEN_FORMATS.map((format, index) => (
+						([...TOKEN_FORMATS, "prompt"] as const).map((format, index) => (
 							<button
 								type="button"
 								class="cursor-pointer rounded-xl px-2.5 py-1.5 transition focus-visible:outline-2 focus-visible:outline-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 dark:focus-visible:outline-zinc-100 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-950"
 								data-export-format={format}
+								aria-label={format === "prompt" ? "AI prompt" : undefined}
+								title={format === "prompt" ? "A prompt for your AI agent" : undefined}
 								aria-pressed={index === 0 ? "true" : "false"}
 							>
 								{formatLabels[format]}
@@ -343,6 +346,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 </section>
 
 <script>
+	import { agentPrompt } from "@/data/mcp";
 	import {
 		adjustPalette,
 		bestTextColor,
@@ -405,7 +409,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 	let state: State = readInitialState();
 	let undoStack: State[] = [];
 	let redoStack: State[] = [];
-	let exportFormat: TokenFormat = "css";
+	let exportFormat: TokenFormat | "prompt" = "css";
 
 	function readInitialState(): State {
 		const params = new URLSearchParams(window.location.search);
@@ -603,10 +607,15 @@ const VISION_LABELS: Record<VisionType, string> = {
 	}
 
 	function renderExport() {
-		find("[data-export-code]").textContent = formatTokens(exportTokens(), exportFormat, {
-			notation: oklchToggle.checked ? "oklch" : "hex",
-		});
-		oklchToggle.disabled = exportFormat === "json" || exportFormat === "figma";
+		const code = find("[data-export-code]");
+		code.textContent =
+			exportFormat === "prompt"
+				? agentPrompt(state.colors)
+				: formatTokens(exportTokens(), exportFormat, { notation: oklchToggle.checked ? "oklch" : "hex" });
+		// Prose has no indentation to keep, and it should not scroll sideways.
+		code.classList.toggle("whitespace-pre-wrap", exportFormat === "prompt");
+		scalesToggle.disabled = exportFormat === "prompt";
+		oklchToggle.disabled = exportFormat === "json" || exportFormat === "figma" || exportFormat === "prompt";
 		find("[data-figma-files]").hidden = exportFormat !== "figma";
 	}
 
@@ -852,7 +861,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 
 	formatButtons.forEach((button) => {
 		button.addEventListener("click", () => {
-			exportFormat = button.dataset.exportFormat as TokenFormat;
+			exportFormat = button.dataset.exportFormat as TokenFormat | "prompt";
 			formatButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
 			renderExport();
 		});

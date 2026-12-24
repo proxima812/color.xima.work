@@ -31,3 +31,10 @@ export const mcpPrompts = [
 	"Find a dark gradient with purple and blue for my hero section and add it as a Tailwind class.",
 	"Check every text color in this file against its background, and fix the ones that are hard to read.",
 ] as const;
+
+/** What to tell an agent about a palette. Useful without the MCP server too, so the colors are spelled out. */
+export function agentPrompt(colors: readonly string[]): string {
+	return `Use this palette for my site: ${colors.join(", ")}.
+
+Make a light and a dark theme from it: the lightest color is the page, the darkest is the text, the rest are accents. If you have the color-xima tools, call create_theme with the palette. Put the theme into my CSS as variables and use them instead of fixed colors. Then check that every text is readable on its background (WCAG AA), and show me the result.`;
+}

@@ -6,7 +6,7 @@ interface Props {
 	label: string;
 	code: string;
 	/** What the text is, for accessible names. */
-	kind?: "command" | "code";
+	kind?: "command" | "code" | "prompt";
 }
 
 const { label, code, kind = "command" } = Astro.props;
@@ -16,14 +16,14 @@ const { label, code, kind = "command" } = Astro.props;
 	<h3 class="text-sm font-medium text-zinc-600 dark:text-zinc-300">{label}</h3>
 	<div class="flex items-start gap-2 rounded-xl border border-zinc-200 bg-white p-2 dark:border-zinc-800 dark:bg-zinc-900">
 		<pre
-			class="min-w-0 flex-1 overflow-x-auto p-2 text-xs leading-6 text-zinc-700 dark:text-zinc-300"
+			class:list={["min-w-0 flex-1 overflow-x-auto p-2 text-xs leading-6 text-zinc-700 dark:text-zinc-300", kind === "prompt" && "whitespace-pre-wrap"]}
 			tabindex="0"
-			aria-label={kind === "command" ? `Command for ${label}` : `Code for ${label}`}><code>{code}</code></pre>
+			aria-label={{ command: `Command for ${label}`, code: `Code for ${label}`, prompt: label }[kind]}><code>{code}</code></pre>
 		<button
 			type="button"
 			class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100"
 			data-copy-text={code}
-			aria-label={`Copy the ${kind} for ${label}`}
+			aria-label={kind === "prompt" ? "Copy the prompt" : `Copy the ${kind} for ${label}`}
 		>
 			<Icon name="mdi:content-copy" aria-hidden="true" />
 			<span data-copy-label>Copy</span>

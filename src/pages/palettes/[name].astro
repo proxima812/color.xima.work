@@ -1,6 +1,7 @@
 ---
 import CommandLine from "@/components/CommandLine.astro";
 import { getGeneratorPalettePath, getGeneratorThemePath, getPalettePath, getPalettesPath, SITE_URL } from "@/config";
+import { agentPrompt } from "@/data/mcp";
 import { paletteTitle, readyPalettes, similarPalettes } from "@/data/palettes";
 import { BaseLayout } from "@/layouts";
 import {
@@ -132,6 +133,7 @@ const sectionTitle = "text-xl font-semibold tracking-tight text-zinc-950 dark:te
 			<h2 class={sectionTitle}>Copy it</h2>
 			<CommandLine label="Tailwind CSS v4" kind="code" code={formatTokens(tokens, "tailwind")} />
 			<CommandLine label="CSS variables" kind="code" code={formatTokens(tokens, "css")} />
+			<CommandLine label="Prompt for your AI agent" kind="prompt" code={agentPrompt(colors)} />
 			<CommandLine label="shadcn/ui theme, light and dark" code={`npx shadcn@latest add ${SITE_URL}/r/${name}.json`} />
 		</section>
 
