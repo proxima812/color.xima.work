@@ -34,8 +34,11 @@ function toneOf(item: SearchableGradient): "light" | "dark" | null {
 	return lightness > 0.78 ? "light" : null;
 }
 
+/** A Map, because a plain object also answers to words such as "constructor". */
+const lookup = <T>(words: Record<string, T>) => new Map(Object.entries(words));
+
 /** CSS `purple` is a dull magenta; these are the hues people mean by the everyday words. */
-const EVERYDAY_COLORS: Record<string, string> = {
+const EVERYDAY_COLORS = lookup<string>({
 	red: "#ef4444",
 	orange: "#f97316",
 	yellow: "#facc15",
@@ -51,10 +54,10 @@ const EVERYDAY_COLORS: Record<string, string> = {
 	purple: "#9333ea",
 	magenta: "#d946ef",
 	pink: "#ec4899",
-};
+});
 
 /** Words for a mood, by the colors people picture. A gradient called that still ranks first. */
-const MOOD_COLORS: Record<string, readonly string[]> = {
+const MOOD_COLORS = lookup<readonly string[]>({
 	ocean: ["blue", "cyan", "teal"],
 	sea: ["blue", "cyan", "teal"],
 	water: ["blue", "cyan"],
@@ -83,10 +86,10 @@ const MOOD_COLORS: Record<string, readonly string[]> = {
 	instagram: ["purple", "pink", "orange"],
 	fintech: ["blue"],
 	mustard: ["gold"],
-};
+});
 
 /** What else a word can be called here: gradients have names such as "espresso", not "coffee". */
-const RELATED_WORDS: Record<string, readonly string[]> = Object.fromEntries(
+const RELATED_WORDS = new Map<string, readonly string[]>(
 	(
 		[
 			["grain grainy", "noise"],
@@ -114,13 +117,13 @@ const RELATED_WORDS: Record<string, readonly string[]> = Object.fromEntries(
 			["apple", "siri titanium sonoma monterey sequoia"],
 			["dashboard saas app", "ui"],
 		] as const
-	).flatMap(([words, names]) => words.split(" ").map((word) => [word, names.split(" ")])),
+	).flatMap(([words, names]) => words.split(" ").map((word) => [word, names.split(" ")] as const)),
 );
 
 const hueOf = (hex: string) => hexToOklch(hex).h;
 
 function moodScore(item: SearchableGradient, word: string): number {
-	const hues = MOOD_COLORS[word]?.map((color) => hueOf(EVERYDAY_COLORS[color]));
+	const hues = MOOD_COLORS.get(word)?.map((color) => hueOf(EVERYDAY_COLORS.get(color)!));
 	if (!hues || item.colors.length === 0) return 0;
 	// Each color counts once, for the closest hue of the mood.
 	const share = item.colors.reduce((sum, color) => sum + Math.max(...hues.map((hue) => hueShare([color], hue))), 0) / item.colors.length;
@@ -128,12 +131,12 @@ function moodScore(item: SearchableGradient, word: string): number {
 }
 
 function colorScore(item: SearchableGradient, word: string): number {
-	if (MOOD_COLORS[word]) return moodScore(item, word);
-	const hex = EVERYDAY_COLORS[word] ?? toHex(word);
+	if (MOOD_COLORS.get(word)) return moodScore(item, word);
+	const hex = EVERYDAY_COLORS.get(word) ?? toHex(word);
 	if (!hex) return 0;
 	const { c, h } = hexToOklch(hex);
 	// An exact hex, or a word without a hue such as "white", is compared as a color.
-	if (!EVERYDAY_COLORS[word] && (word.startsWith("#") || c < 0.03)) {
+	if (!EVERYDAY_COLORS.get(word) && (word.startsWith("#") || c < 0.03)) {
 		return Math.max(0, 1 - gradientColorDistance(item.colors, [hex]) / 0.2) * 3;
 	}
 	const share = hueShare(item.colors, h);
@@ -171,7 +174,7 @@ export function rankGradients<T extends SearchableGradient>(
 	const rest = words.filter((word) => word !== wordTone);
 	// A search in another language must not look as if it found the whole catalog.
 	if (words.length === 0 && /[^\p{Script=Latin}\P{L}]/u.test(latin) && !tone && !wanted.length) return [];
-	const colorWords = rest.filter((word) => word in EVERYDAY_COLORS).length;
+	const colorWords = rest.filter((word) => EVERYDAY_COLORS.has(word)).length;
 	const targetTone = tone ?? wordTone;
 	const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
 
@@ -185,12 +188,12 @@ export function rankGradients<T extends SearchableGradient>(
 			for (const word of rest) {
 				const color = colorScore(item, word);
 				// Some gradients are named after a color they do not show; looks win over the name.
-				const misnamed = word in EVERYDAY_COLORS && color === 0;
+				const misnamed = EVERYDAY_COLORS.has(word) && color === 0;
 				const text = misnamed ? textScore(item, word) / 3 : textScore(item, word);
-				const related = Math.max(0, ...(RELATED_WORDS[word] ?? []).map((name) => textScore(item, name))) * 0.7;
+				const related = Math.max(0, ...(RELATED_WORDS.get(word) ?? []).map((name) => textScore(item, name))) * 0.7;
 				if (text || color || related) matchedWords += 1;
 				if (text) named = true;
-				if (word in EVERYDAY_COLORS && color === 0) missingColors += 1;
+				if (EVERYDAY_COLORS.has(word) && color === 0) missingColors += 1;
 				// A gradient that is called blue and looks blue beats one that only does either.
 				score += Math.max(text, color, related) + Math.min(text, color) * 0.3;
 			}
