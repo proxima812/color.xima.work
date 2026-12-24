@@ -1,4 +1,5 @@
 ---
+import { describeTextOn } from "@/data/thumbs";
 import {
 	getCollectionPath,
 	getGeneratorGradientPath,
@@ -27,6 +28,7 @@ interface Props {
 }
 
 const { card, snippets, backHref = getCollectionPath(card.tags[0]), related } = Astro.props;
+const textNote = describeTextOn(card.className);
 
 type CopyFormat = "tailwind" | "css" | "react";
 
@@ -194,6 +196,7 @@ const editQuery =
 						</li>
 					))}
 				</ul>
+				{textNote && <p class="text-sm text-zinc-500 dark:text-zinc-400">{textNote}</p>}
 			</section>
 		)
 	}

@@ -5,7 +5,7 @@ import { chromium } from "playwright-core";
 import colors from "../src/data/colors.json";
 
 const root = path.resolve(import.meta.dir, "..");
-const file = path.join(root, "mcp/thumbs.json");
+const file = path.join(root, "src/data/thumbs.json");
 
 /** Pixels per gradient. They are smooth, so this small still looks right when stretched. */
 const WIDTH = 32;
@@ -14,16 +14,17 @@ const SCALE = 6;
 const COLUMNS = 20;
 
 /**
- * Keeps `mcp/thumbs.json` in step with the stylesheet: tiny pictures of every gradient that the server shows in the
+ * Keeps `src/data/thumbs.json` in step with the stylesheet: tiny pictures of every gradient that the server shows in the
  * chat. Opens Chrome only when `gradients.css` or the list of gradients changed. With `check`, fails instead.
  */
 export async function updateThumbs(check: boolean): Promise<void> {
 	const css = await Bun.file(path.join(root, "src/styles/gradients.css")).text();
 	const classNames = colors.map(({ className }) => className);
-	const source = createHash("sha256").update(css).update(classNames.join("\n")).digest("hex").slice(0, 16);
+	// The number changes when this script starts to save something else.
+	const source = createHash("sha256").update("2").update(css).update(classNames.join("\n")).digest("hex").slice(0, 16);
 	const saved = Bun.file(file);
 	if ((await saved.exists()) && (await saved.json()).source === source) return;
-	if (check) throw new Error("mcp/thumbs.json is out of date. Run `bun run mcp:build` and commit the result.");
+	if (check) throw new Error("src/data/thumbs.json is out of date. Run `bun run mcp:build` and commit the result.");
 
 	const browser = await chromium.launch({ channel: "chrome" });
 	const page = await browser.newPage({ viewport: { width: COLUMNS * WIDTH * SCALE, height: 800 }, colorScheme: "dark" });
@@ -33,8 +34,13 @@ export async function updateThumbs(check: boolean): Promise<void> {
 		main > span { height: ${HEIGHT * SCALE}px; overflow: hidden; }
 		main > span > div { height: 100%; animation: none !important; border-radius: 0 !important; }
 	</style><main>${classNames.map((name) => `<span><div class="${name}"></div></span>`).join("")}</main>`);
-	const screenshot = await page.screenshot({ fullPage: true });
-	const pixels = await page.evaluate(
+	const take = async (background: string) => {
+		await page.addStyleTag({ content: `body { background: ${background} !important; }` });
+		return (await page.screenshot({ fullPage: true })).toString("base64");
+	};
+	const onDark = await take("#09090b");
+	const onLight = await take("#ffffff");
+	const read = (image: string) => page.evaluate(
 		async ({ url, width, height, columns, count }) => {
 			const image = new Image();
 			image.src = url;
@@ -53,18 +59,26 @@ export async function updateThumbs(check: boolean): Promise<void> {
 			return result;
 		},
 		{
-			url: `data:image/png;base64,${screenshot.toString("base64")}`,
+			url: `data:image/png;base64,${image}`,
 			width: WIDTH,
 			height: HEIGHT,
 			columns: COLUMNS,
 			count: classNames.length,
 		},
 	);
+	const pixels = await read(onDark);
+	const lightPixels = await read(onLight);
 	await browser.close();
+
+	/** What is behind these shows through, so nothing can be promised about text on them. */
+	const size = WIDTH * HEIGHT * 3;
+	const seeThrough = classNames.filter((_, index) =>
+		pixels.slice(index * size, (index + 1) * size).some((value, at) => Math.abs(value - lightPixels[index * size + at]) > 16),
+	);
 
 	// The difference to the pixel on the left is mostly small numbers, which pack well.
 	const packed = Buffer.from(pixels.map((value, at) => value - (at % (WIDTH * 3) < 3 ? 0 : pixels[at - 3])));
 	const data = deflateSync(packed, { level: 9 }).toString("base64");
-	await Bun.write(file, `${JSON.stringify({ source, width: WIDTH, height: HEIGHT, classNames, data }, null, "\t")}\n`);
-	console.log(`mcp/thumbs.json written, ${Math.round(data.length / 1024)} KB of pictures`);
+	await Bun.write(file, `${JSON.stringify({ source, width: WIDTH, height: HEIGHT, classNames, seeThrough, data }, null, "\t")}\n`);
+	console.log(`src/data/thumbs.json written, ${Math.round(data.length / 1024)} KB of pictures`);
 }

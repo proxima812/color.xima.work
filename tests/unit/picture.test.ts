@@ -3,7 +3,7 @@ import { inflateSync } from "node:zlib";
 import { colorDistance } from "@/lib/color";
 import { catalog, getGradient } from "../../mcp/catalog";
 import { gradientPicture } from "../../mcp/picture";
-import thumbs from "../../mcp/thumbs.json";
+import thumbs from "@/data/thumbs.json";
 
 /** Colors along the middle line of the picture, for a picture with one row. */
 function middleLine(png: Uint8Array): (x: number) => string {
@@ -28,6 +28,16 @@ test("the picture shows the right gradient in the right place", () => {
 		expect(colorDistance(colorAt(56), "#ffffff")).toBeLessThan(0.05);
 		expect(colorDistance(colorAt(98), "#ce2b37")).toBeLessThan(0.05);
 	}
+});
+
+test("says which text reads on a gradient", () => {
+	const noteFor = (name: string) => getGradient(name).textOn;
+	expect(noteFor("glow-siri-halo")).toMatch(/^Black text reads everywhere, 1\d\.\d\d:1/);
+	expect(noteFor("mesh-midnight-plasma")).toStartWith("White text reads everywhere");
+	expect(noteFor("glass-dark")).toStartWith("See-through");
+	// Deep blue next to yellow: no color works on both.
+	expect(noteFor("flag-chad")).toStartWith("Neither");
+	expect(catalog.filter(({ tag }) => tag === "transparent").every(({ textOn }) => textOn?.startsWith("See-through"))).toBe(true);
 });
 
 test("every gradient of the catalog has a picture", () => {
