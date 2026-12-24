@@ -12,7 +12,11 @@
 - **Tailwind scale generator.** One color becomes every shade from 50 to 950, and stays exact on its own step.
 - **Contrast checker.** See whether text reads on its background, and take the closest color that does.
 - **Gradient generator.** Linear, radial, or conic, up to 10 colors, with smooth OKLCH blending and a link you can share.
+<<<<<<< HEAD
 - **64 ready palettes.** Type "bakery", "wedding" or "ocean", open one and make it yours.
+=======
+- **56 ready palettes.** Type "bakery", "wedding" or "ocean", see one on a light and a dark page, and copy it as code or as a prompt for your AI agent.
+>>>>>>> 57b827b (Write the night report)
 - **Search by color.** Pick a color in the gallery and the closest of 388 gradients come first.
 - **Mesh, preset and Instagram generators.** Build your own, download a PNG.
 - **Take it to Figma.** Palettes, scales and themes download as design tokens that Figma imports as variables.
