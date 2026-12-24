@@ -16,7 +16,8 @@ colors:
   hairline-dark: "oklch(27.4% 0.006 286.033)"
   hairline-hover-light: "oklch(87.1% 0.006 286.286)"
   hairline-hover-dark: "oklch(37% 0.013 285.805)"
-  focus-blue: "oklch(62.3% 0.214 259.815)"
+  focus-ring-light: "oklch(21% 0.006 285.885)"
+  focus-ring-dark: "oklch(96.7% 0.001 286.375)"
   link-underline-blue: "oklch(70.7% 0.165 254.624)"
 typography:
   headline:
@@ -113,7 +114,7 @@ Density is moderate and scan-first. The gallery is a two-column grid with a larg
 The site ships one theme: dark. `BaseLayout.astro` sets `class="dark"` on `<html>` and `color-scheme: dark`; there is no toggle and no stored preference. Components still author both sides through the `dark:` variant (`@custom-variant dark (&:where(.dark, .dark *))` in `src/styles/global.css`), so the light values below describe code that is kept in step but not shown to visitors.
 
 **Key Characteristics:**
-- Achromatic UI: zinc only, with two blue exceptions (search focus ring, card-title underline).
+- Achromatic UI: zinc only, with one blue exception (card-title underline).
 - One radius everywhere: `rounded-xl` (0.75rem), 65 uses against 4 `rounded-sm` and 1 `rounded-full`.
 - Hairline-first depth: 1px `zinc-200` / `zinc-800` borders, shadows reserved for floating layers.
 - Translucent floating chrome: sticky header and search overlay all use `backdrop-blur`.
@@ -141,14 +142,13 @@ The interface has no primary accent. The *content* is the accent: the gradient c
 - **Hairline Hover** (`border-zinc-300` / `dark:border-zinc-700`, sometimes `zinc-400` / `zinc-600`): the border darkening that signals hover on cards, chips, and buttons.
 - **Gradient frame** (`ring-black/5` / `dark:ring-white/10`, and `border-black/5` on large previews): the near-invisible edge that separates a light gradient from a light page without adding a colour of its own.
 
-### Chromatic exceptions (the only two in the UI)
+### Chromatic exception (the only one in the UI)
 
-- **Focus Blue** (`focus:border-blue-500` + `focus:ring-4 focus:ring-blue-500/10`): light-theme focus treatment of the in-page search input, `src/components/colors/ColorSearch.astro`. In dark theme the same input falls back to `zinc-500`.
 - **Link Underline Blue** (`decoration-blue-400 decoration-dashed underline-offset-4`): the dashed underline under a gradient name in `ColorCard`. It is a decoration colour only; the text stays `zinc-700`.
 
 ### Named Rules
 
-**The Vitrine Rule.** Colour on this site belongs to the content. Any UI element that is not a gradient preview is drawn from the zinc ramp, black/white at low alpha, or the two documented blue exceptions. Introducing a third accent, a tinted neutral (slate, stone, warm gray), or a brand hue means the gradients now share the stage with the frame.
+**The Vitrine Rule.** Colour on this site belongs to the content. Any UI element that is not a gradient preview is drawn from the zinc ramp, black/white at low alpha, or the documented blue exception. Introducing an accent, a tinted neutral (slate, stone, warm gray), or a brand hue means the gradients now share the stage with the frame.
 
 **The No-Gradient-Chrome Rule.** No `background-image: *-gradient()` on any header, button, badge, card surface, page background, or text that is not itself a catalogue gradient being demonstrated. The one sanctioned gradient-on-text surface is the generator's text preview, which exists to preview a catalogue gradient.
 
@@ -255,10 +255,19 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Inputs
 
-- **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-3 sm:pr-24`, leading magnifier icon at `left-4`, trailing keycap button from `sm` up (below it the placeholder needs the room). Focus: `outline-none` replaced by `focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10` (dark: `zinc-500` equivalents). This is the only element in the system with a designed focus ring. Beside it sits the color picker, an `h-11` ghost label around a native color input, with an icon-only clear button once a color is picked.
-- **Overlay search input:** borderless `bg-transparent text-sm outline-none` inside the dialog header; it relies on being autofocused when the overlay opens.
-- **Generator fields:** `rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm` textareas and `h-10` selects, each with a `text-sm font-medium text-zinc-600` label above; focus darkens the border to `zinc-400` (dark `zinc-600`).
-- **Error / disabled states:** not defined anywhere in the project.
+- **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-3 sm:pr-24`, leading magnifier icon at `left-4`, trailing keycap button from `sm` up (below it the placeholder needs the room). Beside it sits the color picker, an `h-11` ghost label around a native color input, with an icon-only clear button once a color is picked.
+- **Overlay search input:** borderless `bg-transparent text-sm outline-none` inside the dialog header; it is focused when the overlay opens, and the hairline under it brightens to `zinc-500` while it holds the focus.
+- **Generator fields:** `rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm` textareas and `h-10` selects, each with a `text-sm font-medium text-zinc-600` label above.
+- **Error / disabled states:** a wrong value gets `aria-invalid:border-red-500` and one line of help; a disabled button drops to 40% opacity.
+
+### Focus
+
+One ring for everything, set once in `src/styles/global.css`: `:focus-visible` gets a 2px solid outline, `zinc-900` (dark `zinc-100`), 2px away from the element. It sits in the `base` layer, so a new control has it without a class.
+
+- **Never** write `outline-none` or mark focus with a border shade alone: `zinc-800` to `zinc-600` cannot be seen. Fields show the ring on a click as well; that is how browsers treat fields.
+- A control on top of a color takes `focus-visible:outline-current`, so the ring reads on any swatch. Where the container clips, use a negative offset.
+- A field drawn as a box around a borderless or hidden input puts the same ring on the box with `has-focus-visible:` (brand color on `/`, "Find by color", "Image").
+- An e2e test ("keyboard focus") tabs through every page and fails on a stop without the ring.
 
 ### Navigation (header)
 
@@ -283,7 +292,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 These are invariants of this specific site, each verifiable in the code cited above. Follow them even when a general design heuristic suggests otherwise.
 
-**The Vitrine Rule.** The gradients are the content; the interface is the frame. Every chrome colour in the codebase is zinc, black/white at low alpha, or one of the two documented blue exceptions. A tinted or branded UI palette would put the frame in competition with 388 saturated specimens and make the catalogue harder to judge.
+**The Vitrine Rule.** The gradients are the content; the interface is the frame. Every chrome colour in the codebase is zinc, black/white at low alpha, or the documented blue underline. A tinted or branded UI palette would put the frame in competition with 388 saturated specimens and make the catalogue harder to judge.
 
 **The No-Gradient-Chrome Rule.** No decorative gradient anywhere in the UI — not in buttons, headers, badges, page backgrounds, dividers, or headline text. Evidence: `src/styles/gradients.css` is imported purely as a catalogue of `@layer utilities` classes applied to preview elements; no component in `src/components/` applies a gradient class to a control or a container. A gradient in the chrome reads as a specimen and corrupts the comparison the visitor came to make.
 
@@ -305,7 +314,7 @@ These are invariants of this specific site, each verifiable in the code cited ab
 
 ### Don't:
 
-- **Don't** introduce a brand accent, a purple/violet gradient, glassmorphic tinting, mesh backgrounds, or an "AI" aesthetic. The only chromatic UI values in the codebase are `blue-500` (search focus ring) and `blue-400` (card title underline).
+- **Don't** introduce a brand accent, a purple/violet gradient, glassmorphic tinting, mesh backgrounds, or an "AI" aesthetic. The only chromatic UI value in the codebase is `blue-400` (card title underline), next to `red-500` for a wrong value.
 - **Don't** swap the neutral family. It is `zinc` everywhere; slate, stone, gray, or a warm cream background would recolour every gradient preview by contrast.
 - **Don't** add a webfont or a display serif. The project loads no fonts and declares no `font-family`; the system stack is the decision, not an oversight.
 - **Don't** enlarge or centre the shell. `max-w-5xl px-5 py-12` and the left-aligned column are the measure the header, gallery, and detail pages all share; the centred hero layout and the one full-bleed showcase band are used only on `/`.
@@ -319,8 +328,7 @@ These are invariants of this specific site, each verifiable in the code cited ab
 Recorded as absent rather than invented:
 
 - **Design tokens.** There is no `@theme` block, no CSS custom properties, and no Tailwind config; every value above is a raw Tailwind v4 utility resolved against the framework defaults. The frontmatter of this file is a description of usage, not a source of truth the code reads.
-- **Focus-visible system.** Only `ColorSearch` defines a focus ring, and `ColorTagFilters` a focus-visible lift. Every other control (buttons, links, chips, the overlay input, generator fields — several of which set `outline-none`) relies on the browser default or has no visible focus state. There is no project-wide focus token.
 - **Motion tokens.** Durations and easings are inline per component (`duration-200`, `duration-700`, `ease-[cubic-bezier(0.22,1,0.36,1)]`); there is no shared scale.
-- **Error, disabled, and loading states.** Empty states exist in two places only: the search overlay's two centred `py-14 text-sm text-zinc-500` messages, and the gallery's filtered-to-nothing block (`rounded-xl border border-dashed`, "No gradients found" + hint + a ghost "Clear filters" button) in `ColorsGallery`.
+- **Loading states.** Empty states exist in two places only: the search overlay's two centred `py-14 text-sm text-zinc-500` messages, and the gallery's filtered-to-nothing block (`rounded-xl border border-dashed`, "No gradients found" + hint + a ghost "Clear filters" button) in `ColorsGallery`.
 - **Iconography rules.** Icons come from `astro-icon` with `@iconify-json/mdi` plus hand-written inline SVGs (search glyphs); no stroke-width or size convention is declared.
 - **Accessibility target.** No WCAG level, audit, or statement is declared anywhere in the repository.

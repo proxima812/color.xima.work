@@ -3,3 +3,14 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
+	/* The one focus ring of the site. A component changes only the offset, or the color on top of a swatch. */
+	:focus-visible {
+		outline: 2px solid var(--color-zinc-900);
+		outline-offset: 2px;
+
+		@variant dark {
+			outline-color: var(--color-zinc-100);
+		}
+	}
+}

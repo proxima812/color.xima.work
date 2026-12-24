@@ -135,6 +135,38 @@ describe("accessibility", () => {
 	}, 90_000);
 });
 
+describe("keyboard focus", () => {
+	test("every stop of the Tab key shows the ring, on every page", async () => {
+		const { page } = await site.open("/");
+		const invisible = new Set<string>();
+		for (const route of routes) {
+			// Long lists repeat the same control, so a page is judged by its first 70 stops and its last 12.
+			for (const [key, stops] of [["Tab", 70], ["Shift+Tab", 12]] as const) {
+				await page.goto(site.url + route);
+				for (let stop = 0; stop < stops; stop++) {
+					await page.keyboard.press(key);
+					const problem = await page.evaluate(() => {
+						const active = document.activeElement;
+						// Inside the starter site the ring is the starter's own.
+						if (!active || active === document.body || active.tagName === "IFRAME") return null;
+						const ringed = (element: Element | null) => {
+							if (!element) return false;
+							const { outlineStyle, outlineWidth } = getComputedStyle(element);
+							return outlineStyle === "solid" && Number.parseFloat(outlineWidth) >= 2;
+						};
+						// A field inside a box, or a hidden native input, puts the ring on the box around it.
+						if (ringed(active) || ringed(active.parentElement)) return null;
+						return `${active.tagName} ${active.getAttribute("aria-label") ?? active.textContent?.trim().slice(0, 40)}`;
+					});
+					if (problem) invisible.add(`${route} ${problem}`);
+				}
+			}
+		}
+		expect([...invisible]).toEqual([]);
+		await page.context().close();
+	}, 90_000);
+});
+
 describe("small screens", () => {
 	for (const width of [320, 375, 430, 640, 768]) {
 		test(`no page scrolls sideways at ${width}px`, async () => {

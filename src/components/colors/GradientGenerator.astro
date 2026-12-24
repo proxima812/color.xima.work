@@ -116,23 +116,23 @@ const textAnimations = [
 			<div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]" data-text-input-wrap hidden>
 				<label class="block space-y-2">
 					<span class="text-sm font-medium text-zinc-600 dark:text-zinc-300">Text</span>
-					<textarea class="min-h-24 w-full resize-y rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600" data-generator-text spellcheck="false">color.xima</textarea>
+					<textarea class="min-h-24 w-full resize-y rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 transition placeholder:text-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100" data-generator-text spellcheck="false">color.xima</textarea>
 				</label>
 				<label class="block space-y-2">
 					<span class="text-sm font-medium text-zinc-600 dark:text-zinc-300">Size</span>
-					<select class="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600" data-generator-text-size>
+					<select class="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100" data-generator-text-size>
 						{textSizes.map(([value, label]) => <option value={value}>{label}</option>)}
 					</select>
 				</label>
 				<label class="block space-y-2">
 					<span class="text-sm font-medium text-zinc-600 dark:text-zinc-300">Weight</span>
-					<select class="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600" data-generator-text-weight>
+					<select class="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100" data-generator-text-weight>
 						{textWeights.map(([value, label]) => <option value={value}>{label}</option>)}
 					</select>
 				</label>
 				<label class="block space-y-2">
 					<span class="text-sm font-medium text-zinc-600 dark:text-zinc-300">Animation</span>
-					<select class="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600" data-generator-text-animation>
+					<select class="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100" data-generator-text-animation>
 						{textAnimations.map(([value, label]) => <option value={value}>{label}</option>)}
 					</select>
 				</label>
@@ -161,7 +161,7 @@ const textAnimations = [
 			</div>
 			<label class="mb-3 block px-1">
 				<span class="sr-only">Search gradients</span>
-				<input class="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600" type="search" placeholder="Search by color, mood, name, or #hex" data-gradient-search autocomplete="off" spellcheck="false" />
+				<input class="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition placeholder:text-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100" type="search" placeholder="Search by color, mood, name, or #hex" data-gradient-search autocomplete="off" spellcheck="false" />
 			</label>
 			<div class="grid max-h-[42rem] gap-2 overflow-auto pr-1">
 				{
