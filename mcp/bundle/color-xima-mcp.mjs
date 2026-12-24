@@ -31616,9 +31616,9 @@ var palette2 = (tag, name, colors, uses) => ({
 var readyPalettes = [
   palette2("vivid", "arcade", "14082b 6d1df2 ff2e93 ffb800 f9f5ff", "game, streaming"),
   palette2("earthy", "olive-grove", "232a16 5b6b2f a3a847 ddd8a4 faf8ea", "organic, shop, food"),
-  palette2("cool", "nordic-fjord", "12263a 2b5d7c 5fa3b8 b8dbe0 f3f9fa", "saas, travel"),
+  palette2("cool", "nordic-fjord", "12263a 2b5d7c 5fa3b8 b8dbe0 f3f9fa", "SaaS, travel"),
   palette2("pastel", "macaron", "4b3b57 f2a7bb b8a1e3 a5dccb fff7f9", "sweets, bakery, birthday"),
-  palette2("dark", "midnight-studio", "0a0a12 1a1b2e 5a55f4 a7a4ff eceaff", "app, portfolio, saas"),
+  palette2("dark", "midnight-studio", "0a0a12 1a1b2e 5a55f4 a7a4ff eceaff", "app, portfolio, SaaS"),
   palette2("warm", "bakery-morning", "3b2314 a4501f e8a24c f6d9a8 fff8ec", "bakery, cafe, food"),
   palette2("muted", "paper-and-ink", "1a1a1a 55524c a39e93 ddd8cc faf8f3", "blog, books, writing"),
   palette2("vivid", "citrus-pop", "23210d f25c05 f2b705 4c9f38 fffbea", "delivery, juice, food"),
@@ -31630,7 +31630,7 @@ var readyPalettes = [
   palette2("muted", "quiet-linen", "2f2c28 7c7267 b8ab9a e2d9cc faf7f2", "fashion, linen"),
   palette2("vivid", "festival", "1d0f3a e4007c ff7a00 00b8a9 fff8f0", "event, festival, music"),
   palette2("earthy", "forest-floor", "182319 3a5a40 8a9a5b c9b38c f5f0e4", "outdoor, hiking, eco"),
-  palette2("cool", "blueprint", "0b1b3b 1f4fd8 5b8def bcd2fb f5f8ff", "finance, bank, saas"),
+  palette2("cool", "blueprint", "0b1b3b 1f4fd8 5b8def bcd2fb f5f8ff", "finance, bank, SaaS"),
   palette2("pastel", "spring-rain", "2e4450 9fd3c7 b5c9f0 f5d5e0 fbfdfe", "event, florist"),
   palette2("dark", "velvet-lounge", "140a14 3a1230 a3265f e7a0b8 fbeef3", "bar, club, cocktails"),
   palette2("warm", "desert-road", "3a1f1a b5482f e58b4a f0c38e fbf1e3", "travel, photography"),
@@ -31646,12 +31646,12 @@ var readyPalettes = [
   palette2("earthy", "coffee-break", "241813 5b3a29 9c6b48 d3b08c f7efe5", "coffee, cafe"),
   palette2("cool", "peacock", "0d1b2a 006d77 00a6a6 f4a259 f7f7f2", "hotel, travel"),
   palette2("pastel", "lilac-letter", "3a2f4d b9a3dc dccbf2 f6d9e8 fdfbff", "wedding, invitation"),
-  palette2("dark", "deep-space", "070b1a 141d3c 3e5bd9 8fb3ff e9f0ff", "science, ai, app"),
+  palette2("dark", "deep-space", "070b1a 141d3c 3e5bd9 8fb3ff e9f0ff", "science, AI, app"),
   palette2("warm", "campfire", "1f1410 8c2f14 e4572e f6a53c ffe9c7", "outdoor, camping"),
   palette2("muted", "slate-and-sand", "1f2933 52606d c2a878 e8dcc4 faf8f4", "law, consulting"),
   palette2("vivid", "electric-lime", "10140a 3d5a00 a6e22e 7b5cff f8fde8", "startup, crypto, sport"),
   palette2("earthy", "moss-and-stone", "20261f 4b5d43 8c9a84 c7c9bd f4f4ef", "wellness, yoga"),
-  palette2("cool", "violet-hour", "1c1433 4c2fa0 8b6cf0 cbbcfb f8f6ff", "app, ai, startup"),
+  palette2("cool", "violet-hour", "1c1433 4c2fa0 8b6cf0 cbbcfb f8f6ff", "app, AI, startup"),
   palette2("pastel", "baby-steps", "3b4a5a a7c7e7 f7c8c2 fbe7b2 fefcf8", "baby, kids"),
   palette2("dark", "carbon-coral", "111214 2a2d32 ff6b5a ffb4a6 f4f1ef", "fitness, gym, sport"),
   palette2("warm", "saffron-silk", "2e1a2b 8e2f4f e07a1f f4b942 fff5dd", "fashion, spices"),
@@ -31672,12 +31672,12 @@ var readyPalettes = [
   palette2("muted", "pressed-flowers", "2e2a33 77678a b08ea2 d9c9bd f8f4f1", "stationery, craft"),
   palette2("vivid", "neon-city", "120428 ff2a7f 7a2bf0 12d6e8 f7f4ff", "cyberpunk, game, esports"),
   palette2("earthy", "matcha-latte", "242e1a 6b8a3a a8bf76 dfe6c0 f9f8ee", "matcha, tea, cafe"),
-  palette2("cool", "mediterranean-shore", "0b2545 1763b8 58aee0 f0dfbf fdfcf8", "mediterranean, hotel, seafood"),
-  palette2("pastel", "sakura", "4a2c3a f3aec2 f9d6df c8dbbe fffafa", "japanese, spring, sushi"),
-  palette2("dark", "pumpkin-night", "130c16 2f1c40 f07019 f8b46c f9f1e6", "halloween, party"),
+  palette2("cool", "mediterranean-shore", "0b2545 1763b8 58aee0 f0dfbf fdfcf8", "Mediterranean, hotel, seafood"),
+  palette2("pastel", "sakura", "4a2c3a f3aec2 f9d6df c8dbbe fffafa", "Japanese, spring, sushi"),
+  palette2("dark", "pumpkin-night", "130c16 2f1c40 f07019 f8b46c f9f1e6", "Halloween, party"),
   palette2("warm", "burgundy-cellar", "2a0f16 7a1c3a bd4a4a e6b98a fbf4ea", "burgundy, winery, restaurant"),
   palette2("muted", "mustard-cardigan", "2b2923 8b6f2a c9a13b a7b0a0 f7f2e4", "mustard, retro, vinyl"),
-  palette2("vivid", "christmas-eve", "1a1c18 b71f2e 1d6b46 dca33c fcf7ec", "christmas, gifts")
+  palette2("vivid", "christmas-eve", "1a1c18 b71f2e 1d6b46 dca33c fcf7ec", "Christmas, gifts")
 ];
 var RELATED_WORDS2 = {
   "barber barbershop tattoo": ["luxury", "leather", "vintage"],
@@ -31702,9 +31702,9 @@ var RELATED_WORDS2 = {
   "furniture decor home carpenter wood": ["interior", "craft"],
   "construction builder building engineering industrial factory renovation": ["architecture", "corporate"],
   "realtor apartment property housing": ["real estate"],
-  "tech software api programming coding code devtools": ["developer", "saas"],
-  "dashboard crm analytics": ["saas", "finance"],
-  "robot robotics space astronomy": ["ai", "science"],
+  "tech software api programming coding code devtools": ["developer", "SaaS"],
+  "dashboard crm analytics": ["SaaS", "finance"],
+  "robot robotics space astronomy": ["AI", "science"],
   "charity nonprofit environment climate": ["eco"],
   "course courses tutor teacher university kindergarten learning": ["education", "school"],
   "news magazine newspaper writer author journal": ["blog", "writing"],
@@ -31722,7 +31722,7 @@ var RELATED_WORDS2 = {
   "elegant premium expensive": ["luxury"],
   retro: ["vintage"],
   "synthwave vaporwave 80s neon": ["cyberpunk", "club"],
-  "xmas holiday holidays": ["christmas"],
+  "xmas holiday holidays": ["Christmas"],
   "valentine valentines love romantic": ["wedding", "florist"],
   easter: ["spring"],
   "ice gelato": ["sweets"],
@@ -31750,7 +31750,7 @@ function paletteTitle(name) {
 }
 function searchPalettes({ query = "", colors = [], mood }) {
   const exact = colors.length > 0 || query.includes("#");
-  const direct = (source) => source.picks.some((use) => query.toLowerCase().includes(use));
+  const direct = (source) => source.picks.some((use) => query.toLowerCase().includes(use.toLowerCase()));
   const ordered = readyPalettes.toSorted((a, b) => Number(direct(b)) - Number(direct(a)));
   const candidates = ordered.map((source) => ({
     ...source,

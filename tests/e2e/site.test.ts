@@ -101,6 +101,33 @@ describe("gallery", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("the search and the family are in the link, and Back brings them back", async () => {
+		const { page, errors } = await site.open("/cards/");
+		const visible = () => page.locator("[data-color-item]:visible").evaluateAll((cards) => cards.map((card) => (card as HTMLElement).dataset.colorSlug));
+		await page.fill("#colors-gallery-root [data-search-input]", "grainy blue");
+		await page.click("[data-tag-filter=noise]");
+		await page.locator("[data-colors-count]", { hasNotText: "Showing 388" }).waitFor();
+		expect(new URL(page.url()).search).toBe("?q=grainy+blue&tag=noise");
+		const found = await visible();
+		expect(found[0]).toBe("noise-overlay-blue");
+
+		await page.goto(`${site.url}/gradient/noise-overlay-blue/`);
+		await page.goBack();
+		await page.locator("[data-colors-count]", { hasText: `Showing ${found.length} of` }).waitFor();
+		expect(await visible()).toEqual(found);
+		expect(await page.inputValue("#colors-gallery-root [data-search-input]")).toBe("grainy blue");
+		expect(await page.getAttribute("[data-tag-filter=noise]", "aria-pressed")).toBe("true");
+
+		await page.fill("#colors-gallery-root [data-search-input]", "");
+		await page.click("[data-tag-filter=all]");
+		expect(new URL(page.url()).search).toBe("");
+		expect((await visible()).length).toBe(388);
+		await page.goto(`${site.url}/cards/?tag=nope`);
+		expect((await visible()).length).toBe(388);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
 	test("favorites persist across pages", async () => {
 		const { page } = await site.open("/gradient/glow-siri-halo/");
 		await page.click("[data-favorite-toggle]");
