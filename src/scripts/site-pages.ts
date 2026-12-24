@@ -39,7 +39,7 @@ export const sitePages: SitePage[] = [
 	page("Contrast checker", getGeneratorContrastPath(), "WCAG contrast of text on a background", "contrast wcag accessibility a11y readable checker"),
 	page("MCP for AI agents", getMcpPath(), "Use the site from Claude, Codex, Cursor, or VS Code", "mcp agent agents claude codex cursor vscode"),
 	page("All gradients", getCardsPath(), "The full gallery, with search by word or color", "gradient gallery catalog cards"),
-	page("Ready palettes", getPalettesPath(), "Hand-picked palettes by business and mood", "palette ready"),
+	page("Ready palettes", getPalettesPath(), "Curated palettes by business and mood", "palette ready"),
 	page("Gradient text and blocks", getGeneratorPresetsPath(), "Any catalog gradient as text or as a block", "presets text gradient generator"),
 	page("Instagram post", getGeneratorInstagramPath(), "A gradient at Instagram size, as a PNG", "instagram post generator"),
 	page("Pantone Color of the Year", getPantonePath(), "Every year, with hex codes", "pantone"),

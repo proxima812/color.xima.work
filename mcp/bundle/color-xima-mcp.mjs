@@ -37150,7 +37150,7 @@ var commands = {
   },
   palettes: {
     usage: "palettes <words>",
-    summary: "Find a hand-picked palette by business, mood or color",
+    summary: "Find a curated palette by business, mood or color",
     options: [
       ["mood", "<mood>", list2(paletteMoods)],
       ["color", "<color>", "A color it should contain. Can be repeated"],
@@ -43466,10 +43466,10 @@ function gradientPicture(classNames) {
 }
 
 // mcp/server.ts
-var INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
+var INSTRUCTIONS = `color.xima gives you ${catalog.length} curated CSS gradients.
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
-For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+For colors, search_palettes finds a curated palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
 When the person has a brand color, pass it as brand to create_theme and create_starter_site every time, also together with a palette, and as keep to adjust_palette. From a palette alone the button color is a guess.
 To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
@@ -43565,7 +43565,7 @@ function createServer() {
   });
   server.registerTool("list_collections", {
     title: "List gradient collections",
-    description: "List the gradient families (tags) and the hand-made picks grouped by use case.",
+    description: "List the gradient families (tags) and the curated picks grouped by use case.",
     annotations: readOnly
   }, () => text(`Families, use as tag in search_gradients:
 ${listCollections().map(({ tag, count, example }) => `- ${tag}: ${count}, for example ${example}`).join(`
@@ -43575,7 +43575,7 @@ ${picks.map((pick4) => `- ${pick4.title}: ${pick4.description}
 `)}`));
   server.registerTool("search_palettes", {
     title: "Search ready palettes",
-    description: "Find hand-picked five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
+    description: "Find curated five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
     inputSchema: object3({
       query: string6().optional().describe('Business, mood or color in English, for example "bakery", "dark luxury", "ocean"'),
       mood: _enum3(paletteMoods).optional(),

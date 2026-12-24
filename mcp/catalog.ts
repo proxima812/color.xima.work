@@ -18,7 +18,7 @@ export interface CatalogGradient {
 	name: string;
 	className: string;
 	tag: TagId;
-	/** Titles of the hand-made picks that include this gradient. */
+	/** Titles of the curated picks that include this gradient. */
 	picks: string[];
 	description: string;
 	colors: string[];

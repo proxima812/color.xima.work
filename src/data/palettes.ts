@@ -2,7 +2,7 @@ import { gradientColorDistance } from "./gradient-colors";
 import { rankGradients } from "./search";
 
 /**
- * Hand-picked palettes. Each has five colors from a text color to a page background, with the accents in
+ * Curated palettes. Each has five colors from a text color to a page background, with the accents in
  * between, so it works as a site palette as it is. `tests/unit/palettes.test.ts` checks that.
  */
 export const paletteMoods = ["warm", "cool", "earthy", "pastel", "vivid", "dark", "muted"] as const;

@@ -6,7 +6,7 @@ export interface SearchableGradient {
 	name: string;
 	tag: string;
 	colors: readonly string[];
-	/** Titles of the hand-made picks that include it. */
+	/** Titles of the curated picks that include it. */
 	picks: readonly string[];
 }
 

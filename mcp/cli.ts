@@ -204,7 +204,7 @@ const commands: Record<string, Command> = {
 
 	palettes: {
 		usage: "palettes <words>",
-		summary: "Find a hand-picked palette by business, mood or color",
+		summary: "Find a curated palette by business, mood or color",
 		options: [
 			["mood", "<mood>", list(paletteMoods)],
 			["color", "<color>", "A color it should contain. Can be repeated"],

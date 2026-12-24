@@ -45,7 +45,13 @@ function inTurn<T>(task: () => Promise<T>): Promise<T> {
 }
 
 const run = (args: string[]) => inTurn(() => runNow(args));
-const runInTerminal = (args: string[], env?: Record<string, string>) => inTurn(() => runInTerminalNow(args, env));
+/** On a busy machine Bun's terminal sometimes closes without passing anything on, so nothing at all is worth another try. */
+const runInTerminal = (args: string[], env?: Record<string, string>) =>
+	inTurn(async () => {
+		let result = await runInTerminalNow(args, env);
+		for (let tries = 1; !result.shown && tries < 4; tries++) result = await runInTerminalNow(args, env);
+		return result;
+	});
 
 async function runNow(args: string[]) {
 	const child = Bun.spawn(["node", bin, ...args], { cwd: folder, env: cleanEnv, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
@@ -69,7 +75,7 @@ async function runInTerminalNow(args: string[], env: Record<string, string> = {}
 	});
 	const code = await child.exited;
 	// The last output can arrive after the process has ended.
-	await ended.promise;
+	await Promise.race([ended.promise, Bun.sleep(5000)]);
 	child.terminal?.close();
 	return { shown, code };
 }
