@@ -60,8 +60,25 @@ describe("theme", () => {
 		expect(pickBrand(terminal)).toBe("#22c55e");
 	});
 
-	test("the brand color is primary, unchanged in light mode", () => {
-		for (const brand of brands) expect(createTheme(brand).light.primary).toBe(brand);
+	test("the brand color is primary, unchanged in light mode wherever it can be seen", () => {
+		for (const brand of brands) {
+			const { light } = createTheme(brand);
+			if (light.primary !== brand) expect(contrastRatio(brand, light.background), brand).toBeLessThan(1.2);
+		}
+		expect(brands.filter((brand) => createTheme(brand).light.primary !== brand)).toEqual(["#ffffff", "#fef9c3"]);
+	});
+
+	test("a brand color that would disappear on the page is changed there, and only there", () => {
+		const white = createTheme("#ffffff");
+		expect(white.light.primary).toBe(white.light.foreground);
+		expect(white.dark.primary).toBe("#ffffff");
+		for (const pale of ["#fef9c3", "#f0f9ff", "#fdf2f8"]) {
+			const { light } = createTheme(pale);
+			expect(contrastRatio(light.primary, light.background), pale).toBeGreaterThanOrEqual(3);
+			expect(contrastRatio(light["primary-foreground"], light.primary), pale).toBeGreaterThanOrEqual(4.5);
+		}
+		// Yellow is light too, but people can see it.
+		expect(createTheme("#facc15").light.primary).toBe("#facc15");
 	});
 
 	test("gray neutrals have no tint", () => {

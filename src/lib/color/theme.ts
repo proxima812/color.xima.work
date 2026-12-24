@@ -89,6 +89,17 @@ export function pickBrand(palette: readonly string[]): string {
 	return accents.find((color) => vivid(color) && contrastRatio(color, paper) >= 3) ?? accents[0];
 }
 
+/** Below this a button has no visible edge: white on white is 1, a pale yellow about 1.1. */
+const INVISIBLE = 1.2;
+
+/** The brand color for buttons on this page, changed only when it would disappear there. */
+function visiblePrimary(brand: string, mode: "light" | "dark", { background, foreground }: ThemeParts): string {
+	if (mode === "dark") return ensureContrast(brand, background, 3);
+	if (contrastRatio(brand, background) >= INVISIBLE) return brand;
+	// White has no darker version of its own; a dark button is how white brands do it.
+	return hexToOklch(brand).c < 0.02 ? foreground : ensureContrast(brand, background, 3);
+}
+
 /** What one mode is made of before contrast fixes and derived tokens. */
 interface ThemeParts {
 	background: string;
@@ -167,8 +178,8 @@ function paletteParts(palette: readonly string[], primary: string): Record<"ligh
 }
 
 /**
- * Light and dark themes from one brand color. The brand color stays exact as `primary` in the light
- * theme; the dark theme lightens it only when it would disappear into the background.
+ * Light and dark themes from one brand color. The brand color stays exact as `primary`, unless it
+ * would disappear into the page: near-white on a light one, near-black on a dark one.
  *
  * With a `palette`, its other colors are used too: the lightest for the page, the darkest for text, the
  * rest for accents and charts. Gray neutrals keep the page plain and take only accents and charts.
@@ -184,7 +195,7 @@ export function createTheme(brand: string, neutral: Neutral = "tinted", palette:
 	const build = (mode: "light" | "dark", destructive: string, chartLightness: number): ThemeColors => {
 		const parts = neutral === "gray" ? plain[mode] : colored[mode];
 		const { background, foreground, card } = parts;
-		const modePrimary = mode === "light" ? primary : ensureContrast(primary, background, 3);
+		const modePrimary = visiblePrimary(primary, mode, parts);
 		const derived = CHART_HUES.map((offset) =>
 			oklchToHex({ l: chartLightness, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }),
 		);

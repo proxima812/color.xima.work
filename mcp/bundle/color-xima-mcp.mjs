@@ -26555,6 +26555,14 @@ function pickBrand(palette) {
   const vivid = (color) => hexToOklch(color).c >= hexToOklch(accents[0]).c * 0.4;
   return accents.find((color) => vivid(color) && contrastRatio(color, paper) >= 3) ?? accents[0];
 }
+var INVISIBLE = 1.2;
+function visiblePrimary(brand, mode, { background, foreground }) {
+  if (mode === "dark")
+    return ensureContrast(brand, background, 3);
+  if (contrastRatio(brand, background) >= INVISIBLE)
+    return brand;
+  return hexToOklch(brand).c < 0.02 ? foreground : ensureContrast(brand, background, 3);
+}
 function brandParts(primary, neutral) {
   const { c, h } = hexToOklch(primary);
   const tint = neutral === "tinted" ? Math.min(1, c / 0.1) : 0;
@@ -26625,7 +26633,7 @@ function createTheme(brand, neutral = "tinted", palette = []) {
   const build2 = (mode, destructive, chartLightness) => {
     const parts = neutral === "gray" ? plain[mode] : colored[mode];
     const { background, foreground, card } = parts;
-    const modePrimary = mode === "light" ? primary : ensureContrast(primary, background, 3);
+    const modePrimary = visiblePrimary(primary, mode, parts);
     const derived = CHART_HUES.map((offset) => oklchToHex({ l: chartLightness, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }));
     const charts = usePalette ? [primary, ...accents, ...derived.slice(1)].map((color) => ensureContrast(color, card, 2)).slice(0, 5) : derived;
     return {
@@ -31336,7 +31344,7 @@ function describePalette(colors, name, format, notation) {
     ...merging.length ? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`] : []
   ];
 }
-var brandInput = colorInput.optional().describe("Main color for buttons, unchanged in light mode. Can be left out when there is a palette");
+var brandInput = colorInput.optional().describe("Main color for buttons. Stays exact unless it would disappear on the page. Can be left out when there is a palette");
 var paletteInput = array(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).optional().describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
 function themeFrom(brand, palette3, neutral) {
   const main = brand ?? (palette3 && pickBrand(palette3));
@@ -31565,8 +31573,9 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
   }, ({ brand, palette: palette3, neutral, radius, format, notation, dark_mode }) => {
     const theme2 = themeFrom(brand, palette3, neutral);
     const code = formatTheme(theme2, format, { notation, darkMode: dark_mode, radius });
-    const lightened = theme2.dark.primary !== theme2.light.primary;
-    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${lightened ? ` In dark mode primary is ${theme2.dark.primary}, because the brand color would disappear there.` : ""}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme2.light.primary.slice(1)}${palette3 ? `&colors=${encodePalette(palette3)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`);
+    const main = toHexStrict(brand ?? pickBrand(palette3));
+    const changed = ["light", "dark"].filter((mode) => theme2[mode].primary !== main).map((mode) => ` In ${mode} mode primary is ${theme2[mode].primary}, because ${main} would disappear there.`);
+    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${changed.join("")}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${main.slice(1)}${palette3 ? `&colors=${encodePalette(palette3)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`);
   });
   server.registerTool("create_starter_site", {
     title: "Create a starter site",
