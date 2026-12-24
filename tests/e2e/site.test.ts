@@ -168,7 +168,7 @@ describe("gallery", () => {
 		const visible = () => page.locator("[data-color-item]:visible").evaluateAll((cards) => cards.map((card) => (card as HTMLElement).dataset.colorSlug));
 		await page.fill("#colors-gallery-root [data-search-input]", "grainy blue");
 		await page.click("[data-tag-filter=noise]");
-		await page.locator("[data-colors-count]", { hasNotText: "Showing 388" }).waitFor();
+		await page.locator("[data-colors-count]", { hasNotText: `Showing ${colors.length} of` }).waitFor();
 		expect(new URL(page.url()).search).toBe("?q=grainy+blue&tag=noise");
 		const found = await visible();
 		expect(found[0]).toBe("noise-overlay-blue");
@@ -183,9 +183,9 @@ describe("gallery", () => {
 		await page.fill("#colors-gallery-root [data-search-input]", "");
 		await page.click("[data-tag-filter=all]");
 		expect(new URL(page.url()).search).toBe("");
-		expect((await visible()).length).toBe(388);
+		expect((await visible()).length).toBe(colors.length);
 		await page.goto(`${site.url}/cards/?tag=nope`);
-		expect((await visible()).length).toBe(388);
+		expect((await visible()).length).toBe(colors.length);
 		expect(errors).toEqual([]);
 		await page.context().close();
 	}, 20_000);
