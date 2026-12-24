@@ -230,6 +230,13 @@ describe("color tools", () => {
 	test("contrast passes, fixes, or says it cannot be done", async () => {
 		expect((await call("check_contrast", { foreground: "#000", background: "#fff" })).text).toContain("/generator/contrast/?text=000000&background=ffffff");
 		expect((await call("check_contrast", { foreground: "#000", background: "#fff" })).text).toContain("21.00:1, WCAG AAA. Passes");
+		// White at 60% on black is #999999, not white.
+		const dim = (await call("check_contrast", { foreground: "rgb(255 255 255 / 60%)", background: "#000" })).text;
+		expect(dim).toContain("looks like #999999 here");
+		expect(dim).toContain("7.37:1");
+		const glass = await call("check_contrast", { foreground: "#fff", background: "#7c3aed80" });
+		expect(glass.isError).toBe(true);
+		expect(glass.text).toContain("see-through");
 		const low = await call("check_contrast", { foreground: "#a78bfa", background: "#ffffff" });
 		const fixed = low.text.match(/passes: (#[0-9a-f]{6})/)![1];
 		expect(contrastRatio(fixed, "#ffffff")).toBeGreaterThanOrEqual(4.5);
@@ -337,6 +344,12 @@ describe("site tools", () => {
 		const firstStop = gradient.match(/radial-gradient\([^#]*#[0-9a-fA-F]{6}|rgba\([^)]*\)/)![0];
 		expect(htmlOf(text)).toContain(firstStop.trim().split("\n")[0]);
 		expect((await call("create_starter_site", { ...site, gradient: "nope" })).isError).toBe(true);
+	});
+
+	test("names survive spaces and other alphabets", async () => {
+		expect((await call("get_gradient", { name: "Glow Siri Halo" })).text).toContain("radial-gradient");
+		expect((await call("create_scale", { color: "#0f766e", name: "Моя марка" })).text).toContain("--color-brand-700: #0f766e;");
+		expect((await call("generate_palette", { base: "#0f766e", name: "Моя" })).text).toContain("--palette-1:");
 	});
 
 	test("the build_site prompt adapts to a known color", async () => {

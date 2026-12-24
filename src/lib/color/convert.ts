@@ -205,6 +205,15 @@ export function findColors(text: string): string[] {
 	return [...new Set(colors)];
 }
 
+/** Opacity from 0 to 1 of a color as people write it: `#rrggbbaa`, `rgb(... / 50%)`, `rgba(..., 0.5)`. */
+export function alphaOf(token: string): number {
+	const hex = token.match(/^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
+	if (hex) return Number.parseInt(hex[1] ? hex[1] + hex[1] : hex[2], 16) / 255;
+	const alpha = token.match(/^(?:rgba?|hsla?|oklch)\((?:.*\/\s*|(?:[^,]+,){3}\s*)([\d.]+)(%?)\s*\)$/i);
+	if (!alpha) return 1;
+	return Number.parseFloat(alpha[1]) / (alpha[2] ? 100 : 1);
+}
+
 /** Like {@link parseColor}, but throws a message worth showing to the person who typed the color. */
 export function requireColor(input: string): Rgb {
 	const rgb = parseColor(input);

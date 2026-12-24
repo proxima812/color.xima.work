@@ -1,17 +1,9 @@
-import { colorDistance, hexToOklch, toHex } from "@/lib/color";
+import { alphaOf, colorDistance, hexToOklch, toHex } from "@/lib/color";
 
 /** Stops fainter than this only tint what is behind them, so they do not count as a visible color. */
 const MIN_ALPHA = 0.2;
 /** Colors closer than this look the same at a glance. */
 const SAME_COLOR = 0.06;
-
-function alphaOf(token: string): number {
-	const hex = token.match(/^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
-	if (hex) return Number.parseInt(hex[1] ? hex[1] + hex[1] : hex[2], 16) / 255;
-	const alpha = token.match(/^(?:rgba?|hsla?|oklch)\((?:.*\/\s*|(?:[^,]+,){3}\s*)([\d.]+)(%?)\s*\)$/i);
-	if (!alpha) return 1;
-	return Number.parseFloat(alpha[1]) / (alpha[2] ? 100 : 1);
-}
 
 /**
  * The visible colors of a CSS rule as hex, in source order and without near-duplicates. Reads

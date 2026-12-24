@@ -4,7 +4,9 @@ import { picks } from "@/data/picks";
 import { tagOrder } from "@/data/tags";
 import {
 	adjustPalette,
+	alphaOf,
 	bestTextColor,
+	blend,
 	CODE_FORMATS,
 	contrastLevel,
 	contrastRatio,
@@ -368,9 +370,15 @@ export function createServer(): McpServer {
 			}),
 			annotations: readOnly,
 		},
-		({ foreground, background, target }) => {
+		({ foreground: written, background, target }) => {
+			if (alphaOf(background) < 1) {
+				throw new Error(`${background} is see-through, so its contrast depends on what is behind it. Give the solid color people see.`);
+			}
+			// Text such as rgb(255 255 255 / 60%) is as dim as it looks on this background.
+			const opacity = alphaOf(written);
+			const foreground = opacity < 1 ? blend(written, background, opacity) : written;
 			const ratio = contrastRatio(foreground, background);
-			const summary = `${toHexStrict(foreground)} on ${toHexStrict(background)}: ${formatRatio(ratio)}, WCAG ${contrastLevel(ratio)}.`;
+			const summary = `${opacity < 1 ? `${written} looks like ${foreground} here. ` : ""}${toHexStrict(foreground)} on ${toHexStrict(background)}: ${formatRatio(ratio)}, WCAG ${contrastLevel(ratio)}.`;
 			const link = `See it with sample text: ${SITE_URL}/generator/contrast/?text=${toHexStrict(foreground).slice(1)}&background=${toHexStrict(background).slice(1)}`;
 			if (ratio >= target) return text(`${summary} Passes ${target}:1.`, link);
 			const fixed = ensureContrast(foreground, background, target);

@@ -15,6 +15,13 @@ export function contrastRatio(a: string, b: string): number {
 	return (high + 0.05) / (low + 0.05);
 }
 
+/** The solid color people see when `color` at this opacity lies on `background`, mixed the way browsers do. */
+export function blend(color: string, background: string, opacity: number): string {
+	const [top, under] = [requireColor(color), requireColor(background)];
+	const mix = (channel: "r" | "g" | "b") => top[channel] * opacity + under[channel] * (1 - opacity);
+	return rgbToHex({ r: mix("r"), g: mix("g"), b: mix("b") });
+}
+
 export type ContrastLevel = "AAA" | "AA" | "AA large" | "fail";
 
 export function contrastLevel(ratio: number): ContrastLevel {
