@@ -197,6 +197,7 @@ describe("color tools", () => {
 	});
 
 	test("contrast passes, fixes, or says it cannot be done", async () => {
+		expect((await call("check_contrast", { foreground: "#000", background: "#fff" })).text).toContain("/generator/contrast/?text=000000&background=ffffff");
 		expect((await call("check_contrast", { foreground: "#000", background: "#fff" })).text).toContain("21.00:1, WCAG AAA. Passes");
 		const low = await call("check_contrast", { foreground: "#a78bfa", background: "#ffffff" });
 		const fixed = low.text.match(/passes: (#[0-9a-f]{6})/)![1];

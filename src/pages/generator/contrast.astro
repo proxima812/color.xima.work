@@ -1,0 +1,13 @@
+---
+import { ContrastChecker } from "@/components/colors";
+import { getGeneratorContrastPath } from "@/config";
+import { BaseLayout } from "@/layouts";
+---
+
+<BaseLayout
+	title="Color contrast checker - color.xima"
+	description="Check the WCAG contrast of text and background colors, and get the closest color that passes AA or AAA."
+	canonicalPath={getGeneratorContrastPath()}
+>
+	<ContrastChecker />
+</BaseLayout>

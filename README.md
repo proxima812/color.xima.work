@@ -10,6 +10,7 @@
 - **388 hand-made CSS gradients.** Search, filter, copy as CSS or Tailwind CSS v4.
 - **Theme generator.** One brand color becomes a light and a dark shadcn/ui theme with readable text everywhere.
 - **Tailwind scale generator.** One color becomes every shade from 50 to 950, and stays exact on its own step.
+- **Contrast checker.** See whether text reads on its background, and take the closest color that does.
 - **Gradient generator.** Linear, radial, or conic, up to 10 colors, with smooth OKLCH blending and a link you can share.
 - **56 ready palettes.** Type "bakery", "wedding" or "ocean", open one and make it yours.
 - **Search by color.** Pick a color in the gallery and the closest of 388 gradients come first.

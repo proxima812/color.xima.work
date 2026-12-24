@@ -322,7 +322,8 @@ export function createServer(): McpServer {
 		({ foreground, background, target }) => {
 			const ratio = contrastRatio(foreground, background);
 			const summary = `${toHexStrict(foreground)} on ${toHexStrict(background)}: ${formatRatio(ratio)}, WCAG ${contrastLevel(ratio)}.`;
-			if (ratio >= target) return text(`${summary} Passes ${target}:1.`);
+			const link = `See it with sample text: ${SITE_URL}/generator/contrast/?text=${toHexStrict(foreground).slice(1)}&background=${toHexStrict(background).slice(1)}`;
+			if (ratio >= target) return text(`${summary} Passes ${target}:1.`, link);
 			const fixed = ensureContrast(foreground, background, target);
 			const reached = contrastRatio(fixed, background);
 			return text(
@@ -330,6 +331,7 @@ export function createServer(): McpServer {
 				reached >= target
 					? `Closest text color that passes: ${fixed} (${formatRatio(reached)}).`
 					: `No text color reaches ${target}:1 on this background. The best is ${fixed} (${formatRatio(reached)}); change the background instead.`,
+				link,
 			);
 		},
 	);

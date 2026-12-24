@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { Page } from "playwright-core";
 import colors from "@/data/colors.json";
-import { evenStops, GRADIENT_SPACES, GRADIENT_TYPES, gradientStyle, meshStyle } from "@/lib/color";
+import { contrastRatio, evenStops, GRADIENT_SPACES, GRADIENT_TYPES, gradientStyle, meshStyle } from "@/lib/color";
 import { readClipboard, startSite, type Site } from "./helpers";
 
 let site: Site;
@@ -18,6 +18,7 @@ const routes = [
 	"/generator/",
 	"/generator/gradient/",
 	"/generator/palette/",
+	"/generator/contrast/",
 	"/generator/scale/",
 	"/generator/theme/",
 	"/generator/presets/",
@@ -52,8 +53,8 @@ describe("accessibility", () => {
 			await page.evaluate(axe);
 			const found = await page.evaluate(async () => {
 				const { axe } = window as unknown as { axe: typeof import("axe-core") };
-				// The contrast table shows weak pairs on purpose.
-				const { violations } = await axe.run({ exclude: [["[data-palette-contrast]"]] });
+				// The contrast table and the contrast checker show weak pairs on purpose.
+				const { violations } = await axe.run({ exclude: [["[data-palette-contrast]"], ["[data-contrast-sample]"], ["[data-contrast-fixes] [aria-hidden]"]] });
 				return violations
 					.filter(({ impact }) => impact === "serious" || impact === "critical")
 					.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.target.join(" ")}`));
@@ -604,6 +605,38 @@ describe("scale generator", () => {
 		await page.fill("[data-scale-color]", "nope");
 		await page.keyboard.press("Enter");
 		await page.getByText("That is not a color yet").waitFor();
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("contrast checker", () => {
+	test("a weak pair gets a fix that passes, and the link reopens it", async () => {
+		const { page, errors } = await site.open("/generator/contrast/?text=a78bfa&background=ffffff");
+		await page.getByText("Too weak for text.").waitFor();
+		await page.click("[data-contrast-fix=text]");
+		await page.getByText("Good for all text.").waitFor();
+		const fixed = await page.inputValue("[data-contrast-input=text]");
+		expect(contrastRatio(fixed, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+		await page.click("[data-contrast-swap]");
+		expect(await page.inputValue("[data-contrast-input=background]")).toBe(fixed);
+		await page.click("[data-contrast-share]");
+		await page.getByText("Link copied").waitFor();
+		await page.goto(await readClipboard(page));
+		expect(await page.inputValue("[data-contrast-input=background]")).toBe(fixed);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("explains a wrong color and keeps the last good pair", async () => {
+		const { page } = await site.open("/generator/contrast/?text=000000&background=ffffff");
+		await page.getByText("21.00:1").waitFor();
+		await page.fill("[data-contrast-input=text]", "nope");
+		await page.keyboard.press("Enter");
+		await page.getByText("That is not a color yet").waitFor();
+		expect(await page.textContent("[data-contrast-ratio]")).toBe("21.00:1");
+		await page.fill("[data-contrast-input=text]", "white");
+		expect(await page.locator("[data-contrast-error]").isHidden()).toBe(true);
+		expect(await page.textContent("[data-contrast-ratio]")).toBe("1.00:1");
 		await page.context().close();
 	}, 20_000);
 });

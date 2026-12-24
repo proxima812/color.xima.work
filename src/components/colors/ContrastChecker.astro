@@ -1,0 +1,260 @@
+---
+import { Icon } from "astro-icon/components";
+
+// The script fills in the numbers; these are the colors the page opens with.
+const initial = { text: "#a78bfa", background: "#ffffff" };
+
+const ghostButton =
+	"inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100";
+const panelClass = "min-w-0 space-y-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900";
+const panelTitle = "text-sm font-semibold text-zinc-800 dark:text-zinc-200";
+
+const fields = [
+	{ part: "text", label: "Text" },
+	{ part: "background", label: "Background" },
+] as const;
+
+const checks = [
+	{ target: 4.5, label: "Body text", level: "AA" },
+	{ target: 3, label: "Large text, from 24px or 19px bold", level: "AA" },
+	{ target: 3, label: "Icons, borders and form fields", level: "AA" },
+	{ target: 7, label: "Body text", level: "AAA" },
+	{ target: 4.5, label: "Large text", level: "AAA" },
+];
+---
+
+<section class="space-y-8" data-contrast-checker>
+	<header class="space-y-4">
+		<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Generator</p>
+		<h1 class="max-w-3xl text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">
+			Check color contrast
+		</h1>
+		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+			See whether people can read your text on its background. If they cannot, take the closest color that works.
+		</p>
+	</header>
+
+	<div class="space-y-4">
+		<form class="flex flex-wrap items-end gap-2" data-contrast-form>
+			{
+				fields.map(({ part, label }, index) => (
+					<>
+						{index === 1 && (
+							<button type="button" class={`${ghostButton} px-2.5`} data-contrast-swap aria-label="Swap colors">
+								<Icon name="mdi:swap-horizontal" class="h-4 w-4" aria-hidden="true" />
+							</button>
+						)}
+						<fieldset class="flex items-center gap-2">
+							<legend class="mb-1.5 text-sm text-zinc-600 dark:text-zinc-300">{label}</legend>
+							<input
+								type="color"
+								value={initial[part]}
+								class="h-9 w-12 cursor-pointer rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-950"
+								data-contrast-picker={part}
+								aria-label={`Pick the ${part} color`}
+							/>
+							<input
+								value={initial[part]}
+								class="h-9 w-32 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
+								autocomplete="off"
+								spellcheck="false"
+								data-contrast-input={part}
+								aria-label={`${label} color, for example #7c3aed`}
+								aria-describedby="contrast-error"
+							/>
+						</fieldset>
+					</>
+				))
+			}
+			<button type="submit" class="sr-only" tabindex="-1">Check</button>
+			<button type="button" class={`${ghostButton} sm:ml-auto`} data-contrast-share>
+				<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
+				<span data-contrast-share-label>Copy link</span>
+			</button>
+		</form>
+		<p id="contrast-error" class="text-sm text-zinc-600 dark:text-zinc-300" role="alert" data-contrast-error hidden></p>
+
+		<div
+			class="space-y-4 rounded-xl border border-zinc-200 p-6 sm:p-10 dark:border-zinc-800"
+			style={`color:${initial.text};background:${initial.background}`}
+			data-contrast-sample
+		>
+			<p class="text-4xl font-semibold tracking-tight sm:text-5xl">Can you read this?</p>
+			<p class="max-w-prose leading-7">
+				Most text on a page is this size. People read it on old laptops, in the sun, and with tired eyes, so it needs more
+				contrast than a headline.
+			</p>
+			<p class="text-sm">Small print gets lost first.</p>
+		</div>
+	</div>
+
+	<div class="grid gap-6 lg:grid-cols-2">
+		<div class={panelClass}>
+			<h2 class={panelTitle}>Result</h2>
+			<p aria-live="polite">
+				<span class="block text-5xl font-semibold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50" data-contrast-ratio></span>
+				<span class="mt-2 block text-sm text-zinc-500 dark:text-zinc-400" data-contrast-verdict></span>
+			</p>
+			<ul class="divide-y divide-zinc-200 text-sm text-zinc-600 dark:divide-zinc-800 dark:text-zinc-300">
+				{
+					checks.map(({ target, label, level }) => (
+						<li class="group flex items-center gap-3 py-2.5" data-contrast-check={target}>
+							<span class="w-10 shrink-0 text-xs font-semibold text-zinc-500 dark:text-zinc-400">{level}</span>
+							<span class="min-w-0 flex-1">{label}</span>
+							<span class="text-zinc-500 tabular-nums dark:text-zinc-400">{target}:1</span>
+							<span class="inline-flex w-14 items-center gap-1 font-medium text-zinc-900 dark:text-zinc-100">
+								<Icon name="mdi:check" class="h-4 w-4 group-data-[pass=false]:hidden" aria-hidden="true" />
+								<Icon name="mdi:close" class="hidden h-4 w-4 group-data-[pass=false]:block" aria-hidden="true" />
+								<span data-check-label />
+							</span>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div class={panelClass}>
+			<h2 class={panelTitle}>Closest colors that work</h2>
+			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-contrast-hint></p>
+			<div class="space-y-2" data-contrast-fixes></div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { contrastRatio, ensureContrast, formatRatio, toHex } from "@/lib/color";
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+
+	type Part = "text" | "background";
+	const PARTS: Part[] = ["text", "background"];
+
+	const root = document.querySelector<HTMLElement>("[data-contrast-checker]")!;
+	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+	const picker = (part: Part) => find<HTMLInputElement>(`[data-contrast-picker=${part}]`);
+	const input = (part: Part) => find<HTMLInputElement>(`[data-contrast-input=${part}]`);
+	const error = find("[data-contrast-error]");
+	const sample = find("[data-contrast-sample]");
+	const fixes = find("[data-contrast-fixes]");
+
+	const params = new URLSearchParams(window.location.search);
+	const colors = Object.fromEntries(
+		PARTS.map((part) => [part, toHex(params.get(part) ?? "") ?? picker(part).value]),
+	) as Record<Part, string>;
+	let urlTimer: number | undefined;
+
+	function currentUrl(): string {
+		const url = new URL(window.location.href);
+		url.search = "";
+		for (const part of PARTS) url.searchParams.set(part, colors[part].slice(1));
+		return url.toString();
+	}
+
+	function verdict(ratio: number): string {
+		if (ratio >= 7) return "Easy to read at any size.";
+		if (ratio >= 4.5) return "Good for all text.";
+		if (ratio >= 3) return "Only for large text and icons.";
+		return "Too weak for text.";
+	}
+
+	function fixButton(part: Part, target: number): HTMLElement | undefined {
+		const other = part === "text" ? "background" : "text";
+		const hex = ensureContrast(colors[part], colors[other], target);
+		const ratio = contrastRatio(hex, colors[other]);
+		// Some pairs cannot get there by changing one side only.
+		if (ratio < target) return undefined;
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className =
+			"flex w-full cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 p-2 text-left text-sm text-zinc-600 transition hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:focus-visible:outline-zinc-100";
+		const swatch = document.createElement("span");
+		swatch.className = "grid h-10 w-14 shrink-0 place-items-center rounded-lg text-base font-semibold ring-1 ring-black/10 dark:ring-white/15";
+		swatch.style.color = part === "text" ? hex : colors.text;
+		swatch.style.background = part === "background" ? hex : colors.background;
+		swatch.textContent = "Aa";
+		swatch.setAttribute("aria-hidden", "true");
+		const label = document.createElement("span");
+		label.className = "min-w-0 flex-1";
+		label.textContent = `${part === "text" ? "Text" : "Background"} ${hex}`;
+		const value = document.createElement("span");
+		value.className = "shrink-0 text-zinc-500 tabular-nums dark:text-zinc-400";
+		value.textContent = formatRatio(ratio);
+		button.append(swatch, label, " ", value);
+		button.dataset.contrastFix = part;
+		button.addEventListener("click", () => {
+			setColor(part, hex);
+			input(part).focus();
+		});
+		return button;
+	}
+
+	function render() {
+		const ratio = contrastRatio(colors.text, colors.background);
+		sample.style.color = colors.text;
+		sample.style.background = colors.background;
+		find("[data-contrast-ratio]").textContent = formatRatio(ratio);
+		find("[data-contrast-verdict]").textContent = verdict(ratio);
+		root.querySelectorAll<HTMLElement>("[data-contrast-check]").forEach((row) => {
+			const pass = ratio >= Number(row.dataset.contrastCheck);
+			row.dataset.pass = String(pass);
+			row.querySelector("[data-check-label]")!.textContent = pass ? "Pass" : "Fail";
+		});
+
+		const target = ratio < 4.5 ? 4.5 : 7;
+		const found = ratio >= 7 ? [] : PARTS.map((part) => fixButton(part, target)).filter((button) => button !== undefined);
+		fixes.replaceChildren(...found);
+		find("[data-contrast-hint]").textContent =
+			ratio >= 7
+				? "Nothing to fix. This pair passes the strictest level."
+				: found.length === 0
+					? `Changing one color is not enough for ${target}:1. Change both.`
+					: ratio < 4.5
+						? "Same hue, only lighter or darker, until body text passes AA. Change one side."
+						: "This pair passes AA. For AAA, change one side.";
+
+		window.clearTimeout(urlTimer);
+		urlTimer = window.setTimeout(() => window.history.replaceState(null, "", currentUrl()), 200);
+	}
+
+	function apply(part: Part, hex: string) {
+		colors[part] = hex;
+		picker(part).value = hex;
+		input(part).setAttribute("aria-invalid", "false");
+		error.hidden = PARTS.every((name) => input(name).getAttribute("aria-invalid") !== "true");
+		render();
+	}
+	function setColor(part: Part, hex: string) {
+		input(part).value = hex;
+		apply(part, hex);
+	}
+	function finishTyping(part: Part) {
+		const hex = toHex(input(part).value);
+		if (hex) return setColor(part, hex);
+		input(part).setAttribute("aria-invalid", "true");
+		error.textContent = "That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.";
+		error.hidden = false;
+	}
+
+	for (const part of PARTS) {
+		picker(part).addEventListener("input", () => setColor(part, picker(part).value));
+		// A finished color applies while typing; the text itself is left alone.
+		input(part).addEventListener("input", () => {
+			const hex = toHex(input(part).value);
+			if (hex) apply(part, hex);
+		});
+		input(part).addEventListener("change", () => finishTyping(part));
+	}
+	find("[data-contrast-form]").addEventListener("submit", (event) => {
+		event.preventDefault();
+		PARTS.forEach(finishTyping);
+	});
+	find("[data-contrast-swap]").addEventListener("click", () => {
+		const { text, background } = colors;
+		setColor("text", background);
+		setColor("background", text);
+	});
+	find("[data-contrast-share]").addEventListener("click", async () => {
+		if (await copyText(currentUrl())) flashLabel(find("[data-contrast-share-label]"), "Link copied");
+	});
+
+	for (const part of PARTS) setColor(part, colors[part]);
+</script>
