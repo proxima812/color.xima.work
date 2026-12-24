@@ -207,7 +207,7 @@ export function findColors(text: string): string[] {
 
 /** Opacity from 0 to 1 of a color as people write it: `#rrggbbaa`, `rgb(... / 50%)`, `rgba(..., 0.5)`. */
 export function alphaOf(token: string): number {
-	const hex = token.match(/^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
+	const hex = token.match(/^#?(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
 	if (hex) return Number.parseInt(hex[1] ? hex[1] + hex[1] : hex[2], 16) / 255;
 	const alpha = token.match(/^(?:rgba?|hsla?|oklch)\((?:.*\/\s*|(?:[^,]+,){3}\s*)([\d.]+)(%?)\s*\)$/i);
 	if (!alpha) return 1;

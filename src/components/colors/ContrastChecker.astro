@@ -73,6 +73,7 @@ const checks = [
 			</button>
 		</form>
 		<p id="contrast-error" class="text-sm text-zinc-600 dark:text-zinc-300" role="alert" data-contrast-error hidden></p>
+		<p class="text-sm text-zinc-600 empty:hidden dark:text-zinc-300" role="status" data-contrast-note></p>
 
 		<div
 			class="space-y-4 rounded-xl border border-zinc-200 p-6 sm:p-10 dark:border-zinc-800"
@@ -122,7 +123,7 @@ const checks = [
 </section>
 
 <script>
-	import { contrastRatio, ensureContrast, formatRatio, toHex } from "@/lib/color";
+	import { alphaOf, blend, contrastRatio, ensureContrast, formatRatio, toHex } from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 
 	type Part = "text" | "background";
@@ -133,14 +134,26 @@ const checks = [
 	const picker = (part: Part) => find<HTMLInputElement>(`[data-contrast-picker=${part}]`);
 	const input = (part: Part) => find<HTMLInputElement>(`[data-contrast-input=${part}]`);
 	const error = find("[data-contrast-error]");
+	const note = find("[data-contrast-note]");
 	const sample = find("[data-contrast-sample]");
 	const fixes = find("[data-contrast-fixes]");
 
 	const params = new URLSearchParams(window.location.search);
-	const colors = Object.fromEntries(
-		PARTS.map((part) => [part, toHex(params.get(part) ?? "") ?? picker(part).value]),
-	) as Record<Part, string>;
+	const colors = Object.fromEntries(PARTS.map((part) => [part, picker(part).value])) as Record<Part, string>;
 	let urlTimer: number | undefined;
+
+	/** See-through text is judged by the color people end up seeing on the background. */
+	function readColor(part: Part, written: string): string | null {
+		const hex = toHex(written);
+		const opacity = alphaOf(written.trim());
+		return hex && part === "text" && opacity < 1 ? blend(hex, colors.background, opacity) : hex;
+	}
+	function noteFor(part: Part, written: string): string {
+		if (alphaOf(written.trim()) === 1) return "";
+		return part === "text"
+			? `${written.trim()} is see-through. On this background people see ${colors.text}, so that is what is checked.`
+			: `${written.trim()} is see-through, and what is behind it is unknown. It is checked as solid ${colors.background}.`;
+	}
 
 	function currentUrl(): string {
 		const url = new URL(window.location.href);
@@ -216,6 +229,8 @@ const checks = [
 	}
 
 	function apply(part: Part, hex: string) {
+		// Enter applies both fields again; only a real change makes the note outdated.
+		if (colors[part] !== hex) note.textContent = "";
 		colors[part] = hex;
 		picker(part).value = hex;
 		input(part).setAttribute("aria-invalid", "false");
@@ -227,8 +242,14 @@ const checks = [
 		apply(part, hex);
 	}
 	function finishTyping(part: Part) {
-		const hex = toHex(input(part).value);
-		if (hex) return setColor(part, hex);
+		const written = input(part).value;
+		const hex = readColor(part, written);
+		if (hex) {
+			setColor(part, hex);
+			const message = noteFor(part, written);
+			note.textContent = message || note.textContent;
+			return;
+		}
 		input(part).setAttribute("aria-invalid", "true");
 		error.textContent = "That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.";
 		error.hidden = false;
@@ -238,7 +259,7 @@ const checks = [
 		picker(part).addEventListener("input", () => setColor(part, picker(part).value));
 		// A finished color applies while typing; the text itself is left alone.
 		input(part).addEventListener("input", () => {
-			const hex = toHex(input(part).value);
+			const hex = readColor(part, input(part).value);
 			if (hex) apply(part, hex);
 		});
 		input(part).addEventListener("change", () => finishTyping(part));
@@ -256,5 +277,11 @@ const checks = [
 		if (await copyText(currentUrl())) flashLabel(find("[data-contrast-share-label]"), "Link copied");
 	});
 
-	for (const part of PARTS) setColor(part, colors[part]);
+	// The background first: see-through text is mixed with it.
+	for (const part of ["background", "text"] as const) {
+		const written = params.get(part) ?? "";
+		const hex = readColor(part, written);
+		setColor(part, hex ?? colors[part]);
+		if (hex) note.textContent = noteFor(part, written) || note.textContent;
+	}
 </script>
