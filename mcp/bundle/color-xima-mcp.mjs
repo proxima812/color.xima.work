@@ -26747,6 +26747,22 @@ ${dark}
 ${inline}
 }`;
 }
+function shadcnItem(theme, { name = "color-xima-theme", title = "color.xima theme", notation = "hex", radius = DEFAULT_RADIUS } = {}) {
+  const variables = (colors) => {
+    const value = (token) => notation === "oklch" ? formatOklch(colors[token]) : colors[token];
+    return Object.fromEntries([
+      ...THEME_TOKENS.map((token) => [token, value(token)]),
+      ...SIDEBAR_ALIASES.map(([alias, source]) => [alias, value(source)])
+    ]);
+  };
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name,
+    type: "registry:theme",
+    title,
+    cssVars: { light: { radius: `${radius}rem`, ...variables(theme.light) }, dark: variables(theme.dark) }
+  };
+}
 // src/lib/color/vision.ts
 var VISION_TYPES = ["protanopia", "deuteranopia", "tritanopia"];
 var MATRICES = {
@@ -31590,17 +31606,17 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
       palette: paletteInput,
       neutral: neutralInput,
       radius: radiusInput,
-      format: _enum(THEME_FORMATS).default("css").describe("css for plain variables, tailwind for shadcn/ui or Tailwind CSS v4 projects, json for anything else"),
+      format: _enum([...THEME_FORMATS, "shadcn"]).default("css").describe("css for plain variables, shadcn for a shadcn/ui project (a file its CLI installs), tailwind to paste into shadcn/ui or Tailwind CSS v4 by hand, json for anything else"),
       notation: notationInput,
       dark_mode: _enum(["class", "media"]).default("class").describe("class switches with .dark on <html>, media follows the operating system")
     }),
     annotations: readOnly
   }, ({ brand, palette: palette3, neutral, radius, format, notation, dark_mode }) => {
     const theme2 = themeFrom(brand, palette3, neutral);
-    const code = formatTheme(theme2, format, { notation, darkMode: dark_mode, radius });
+    const code = format === "shadcn" ? JSON.stringify(shadcnItem(theme2, { notation, radius }), null, 2) : formatTheme(theme2, format, { notation, darkMode: dark_mode, radius });
     const main = toHexStrict(brand ?? pickBrand(palette3));
     const changed = ["light", "dark"].filter((mode) => theme2[mode].primary !== main).map((mode) => ` In ${mode} mode primary is ${theme2[mode].primary}, because ${main} would disappear there.`);
-    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${changed.join("")}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${main.slice(1)}${palette3 ? `&colors=${encodePalette(palette3)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`);
+    return text(codeBlock(format === "json" || format === "shadcn" ? "json" : "css", code), ...format === "shadcn" ? ["Save it as theme.json in the project and run `npx shadcn@latest add ./theme.json`. It replaces the colors in the project's CSS."] : [], `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${changed.join("")}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${main.slice(1)}${palette3 ? `&colors=${encodePalette(palette3)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`);
   });
   server.registerTool("create_starter_site", {
     title: "Create a starter site",

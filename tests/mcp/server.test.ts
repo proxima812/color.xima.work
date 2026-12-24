@@ -292,6 +292,16 @@ describe("site tools", () => {
 		expect(square).toContain("&radius=0");
 	});
 
+	test("a theme for the shadcn CLI holds every token, with real colors", async () => {
+		const { text } = await call("create_theme", { brand: "#0f766e", format: "shadcn", radius: 0.5 });
+		expect(text).toContain("npx shadcn@latest add ./theme.json");
+		const item = JSON.parse(text.match(/```json\n([\s\S]*?)\n```/)![1]);
+		expect(item.type).toBe("registry:theme");
+		expect(item.cssVars.light).toMatchObject({ radius: "0.5rem", primary: "#0f766e", "sidebar-primary": "#0f766e" });
+		expect(Object.keys(item.cssVars.dark).sort()).toEqual(Object.keys(item.cssVars.light).filter((key) => key !== "radius").sort());
+		for (const value of Object.values(item.cssVars.dark)) expect(value).toMatch(/^#[0-9a-f]{6}$/);
+	});
+
 	test("a chosen palette colors the theme and the site", async () => {
 		const palette = ["#3b2314", "#a4501f", "#e8a24c", "#f6d9a8", "#fff8ec"];
 		const { text } = await call("create_theme", { palette });

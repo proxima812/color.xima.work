@@ -748,6 +748,32 @@ describe("theme generator", () => {
 		await page.context().close();
 	});
 
+	test("installs in shadcn/ui: a file for your own theme, an address for a ready palette", async () => {
+		const { page, errors } = await site.open("/generator/theme/?color=0f766e");
+		const command = page.locator("[data-shadcn-command]");
+		await command.getByText("./theme.json").waitFor();
+		await page.selectOption("[data-theme-radius]", "0");
+		const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-shadcn-file]")]);
+		expect(file.suggestedFilename()).toBe("theme.json");
+		const item = await Bun.file((await file.path())!).json();
+		expect(item.cssVars.light).toMatchObject({ primary: "#0f766e", radius: "0rem" });
+
+		await page.goto(new URL("/palettes/?q=bakery", page.url()).href);
+		await page.click("[data-palette-name=bakery-morning] a:has-text('Theme')");
+		await command.getByText("/r/bakery-morning.json").waitFor();
+		expect(await page.locator("[data-shadcn-file]").isVisible()).toBe(false);
+		const address = new URL((await command.textContent())!.split(" ").at(-1)!);
+		const ready = await (await page.request.get(new URL(address.pathname, page.url()).href)).json();
+		// The address gives exactly the theme on the screen.
+		expect(await page.textContent("[data-theme-code]")).toContain(`--background: ${ready.cssVars.light.background};`);
+		expect(ready.cssVars.light.primary).toBe("#a4501f");
+		// Any change makes it your own theme again.
+		await page.check("[data-theme-neutral]");
+		await command.getByText("./theme.json").waitFor();
+		expect(errors).toEqual([]);
+		await page.context().close();
+	});
+
 	test("a typed color changes both previews and the code, and the link reopens it", async () => {
 		const { page, errors } = await site.open("/generator/theme/");
 		const before = await backgroundOf(page, "dark");

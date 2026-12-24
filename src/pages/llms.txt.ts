@@ -44,6 +44,10 @@ Colors are six-digit hex codes without \`#\`.
 - [Contrast check](${url(getGeneratorContrastPath())}?text=3b2314&background=fff8ec): \`?text=\` and \`&background=\`
 - [Ready palettes](${url(getPalettesPath())}?q=bakery): \`?q=\` with a business, a mood or a color
 
+## shadcn/ui
+
+- [A ready palette as a shadcn/ui theme](${url("/r/bakery-morning.json")}): run \`npx shadcn@latest add ${url("/r/bakery-morning.json")}\`. Names: ${readyPalettes.map(({ name }) => name).join(", ")}
+
 ## Data
 
 - [All gradients](${url(getCardsPath())})

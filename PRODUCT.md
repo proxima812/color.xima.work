@@ -48,7 +48,7 @@ Routes (all prerendered, `output: "static"`):
 - `/generator/palette/` — color palette generator: spacebar or button for a new palette, per-color lock, drag or arrow keys to reorder, sliders that shift the whole palette (lightness, vividness, warmth, hue; locked colors stay), native color picker, six harmonies, start from a brand color, a pasted palette (a list, CSS, or a link from another tool) or an image (picked, dropped or pasted; read in the browser, never uploaded), undo/redo, 50-950 scales, WCAG contrast table, color blindness preview with the pairs that merge, CSS / Tailwind v4 / SCSS / JSON / Figma export, PNG and SVG images, and a shareable `?colors=` URL. Hands its colors to the mesh generator through `?seed=`.
 - `/palettes/` — hand-picked five-color palettes (`src/data/palettes.ts`), text color to background: search by business, mood or color, mood filter, `?q=` and `?mood=` in the URL, copy hex, save. Each opens in the palette generator.
 - `/generator/gradient/` — linear, radial, or conic gradient from 2-10 stops (picked, or typed as hex, rgb(), or a name): angle, center, sRGB / OKLab / OKLCH blending, random colors, undo and redo, CSS / Tailwind / React code, PNG, save to Favorites, state in the URL. `?colors=` accepts a palette.
-- `/generator/theme/` — light and dark shadcn/ui theme from one brand color (`?color=7c3aed`, `&neutral=gray`, `&radius=0.5`) or a whole palette (`?colors=`: lightest for the page, darkest for text, the rest for accents): two live interface samples, every token with copy, output for shadcn/ui, plain CSS, or JSON, two files for Figma variables, and a one-page starter site to preview and download.
+- `/generator/theme/` — light and dark shadcn/ui theme from one brand color (`?color=7c3aed`, `&neutral=gray`, `&radius=0.5`) or a whole palette (`?colors=`: lightest for the page, darkest for text, the rest for accents): two live interface samples, every token with copy, output for shadcn/ui (to paste, or as a file for `shadcn add`), plain CSS, or JSON, two files for Figma variables, and a one-page starter site to preview and download.
 - `/generator/scale/` — 50-950 Tailwind scale from one color (`?color=`, `&name=`): the color stays exact on its step, light and dark sample, which steps are readable as text, Tailwind v4 / CSS / SCSS / JSON / Figma.
 - `/generator/contrast/` — WCAG contrast of a text and background pair (`?text=`, `&background=`): sample text, pass or fail per use, the closest text or background color that passes.
 - `/generator/presets/` — block and text generator for catalog gradients.
@@ -57,6 +57,7 @@ Routes (all prerendered, `output: "static"`):
 - `/mcp/` — how to connect the MCP server: one-click extension for Claude Desktop (`mcp/bundle/color-xima.mcpb`), download and per-app setup for the rest, example prompts, tool list (`src/data/mcp.ts`, kept in step with the server by a test).
 - `/daily/` — deterministic gradient of the day (redirect page).
 - `/random/` — random gradient (redirect page, `noindex`).
+- `/r/<palette>.json` — every ready palette as a shadcn/ui theme, for `npx shadcn@latest add <address>`.
 - `/robots.txt` — robots policy with sitemap link.
 - `/llms.txt` — for AI agents that were given a link to the site: how to connect the MCP server, URL patterns that open each generator with colors in place, and the JSON data files.
 
