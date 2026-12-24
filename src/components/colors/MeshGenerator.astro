@@ -355,6 +355,7 @@ const exportFormats = [
 		if (!hint) return;
 		hint.classList.remove("hidden");
 		window.clearTimeout(hintTimeout);
+		// ui-craft-detect-ignore-next-line: hides a message after two seconds; nothing is animated.
 		hintTimeout = window.setTimeout(() => hint.classList.add("hidden"), 2000);
 	}
 

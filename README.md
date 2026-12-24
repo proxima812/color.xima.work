@@ -189,6 +189,7 @@ Open `http://localhost:4321`. To make the MCP server link to your local copy, se
 | Command | What it does |
 | --- | --- |
 | `bun run check` | Types and Astro diagnostics |
+| `bun run lint:ui` | Looks for common interface mistakes in `src/`, offline |
 | `bun run test` | Unit tests and MCP server tests |
 | `bun run build` | Builds the site into `dist/` |
 | `bun run test:e2e` | Drives `dist/` in your installed Chrome |

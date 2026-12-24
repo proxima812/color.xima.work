@@ -24,6 +24,7 @@ export type CardSnippets = Record<string, { css: string; tailwind: string }>;
 function once<T>(url: string): () => Promise<T> {
 	let pending: Promise<T> | null = null;
 	return () => {
+		// ui-craft-detect-ignore-next-line: the failure goes to the caller, and each caller shows it.
 		pending ??= fetch(url)
 			.then((response) => {
 				if (!response.ok) throw new Error(`${url} answered ${response.status}`);

@@ -15,6 +15,7 @@
     "readme:images": "bun scripts/readme-images.ts",
     "readme:demo": "bun scripts/readme-demo.ts",
     "check": "astro check",
+    "lint:ui": "ui-craft-detect src",
     "test": "bun test --timeout 30000 tests/unit tests/mcp",
     "test:e2e": "bun test tests/e2e"
   },
@@ -38,6 +39,7 @@
     "axe-core": "^4.14.1",
     "playwright-core": "^1.66.1",
     "typescript": "^6.0.3",
+    "ui-craft-detect": "0.13.0",
     "zod": "^4.6.7"
   }
 }

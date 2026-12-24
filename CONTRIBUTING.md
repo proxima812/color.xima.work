@@ -52,6 +52,7 @@ What gets accepted: a gradient that looks clearly different from the ones alread
 
 ```bash
 bun run check
+bun run lint:ui
 bun run test
 bun run build
 bun run test:e2e
@@ -60,6 +61,8 @@ bun run test:e2e
 CI runs the same commands, in Chrome. To test Safari's engine or Firefox, run `bunx playwright-core install webkit firefox` once, then `E2E_BROWSER=webkit bun run test:e2e`.
 
 If you changed anything in `mcp/`, `src/lib/color/`, `src/data/` or `gradients.css`, run `bun run mcp:build` as well: CI fails when the bundle is out of date. If you changed a gradient or a ready palette, run `bun run og:pages` too: `bun run test` names the link preview pictures that are missing or out of date.
+
+`bun run lint:ui` is [ui-craft-detect](https://github.com/educlopez/ui-craft), a small checker that reads the files and sends nothing. Errors fail CI, warnings do not. When it is wrong about a line, put `ui-craft-detect-ignore-next-line` and the reason in a comment above; exceptions for a whole file or rule are in `.uicraftrc.json`, with reasons too.
 
 For interface changes, add a screenshot and read [DESIGN.md](DESIGN.md): the interface stays gray, so the gradients are the only color on the page. Color math belongs in `src/lib/color`, with a unit test.
 

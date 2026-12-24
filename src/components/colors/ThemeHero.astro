@@ -41,10 +41,10 @@ const bars = [45, 70, 55, 90, 65];
 					data-hero-picker
 					aria-label="Pick your brand color"
 				/>
-				<input
+				{/* ui-craft-detect-ignore-next-line: the box around the field shows the ring. */}
+				<input class="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none dark:text-zinc-100"
 					name="color"
 					value={brand}
-					class="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none dark:text-zinc-100"
 					autocomplete="off"
 					autocapitalize="off"
 					spellcheck="false"

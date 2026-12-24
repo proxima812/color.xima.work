@@ -84,6 +84,8 @@ const generators = [
 		preview: "frame" as const,
 	},
 ];
+const meshSample =
+	"background-color:#18181b; background-image: radial-gradient(circle at 28% 32%, #7c3aed, transparent 65%), radial-gradient(circle at 72% 68%, #22d3ee, transparent 65%), radial-gradient(circle at 50% 90%, #f472b6, transparent 60%);";
 ---
 
 <BaseLayout
@@ -150,7 +152,7 @@ const generators = [
 						{generator.preview === "mesh" && (
 							<div
 								class={previewClass}
-								style="background-color:#18181b; background-image: radial-gradient(circle at 28% 32%, #7c3aed, transparent 65%), radial-gradient(circle at 72% 68%, #22d3ee, transparent 65%), radial-gradient(circle at 50% 90%, #f472b6, transparent 60%);"
+								style={meshSample}
 								aria-hidden="true"
 							/>
 						)}

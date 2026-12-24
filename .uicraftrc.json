@@ -1,0 +1,14 @@
+{
+  "ignore": [
+    "**/styles/gradients.css"
+  ],
+  "rules": {
+    "uniform-border-radius": "off"
+  },
+  "reasons": {
+    "**/styles/gradients.css": "The catalog itself. Purple and cyan gradients are content that people come to copy, not decoration of the interface.",
+    "uniform-border-radius": "DESIGN.md: one radius everywhere is a rule of this site.",
+    "no-focus-visible": "Not switched off, but its warnings are false here: the rule reads one file at a time, and the ring is set once for everything in src/styles/global.css. The e2e test \"keyboard focus\" checks the real thing. In src/lib/registry.ts the match is a comment.",
+    "unit-mixing": "Not switched off. In src/lib/starter-site.ts it means 1px and 2px lines next to rem sizes, which is what the rule itself advises."
+  }
+}

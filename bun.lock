@@ -24,6 +24,7 @@
         "axe-core": "^4.14.1",
         "playwright-core": "^1.66.1",
         "typescript": "^6.0.3",
+        "ui-craft-detect": "0.13.0",
         "zod": "^4.6.7",
       },
     },
@@ -966,6 +967,8 @@
     "typescript-auto-import-cache": ["typescript-auto-import-cache@0.3.6", "", { "dependencies": { "semver": "^7.3.8" } }, "sha512-RpuHXrknHdVdK7wv/8ug3Fr0WNsNi5l5aB8MYYuXhq2UH5lnEB1htJ1smhtD5VeCsGr2p8mUDtd83LCQDFVgjQ=="],
 
     "ufo": ["ufo@1.6.4", "", {}, "sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA=="],
+
+    "ui-craft-detect": ["ui-craft-detect@0.13.0", "", { "bin": { "ui-craft-detect": "scripts/detect.mjs" } }, "sha512-P3ZceXO0e1pBSbBN6okzJZsqYAJkyDFGF4yLD1XP8iHiu1U9bnq8paBs686M3MttokaE26KK3fIMQUjAaSfk+w=="],
 
     "ultrahtml": ["ultrahtml@1.7.0", "", {}, "sha512-2xRd0VHoAQE4M+vF/DvFFB7pUV0ZxTW1TLi7lHQWnF/Sb5TPeEUV/l+hxcNnGO00ZXGnR0voCMmYRKQf+rvJ2g=="],
 
