@@ -1,2 +1,2 @@
 mcp/bundle/** linguist-generated=true -diff
-mcp/thumbs.json linguist-generated=true -diff
+src/data/thumbs.json linguist-generated=true -diff

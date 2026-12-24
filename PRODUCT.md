@@ -41,7 +41,7 @@ Routes (all prerendered, `output: "static"`):
 
 - `/` — landing: centred hero (count eyebrow, title, one-line description with a link to `/mcp/`, primary link to `/cards/` and secondary link to `/generator/palette/`), a full-bleed three-row gradient marquee with one family per row — linear, border, mesh — picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, twelve section cards (gallery, palette generator, gradient generator, theme generator, Tailwind scale, presets generator, mesh generator, Instagram post, ready palettes, picks, Pantone, MCP), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
 - `/cards/` — full gallery of all gradient cards, with in-page search, tag filters, and a color picker that puts the closest gradients first (`?color=7c3aed`).
-- `/gradient/[slug]/` — detail page per gradient.
+- `/gradient/[slug]/` — detail page per gradient, with its colors, whether black or white text reads on it (measured on `src/data/thumbs.json`), code, and similar gradients.
 - `/collection/[tag]/` — one page per tag from `tagOrder`.
 - `404` — unknown addresses, noindex, links to the gallery, the palette generator, and a random gradient.
 - `/generator/` — hub linking every generator.
@@ -68,7 +68,7 @@ Color engine:
 
 MCP server:
 
-- `mcp/` is a local stdio server (`bun run mcp`) that gives AI agents the same catalog and color engine the site uses. Tools must return code derived from `gradients.css` or `src/lib/color`, never authored separately. Tools that return palettes also return a small PNG of them (`mcp/picture.ts`), and `search_gradients` does the same from `mcp/thumbs.json`, which `bun run mcp:build` retakes when `gradients.css` changes. Tests in `tests/mcp` drive it as a child process.
+- `mcp/` is a local stdio server (`bun run mcp`) that gives AI agents the same catalog and color engine the site uses. Tools must return code derived from `gradients.css` or `src/lib/color`, never authored separately. Tools that return palettes also return a small PNG of them (`mcp/picture.ts`), and `search_gradients` does the same from `src/data/thumbs.json`, which `bun run mcp:build` retakes when `gradients.css` changes. Tests in `tests/mcp` drive it as a child process.
 
 Data and taxonomy:
 

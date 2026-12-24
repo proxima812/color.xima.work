@@ -90,6 +90,7 @@ function summarize(item: CatalogGradient): string {
 		`${item.name} (${item.tag})`,
 		`  colors: ${item.colors.join(" ")}`,
 		...(item.picks.length ? [`  good for: ${item.picks.join(", ")}`] : []),
+		...(item.textOn ? [`  text on it: ${item.textOn}`] : []),
 		`  preview: ${item.url}`,
 	];
 	return lines.join("\n");

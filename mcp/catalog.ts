@@ -5,6 +5,7 @@ import { extractRuleColors } from "@/data/gradient-colors";
 import { picks } from "@/data/picks";
 import { rankGradients, type GradientSearch } from "@/data/search";
 import { getCardTags, tagOrder, type TagId } from "@/data/tags";
+import { describeTextOn } from "@/data/thumbs";
 // Bundled as text, so the published single file needs no stylesheet next to it.
 import * as gradientsCssModule from "@/styles/gradients.css" with { type: "text" };
 
@@ -22,6 +23,8 @@ export interface CatalogGradient {
 	description: string;
 	colors: string[];
 	url: string;
+	/** Whether black or white text reads on it. */
+	textOn?: string;
 	snippets: CssSnippetFormats;
 }
 
@@ -40,6 +43,9 @@ export const catalog: CatalogGradient[] = [...colors]
 		description: describeGradient(name, extractRuleColors(snippets[className].css)),
 		colors: extractRuleColors(snippets[className].css),
 		url: `${SITE_URL}/gradient/${name}/`,
+		get textOn() {
+			return describeTextOn(className);
+		},
 		snippets: snippets[className],
 	}));
 

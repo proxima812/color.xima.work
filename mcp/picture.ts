@@ -1,6 +1,6 @@
-import { deflateSync, inflateSync } from "node:zlib";
+import { deflateSync } from "node:zlib";
+import { readThumb, THUMB_HEIGHT, THUMB_WIDTH } from "@/data/thumbs";
 import { requireColor } from "@/lib/color";
-import thumbs from "./thumbs.json";
 
 const ROW_HEIGHT = 56;
 const ROWS_WIDTH = 480;
@@ -117,19 +117,8 @@ const TILE_HEIGHT = 70;
 const TILE_COLUMNS = 4;
 const NUMBER_GREY = [0x7a, 0x7a, 0x85, 0xff];
 
-let thumbPixels: Uint8Array | undefined;
-/** The tiny pictures from `thumbs.json`, unpacked on first use. */
-function readThumbs(): Uint8Array {
-	if (thumbPixels) return thumbPixels;
-	thumbPixels = new Uint8Array(inflateSync(Buffer.from(thumbs.data, "base64")));
-	const line = thumbs.width * 3;
-	for (let at = 0; at < thumbPixels.length; at++) if (at % line >= 3) thumbPixels[at] += thumbPixels[at - 3];
-	return thumbPixels;
-}
-
 /** A PNG with gradients of the catalog side by side, numbered from 1 in reading order. */
 export function gradientPicture(classNames: readonly string[]): Uint8Array {
-	const small = readThumbs();
 	const columns = Math.min(TILE_COLUMNS, classNames.length);
 	const left = classNames.length > 1 ? GUTTER : 0;
 	const width = columns * (left + TILE_WIDTH + GAP) - GAP;
@@ -147,19 +136,19 @@ export function gradientPicture(classNames: readonly string[]): Uint8Array {
 				}
 			});
 		}
-		const start = thumbs.classNames.indexOf(className) * thumbs.width * thumbs.height * 3;
+		const small = readThumb(className);
 		for (let line = 0; line < TILE_HEIGHT; line++) {
-			const fromY = Math.min(Math.max(((line + 0.5) * thumbs.height) / TILE_HEIGHT - 0.5, 0), thumbs.height - 1);
-			const row = Math.min(Math.floor(fromY), thumbs.height - 2);
+			const fromY = Math.min(Math.max(((line + 0.5) * THUMB_HEIGHT) / TILE_HEIGHT - 0.5, 0), THUMB_HEIGHT - 1);
+			const row = Math.min(Math.floor(fromY), THUMB_HEIGHT - 2);
 			for (let column = 0; column < TILE_WIDTH; column++) {
-				const fromX = Math.min(Math.max(((column + 0.5) * thumbs.width) / TILE_WIDTH - 0.5, 0), thumbs.width - 1);
-				const cell = Math.min(Math.floor(fromX), thumbs.width - 2);
+				const fromX = Math.min(Math.max(((column + 0.5) * THUMB_WIDTH) / TILE_WIDTH - 0.5, 0), THUMB_WIDTH - 1);
+				const cell = Math.min(Math.floor(fromX), THUMB_WIDTH - 2);
 				const [right, down] = [fromX - cell, fromY - row];
-				const at = start + (row * thumbs.width + cell) * 3;
+				const at = (row * THUMB_WIDTH + cell) * 3;
 				const to = (y + line) * stride + 1 + (x + left + column) * 4;
 				for (let channel = 0; channel < 3; channel++) {
 					const above = small[at + channel] * (1 - right) + small[at + channel + 3] * right;
-					const next = at + channel + thumbs.width * 3;
+					const next = at + channel + THUMB_WIDTH * 3;
 					const below = small[next] * (1 - right) + small[next + 3] * right;
 					pixels[to + channel] = Math.round(above * (1 - down) + below * down);
 				}
