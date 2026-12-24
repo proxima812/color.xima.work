@@ -242,6 +242,86 @@ describe("search overlay", () => {
 	}, 20_000);
 });
 
+describe("search overlay by keyboard", () => {
+	const field = "[data-search-overlay] [data-search-input]";
+	const selected = (page: Page) =>
+		page.evaluate((selector) => {
+			const input = document.querySelector(selector)!;
+			const option = document.getElementById(input.getAttribute("aria-activedescendant")!);
+			const all = [...document.querySelectorAll("[data-search-results] [role=option]")];
+			return { position: all.indexOf(option!), marked: all.filter((item) => item.getAttribute("aria-selected") === "true").length, focused: document.activeElement === input, href: option?.getAttribute("href") };
+		}, field);
+
+	test("arrows move the selection around the list and Enter opens it", async () => {
+		const { page, errors } = await site.open("/");
+		await page.focus("[data-search-open]");
+		await page.keyboard.press("Enter");
+		await page.locator(field).fill("mesh");
+		await page.locator("[data-search-results] a").nth(7).waitFor();
+		expect(await page.getAttribute(field, "aria-expanded")).toBe("true");
+		expect(await page.textContent("[data-search-status]")).toBe("8 results");
+		expect(await selected(page)).toMatchObject({ position: 0, marked: 1, focused: true });
+		await page.keyboard.press("ArrowUp");
+		expect(await selected(page)).toMatchObject({ position: 7, marked: 1 });
+		await page.keyboard.press("ArrowDown");
+		await page.keyboard.press("ArrowDown");
+		const second = await selected(page);
+		expect(second).toMatchObject({ position: 1, marked: 1, focused: true });
+		await page.keyboard.press("Enter");
+		await page.waitForURL(`**${second.href}`);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("Enter before the results are there waits for them", async () => {
+		const { page } = await site.open("/");
+		await page.route("**/data/catalog.json", async (route) => {
+			await Bun.sleep(400);
+			await route.continue();
+		});
+		await page.click("[data-search-open]");
+		await page.fill(field, "siri-halo");
+		await page.keyboard.press("Enter");
+		await page.waitForURL("**/gradient/glow-siri-halo/");
+		await page.context().close();
+	}, 20_000);
+
+	test("nothing found has no list, Tab stays inside, and Esc gives focus back", async () => {
+		const { page } = await site.open("/");
+		await page.click("[data-search-open]");
+		await page.fill(field, "qqqqqqqq");
+		await page.locator("[data-search-status]", { hasText: "Nothing found" }).waitFor();
+		expect(await page.getAttribute(field, "aria-expanded")).toBe("false");
+		expect(await page.getAttribute(field, "aria-activedescendant")).toBeNull();
+		await page.keyboard.press("Enter");
+		expect(new URL(page.url()).pathname).toBe("/");
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-close"))).toBe(true);
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-input"))).toBe(true);
+		await page.keyboard.press("Escape");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-open"))).toBe(true);
+		await page.context().close();
+	}, 20_000);
+
+	test("axe accepts the open search, with and without results", async () => {
+		const axe = await Bun.file(require.resolve("axe-core/axe.min.js")).text();
+		const { page } = await site.open("/");
+		await page.evaluate(axe);
+		await page.click("[data-search-open]");
+		for (const query of ["", "mesh"]) {
+			await page.fill(field, query);
+			if (query) await page.locator("[data-search-results] a").nth(7).waitFor();
+			const found = await page.evaluate(async () => {
+				const { axe } = window as unknown as { axe: typeof import("axe-core") };
+				return (await axe.run("[data-search-overlay]")).violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`);
+			});
+			expect(found, query).toEqual([]);
+		}
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("tools in the header search", () => {
 	test("a tool comes first and opens; a color search is left alone", async () => {
 		const { page, errors } = await site.open("/");
