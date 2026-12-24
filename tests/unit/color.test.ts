@@ -10,6 +10,7 @@ import {
 	decodePalette,
 	encodePalette,
 	ensureContrast,
+	findColors,
 	formatHsl,
 	formatOklch,
 	formatRatio,
@@ -226,5 +227,20 @@ describe("export", () => {
 			$value: { colorSpace: "srgb", components: [0.4863, 0.2275, 0.9294], alpha: 1, hex: "#7c3aed" },
 		});
 		expect(file.accent.$value.components).toEqual([1, 0, 0]);
+	});
+});
+
+describe("findColors", () => {
+	test.each([
+		["a list", "#264653\n#2A9D8F\n#e9c46a", ["#264653", "#2a9d8f", "#e9c46a"]],
+		["a link from another tool", "https://coolors.co/palette/264653-2a9d8f-e9c46a", ["#264653", "#2a9d8f", "#e9c46a"]],
+		["CSS", ":root { --a: #fff; --facade: rgb(255 0 0 / 50%); --c: oklch(0 0 0); --d: #fff }", ["#ffffff", "#ff0000", "#000000"]],
+		["an array", '["264653","2a9d8f"]', ["#264653", "#2a9d8f"]],
+		["names", "tomato, white navy", ["#ff6347", "#ffffff", "#000080"]],
+		["ordinary text", "a red and a white one", []],
+		["an anchor", "see #section-2 and #added-later", []],
+		["nothing", "", []],
+	])("%s", (_, text, colors) => {
+		expect(findColors(text)).toEqual(colors);
 	});
 });

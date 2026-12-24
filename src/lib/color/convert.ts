@@ -190,6 +190,21 @@ export function toHex(input: string): string | null {
 	return rgb && rgbToHex(rgb);
 }
 
+/**
+ * Every different color in a piece of text, in order: a list, CSS, or a link from another palette tool.
+ * Codes without `#` count only when nothing is marked as a color, because ordinary text can look like them.
+ */
+export function findColors(text: string): string[] {
+	const marked = text.match(/\b(?:rgba?|hsla?|oklch)\([^()]+\)|#[0-9a-f]{3,8}(?![0-9a-z])/gi);
+	const plain = marked ?? text.match(/(?<![0-9a-z])[0-9a-f]{6}(?![0-9a-z])/gi);
+	const names = () => {
+		const words = text.split(/[\s,;]+/).filter(Boolean);
+		return words.every((word) => toHex(word)) ? words : [];
+	};
+	const colors = (plain ?? names()).map(toHex).filter((color) => color !== null);
+	return [...new Set(colors)];
+}
+
 /** Like {@link parseColor}, but throws a message worth showing to the person who typed the color. */
 export function requireColor(input: string): Rgb {
 	const rgb = parseColor(input);

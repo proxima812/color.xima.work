@@ -62,7 +62,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
 			Press space or tap Generate for a new palette, lock the colors you like, or start from your brand color or an
-			image. Copy it as CSS, Tailwind, or SCSS, or take it to Figma. Or pick a{" "}
+			image. Have colors already? Paste them all at once. Copy the result as CSS, Tailwind, or SCSS, or take it to Figma. Or pick a{" "}
 			<a
 				href={getPalettesPath()}
 				class="font-medium text-zinc-900 underline decoration-zinc-400 underline-offset-4 transition hover:decoration-current dark:text-zinc-100"
@@ -96,7 +96,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 				Add
 			</button>
 			<form class="flex items-center gap-2" data-palette-base-form>
-				<label class="sr-only" for="palette-base">Start from a color</label>
+				<label class="sr-only" for="palette-base">Start from a color, or paste a whole palette</label>
 				<input
 					id="palette-base"
 					class="h-9 w-32 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
@@ -354,6 +354,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		decodePalette,
 		encodePalette,
 		extractPalette,
+		findColors,
 		formatRatio,
 		formatTokens,
 		HARMONIES,
@@ -490,8 +491,24 @@ const VISION_LABELS: Record<VisionType, string> = {
 		commit({ ...state, colors: createPalette(mostVivid(state.colors), harmony, state.colors.length) });
 	}
 
+	/** Takes two or more colors from any text: a list, CSS, or a link from another palette tool. */
+	function usePalette(text: string): boolean {
+		const found = findColors(text);
+		if (found.length < MIN_PALETTE_SIZE) return false;
+		const colors = found.slice(0, MAX_PALETTE_SIZE);
+		baseInput.value = "";
+		baseInput.setAttribute("aria-invalid", "false");
+		showError(
+			found.length > colors.length ? `There were ${found.length} colors. These are the first ${colors.length}, the most a palette can hold.` : "",
+		);
+		commit({ colors, locked: colors.map(() => false) });
+		status.textContent = `Pasted palette: ${colors.join(", ")}`;
+		return true;
+	}
+
 	function useBaseColor(event: SubmitEvent) {
 		event.preventDefault();
+		if (usePalette(baseInput.value)) return;
 		const base = toHex(baseInput.value);
 		baseInput.setAttribute("aria-invalid", base ? "false" : "true");
 		if (!base) return showError("That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.");
@@ -787,7 +804,10 @@ const VISION_LABELS: Record<VisionType, string> = {
 	});
 	document.addEventListener("paste", (event) => {
 		const file = Array.from(event.clipboardData?.files ?? []).find(({ type }) => type.startsWith("image/"));
-		if (file) void useImage(file);
+		if (file) return void useImage(file);
+		// Handled here because a one-line field would glue the lines of a list together.
+		const elsewhere = event.target !== baseInput && (event.target as Element).matches?.("input, textarea");
+		if (!elsewhere && usePalette(event.clipboardData?.getData("text/plain") ?? "")) event.preventDefault();
 	});
 
 	addButton.addEventListener("click", () => {
