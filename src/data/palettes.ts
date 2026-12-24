@@ -154,9 +154,9 @@ const RELATED_WORDS: Record<string, readonly string[]> = {
 
 const relatedWords = Object.entries(RELATED_WORDS).map(([words, uses]) => ({ words: words.split(" "), uses }));
 
-/** Say nothing about the colors, as long as there is another word. */
+/** Say nothing about the colors, as long as there is another word. Every palette has a near black and a near white. */
 const FILLER = new Set(
-	"brand business company firm landing local modern my new online our page portal shop site small startup store studio website".split(" "),
+	"a and or the with for black white cream brand business company firm landing local modern my new online our page portal shop site small startup store studio website".split(" "),
 );
 
 function withoutFiller(query: string): string {
@@ -195,7 +195,10 @@ export function searchPalettes({ query = "", colors = [], mood }: PaletteSearch)
 		colors: exact ? source.colors : source.colors.slice(1, -1),
 		source,
 	}));
-	const words = query.replace(/\blight\b/gi, "pastel").replace(/\b(palettes?|schemes?)\b/gi, "");
+	const words = query
+		.replace(/\bblack (and|&) white\b/gi, "monochrome")
+		.replace(/\blight\b/gi, "pastel")
+		.replace(/\b(palettes?|schemes?)\b/gi, "");
 	const found = rankGradients(candidates, { query: withoutFiller(words), colors, tag: mood, everyWord: true, plainTone: true });
 	return found.map(({ source }) => source);
 }
