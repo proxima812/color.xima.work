@@ -335,6 +335,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 	} from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 	import { isPaletteSaved, togglePalette } from "@/scripts/favorites";
+	import { saveFile, toPng } from "@/scripts/image";
 
 	interface State {
 		colors: string[];
@@ -721,14 +722,8 @@ const VISION_LABELS: Record<VisionType, string> = {
 			const image = new Image();
 			image.src = url;
 			await image.decode();
-			const canvas = document.createElement("canvas");
 			// Twice the size, so the text stays sharp on phones and in slides.
-			canvas.width = PALETTE_IMAGE_SIZE.width * 2;
-			canvas.height = PALETTE_IMAGE_SIZE.height * 2;
-			canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-			const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-			if (!png) throw new Error("The canvas gave no image");
-			return png;
+			return await toPng(image, PALETTE_IMAGE_SIZE.width * 2, PALETTE_IMAGE_SIZE.height * 2);
 		} finally {
 			URL.revokeObjectURL(url);
 		}
@@ -739,13 +734,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 			const format = button.dataset.paletteDownload!;
 			const error = find("[data-palette-download-error]");
 			try {
-				const url = URL.createObjectURL(await paletteBlob(format));
-				const link = document.createElement("a");
-				link.href = url;
-				link.download = `palette-${encodePalette(state.colors)}.${format}`;
-				link.click();
-				// Some browsers read the file only after the click handler ends.
-				window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+				saveFile(await paletteBlob(format), `palette-${encodePalette(state.colors)}.${format}`);
 				error.hidden = true;
 			} catch {
 				error.hidden = false;
