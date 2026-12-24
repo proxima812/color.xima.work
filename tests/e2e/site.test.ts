@@ -364,6 +364,40 @@ describe("Instagram post", () => {
 	});
 });
 
+describe("palette order", () => {
+	const colorsIn = (page: Page) => new URL(page.url()).searchParams.get("colors");
+
+	test("a color moves by drag, one undo puts it back, and its lock goes with it", async () => {
+		const { page, errors } = await site.open("/generator/palette/?colors=111111-ff0000-eeeeee");
+		const lock = (index: number) => page.locator(`[data-palette-swatch="${index}"] [data-swatch-lock]`);
+		await lock(0).click();
+		const handle = (await page.locator('[data-palette-swatch="0"] [data-swatch-move]').boundingBox())!;
+		const target = (await page.locator('[data-palette-swatch="2"]').boundingBox())!;
+		await page.mouse.move(handle.x + 10, handle.y + 10);
+		await page.mouse.down();
+		await page.mouse.move(target.x + 20, target.y + 50, { steps: 8 });
+		await page.mouse.up();
+		await page.waitForURL("**/?colors=ff0000-eeeeee-111111", { timeout: 5000 });
+		expect(await lock(2).getAttribute("aria-pressed")).toBe("true");
+		await page.click("[data-palette-undo]");
+		expect(colorsIn(page)).toBe("111111-ff0000-eeeeee");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("the arrow keys move a color and keep hold of it", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-ff0000-eeeeee");
+		await page.focus('[data-palette-swatch="0"] [data-swatch-move]');
+		await page.keyboard.press("ArrowRight");
+		await page.keyboard.press("ArrowRight");
+		await page.keyboard.press("ArrowRight");
+		await page.waitForURL("**/?colors=ff0000-eeeeee-111111", { timeout: 5000 });
+		await page.keyboard.press("ArrowUp");
+		await page.waitForURL("**/?colors=ff0000-111111-eeeeee", { timeout: 5000 });
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("palette from an image", () => {
 	const colorsIn = (page: Page) => new URL(page.url()).searchParams.get("colors");
 	const svg = (body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${body}</svg>`);
