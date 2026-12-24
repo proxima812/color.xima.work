@@ -78,6 +78,20 @@ describe("link previews", () => {
 	});
 });
 
+describe("MCP page", () => {
+	test("shows the exchange above the install steps, with both pictures", async () => {
+		const { page } = await site.open("/mcp/", { viewport: { width: 320, height: 800 } });
+		expect(await page.locator("h2").first().textContent()).toBe("How it looks");
+		const example = page.locator("[data-mcp-example]");
+		expect(await example.locator("ol ol a").count()).toBe(3);
+		await example.locator("figure img").scrollIntoViewIfNeeded();
+		await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>("[data-mcp-example] img")].every((image) => image.complete && image.naturalWidth > 0));
+		await example.locator("ol ol a").nth(1).click();
+		await page.waitForURL("**/generator/palette/?colors=4b3b57-f2a7bb-b8a1e3-a5dccb-fff7f9");
+		await page.context().close();
+	});
+});
+
 describe("accessibility", () => {
 	test("axe finds nothing serious on any page", async () => {
 		const axe = await Bun.file(require.resolve("axe-core/axe.min.js")).text();

@@ -6,8 +6,10 @@ import { inflateSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { CLAUDE_CODE_INSTALL, CLAUDE_CODE_UPDATE, mcpTools } from "@/data/mcp";
+import example from "@/data/mcp-example.json";
 import { getGradientsCssText } from "@/data/css-snippets";
 import { contrastRatio, decodeGradient, decodeMesh, decodePalette, gradientStyle, hexToOklch, toHex } from "@/lib/color";
+import { askServer } from "../../scripts/mcp-example";
 
 /** Talks to the server the way an editor does: a child process over stdio, started from another folder. */
 const root = path.resolve(import.meta.dir, "../..");
@@ -419,6 +421,13 @@ describe("site tools", () => {
 			}
 		});
 	}
+
+	test("the exchange on /mcp/ is what the server answers today", async () => {
+		const { html, ...now } = await askServer(async (name, args) => (await client.callTool({ name, arguments: args })).content as never);
+		const { width: _, height: __, ...shown } = example;
+		expect(shown, "Run `bun run mcp:example` and commit the result").toEqual(now);
+		expect(html).toContain("--background: #fff7f9;");
+	});
 
 	test("starter site escapes copy and is self-contained", async () => {
 		const { text } = await call("create_starter_site", { ...site, seed: 1 });

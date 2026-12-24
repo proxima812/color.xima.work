@@ -55,7 +55,7 @@ Routes (all prerendered, `output: "static"`):
 - `/generator/presets/` — block and text generator for catalog gradients.
 - `/generator/mesh/` — custom mesh gradient from color points, with random colors, undo and redo, and its state in the URL.
 - `/generator/instagram/` — gradient framed at Instagram size, exported as PNG.
-- `/mcp/` — how to connect the MCP server: one-click extension for Claude Desktop (`mcp/bundle/color-xima.mcpb`), one-command plugin for Claude Code (`.claude-plugin/marketplace.json` points at `mcp/bundle/`), download and per-app setup for the rest, example prompts, tool list (`src/data/mcp.ts`, kept in step with the server by a test).
+- `/mcp/` — one real exchange with the server (`bun run mcp:example` asks it and saves the answer, a test keeps it current), then how to connect the MCP server: one-click extension for Claude Desktop (`mcp/bundle/color-xima.mcpb`), one-command plugin for Claude Code (`.claude-plugin/marketplace.json` points at `mcp/bundle/`), download and per-app setup for the rest, example prompts, tool list (`src/data/mcp.ts`, kept in step with the server by a test).
 - `/daily/` — deterministic gradient of the day (redirect page).
 - `/random/` — random gradient (redirect page, `noindex`).
 - `/r/<palette>.json` — every ready palette as a shadcn/ui theme, for `npx shadcn@latest add <address>`.
