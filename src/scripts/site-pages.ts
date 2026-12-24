@@ -13,6 +13,7 @@ import {
 	getPalettesPath,
 	getPantonePath,
 } from "@/config";
+import { meantWord } from "@/data/typos";
 
 export interface SitePage {
 	title: string;
@@ -63,4 +64,12 @@ export function searchPages(query: string, limit = 3): SitePage[] {
 	const fits = ({ keywords }: SitePage, word: string) =>
 		keywords.some((keyword) => singular(keyword) === singular(word) || (word.length >= 5 && keyword.startsWith(word)));
 	return sitePages.filter((entry) => asked.every((word) => fits(entry, word))).slice(0, limit);
+}
+
+const KEYWORDS = new Set(sitePages.flatMap(({ keywords }) => keywords));
+
+/** Pages for a misspelled search: "contarst" is "contrast". Only for one that finds nothing as it is. */
+export function guessPages(query: string, limit = 3): SitePage[] {
+	const corrected = query.toLowerCase().replace(/[a-z]+/g, (word) => (FILLER.has(word) ? word : (meantWord(word, KEYWORDS) ?? word)));
+	return corrected === query.toLowerCase() ? [] : searchPages(corrected, limit);
 }

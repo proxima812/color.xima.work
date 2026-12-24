@@ -32294,6 +32294,7 @@ var MOOD_COLORS = lookup({
   fintech: ["blue"],
   mustard: ["gold"]
 });
+var COLOR_AND_MOOD_WORDS = [...EVERYDAY_COLORS.keys(), ...MOOD_COLORS.keys()];
 var RELATED_WORDS = new Map([
   ["grain grainy", "noise"],
   ["glassmorphism frosted blur", "glass frost"],
@@ -36780,6 +36781,35 @@ function listCollections() {
   });
 }
 
+// src/data/typos.ts
+var SHORTEST_TYPED = 5;
+var SHORTEST_MEANT = 6;
+var REAL_WORDS = new Set("bunch canon cantering charter clamping cleansing cloths coarse cooing cording cramping crooking currant curse curses cosmics dissert earthly easer eater expansive extensive fatness fiance galley garbage gentile heath hoisting lather layer layers leaning lunge medial mediation medication message mourning neural outdoer palates pants pasty planets plates presents relator screaming shaders shopping sorbent sparing splices sprig steaming streaking topic topical vantage violent vocation wadding watchers widow".split(" "));
+var isVowel = (letter) => "aeiouy".includes(letter);
+function isOneSlip(typed, meant) {
+  let start = 0;
+  while (start < typed.length && typed[start] === meant[start])
+    start += 1;
+  const same = (skipTyped, skipMeant) => typed.slice(start + skipTyped) === meant.slice(start + skipMeant);
+  if (same(0, 1) || same(1, 0))
+    return true;
+  if (typed[start] === meant[start + 1] && typed[start + 1] === meant[start] && same(2, 2))
+    return true;
+  return same(1, 1) && (meant.length >= 9 || meant.length >= 7 && isVowel(typed[start]) && isVowel(meant[start]));
+}
+function meantWord(typed, known) {
+  if (typed.length < SHORTEST_TYPED || REAL_WORDS.has(typed))
+    return null;
+  for (const word of known) {
+    if (word.length < SHORTEST_MEANT || word[0] !== typed[0])
+      continue;
+    const ending = Math.min(typed.length, word.length, Math.max(typed.length, word.length) - 1);
+    if (typed.slice(0, ending) !== word.slice(0, ending) && isOneSlip(typed, word))
+      return word;
+  }
+  return null;
+}
+
 // src/data/palettes.ts
 var paletteMoods = ["warm", "cool", "earthy", "pastel", "vivid", "dark", "muted"];
 var palette2 = (tag, name, colors, uses) => ({
@@ -36912,6 +36942,11 @@ var RELATED_WORDS2 = {
   "energy solar sustainable": ["eco"],
   "boho bohemian": ["ceramics", "vintage"]
 };
+var KNOWN_WORDS = new Set([
+  "palette",
+  ...COLOR_AND_MOOD_WORDS,
+  ...[...readyPalettes.flatMap(({ name, tag, picks: picks2 }) => [name, tag, ...picks2]), ...Object.keys(RELATED_WORDS2)].flatMap((words) => words.toLowerCase().split(/[^a-z0-9]+/))
+]);
 var relatedWords = Object.entries(RELATED_WORDS2).map(([words, uses]) => ({ words: words.split(" "), uses }));
 var FILLER = new Set("a and or the with for black white cream brand business company firm landing local modern my new online our page portal shop site small startup store studio website".split(" "));
 function withoutFiller(query) {
@@ -36923,7 +36958,14 @@ function paletteTitle(name) {
   const words = name.replaceAll("-", " ");
   return words[0].toUpperCase() + words.slice(1);
 }
-function searchPalettes({ query = "", colors = [], mood }) {
+function searchPalettes(search) {
+  const found = findPalettes(search);
+  if (found.length || !search.query)
+    return found;
+  const corrected = search.query.toLowerCase().replace(/[a-z]+/g, (word) => meantWord(word, KNOWN_WORDS) ?? word);
+  return corrected === search.query.toLowerCase() ? found : findPalettes({ ...search, query: corrected });
+}
+function findPalettes({ query = "", colors = [], mood }) {
   const exact = colors.length > 0 || query.includes("#");
   const direct = (source) => source.picks.some((use) => query.toLowerCase().includes(use.toLowerCase()));
   const ordered = readyPalettes.toSorted((a, b) => Number(direct(b)) - Number(direct(a)));

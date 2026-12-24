@@ -286,6 +286,19 @@ describe("search overlay by keyboard", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("a slip still finds the tool or the palette first", async () => {
+		const { page } = await site.open("/");
+		await page.click("[data-search-open]");
+		const first = page.locator("[data-search-results] a").first();
+		for (const [typo, title] of [["contarst", "Contrast checker"], ["palete", "Palette generator"], ["gradeint", "Gradient generator"], ["bakry", "Bakery morning"]]) {
+			await page.fill(field, typo);
+			await first.filter({ hasText: title }).waitFor();
+		}
+		await page.fill(field, "gradeint");
+		expect(await page.locator("[data-search-results] a[href^='/gradient/']").count()).toBe(0);
+		await page.context().close();
+	}, 20_000);
+
 	test("nothing found has no list, Tab stays inside, and Esc gives focus back", async () => {
 		const { page } = await site.open("/");
 		await page.click("[data-search-open]");

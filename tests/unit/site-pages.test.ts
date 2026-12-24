@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import colors from "@/data/colors.json";
-import { searchPages, sitePages } from "@/scripts/site-pages";
+import { guessPages, searchPages, sitePages } from "@/scripts/site-pages";
 
 const first = (query: string) => searchPages(query)[0]?.url;
 
@@ -46,6 +46,17 @@ describe("pages in the header search", () => {
 	test("no gradient loses its name to a page, families aside", () => {
 		const words = new Set((colors as { name: string }[]).flatMap(({ name }) => name.split("-")));
 		expect([...words].filter((word) => searchPages(word).length > 0)).toEqual(["mesh"]);
+	});
+
+	test("a slip in the word for a tool still finds it, and an ordinary word does not", () => {
+		const expected = { contarst: "/generator/contrast/", contrst: "/generator/contrast/", palete: "/generator/palette/", pallette: "/generator/palette/", gradeint: "/generator/gradient/", gradiant: "/generator/gradient/", "tailwnd scale": "/generator/scale/", instagarm: "/generator/instagram/" };
+		for (const [query, url] of Object.entries(expected)) {
+			expect(searchPages(query), query).toEqual([]);
+			expect(guessPages(query)[0]?.url, query).toBe(url);
+		}
+		const words = "contract contact content context present presents schema schedule curse cursed clause close agency agenda gallon galley pants plate planet palace pallet starts started checked shapes shares spades thyme there these harmonic saves sober favor code stale scare mints brands graduate gradual variable tailored";
+		for (const word of [...words.split(" "), "", "#7c3aed", "purple gradeint"]) expect(guessPages(word), word).toEqual([]);
+		for (const name of new Set(colors.flatMap(({ name }) => name.split("-")))) expect(guessPages(name), name).toEqual([]);
 	});
 
 	test("never more than asked, and every page has its own address", () => {

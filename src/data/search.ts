@@ -88,6 +88,8 @@ const MOOD_COLORS = lookup<readonly string[]>({
 	mustard: ["gold"],
 });
 
+export const COLOR_AND_MOOD_WORDS: readonly string[] = [...EVERYDAY_COLORS.keys(), ...MOOD_COLORS.keys()];
+
 /** What else a word can be called here: gradients have names such as "espresso", not "coffee". */
 const RELATED_WORDS = new Map<string, readonly string[]>(
 	(

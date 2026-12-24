@@ -20,7 +20,7 @@
 <script>
 	import { getPalettePath } from "@/config";
 	import { loadIndex, typedColor, type CatalogIndex } from "@/scripts/catalog";
-	import { searchPages } from "@/scripts/site-pages";
+	import { guessPages, searchPages } from "@/scripts/site-pages";
 
 	const overlay = document.querySelector("[data-search-overlay]");
 	const closeButton = overlay?.querySelector<HTMLElement>("[data-search-close]");
@@ -115,6 +115,11 @@
 					item.tags.join(", "),
 				),
 			);
+		// "gradeint" is a misspelled page. The gradients spelled a bit like it have nothing to do with it.
+		if (!pageRows.length && !index.knows(term)) {
+			const guessed = guessPages(term).map(({ url, title, details }) => row(url, pageIcon, title, details));
+			if (guessed.length) return show([...guessed, ...paletteRows]);
+		}
 		// "bakery" is a palette; the gradients spelled a bit like it come after.
 		const rows = [...pageRows, ...(index.knows(term) ? [...gradientRows, ...paletteRows] : [...paletteRows, ...gradientRows])];
 		show(rows, rows.length ? "" : "Nothing found");

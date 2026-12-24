@@ -1,5 +1,6 @@
 import { gradientColorDistance } from "./gradient-colors";
-import { rankGradients } from "./search";
+import { COLOR_AND_MOOD_WORDS, rankGradients } from "./search";
+import { meantWord } from "./typos";
 
 /**
  * Curated palettes. Each has five colors from a text color to a page background, with the accents in
@@ -152,6 +153,13 @@ const RELATED_WORDS: Record<string, readonly string[]> = {
 	"boho bohemian": ["ceramics", "vintage"],
 };
 
+/** Every word that finds a palette, for guessing at a misspelled one. */
+const KNOWN_WORDS = new Set([
+	"palette",
+	...COLOR_AND_MOOD_WORDS,
+	...[...readyPalettes.flatMap(({ name, tag, picks }) => [name, tag, ...picks]), ...Object.keys(RELATED_WORDS)].flatMap((words) => words.toLowerCase().split(/[^a-z0-9]+/)),
+]);
+
 const relatedWords = Object.entries(RELATED_WORDS).map(([words, uses]) => ({ words: words.split(" "), uses }));
 
 /** Say nothing about the colors, as long as there is another word. Every palette has a near black and a near white. */
@@ -177,8 +185,18 @@ export interface PaletteSearch {
 	mood?: PaletteMood;
 }
 
-/** Best first, with the same words as the gradient search. No query returns everything in catalog order. */
-export function searchPalettes({ query = "", colors = [], mood }: PaletteSearch): ReadyPalette[] {
+/**
+ * Best first, with the same words as the gradient search. No query returns everything in catalog order.
+ * Only a query that finds nothing is read again with its typos corrected: "bakry" is "bakery".
+ */
+export function searchPalettes(search: PaletteSearch): ReadyPalette[] {
+	const found = findPalettes(search);
+	if (found.length || !search.query) return found;
+	const corrected = search.query.toLowerCase().replace(/[a-z]+/g, (word) => meantWord(word, KNOWN_WORDS) ?? word);
+	return corrected === search.query.toLowerCase() ? found : findPalettes({ ...search, query: corrected });
+}
+
+function findPalettes({ query = "", colors = [], mood }: PaletteSearch): ReadyPalette[] {
 	// Every palette starts near black and ends near white, so words are judged by the accents in between.
 	const exact = colors.length > 0 || query.includes("#");
 	const direct = (source: ReadyPalette) => source.picks.some((use) => query.toLowerCase().includes(use.toLowerCase()));
