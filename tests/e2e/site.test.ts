@@ -685,6 +685,31 @@ describe("theme generator", () => {
 		await page.context().close();
 	});
 
+	test("the starter site shows and downloads in the chosen colors and words", async () => {
+		const { page, errors } = await site.open("/generator/theme/");
+		await page.fill("[data-theme-brand]", "#0f766e");
+		await page.fill("[data-starter-field=name]", "Tea & Co");
+		await page.fill("[data-starter-field=headline]", "");
+		const frame = page.frameLocator("[data-starter-preview]");
+		await frame.locator("header strong", { hasText: "Tea & Co" }).waitFor();
+		// An empty headline keeps the sample one.
+		expect(await frame.locator("h1").textContent()).toBe("Say what you do in one sentence");
+		expect(await frame.locator(".button").evaluate((button) => getComputedStyle(button).backgroundColor)).toBe("rgb(15, 118, 110)");
+
+		const download = async () => {
+			const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-starter-download]")]);
+			expect(file.suggestedFilename()).toBe("index.html");
+			return Bun.file((await file.path())!).text();
+		};
+		const html = await download();
+		expect(html).toContain("--primary: #0f766e;");
+		expect(html).toContain("<title>Tea &amp; Co</title>");
+		await page.click("[data-starter-shuffle]");
+		expect(await download()).not.toBe(html);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	});
+
 	test("a typed color changes both previews and the code, and the link reopens it", async () => {
 		const { page, errors } = await site.open("/generator/theme/");
 		const before = await backgroundOf(page, "dark");

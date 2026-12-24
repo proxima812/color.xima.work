@@ -31067,7 +31067,13 @@ function searchPalettes({ query = "", colors = [], mood }) {
   return found.map(({ source }) => source);
 }
 
-// mcp/starter-site.ts
+// src/lib/starter-site.ts
+function starterBackground(primary, palette3, seed) {
+  const colors = palette3.length ? palette3.slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
+  const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
+  return `background-color: ${style.backgroundColor};
+background-image: ${style.backgroundImage};`;
+}
 function escapeHtml(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -31470,10 +31476,7 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
 `).slice(1, -1).map((line) => line.trim()).join(`
 `);
     } else {
-      const colors = palette3 ? palette3.map(toHexStrict).slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
-      const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
-      heroBackground = `background-color: ${style.backgroundColor};
-background-image: ${style.backgroundImage};`;
+      heroBackground = starterBackground(primary, palette3?.map(toHexStrict) ?? [], seed);
     }
     const html = createStarterSite({ ...copy, theme: theme2, heroBackground });
     return text(codeBlock("html", html.trimEnd()), "Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media).");
