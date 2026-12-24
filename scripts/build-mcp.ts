@@ -69,10 +69,34 @@ const manifest = {
 
 const BUNDLE = "color-xima-mcp.mjs";
 
+/** The name in the official MCP registry. It accepts the npm package only when `mcpName` there says the same. */
+const REGISTRY_NAME = "io.github.proxima812/color-xima";
+
+// Read by `mcp-publisher publish`, after the npm package is out.
+const registryServer = {
+	$schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+	name: REGISTRY_NAME,
+	title: "color.xima",
+	description: "Palettes, CSS gradients, contrast checks and light and dark shadcn/ui themes.",
+	websiteUrl: "https://color.xima.work/mcp/",
+	repository: { url: "https://github.com/proxima812/color.xima.work", source: "github" },
+	version: packageJson.version,
+	packages: [
+		{
+			registryType: "npm",
+			identifier: "color-xima",
+			version: packageJson.version,
+			transport: { type: "stdio" },
+			packageArguments: [{ type: "positional", value: "mcp" }],
+		},
+	],
+};
+
 // `files` keeps the extension and the Claude Code plugin, which live in the same folder, out of the package.
 const npmPackage = {
 	name: "color-xima",
 	version: packageJson.version,
+	mcpName: REGISTRY_NAME,
 	description: "Color palettes, CSS gradients and themes in your terminal, and an MCP server for AI apps.",
 	keywords: ["color", "palette", "gradient", "theme", "tailwind", "shadcn", "contrast", "wcag", "cli", "mcp", "mcp-server"],
 	homepage: "https://color.xima.work",
@@ -91,6 +115,7 @@ const text = (value: string) => new TextEncoder().encode(value);
 const files: Record<string, Uint8Array> = {
 	[BUNDLE]: text(code),
 	"package.json": text(`${JSON.stringify(npmPackage, null, 2)}\n`),
+	"server.json": text(`${JSON.stringify(registryServer, null, 2)}\n`),
 	"README.md": await Bun.file(path.join(root, "mcp/package-readme.md")).bytes(),
 	LICENSE: license,
 	"THIRD_PARTY_LICENSES.txt": text(notices),

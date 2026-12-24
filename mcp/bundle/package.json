@@ -1,6 +1,7 @@
 {
   "name": "color-xima",
   "version": "0.0.1",
+  "mcpName": "io.github.proxima812/color-xima",
   "description": "Color palettes, CSS gradients and themes in your terminal, and an MCP server for AI apps.",
   "keywords": [
     "color",
