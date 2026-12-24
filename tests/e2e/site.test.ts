@@ -308,6 +308,9 @@ describe("palette page", () => {
 		await page.click("[aria-label='Copy the code for Tailwind CSS v4']");
 		expect(await readClipboard(page)).toContain("--color-bakery-morning-2: #a4501f;");
 
+		await page.click("[aria-label='Copy the prompt']");
+		expect(await readClipboard(page)).toContain("Use this palette for my site: #3b2314, #a4501f,");
+
 		const save = page.locator("[data-palette-page-save]");
 		await save.click();
 		await page.reload();
@@ -1196,6 +1199,10 @@ describe("palette generator", () => {
 		const code = await readClipboard(page);
 		expect(code).toStartWith("@theme {");
 		expect(code.match(/--color-palette-/g)).toHaveLength(22);
+
+		await page.click("[data-export-format=prompt]");
+		expect(await page.textContent("[data-export-code]")).toContain(`palette for my site: ${(await colorsOf(page)).join(", ")}.`);
+		expect(await page.locator("[data-export-scales]").isDisabled()).toBe(true);
 		await page.context().close();
 	}, 30_000);
 
