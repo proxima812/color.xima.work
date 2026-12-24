@@ -99,7 +99,7 @@ Constraints:
 - Name and wordmark: `color.xima` / `color.xima.work`; default title "One brand color to a light and dark theme - color.xima" (`src/config/seo.ts`).
 - Custom SVG logotype (`src/components/logotype.astro`), filled `#222222` in light and white in dark; favicon set in `public/favicons/`, mask-icon colour `#222222`.
 - Author credit in the footer: proxima812, linked to GitHub; the header carries a GitHub stars badge for `proxima812/color.xima.work`.
-- Voice in existing copy is short, lowercase-leaning, and factual ("gradients that vibe", "Type to search...", "No gradients found").
+- Voice in existing copy is short, lowercase-leaning, and factual ("Free, open source, no account.", "Type to search...", "No gradients found").
 
 ## Evidence on Hand
 
