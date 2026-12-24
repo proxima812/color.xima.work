@@ -234,7 +234,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 - **Rows:** `overflow: hidden` plus a `mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent)` so tiles melt into the page instead of being cut. `#000` there is a mask alpha stop, not a palette colour.
 - **Track:** each row holds its tile sequence twice inside two `.marquee-group` flex blocks and translates `-50%`; spacing lives on the tile (`mr-3 sm:mr-4`), never on the flex container, so the loop seam is exact.
 - **Tile:** `h-24 w-36 sm:h-28 sm:w-44 rounded-xl ring-1 ring-black/5 dark:ring-white/10`, links to `/gradient/[slug]/`, lifts `-translate-y-1` on hover, and reveals the gradient name in a `bg-black/45 backdrop-blur-md text-[11px]` pill on hover or `focus-visible`. The duplicate group is `aria-hidden` and `tabindex="-1"`.
-- **Selection:** one tag family per row — `linear`, then `border`, then `mesh` — up to 18 tiles each, strided across the family so the row samples it evenly. Families smaller than the viewport (linear has 14 entries, border 10) repeat their sequence until one group is wider than the screen; otherwise the `-50%` loop would expose a gap. The row order is also a tonal one: saturated sweeps, then quiet glass tints, then soft blends.
+- **Selection:** one tag family per row — `linear`, then `conic`, then `mesh`. Each row shows the 12 most colorful of its family, measured on `src/data/thumbs.json`, ordered so that neighbors differ in hue, and repeats them up to 18 tiles so that one group is wider than the screen. Nothing is random: every build picks the same tiles. Pale families such as `border` read as gray boxes at this size and stay out.
 
 ### Buttons
 

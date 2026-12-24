@@ -217,6 +217,23 @@ describe("tools in the header search", () => {
 	}, 20_000);
 });
 
+describe("landing marquee", () => {
+	test("each row shows its own family, the one the caption links to", async () => {
+		const { page } = await site.open("/");
+		const rows = await page.locator(".marquee").evaluateAll((all) =>
+			all.map((row) => [...new Set([...row.querySelectorAll("a")].map((link) => link.getAttribute("href")!.split("/")[2]))]),
+		);
+		const families = ["linear", "conic", "mesh"];
+		expect(rows.length).toBe(families.length);
+		for (const [index, family] of families.entries()) {
+			expect(rows[index].length).toBe(12);
+			expect(rows[index].every((slug) => slug.startsWith(`${family}-`))).toBe(true);
+			expect(await page.locator(`p a[href="/collection/${family}/"]`).count()).toBe(1);
+		}
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("shortcut hint", () => {
 	const agents = {
 		Cmd: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
