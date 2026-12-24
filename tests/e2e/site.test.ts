@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { Page } from "playwright-core";
 import colors from "@/data/colors.json";
-import { contrastRatio, evenStops, GRADIENT_SPACES, GRADIENT_TYPES, gradientStyle, meshStyle } from "@/lib/color";
+import { contrastRatio, evenStops, GRADIENT_SPACES, GRADIENT_TYPES, gradientStyle, hexToOklch, meshStyle } from "@/lib/color";
 import { readClipboard, startSite, type Site } from "./helpers";
 
 let site: Site;
@@ -394,6 +394,35 @@ describe("palette order", () => {
 		await page.waitForURL("**/?colors=ff0000-eeeeee-111111", { timeout: 5000 });
 		await page.keyboard.press("ArrowUp");
 		await page.waitForURL("**/?colors=ff0000-111111-eeeeee", { timeout: 5000 });
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("adjusting the palette", () => {
+	test("a slider moves every unlocked color, the middle restores them, undo is one step", async () => {
+		const { page, errors } = await site.open("/generator/palette/?colors=132154-7c3aed-f48ecd");
+		const slide = (value: number) =>
+			page.locator("[data-adjust=lightness]").evaluate((element, next) => {
+				const input = element as HTMLInputElement;
+				for (const step of [next / 2, next]) {
+					input.value = String(step);
+					input.dispatchEvent(new Event("input", { bubbles: true }));
+				}
+				input.dispatchEvent(new Event("change", { bubbles: true }));
+			}, value);
+		const hexes = () => page.locator("[data-palette-swatch]:not([hidden]) [data-swatch-hex]").allTextContents();
+		await page.click('[data-palette-swatch="1"] [data-swatch-lock]');
+		await slide(60);
+		const lighter = await hexes();
+		expect(lighter[1]).toBe("#7c3aed");
+		expect(hexToOklch(lighter[0]).l).toBeGreaterThan(hexToOklch("#132154").l + 0.1);
+		await page.click("[data-palette-undo]");
+		expect(await hexes()).toEqual(["#132154", "#7c3aed", "#f48ecd"]);
+		expect(await page.inputValue("[data-adjust=lightness]")).toBe("0");
+		await slide(-60);
+		await slide(0);
+		expect(await hexes()).toEqual(["#132154", "#7c3aed", "#f48ecd"]);
+		expect(errors).toEqual([]);
 		await page.context().close();
 	}, 20_000);
 });

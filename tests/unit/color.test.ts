@@ -17,7 +17,9 @@ import {
 	formatTokens,
 	HARMONIES,
 	hexToOklch,
+	adjustPalette,
 	insertPaletteColor,
+	parseColor,
 	mixColors,
 	nearestColorName,
 	oklchToHex,
@@ -181,6 +183,28 @@ describe("palette", () => {
 		for (const junk of [null, "", "7c3aed", "7c3aed-nope", "7c3aed-red", Array(11).fill("000000").join("-")]) {
 			expect(decodePalette(junk)).toBeNull();
 		}
+	});
+});
+
+describe("adjusting a palette", () => {
+	const colors = ["#132154", "#7c3aed", "#f48ecd", "#808080"];
+	const lightness = (list: string[]) => list.map((hex) => hexToOklch(hex).l);
+
+	test("nothing changes at zero, and the order stays at both ends", () => {
+		expect(adjustPalette(colors, {})).toEqual(colors);
+		for (const amount of [-1, 1]) {
+			const moved = lightness(adjustPalette(["#000000", "#132154", "#7c3aed", "#f48ecd", "#ffffff"], { lightness: amount }));
+			expect(moved).toEqual([...moved].sort((a, b) => a - b));
+		}
+	});
+
+	test("each amount does what it says", () => {
+		for (const hex of adjustPalette(colors, { vividness: -1 })) expect(hexToOklch(hex).c).toBeLessThan(0.002);
+		const [, violet] = adjustPalette(colors, { hue: 1 });
+		expect(Math.abs(hexToOklch(violet).h - hexToOklch("#7c3aed").h)).toBeCloseTo(180, -1);
+		const [warm, cool] = [1, -1].map((warmth) => parseColor(adjustPalette(["#808080"], { warmth })[0])!);
+		expect(warm.r).toBeGreaterThan(warm.b);
+		expect(cool.b).toBeGreaterThan(cool.r);
 	});
 });
 
