@@ -270,8 +270,15 @@ export function colorDistance(a: string, b: string): number {
 export function nearestColorName(input: string): string {
 	let best = "";
 	let bestDistance = Number.POSITIVE_INFINITY;
+	const color = hexToOklch(input);
 	for (const [name, hex] of CSS_COLOR_NAMES) {
-		const distance = colorDistance(input, hex);
+		const named = hexToOklch(hex);
+		// CSS has few dark names, so by distance alone a dark brown is closest to a dark blue-grey.
+		// A wrong hue, or a grey for something with a hue, is worse than a wrong lightness.
+		const apart = Math.abs(((color.h - named.h + 540) % 360) - 180) / 180;
+		const wrong = Math.min(color.c, named.c) > 0.03 ? apart * 0.4 : Math.abs(color.c - named.c);
+		// Pale tints have plenty of names, and there distance alone is right.
+		const distance = colorDistance(input, hex) + (color.l > 0.88 ? 0 : wrong);
 		if (distance < bestDistance) {
 			best = name;
 			bestDistance = distance;

@@ -84,6 +84,11 @@ describe("conversion", () => {
 		expect(colorDistance("#fff", "#ffffff")).toBe(0);
 		expect(colorDistance("#7c3aed", "#8b5cf6")).toBeLessThan(colorDistance("#7c3aed", "#22d3ee"));
 		expect(nearestColorName("#ff6348")).toBe("tomato");
+		// By distance alone these were midnightblue, darkslategray and plum.
+		expect(nearestColorName("#1a1a1a")).toBe("black");
+		expect(nearestColorName("#5b3a29")).toBe("saddlebrown");
+		expect(nearestColorName("#e7a0b8")).toBe("lightpink");
+		for (const [name, hex] of [["navy", "#000080"], ["gray", "#808080"], ["snow", "#fffafa"]]) expect(nearestColorName(hex)).toBe(name);
 	});
 });
 
