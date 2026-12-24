@@ -1,5 +1,5 @@
-import { bestTextColor, ensureContrast } from "./contrast";
-import { formatOklch, hexToOklch, normalizeHue, oklchToHex, requireColor, rgbToHex } from "./convert";
+import { bestTextColor, contrastRatio, ensureContrast } from "./contrast";
+import { formatOklch, hexToOklch, mixColors, normalizeHue, oklchToHex, requireColor, rgbToHex } from "./convert";
 
 /** Same names as shadcn/ui, so a theme drops into any project that uses it. `link` is the one addition. */
 export const THEME_TOKENS = [
@@ -69,64 +69,47 @@ function textOn(background: string): string {
 	return ensureContrast(bestTextColor(background), background);
 }
 
-/**
- * Light and dark themes from one brand color. The brand color stays exact as `primary` in the light
- * theme; the dark theme lightens it only when it would disappear into the background.
- */
-export function createTheme(brand: string, neutral: Neutral = "tinted"): Theme {
-	const primary = rgbToHex(requireColor(brand));
+/** The colors of a palette by the part they can play on a page. */
+function readPalette(palette: readonly string[]) {
+	const colors = [...new Set(palette.map((color) => rgbToHex(requireColor(color))))].sort(
+		(a, b) => hexToOklch(a).l - hexToOklch(b).l,
+	);
+	const ink = colors[0];
+	const paper = colors.at(-1)!;
+	const middle = colors.slice(1, -1);
+	const accents = (middle.length ? middle : colors).toSorted((a, b) => hexToOklch(b).c - hexToOklch(a).c);
+	return { ink, paper, accents };
+}
+
+/** The palette color that works best for buttons: vivid, and visible on the palette's own background. */
+export function pickBrand(palette: readonly string[]): string {
+	const { paper, accents } = readPalette(palette);
+	const vivid = (color: string) => hexToOklch(color).c >= hexToOklch(accents[0]).c * 0.4;
+	// A dull dark shade is easy to see too, but it is not what people remember the palette for.
+	return accents.find((color) => vivid(color) && contrastRatio(color, paper) >= 3) ?? accents[0];
+}
+
+/** What one mode is made of before contrast fixes and derived tokens. */
+interface ThemeParts {
+	background: string;
+	foreground: string;
+	card: string;
+	secondary: string;
+	muted: string;
+	mutedText: string;
+	accent: string;
+	accentText: string;
+	border: string;
+	input: string;
+}
+
+function brandParts(primary: string, neutral: Neutral): Record<"light" | "dark", ThemeParts> {
 	const { c, h } = hexToOklch(primary);
 	const tint = neutral === "tinted" ? Math.min(1, c / 0.1) : 0;
 	const grey = (l: number, chroma: number) => oklchToHex({ l, c: chroma * tint, h });
 	const accent = Math.min(c, 0.12);
-	const charts = (l: number) =>
-		CHART_HUES.map((offset) => oklchToHex({ l, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }));
-
-	const build = (tokens: {
-		background: string;
-		foreground: string;
-		card: string;
-		secondary: string;
-		muted: string;
-		mutedText: string;
-		accent: string;
-		accentText: string;
-		border: string;
-		input: string;
-		primary: string;
-		destructive: string;
-		charts: string[];
-	}): ThemeColors => ({
-		background: tokens.background,
-		foreground: tokens.foreground,
-		card: tokens.card,
-		"card-foreground": tokens.foreground,
-		popover: tokens.card,
-		"popover-foreground": tokens.foreground,
-		primary: tokens.primary,
-		"primary-foreground": textOn(tokens.primary),
-		secondary: tokens.secondary,
-		"secondary-foreground": tokens.foreground,
-		muted: tokens.muted,
-		"muted-foreground": readableOn(tokens.mutedText, [tokens.muted, tokens.background, tokens.card]),
-		accent: tokens.accent,
-		"accent-foreground": readableOn(tokens.accentText, [tokens.accent]),
-		destructive: tokens.destructive,
-		"destructive-foreground": textOn(tokens.destructive),
-		border: tokens.border,
-		input: tokens.input,
-		ring: readableOn(primary, [tokens.background, tokens.card], 3),
-		link: readableOn(primary, [tokens.background, tokens.card]),
-		"chart-1": tokens.charts[0],
-		"chart-2": tokens.charts[1],
-		"chart-3": tokens.charts[2],
-		"chart-4": tokens.charts[3],
-		"chart-5": tokens.charts[4],
-	});
-
-	const darkBackground = grey(0.16, 0.012);
 	return {
-		light: build({
+		light: {
 			background: grey(0.99, 0.003),
 			foreground: grey(0.18, 0.02),
 			card: "#ffffff",
@@ -137,12 +120,9 @@ export function createTheme(brand: string, neutral: Neutral = "tinted"): Theme {
 			accentText: oklchToHex({ l: 0.35, c: accent, h }),
 			border: grey(0.915, 0.008),
 			input: grey(0.87, 0.01),
-			primary,
-			destructive: "#dc2626",
-			charts: charts(0.6),
-		}),
-		dark: build({
-			background: darkBackground,
+		},
+		dark: {
+			background: grey(0.16, 0.012),
 			foreground: grey(0.97, 0.004),
 			card: grey(0.205, 0.014),
 			secondary: grey(0.275, 0.016),
@@ -152,11 +132,95 @@ export function createTheme(brand: string, neutral: Neutral = "tinted"): Theme {
 			accentText: oklchToHex({ l: 0.92, c: accent * 0.4, h }),
 			border: grey(0.29, 0.014),
 			input: grey(0.34, 0.016),
-			primary: ensureContrast(primary, darkBackground, 3),
-			destructive: "#ef4444",
-			charts: charts(0.7),
-		}),
+		},
 	};
+}
+
+/** The palette's lightest color is the page, its darkest the text; the dark mode turns that around. */
+function paletteParts(palette: readonly string[], primary: string): Record<"light" | "dark", ThemeParts> {
+	const { ink, paper, accents } = readPalette(palette);
+	const second = accents.find((color) => color !== primary) ?? primary;
+	const page = hexToOklch(paper);
+	const night = hexToOklch(ink);
+	const light = oklchToHex({ ...page, l: Math.max(page.l, 0.95), c: Math.min(page.c, 0.04) });
+	const dark = oklchToHex({ ...night, l: Math.min(night.l, 0.2), c: Math.min(night.c, 0.05) });
+	const parts = (background: string, foreground: string, card: string, tint: number): ThemeParts => {
+		const accent = mixColors(background, second, tint);
+		const step = (amount: number) => mixColors(background, foreground, amount);
+		return {
+			background,
+			foreground,
+			card,
+			secondary: step(0.08),
+			muted: step(0.05),
+			mutedText: step(0.62),
+			accent,
+			accentText: readableOn(foreground, [accent]),
+			border: step(0.14),
+			input: step(0.22),
+		};
+	};
+	return {
+		light: parts(light, ensureContrast(ink, light, 9), mixColors(light, "#ffffff", 0.7), 0.18),
+		dark: parts(dark, ensureContrast(light, dark, 9), mixColors(dark, light, 0.05), 0.28),
+	};
+}
+
+/**
+ * Light and dark themes from one brand color. The brand color stays exact as `primary` in the light
+ * theme; the dark theme lightens it only when it would disappear into the background.
+ *
+ * With a `palette`, its other colors are used too: the lightest for the page, the darkest for text, the
+ * rest for accents and charts. Gray neutrals keep the page plain and take only accents and charts.
+ */
+export function createTheme(brand: string, neutral: Neutral = "tinted", palette: readonly string[] = []): Theme {
+	const primary = rgbToHex(requireColor(brand));
+	const { c, h } = hexToOklch(primary);
+	const usePalette = palette.length > 1;
+	const plain = brandParts(primary, neutral);
+	const colored = usePalette ? paletteParts(palette, primary) : plain;
+	const accents = usePalette ? readPalette(palette).accents.filter((color) => color !== primary) : [];
+
+	const build = (mode: "light" | "dark", destructive: string, chartLightness: number): ThemeColors => {
+		const parts = neutral === "gray" ? plain[mode] : colored[mode];
+		const { background, foreground, card } = parts;
+		const modePrimary = mode === "light" ? primary : ensureContrast(primary, background, 3);
+		const derived = CHART_HUES.map((offset) =>
+			oklchToHex({ l: chartLightness, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }),
+		);
+		const charts = usePalette
+			? [primary, ...accents, ...derived.slice(1)].map((color) => ensureContrast(color, card, 2)).slice(0, 5)
+			: derived;
+		return {
+			background,
+			foreground,
+			card,
+			"card-foreground": foreground,
+			popover: card,
+			"popover-foreground": foreground,
+			primary: modePrimary,
+			"primary-foreground": textOn(modePrimary),
+			secondary: parts.secondary,
+			"secondary-foreground": foreground,
+			muted: parts.muted,
+			"muted-foreground": readableOn(parts.mutedText, [parts.muted, background, card]),
+			accent: parts.accent,
+			"accent-foreground": readableOn(parts.accentText, [parts.accent]),
+			destructive,
+			"destructive-foreground": textOn(destructive),
+			border: parts.border,
+			input: parts.input,
+			ring: readableOn(primary, [background, card], 3),
+			link: readableOn(primary, [background, card]),
+			"chart-1": charts[0],
+			"chart-2": charts[1],
+			"chart-3": charts[2],
+			"chart-4": charts[3],
+			"chart-5": charts[4],
+		};
+	};
+
+	return { light: build("light", "#dc2626", 0.6), dark: build("dark", "#ef4444", 0.7) };
 }
 
 /** shadcn/ui colors its sidebar separately. These follow the main tokens, so one theme covers it too. */

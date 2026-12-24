@@ -249,6 +249,19 @@ describe("site tools", () => {
 		expect((await call("create_theme", { brand: "#7c3aed", dark_mode: "media" })).text).toContain("prefers-color-scheme: dark");
 	});
 
+	test("a chosen palette colors the theme and the site", async () => {
+		const palette = ["#3b2314", "#a4501f", "#e8a24c", "#f6d9a8", "#fff8ec"];
+		const { text } = await call("create_theme", { palette });
+		expect(text).toContain("--background: #fff8ec;");
+		expect(text).toContain("--primary: #a4501f;");
+		expect(text).toContain("/generator/theme/?color=a4501f&colors=3b2314-a4501f-e8a24c-f6d9a8-fff8ec");
+		const { brand: _, ...copy } = site;
+		const html = htmlOf((await call("create_starter_site", { ...copy, palette, seed: 1 })).text);
+		expect(html).toContain("--foreground: #3b2314;");
+		expect(html).toContain("#e8a24c");
+		expect((await call("create_starter_site", copy)).isError).toBe(true);
+	});
+
 	test("starter site escapes copy and is self-contained", async () => {
 		const { text } = await call("create_starter_site", { ...site, seed: 1 });
 		const html = htmlOf(text);

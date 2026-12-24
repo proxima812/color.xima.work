@@ -5,9 +5,12 @@ import {
 	formatTheme,
 	hexToOklch,
 	NEUTRALS,
+	pickBrand,
+	randomPalette,
 	THEME_TEXT_PAIRS,
 	THEME_TOKENS,
 } from "@/lib/color";
+import { readyPalettes } from "@/data/palettes";
 
 const brands = ["#7c3aed", "#facc15", "#22d3ee", "#000000", "#ffffff", "#808080", "#1e1b4b", "#fef9c3", "#ff0000", "#00ff00", "#0f766e", "#777777"];
 
@@ -29,6 +32,32 @@ describe("theme", () => {
 			}
 		}
 		expect(failures).toEqual([]);
+	});
+
+	test("a palette gives the page, the text and the accents, and stays readable", () => {
+		const failures: string[] = [];
+		const random = Array.from({ length: 40 }, (_, size) => randomPalette({ size: 2 + (size % 9) }));
+		for (const colors of [...readyPalettes.map((palette) => [...palette.colors]), ...random, ["#ff0000", "#00ff00"], ["#777777", "#808080"]]) {
+			const brand = pickBrand(colors);
+			for (const neutral of NEUTRALS) {
+				for (const [mode, theme] of Object.entries(createTheme(brand, neutral, colors))) {
+					for (const [foreground, background] of THEME_TEXT_PAIRS) {
+						const ratio = contrastRatio(theme[foreground], theme[background]);
+						if (ratio < 4.5) failures.push(`${colors} ${neutral} ${mode} ${foreground}/${background} ${ratio.toFixed(2)}`);
+					}
+				}
+			}
+		}
+		expect(failures).toEqual([]);
+
+		const bakery = readyPalettes.find(({ name }) => name === "bakery-morning")!.colors;
+		const { light, dark } = createTheme(pickBrand(bakery), "tinted", bakery);
+		expect([light.background, light.foreground, light.primary, light["chart-2"]]).toEqual(["#fff8ec", "#3b2314", "#a4501f", "#e8a24c"]);
+		expect(hexToOklch(dark.background).l).toBeLessThan(0.21);
+
+		// The bright green leads, not the near-black next to it.
+		const terminal = readyPalettes.find(({ name }) => name === "terminal")!.colors;
+		expect(pickBrand(terminal)).toBe("#22c55e");
 	});
 
 	test("the brand color is primary, unchanged in light mode", () => {

@@ -593,7 +593,7 @@ const VISION_LABELS: Record<VisionType, string> = {
 		find<HTMLAnchorElement>("[data-palette-gradient]").href =
 			`/generator/gradient/?colors=${encodePalette(state.colors)}`;
 		find<HTMLAnchorElement>("[data-palette-theme]").href =
-			`/generator/theme/?color=${mostVivid(state.colors).slice(1)}`;
+			`/generator/theme/?colors=${encodePalette(state.colors)}`;
 		syncUrl();
 	}
 
