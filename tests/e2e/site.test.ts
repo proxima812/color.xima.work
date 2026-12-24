@@ -149,6 +149,41 @@ describe("gallery", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("a link with a search does not shift the page, and the grid always shows in the end", async () => {
+		const context = await site.browser.newContext({ viewport: { width: 390, height: 844 } });
+		const page = await context.newPage();
+		await page.route("**/data/catalog.json", async (route) => {
+			await Bun.sleep(200);
+			await route.continue();
+		});
+		await page.addInitScript(() => {
+			const shifts: number[] = ((window as unknown as { shifts: number[] }).shifts = []);
+			// Only Chrome measures this.
+			if (!PerformanceObserver.supportedEntryTypes.includes("layout-shift")) return;
+			new PerformanceObserver((list) => {
+				for (const entry of list.getEntries()) shifts.push((entry as unknown as { value: number }).value);
+			}).observe({ type: "layout-shift", buffered: true });
+		});
+		const grid = page.locator("#colors-grid");
+		for (const search of ["?tag=other", "?q=siri-halo", "?color=7c3aed"]) {
+			await page.goto(`${site.url}/cards/${search}`);
+			await page.waitForFunction(() => getComputedStyle(document.querySelector("#colors-grid")!).visibility === "visible");
+			await page.waitForTimeout(200);
+			const shift = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0));
+			expect(shift, search).toBeLessThan(0.02);
+		}
+
+		// Sooner than the 3 seconds after which it shows anyway.
+		await page.route("**/data/catalog.json", (route) => route.abort());
+		await page.goto(`${site.url}/cards/?q=blue`);
+		await page.locator("[data-colors-count]", { hasText: "could not load" }).waitFor();
+		expect(await grid.evaluate((element) => getComputedStyle(element).visibility)).toBe("visible");
+		await page.route("**/_astro/*.js", (route) => route.abort());
+		await page.goto(`${site.url}/cards/?tag=flag`);
+		await page.waitForFunction(() => getComputedStyle(document.querySelector("#colors-grid")!).visibility === "visible", null, { timeout: 2000 });
+		await context.close();
+	}, 20_000);
+
 	test("on a phone Tab brings each filter into sight", async () => {
 		const { page } = await site.open("/cards/", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 		await page.focus("[data-tag-filter=all]");
