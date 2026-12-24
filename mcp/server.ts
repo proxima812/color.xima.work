@@ -6,20 +6,13 @@ import {
 	adjustPalette,
 	alphaOf,
 	bestTextColor,
-	blend,
 	CODE_FORMATS,
-	contrastLevel,
-	contrastRatio,
 	createPalette,
 	createRandom,
 	createScale,
-	createTheme,
 	DEFAULT_RADIUS,
 	encodeGradient,
-	confusedPairs,
 	encodeMesh,
-	encodePalette,
-	ensureContrast,
 	evenStops,
 	formatBackground,
 	formatHsl,
@@ -40,28 +33,36 @@ import {
 	paletteTokens,
 	pickBrand,
 	randomPalette,
-	requireColor,
-	rgbToHex,
 	scatterMeshPoints,
 	toHex,
 	shadcnItem,
 	slugifyTokenName,
 	THEME_FORMATS,
 	TOKEN_FORMATS,
-	VISION_TYPES,
 	type CodeFormat,
-	type Neutral,
-	type Theme,
 	type TokenFormat,
 } from "@/lib/color";
 import { createStarterSite, STARTER_APPEARANCES, starterBackground } from "@/lib/starter-site";
 import * as z from "zod/v4";
 import { version } from "../package.json" with { type: "json" };
 import { gradientPicture, palettePicture } from "./picture";
-import { catalog, getGradient, listCollections, searchCatalog, SITE_URL, type CatalogGradient } from "./catalog";
-
-const GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"] as const;
-type GradientFormat = (typeof GRADIENT_FORMATS)[number];
+import {
+	changedPrimary,
+	checkContrast,
+	contrastLink,
+	GRADIENT_FORMATS,
+	gradientCode,
+	mergingColors,
+	newSeed,
+	paletteLink,
+	scaleLink,
+	searchGradients,
+	themeFrom,
+	themeLink,
+	toHexStrict,
+	type GradientFormat,
+} from "./answers";
+import { catalog, getGradient, listCollections, SITE_URL, type CatalogGradient } from "./catalog";
 
 const INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
@@ -112,16 +113,13 @@ const tokenFormatInput = z
 
 const radiusInput = z.number().min(0).max(2).default(DEFAULT_RADIUS).describe("Corner radius in rem: 0 is square, 1 is very round");
 
-const newSeed = () => Math.floor(Math.random() * 1_000_000);
-const toHexStrict = (color: string) => rgbToHex(requireColor(color));
-
 /** What every tool that makes a palette says about it. */
 function describePalette(colors: string[], name: string, format: TokenFormat, notation: "hex" | "oklch"): string[] {
-	const merging = VISION_TYPES.flatMap((type) => confusedPairs(colors, type).map(([a, b]) => `${a} and ${b} (${type})`));
+	const merging = mergingColors(colors);
 	return [
 		colors.map((hex) => `${hex}  near ${nearestColorName(hex)}, text on it: ${bestTextColor(hex)}`).join("\n"),
 		codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
-		`Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+		`Edit in the browser: ${paletteLink(colors)}`,
 		...(merging.length
 			? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`]
 			: []),
@@ -138,12 +136,6 @@ const paletteInput = z
 	.optional()
 	.describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
 
-function themeFrom(brand: string | undefined, palette: string[] | undefined, neutral: Neutral): Theme {
-	const main = brand ?? (palette && pickBrand(palette));
-	if (!main) throw new Error("Give a brand color, a palette, or both.");
-	return createTheme(main, neutral, palette);
-}
-
 const LANGUAGES: Record<GradientFormat, string> = {
 	css: "css",
 	tailwind: "html",
@@ -152,15 +144,6 @@ const LANGUAGES: Record<GradientFormat, string> = {
 	swiftui: "swift",
 	flutter: "dart",
 };
-
-function gradientCode(item: CatalogGradient, format: GradientFormat): string {
-	if (format === "swiftui" || format === "flutter") {
-		const native = item.snippets[format];
-		if (!native.available) throw new Error(`${item.name}: ${native.reason} Use css instead, or pick a linear gradient.`);
-		return native.code;
-	}
-	return item.snippets[format];
-}
 
 const readOnly = { readOnlyHint: true, openWorldHint: false };
 
@@ -194,10 +177,7 @@ export function createServer(): McpServer {
 			annotations: readOnly,
 		},
 		(input) => {
-			let found = searchCatalog(input);
-			// The family was found even if the word was not, so it is still worth showing.
-			const wholeFamily = found.length === 0 && Boolean(input.tag && input.query);
-			if (wholeFamily) found = searchCatalog({ ...input, query: undefined });
+			const { found, wholeFamily } = searchGradients(input);
 			if (found.length === 0) {
 				return text("Nothing matches. Search words are in English. Drop the tag or tone, try a color instead of words, or call list_collections.");
 			}
@@ -274,7 +254,7 @@ export function createServer(): McpServer {
 						`${found.length > 1 ? `${index + 1}. ` : ""}${paletteTitle(name)} (${tag})`,
 						`  colors: ${colors.join(" ")}`,
 						`  good for: ${picks.join(", ")}`,
-						`  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+						`  edit: ${paletteLink(colors)}`,
 					].join("\n"),
 				),
 			);
@@ -324,7 +304,7 @@ export function createServer(): McpServer {
 					palettePicture(different.map(({ colors }) => colors)),
 					...different.map(
 						({ colors, again }, index) =>
-							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${paletteLink(colors)}`,
 					),
 					`For tokens of the chosen one, call again with its ${base ? "harmony" : "seed"} and without options.`,
 				);
@@ -398,7 +378,7 @@ export function createServer(): McpServer {
 				palettePicture([scale.map(({ hex }) => hex)]),
 				codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })),
 				`Your color is ${prefix}-${base?.step}.`,
-				`See it in light and dark: ${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`,
+				`See it in light and dark: ${scaleLink(color, prefix)}`,
 			);
 		},
 	);
@@ -422,23 +402,17 @@ export function createServer(): McpServer {
 			annotations: readOnly,
 		},
 		({ foreground: written, background, target }) => {
-			if (alphaOf(background) < 1) {
-				throw new Error(`${background} is see-through, so its contrast depends on what is behind it. Give the solid color people see.`);
-			}
-			// Text such as rgb(255 255 255 / 60%) is as dim as it looks on this background.
-			const opacity = alphaOf(written);
-			const foreground = opacity < 1 ? blend(written, background, opacity) : written;
-			const ratio = contrastRatio(foreground, background);
-			const summary = `${opacity < 1 ? `${written} looks like ${foreground} here. ` : ""}${toHexStrict(foreground)} on ${toHexStrict(background)}: ${formatRatio(ratio)}, WCAG ${contrastLevel(ratio)}.`;
-			const link = `See it with sample text: ${SITE_URL}/generator/contrast/?text=${toHexStrict(foreground).slice(1)}&background=${toHexStrict(background).slice(1)}`;
-			if (ratio >= target) return text(`${summary} Passes ${target}:1.`, link);
-			const fixed = ensureContrast(foreground, background, target);
-			const reached = contrastRatio(fixed, background);
+			const check = checkContrast(written, background, target);
+			const { foreground, ratio, level, suggestion } = check;
+			const summary = `${alphaOf(written) < 1 ? `${written} looks like ${foreground} here. ` : ""}${foreground} on ${check.background}: ${formatRatio(ratio)}, WCAG ${level}.`;
+			const link = `See it with sample text: ${contrastLink(check)}`;
+			if (!suggestion) return text(`${summary} Passes ${target}:1.`, link);
+			const reached = formatRatio(suggestion.ratio);
 			return text(
 				`${summary} Below ${target}:1.`,
-				reached >= target
-					? `Closest text color that passes: ${fixed} (${formatRatio(reached)}).`
-					: `No text color reaches ${target}:1 on this background. The best is ${fixed} (${formatRatio(reached)}); change the background instead.`,
+				suggestion.passes
+					? `Closest text color that passes: ${suggestion.color} (${reached}).`
+					: `No text color reaches ${target}:1 on this background. The best is ${suggestion.color} (${reached}); change the background instead.`,
 				link,
 			);
 		},
@@ -541,9 +515,7 @@ export function createServer(): McpServer {
 					? JSON.stringify(shadcnItem(theme, { notation, radius }), null, 2)
 					: formatTheme(theme, format, { notation, darkMode: dark_mode, radius });
 			const main = toHexStrict(brand ?? pickBrand(palette!));
-			const changed = (["light", "dark"] as const)
-				.filter((mode) => theme[mode].primary !== main)
-				.map((mode) => ` In ${mode} mode primary is ${theme[mode].primary}, because ${main} would disappear there.`);
+			const changed = changedPrimary(theme, main).map((sentence) => ` ${sentence}`);
 			return text(
 				codeBlock(format === "json" || format === "shadcn" ? "json" : "css", code),
 				...(format === "shadcn"
@@ -552,7 +524,7 @@ export function createServer(): McpServer {
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
 					changed.join("")
 				}`,
-				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${main.slice(1)}${palette ? `&colors=${encodePalette(palette)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`,
+				`See it on a sample interface: ${themeLink(main, palette, neutral, radius)}`,
 			);
 		},
 	);

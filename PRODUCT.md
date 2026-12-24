@@ -69,6 +69,7 @@ Color engine:
 MCP server:
 
 - `mcp/` is a local stdio server (`bun run mcp`) that gives AI agents the same catalog and color engine the site uses. Tools must return code derived from `gradients.css` or `src/lib/color`, never authored separately. Tools that return palettes also return a small PNG of them (`mcp/picture.ts`), and `search_gradients` does the same from `src/data/thumbs.json`, which `bun run mcp:build` retakes when `gradients.css` changes. Tests in `tests/mcp` drive it as a child process.
+- The same file is a command line for people (`mcp/cli.ts`): palettes, gradients, themes, scales and contrast, with the same answers as the tools through `mcp/answers.ts`. Started with no arguments by an app, it is the MCP server; in a terminal it shows help. `mcp/bundle/` is also the npm package `color-xima`, ready to publish.
 
 Data and taxonomy:
 

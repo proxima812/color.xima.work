@@ -51,13 +51,14 @@ export const catalog: CatalogGradient[] = [...colors]
 
 const byName = new Map(catalog.flatMap((item) => [[item.name, item], [item.className, item]] as const));
 
-export function getGradient(name: string): CatalogGradient {
+/** `hint` ends the error for an unknown name: where to look for real ones. */
+export function getGradient(name: string, hint = "Use search_gradients to find names."): CatalogGradient {
 	const key = name.trim().toLowerCase().replace(/^\./, "").replace(/[\s_]+/g, "-");
 	const found = byName.get(key);
 	if (found) return found;
 	const similar = searchCatalog({ query: key.replace(/-/g, " "), limit: 5 }).map((item) => item.name);
 	throw new Error(
-		`No gradient is called "${name}".${similar.length ? ` Similar: ${similar.join(", ")}.` : ""} Use search_gradients to find names.`,
+		`No gradient is called "${name}".${similar.length ? ` Similar: ${similar.join(", ")}.` : ""} ${hint}`,
 	);
 }
 
