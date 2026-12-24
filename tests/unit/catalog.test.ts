@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { compile } from "tailwindcss";
 import colors from "@/data/colors.json";
 import { buildCssSnippetMap } from "@/data/css-snippets";
 import { colorWord, describeGradient } from "@/data/descriptions";
@@ -33,6 +34,25 @@ describe("gradient catalog", () => {
 				.some((utility) => utility.split("[").length !== utility.split("]").length),
 		);
 		expect(broken).toEqual([]);
+	});
+
+	test("Tailwind snippets fit inside a class attribute", () => {
+		expect(classNames.filter((className) => /["'<>]/.test(snippets[className].tailwind))).toEqual([]);
+	});
+
+	test("Tailwind itself understands every class in the snippets", async () => {
+		const compiler = await compile("@layer theme, utilities; @tailwind utilities;");
+		const classes = [...new Set(classNames.flatMap((className) => snippets[className].tailwind.split(" ")))];
+		let before = compiler.build([]);
+		const ignored = classes.filter((name) => {
+			const after = compiler.build([name]);
+			const grew = after.length > before.length;
+			before = after;
+			return !grew;
+		});
+		expect(ignored).toEqual([]);
+		// Inside url() Tailwind keeps underscores, so a space written as one would break the address.
+		expect(before).not.toMatch(/url\([^)]*svg_/);
 	});
 
 	test("every tag has at least one gradient", () => {
