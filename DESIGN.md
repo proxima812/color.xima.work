@@ -164,7 +164,7 @@ This is the Tailwind v4 default stack, inherited by preflight. No `font-family` 
 
 ### Hierarchy
 
-- **Headline** (600, `text-5xl` = 3rem, `sm:text-7xl` on the landing page, `md:text-6xl` in the generator, `tracking-tight`, `leading-none`): page `<h1>` on landing, detail, collection, and generator.
+- **Headline** (600, `text-5xl` = 3rem, `text-3xl` to `lg:text-6xl` on the landing page, `text-4xl` to `md:text-6xl` on `/cards/`, `md:text-6xl` in the generator, `tracking-tight`, `leading-none`): page `<h1>` on landing, detail, collection, and generator.
 - **Title** (600, `text-xl` = 1.25rem, `tracking-tight`): section headings such as "Copy styles".
 - **Lead** (400, `text-lg` = 1.125rem, `leading-relaxed`, `text-zinc-500`): the one-sentence description under a page heading; constrained to `max-w-xl` / `max-w-2xl`.
 - **Body** (500, `text-sm` = 0.875rem): the dominant size on the site (35 uses) — buttons, links, search results, card titles (`text-base` in one place).
@@ -226,6 +226,10 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 - **Format switch:** a segmented `inline-flex` in a `rounded-xl border bg-zinc-50 p-1` track; the active segment inverts to `aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50` (dark: `bg-zinc-100`/`text-zinc-950`). Default active format is Tailwind.
 - **Copy button:** ghost style (`border-zinc-200 bg-white`, hover `bg-zinc-50`), swaps icon and label to "Copied" via `data-copy-state=copied` for 1500ms, dimming to `opacity-70`.
 
+### Theme hero (landing only)
+
+`src/components/colors/ThemeHero.astro`. A brand color field and the page's one solid button, over two sample interfaces side by side at every width, light then dark. The samples are content, like a gradient preview: they take every color from `createTheme` through `--t-*` properties, while the field and buttons around them stay zinc. The field is one `h-11` box with a native color swatch inside; a wrong color gets a red border and one line of help.
+
 ### Gradient marquee (landing only)
 
 `src/components/colors/GradientMarquee.astro`, used once, on `/`.
@@ -258,7 +262,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Navigation (header)
 
-- Floating blurred bar; left cluster is logotype + a `h-5 w-px bg-zinc-200` divider + GitHub stars badge, right cluster is Colors, Palette, Generator, Pantone, Favorites, and the search trigger — all as ghost pills with `gap-2`. Labels collapse to icons below `md` (`hidden md:inline`), where the pills become `w-9` squares (`w-8` under 360px); the stars badge is hidden under 420px. Every page must fit 320px without sideways scroll.
+- Floating blurred bar; left cluster is logotype + a `h-5 w-px bg-zinc-200` divider + GitHub stars badge, right cluster is Colors, Palette, Generator, Theme, Favorites, and the search trigger — all as ghost pills with `gap-2`. Labels collapse to icons below `md` (`hidden md:inline`), where the pills become `w-9` squares (`w-8` under 360px); the stars badge is hidden under 420px. Every page must fit 320px without sideways scroll.
 - **Scroll behaviour** (`HeaderBehavior.astro`): past 96px the surface becomes more opaque and gains a shadow; scrolling down more than 10px hides it (translate up, `opacity: 0`, `blur(6px)`, `pointer-events: none`), scrolling up more than 8px brings it back.
 
 ### Palette swatches

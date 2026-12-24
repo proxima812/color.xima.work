@@ -217,6 +217,42 @@ describe("tools in the header search", () => {
 	}, 20_000);
 });
 
+describe("landing hero", () => {
+	const button = (page: Page, mode: string) =>
+		page.locator(`[data-hero-preview=${mode}] :text-is("Start free")`).evaluate((element) => getComputedStyle(element).backgroundColor);
+
+	test("a typed or picked color repaints both samples and opens its theme by keyboard", async () => {
+		const { page, errors } = await site.open("/");
+		const field = page.locator("[data-hero-color]");
+		await field.fill("nope");
+		await field.press("Enter");
+		expect(await page.locator("[data-hero-error]").isVisible()).toBe(true);
+		expect(new URL(page.url()).pathname).toBe("/");
+		await page.locator("[data-hero-picker]").fill("#2563eb");
+		expect(await field.inputValue()).toBe("#2563eb");
+		expect(await page.locator("[data-hero-error]").isVisible()).toBe(false);
+		await field.fill("#0f766e");
+		// The samples follow on the next frame.
+		await page.waitForFunction(() => document.querySelector<HTMLElement>("[data-hero-preview=dark]")!.style.getPropertyValue("--t-primary") === "#0f766e");
+		expect(await button(page, "light")).toBe("rgb(15, 118, 110)");
+		expect(await button(page, "dark")).toBe("rgb(15, 118, 110)");
+		await field.press("Enter");
+		await page.waitForURL("**/generator/theme/?color=*0f766e");
+		expect(await page.inputValue("[data-theme-brand]")).toBe("#0f766e");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("works as a plain form without JavaScript", async () => {
+		const { page } = await site.open("/", { javaScriptEnabled: false });
+		expect(await page.locator("[data-hero-picker]").isVisible()).toBe(false);
+		await page.fill("[data-hero-color]", "#0f766e");
+		await page.click("[data-hero-form] button");
+		await page.waitForURL("**/generator/theme/?color=%230f766e");
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("landing marquee", () => {
 	test("each row shows its own family, the one the caption links to", async () => {
 		const { page } = await site.open("/");
