@@ -135,8 +135,8 @@ function colorScore(item: SearchableGradient, word: string): number {
 	const hex = EVERYDAY_COLORS.get(word) ?? toHex(word);
 	if (!hex) return 0;
 	const { c, h } = hexToOklch(hex);
-	// An exact hex, or a word without a hue such as "white", is compared as a color.
-	if (!EVERYDAY_COLORS.get(word) && (word.startsWith("#") || c < 0.03)) {
+	// An exact hex, or a word with hardly any hue such as "white" or "beige", is compared as a color.
+	if (!EVERYDAY_COLORS.get(word) && (word.startsWith("#") || c < 0.05)) {
 		return Math.max(0, 1 - gradientColorDistance(item.colors, [hex]) / 0.2) * 3;
 	}
 	const share = hueShare(item.colors, h);
@@ -175,6 +175,7 @@ export function rankGradients<T extends SearchableGradient>(
 	// A search in another language must not look as if it found the whole catalog.
 	if (words.length === 0 && /[^\p{Script=Latin}\P{L}]/u.test(latin) && !tone && !wanted.length) return [];
 	const colorWords = rest.filter((word) => EVERYDAY_COLORS.has(word)).length;
+	const several = colorWords > 1;
 	const targetTone = tone ?? wordTone;
 	const explicit = wanted.map((color) => rgbToHex(requireColor(color)));
 
@@ -185,6 +186,7 @@ export function rankGradients<T extends SearchableGradient>(
 			let matchedWords = 0;
 			let named = false;
 			let missingColors = 0;
+			let leastColor = Number.POSITIVE_INFINITY;
 			for (const word of rest) {
 				const color = colorScore(item, word);
 				// Some gradients are named after a color they do not show; looks win over the name.
@@ -194,13 +196,21 @@ export function rankGradients<T extends SearchableGradient>(
 				if (text || color || related) matchedWords += 1;
 				if (text) named = true;
 				if (EVERYDAY_COLORS.has(word) && color === 0) missingColors += 1;
+				if (several && EVERYDAY_COLORS.has(word)) {
+					// "blue and orange" is about the mix, so a name with one of them helps only a little.
+					leastColor = Math.min(leastColor, color);
+					score += color + text * 0.3;
+					continue;
+				}
 				// A gradient that is called blue and looks blue beats one that only does either.
 				score += Math.max(text, color, related) + Math.min(text, color) * 0.3;
 			}
+			const waitingFlag = item.tag === "flag" && tag !== "flag" && !named;
+			if (several && !missingColors && !waitingFlag) score += 3 + leastColor;
 			// "purple aurora" means purple: a green aurora comes after everything clearly purple.
 			if (missingColors) score *= 0.3 ** (missingColors / colorWords);
 			// Flags hold the purest reds and blues, but nobody looks for a background there unless they say so.
-			if (item.tag === "flag" && tag !== "flag" && !named) score -= FLAG_PENALTY;
+			if (waitingFlag) score -= FLAG_PENALTY;
 			const distance = explicit.length ? gradientColorDistance(item.colors, explicit) : 0;
 			// Tone and colors already narrow the list, so unknown words must not empty it.
 			const narrowed = rest.length === 0 || Boolean(targetTone) || explicit.length > 0;

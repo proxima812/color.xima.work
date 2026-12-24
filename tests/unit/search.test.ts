@@ -32,6 +32,14 @@ describe("gradient search", () => {
 		}
 	});
 
+	test("two colors mean both together, and beige is not yellow", () => {
+		const best = (query: string) => searchCatalog({ query })[0];
+		expect(best("blue and orange").name).toBe("mesh-neo-peachlight");
+		expect(best("purple and yellow").name).toBe("glow-solar-lilac");
+		for (const query of ["green to blue", "red and blue", "pink and green"]) expect(best(query).tag, query).not.toBe("flag");
+		expect(best("beige").name).toContain("linen");
+	});
+
 	test("everyWord drops partial matches only when a full match exists", () => {
 		expect(names({ query: "red buttons" })[0]).toBe("glow-two");
 		expect(names({ query: "glow ocean" })).not.toHaveLength(1);
