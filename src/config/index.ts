@@ -17,6 +17,7 @@ export {
 	getGradientPath,
 	getMcpPath,
 	normalizePath,
+	getPalettePath,
 	getPalettesPath,
 	getPantonePath,
 	getPickPath,

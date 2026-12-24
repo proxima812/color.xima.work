@@ -80,6 +80,10 @@ export function getPalettesPath(): string {
 	return normalizePath("/palettes/");
 }
 
+export function getPalettePath(name: string): string {
+	return normalizePath(`/palettes/${name}/`);
+}
+
 export function getPantonePath(): string {
 	return normalizePath("/pantone/");
 }

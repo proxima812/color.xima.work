@@ -26,6 +26,7 @@ const routes = [
 	"/generator/instagram/",
 	"/mcp/",
 	"/palettes/",
+	"/palettes/bakery-morning/",
 	"/pantone/",
 	"/picks/",
 	"/picks/dark-ui/",
@@ -290,6 +291,33 @@ describe("ready palettes", () => {
 		await page.goto(`${site.url}/favorites/`);
 		await page.click("[data-saved-palettes-list] a");
 		await page.waitForURL("**/generator/palette/?colors=3b2314-a4501f-e8a24c-f6d9a8-fff8ec");
+		await page.context().close();
+	});
+});
+
+describe("palette page", () => {
+	test("opens from the list, copies a color and the code, saves, and leads on", async () => {
+		const { page, errors } = await site.open("/palettes/?q=bakery");
+		await page.click("[data-palette-name=bakery-morning] a >> nth=0");
+		await page.waitForURL("**/palettes/bakery-morning/");
+		expect(await page.textContent("h1")).toBe("Bakery morning");
+		expect(await page.getAttribute("meta[name=description]", "content")).toContain("A warm color palette for bakery, cafe, and food projects: #3b2314");
+
+		await page.click("[data-copy-text='#a4501f']");
+		expect(await readClipboard(page)).toBe("#a4501f");
+		await page.click("[aria-label='Copy the code for Tailwind CSS v4']");
+		expect(await readClipboard(page)).toContain("--color-bakery-morning-2: #a4501f;");
+
+		const save = page.locator("[data-palette-page-save]");
+		await save.click();
+		await page.reload();
+		await page.locator("[data-palette-page-save][aria-pressed=true]").waitFor();
+
+		const similar = await page.locator("main a[href^='/palettes/']:has(ul, span)").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+		expect(similar.filter((href) => href !== "/palettes/")).toHaveLength(3);
+		await page.click("text=Edit palette");
+		await page.waitForURL("**/generator/palette/?colors=3b2314-a4501f-e8a24c-f6d9a8-fff8ec");
+		expect(errors).toEqual([]);
 		await page.context().close();
 	});
 });
