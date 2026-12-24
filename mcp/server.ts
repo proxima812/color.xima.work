@@ -49,10 +49,10 @@ import {
 	type Theme,
 	type TokenFormat,
 } from "@/lib/color";
+import { createStarterSite, starterBackground } from "@/lib/starter-site";
 import * as z from "zod/v4";
 import { version } from "../package.json" with { type: "json" };
 import { catalog, getGradient, listCollections, searchCatalog, SITE_URL, type CatalogGradient } from "./catalog";
-import { createStarterSite } from "./starter-site";
 
 const GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"] as const;
 type GradientFormat = (typeof GRADIENT_FORMATS)[number];
@@ -522,9 +522,7 @@ export function createServer(): McpServer {
 					.map((line) => line.trim())
 					.join("\n");
 			} else {
-				const colors = palette ? palette.map(toHexStrict).slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
-				const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
-				heroBackground = `background-color: ${style.backgroundColor};\nbackground-image: ${style.backgroundImage};`;
+				heroBackground = starterBackground(primary, palette?.map(toHexStrict) ?? [], seed);
 			}
 			const html = createStarterSite({ ...copy, theme, heroBackground });
 			return text(

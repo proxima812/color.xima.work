@@ -1,4 +1,4 @@
-import { formatTheme, type Theme } from "@/lib/color";
+import { createPalette, createRandom, formatTheme, meshStyle, scatterMeshPoints, type Theme } from "@/lib/color";
 
 export interface StarterFeature {
 	title: string;
@@ -14,6 +14,13 @@ export interface StarterSiteOptions {
 	theme: Theme;
 	/** Declarations only, for example `background-image: ...;`. */
 	heroBackground: string;
+}
+
+/** The default visual: a mesh from the palette, or from relatives of the brand color. Same seed, same mesh. */
+export function starterBackground(primary: string, palette: readonly string[], seed: number): string {
+	const colors = palette.length ? palette.slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
+	const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
+	return `background-color: ${style.backgroundColor};\nbackground-image: ${style.backgroundImage};`;
 }
 
 function escapeHtml(value: string): string {
