@@ -5,7 +5,7 @@ import path from "node:path";
 import { inflateSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { CLAUDE_CODE_INSTALL, mcpTools } from "@/data/mcp";
+import { CLAUDE_CODE_INSTALL, CLAUDE_CODE_UPDATE, mcpTools } from "@/data/mcp";
 import { getGradientsCssText } from "@/data/css-snippets";
 import { contrastRatio, decodeGradient, decodeMesh, decodePalette, gradientStyle, hexToOklch, toHex } from "@/lib/color";
 
@@ -104,7 +104,9 @@ test("the Claude Code plugin starts the same server from its own folder", async 
 	await started.connect(new StdioClientTransport({ command, args: inFolder, cwd: "/" }));
 	expect(started.getServerVersion()?.name).toBe("color-xima");
 	await started.close();
-	expect(await Bun.file(path.join(root, "README.md")).text()).toContain(CLAUDE_CODE_INSTALL);
+	const readme = await Bun.file(path.join(root, "README.md")).text();
+	expect(readme).toContain(CLAUDE_CODE_INSTALL);
+	expect(readme).toContain(CLAUDE_CODE_UPDATE);
 }, 20_000);
 
 test("--config prints settings that start the server", async () => {
