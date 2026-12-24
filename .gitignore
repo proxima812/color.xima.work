@@ -33,3 +33,6 @@ output/playwright
 videos/*/renders/
 videos/*/capture/
 .impeccable/hook.cache.json
+
+# Launch video and its working files: 88 MB that every plugin install would download. Attach the video to a release instead
+brag-output/
