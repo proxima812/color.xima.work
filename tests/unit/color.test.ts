@@ -218,4 +218,13 @@ describe("export", () => {
 		expect(JSON.parse(formatTokens(tokens, "json"))).toEqual({ "my-brand-1": "#7c3aed", "my-brand-2": "#22d3ee" });
 		expect(formatTokens(tokens, "css", { notation: "oklch" })).toContain("--my-brand-1: oklch(");
 	});
+
+	test("Figma gets design tokens in groups", () => {
+		const file = JSON.parse(formatTokens([...tokens, { name: "accent", hex: "#ff0000" }], "figma"));
+		expect(file["my-brand"]["1"]).toEqual({
+			$type: "color",
+			$value: { colorSpace: "srgb", components: [0.4863, 0.2275, 0.9294], alpha: 1, hex: "#7c3aed" },
+		});
+		expect(file.accent.$value.components).toEqual([1, 0, 0]);
+	});
 });

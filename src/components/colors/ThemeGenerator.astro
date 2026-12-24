@@ -1,6 +1,7 @@
 ---
 import { createTheme, THEME_FORMATS, THEME_TOKENS, type ThemeFormat } from "@/lib/color";
 import { Icon } from "astro-icon/components";
+import FigmaFiles from "./FigmaFiles.astro";
 
 // Rendered on the server, so the page shows a real theme before the script runs.
 const brand = "#7c3aed";
@@ -164,6 +165,10 @@ const colorGroups = [
 				tabindex="0"
 				aria-label="Theme code"><code data-theme-code /></pre>
 			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-theme-hint></p>
+			<div class="space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+				<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Figma</h2>
+				<FigmaFiles files={["light", "dark"]} note="In Figma, open Variables and import both files at once. They become the two modes of one collection." />
+			</div>
 		</div>
 
 		<div class="min-w-0 space-y-4 self-start rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -201,8 +206,9 @@ const colorGroups = [
 </section>
 
 <script>
-	import { createTheme, decodePalette, encodePalette, formatTheme, pickBrand, randomPalette, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
+	import { createTheme, decodePalette, encodePalette, formatTheme, formatTokens, pickBrand, randomPalette, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
+	import { saveFile } from "@/scripts/image";
 
 	const root = document.querySelector<HTMLElement>("[data-theme-generator]")!;
 	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -334,6 +340,14 @@ const colorGroups = [
 
 	find("[data-theme-copy]").addEventListener("click", async () => {
 		if (await copyText(code.textContent ?? "")) flashLabel(find("[data-theme-copy-label]"));
+	});
+	findAll("[data-figma-file]").forEach((button) => {
+		button.addEventListener("click", () => {
+			const mode = button.dataset.figmaFile as "light" | "dark";
+			const colors = currentTheme()[mode];
+			const tokens = THEME_TOKENS.map((name) => ({ name, hex: colors[name] }));
+			saveFile(new Blob([formatTokens(tokens, "figma")], { type: "application/json" }), `${mode}.json`);
+		});
 	});
 	find("[data-theme-share]").addEventListener("click", async () => {
 		if (await copyText(currentUrl())) flashLabel(find("[data-theme-share-label]"), "Link copied");

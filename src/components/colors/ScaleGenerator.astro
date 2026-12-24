@@ -1,13 +1,14 @@
 ---
 import { bestTextColor, createScale, TOKEN_FORMATS, type TokenFormat } from "@/lib/color";
 import { Icon } from "astro-icon/components";
+import FigmaFiles from "./FigmaFiles.astro";
 
 // Rendered on the server, so the page shows a real scale before the script runs.
 const brand = "#7c3aed";
 const scale = createScale(brand);
 const variables = scale.map(({ step, hex }) => `--s-${step}:${hex}`).join(";");
 
-const formatLabels: Record<TokenFormat, string> = { css: "CSS", tailwind: "Tailwind v4", scss: "SCSS", json: "JSON" };
+const formatLabels: Record<TokenFormat, string> = { css: "CSS", tailwind: "Tailwind v4", scss: "SCSS", json: "JSON", figma: "Figma" };
 const formats = [...TOKEN_FORMATS].sort((a, b) => Number(b === "tailwind") - Number(a === "tailwind"));
 
 const ghostButton =
@@ -125,6 +126,7 @@ const samples = [
 				tabindex="0"
 				aria-label="Scale code"><code data-scale-code /></pre>
 			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-scale-hint></p>
+			<FigmaFiles files={["scale"]} note="In Figma, open Variables and import this file as a new collection." hidden />
 		</div>
 
 		<div class="grid min-w-0 gap-4" style={variables} data-scale-samples>
@@ -168,6 +170,7 @@ const samples = [
 		type TokenFormat,
 	} from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
+	import { saveFile } from "@/scripts/image";
 
 	const root = document.querySelector<HTMLElement>("[data-scale-generator]")!;
 	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -204,6 +207,7 @@ const samples = [
 		if (format === "tailwind") return `Paste it into your main CSS file, then use classes like bg-${prefix}-600 and text-${prefix}-700.`;
 		if (format === "css") return `Use the colors as var(--${prefix}-600).`;
 		if (format === "scss") return `Use the colors as $${prefix}-600.`;
+		if (format === "figma") return "";
 		return "For design tools and scripts. JSON always holds hex.";
 	}
 
@@ -236,7 +240,8 @@ const samples = [
 			format,
 			{ notation: oklchToggle.checked ? "oklch" : "hex" },
 		);
-		oklchToggle.disabled = format === "json";
+		oklchToggle.disabled = format === "json" || format === "figma";
+		find("[data-figma-files]").hidden = format !== "figma";
 		formatButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scaleFormat === format)));
 		find("[data-scale-hint]").textContent = hint();
 		picker.value = color;
@@ -299,6 +304,9 @@ const samples = [
 	});
 	find("[data-scale-copy]").addEventListener("click", async () => {
 		if (await copyText(code.textContent ?? "")) flashLabel(find("[data-scale-copy-label]"));
+	});
+	find("[data-figma-file]").addEventListener("click", () => {
+		saveFile(new Blob([code.textContent ?? ""], { type: "application/json" }), "scale.json");
 	});
 	find("[data-scale-share]").addEventListener("click", async () => {
 		if (await copyText(currentUrl())) flashLabel(find("[data-scale-share-label]"), "Link copied");

@@ -188,6 +188,29 @@ describe("palette as an image", () => {
 	}, 20_000);
 });
 
+describe("files for Figma", () => {
+	const file = async (page: Page, name: string) => {
+		const [download] = await Promise.all([page.waitForEvent("download"), page.click(`[data-figma-file=${name}]`)]);
+		expect(download.suggestedFilename()).toBe(`${name}.json`);
+		return Bun.file((await download.path())!).json();
+	};
+
+	test("a palette, a scale and both halves of a theme download", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-ff0000-eeeeee");
+		await page.click("[data-export-format=figma]");
+		expect((await file(page, "palette")).palette["2"].$value.components).toEqual([1, 0, 0]);
+		await page.goto(`${site.url}/generator/scale/?color=7c3aed&name=violet`);
+		await page.click("[data-scale-format=figma]");
+		expect((await file(page, "scale")).violet["600"].$value.hex).toBe("#7c3aed");
+		await page.goto(`${site.url}/generator/theme/?color=7c3aed`);
+		const [light, dark] = [await file(page, "light"), await file(page, "dark")];
+		expect(light.primary.$value.hex).toBe("#7c3aed");
+		expect(Object.keys(light)).toEqual(Object.keys(dark));
+		expect(light.background).not.toEqual(dark.background);
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("color blindness", () => {
 	test("the palette page names the colors that merge", async () => {
 		const { page } = await site.open("/generator/palette/?colors=d62728-2ca02c-1f77b4");
