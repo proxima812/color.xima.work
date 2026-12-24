@@ -307,6 +307,30 @@ describe("site tools", () => {
 		expect(html).not.toMatch(/https?:/);
 	});
 
+	test("starter site grows steps, questions and a contact, and refuses an unsafe link", async () => {
+		const contact = { headline: "Write to us", text: "We answer the same day.", action: "Email", link: "hi@acme.test" };
+		const more = {
+			steps: [{ title: "Wet the stone", text: "Two minutes." }],
+			faq: [{ question: "Is it <safe>?", answer: "Yes." }],
+			contact,
+		};
+		const html = htmlOf((await call("create_starter_site", { ...site, ...more, seed: 1 })).text);
+		expect(html).toContain('<a class="button" href="mailto:hi@acme.test">Email</a>');
+		expect(html).toContain("<summary>Is it &lt;safe&gt;?</summary>");
+		// The menu and the main button lead to sections that exist.
+		const ids = [...html.matchAll(/href="#([a-z]+)"/g)].map((match) => match[1]);
+		expect(ids).toEqual(["features", "steps", "faq", "contact", "contact"]);
+		for (const id of ids) expect(html).toContain(`id="${id}"`);
+
+		const plain = htmlOf((await call("create_starter_site", { ...site, seed: 1 })).text);
+		expect(plain).not.toContain("<details>");
+		for (const link of ["javascript:alert(1)", "just call"]) {
+			const refused = await call("create_starter_site", { ...site, contact: { ...contact, link } });
+			expect(refused.isError, link).toBe(true);
+			expect(refused.text).toContain("is not a contact link");
+		}
+	});
+
 	test("starter site takes a catalog gradient, and rejects an unknown one", async () => {
 		const { text } = await call("create_starter_site", { ...site, gradient: "glow-siri-halo" });
 		const { text: gradient } = await call("get_gradient", { name: "glow-siri-halo" });

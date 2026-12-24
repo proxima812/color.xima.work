@@ -499,12 +499,31 @@ export function createServer(): McpServer {
 				tagline: z.string().min(1).describe("One or two sentences that support the headline"),
 				brand: brandInput,
 				palette: paletteInput,
-				action: z.string().default("See how it works").describe("Button label"),
+				action: z.string().min(1).optional().describe("Main button label. It leads to the contact section, or to the steps"),
 				features: z
 					.array(z.object({ title: z.string().min(1), text: z.string().min(1) }))
 					.min(1)
 					.max(9)
 					.describe("Real features of the project. Do not invent numbers, customers or quotes"),
+				steps: z
+					.array(z.object({ title: z.string().min(1), text: z.string().min(1) }))
+					.max(6)
+					.optional()
+					.describe("How it works, in order: what the visitor does first, second, third"),
+				faq: z
+					.array(z.object({ question: z.string().min(1), answer: z.string().min(1) }))
+					.max(10)
+					.optional()
+					.describe("Real questions with answers you know to be true"),
+				contact: z
+					.object({
+						headline: z.string().min(1).describe("For example: Order a cake"),
+						text: z.string().min(1),
+						action: z.string().min(1).describe("Button label"),
+						link: z.string().min(1).describe("Email address, https:// link or tel: number the person gave you"),
+					})
+					.optional()
+					.describe("The last section, and where the main button leads"),
 				gradient: z
 					.string()
 					.optional()
@@ -562,7 +581,7 @@ Work with me step by step, using the color-xima tools:
 								: "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette. If I like one but want it warmer, lighter or calmer, use adjust_palette."
 						}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
-3. Call create_starter_site with the palette I chose and copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.
+3. Call create_starter_site with the palette I chose and copy about my project. Add steps, faq and contact when they fit. Ask me when you do not know a fact or how people should reach me; do not make up customers, numbers or quotes.
 4. Save it as index.html, open it, and ask me what to change. Check any new text and background pair with check_contrast.`,
 					},
 				},

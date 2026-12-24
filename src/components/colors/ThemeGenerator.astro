@@ -351,12 +351,26 @@ const starterFields = [
 			name: field("name"),
 			headline: field("headline"),
 			tagline: "Add one or two sentences about who it is for and why it helps them.",
-			action: "See how it works",
 			features: [
 				{ title: "First reason", text: "Describe one thing people can do with it." },
 				{ title: "Second reason", text: "Describe what gets easier for them." },
-				{ title: "Third reason", text: "Answer the question people ask you most." },
+				{ title: "Third reason", text: "Say what makes it different." },
 			],
+			steps: [
+				{ title: "First step", text: "What people do first." },
+				{ title: "Second step", text: "What happens next." },
+				{ title: "Third step", text: "What they have at the end." },
+			],
+			faq: [
+				{ question: "What do people ask you most?", answer: "Answer it here, in your own words." },
+				{ question: "What does it cost?", answer: "Say it plainly, or say where to find out." },
+			],
+			contact: {
+				headline: "Get in touch",
+				text: "Say when you answer and what people should write about.",
+				action: "Write an email",
+				link: "hello@example.com",
+			},
 			theme,
 			radius: radius(),
 			heroBackground: starterBackground(theme.light.primary, palette, starterSeed),
