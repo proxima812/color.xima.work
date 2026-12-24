@@ -880,6 +880,21 @@ describe("contrast checker", () => {
 		expect(await page.textContent("[data-contrast-ratio]")).toBe("1.00:1");
 		await page.context().close();
 	}, 20_000);
+
+	test("judges see-through text by the color people see", async () => {
+		const { page } = await site.open("/generator/contrast/?text=000000&background=ffffff");
+		await page.fill("[data-contrast-input=text]", "rgb(0 0 0 / 50%)");
+		await page.keyboard.press("Enter");
+		await page.getByText("people see #808080").waitFor();
+		expect(await page.inputValue("[data-contrast-input=text]")).toBe("#808080");
+		expect(await page.textContent("[data-contrast-ratio]")).toBe("3.94:1");
+		await page.fill("[data-contrast-input=text]", "#000");
+		expect(await page.textContent("[data-contrast-note]")).toBe("");
+
+		await page.goto(new URL("/generator/contrast/?text=00000080&background=ffffff", page.url()).toString());
+		await page.getByText("people see #7f7f7f").waitFor();
+		await page.context().close();
+	}, 20_000);
 });
 
 describe("gradient generator", () => {

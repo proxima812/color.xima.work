@@ -26130,7 +26130,7 @@ function toHex(input) {
   return rgb && rgbToHex(rgb);
 }
 function alphaOf(token) {
-  const hex = token.match(/^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
+  const hex = token.match(/^#?(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
   if (hex)
     return Number.parseInt(hex[1] ? hex[1] + hex[1] : hex[2], 16) / 255;
   const alpha = token.match(/^(?:rgba?|hsla?|oklch)\((?:.*\/\s*|(?:[^,]+,){3}\s*)([\d.]+)(%?)\s*\)$/i);
