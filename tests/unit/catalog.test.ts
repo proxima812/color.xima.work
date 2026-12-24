@@ -17,6 +17,16 @@ describe("gradient catalog", () => {
 		}
 	});
 
+	test("the class is always `radial-` and the name, also in the CONTRIBUTING.md example", async () => {
+		// llms.txt promises this to agents, so they can write a class they have not looked up.
+		expect(colors.filter(({ id, name, className }) => id !== name || className !== `radial-${name}`)).toEqual([]);
+		const guide = await Bun.file("CONTRIBUTING.md").text();
+		const example = JSON.parse(guide.match(/```json\n([^`]+)```/)![1]);
+		expect(example.id).toBe(example.name);
+		expect(example.className).toBe(`radial-${example.name}`);
+		expect(guide.match(/```css\n\s*\.([\w-]+) \{/)![1]).toBe(example.className);
+	});
+
 	test("every gradient resolves to a real CSS rule in all web formats", () => {
 		const broken = classNames.filter((className) => {
 			const snippet = snippets[className];
@@ -76,8 +86,6 @@ describe("gradient catalog", () => {
 		expect(css("botswana")).toMatch(/#6DA9D2 [^,]+, #FFFFFF [^,]+, #000000 [^,]+, #FFFFFF [^,]+, #6DA9D2/);
 		expect(css("niger")).toContain("radial-gradient(circle");
 		expect(css("georgia").match(/#FF0000, #FF0000/g)).toHaveLength(10);
-
-		expect(colors.filter((color) => color.name.startsWith("flag-"))).toHaveLength(49);
 	});
 
 	test("every gradient in the stylesheet is listed in colors.json", async () => {

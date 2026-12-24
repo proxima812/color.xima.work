@@ -51,7 +51,7 @@
 
 ## Validation
 
-- `bun run check`, `bun run test`, and `bun run test:e2e` (needs a fresh `bun run build`) are the project checks; CI runs all of them.
+- `bun run check`, `bun run lint:ui`, `bun run test`, and `bun run test:e2e` (needs a fresh `bun run build`) are the project checks; CI runs all of them.
 - Do not run full builds by default.
 - Prefer targeted checks such as `bunx astro check`, focused file parsing, or a local dev-server/browser check for UI changes.
 - Run `bun run build` only when the change affects routing, Astro config, integrations, sitemap/robots behavior, or site-wide data behavior.

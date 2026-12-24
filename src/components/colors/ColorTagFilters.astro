@@ -32,10 +32,18 @@ function getTagLabel(tag: TagId) {
 }
 ---
 
-<div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+{
+	/* On a phone the chips are one row to swipe. The fade says there is more; the end padding lets the last chip clear it. */
+}
+<div
+	class="relative -mx-5 mb-3 flex items-center gap-2 overflow-x-auto overscroll-x-contain py-1 pr-14 pl-5 [scrollbar-width:none] max-sm:mask-[linear-gradient(to_right,#000_calc(100%-3.5rem),transparent)] sm:mx-0 sm:mb-4 sm:flex-wrap sm:overflow-visible sm:p-0"
+	role="group"
+	aria-label="Filters"
+	data-tag-filters
+>
 	<button
 		type="button"
-		class="tag-filter-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs text-zinc-700 transition-[background-color,border-color,color,box-shadow,transform] duration-200 hover:-translate-y-px focus-visible:-translate-y-px aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 aria-pressed:shadow-[0_6px_14px_-8px_rgb(0_0_0_/_0.35)] dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400 dark:aria-pressed:border-zinc-50 dark:aria-pressed:bg-zinc-50 dark:aria-pressed:text-zinc-900"
+		class="tag-filter-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs text-zinc-700 transition-[background-color,border-color,color,box-shadow,transform] duration-200 hover:-translate-y-px focus-visible:-translate-y-px aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 aria-pressed:shadow-[0_6px_14px_-8px_rgb(0_0_0_/_0.35)] dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400 dark:aria-pressed:border-zinc-50 dark:aria-pressed:bg-zinc-50 dark:aria-pressed:text-zinc-900"
 		data-tag-filter="all"
 		aria-pressed="true"
 		aria-controls="colors-grid"
@@ -47,7 +55,7 @@ function getTagLabel(tag: TagId) {
 		tagOptions.map((tag) => (
 			<button
 				type="button"
-				class="tag-filter-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs text-zinc-700 transition-[background-color,border-color,color,box-shadow,transform] duration-200 hover:-translate-y-px focus-visible:-translate-y-px aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 aria-pressed:shadow-[0_6px_14px_-8px_rgb(0_0_0_/_0.35)] data-[tag-filter='other']:border-gray-300 data-[tag-filter='other']:bg-gray-100/80 data-[tag-filter='other']:text-gray-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400 dark:aria-pressed:border-zinc-50 dark:aria-pressed:bg-zinc-50 dark:aria-pressed:text-zinc-900 dark:data-[tag-filter='other']:border-zinc-700 dark:data-[tag-filter='other']:bg-zinc-800/60 dark:data-[tag-filter='other']:text-zinc-400"
+				class="tag-filter-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs text-zinc-700 transition-[background-color,border-color,color,box-shadow,transform] duration-200 hover:-translate-y-px focus-visible:-translate-y-px aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 aria-pressed:shadow-[0_6px_14px_-8px_rgb(0_0_0_/_0.35)] data-[tag-filter='other']:border-gray-300 data-[tag-filter='other']:bg-gray-100/80 data-[tag-filter='other']:text-gray-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400 dark:aria-pressed:border-zinc-50 dark:aria-pressed:bg-zinc-50 dark:aria-pressed:text-zinc-900 dark:data-[tag-filter='other']:border-zinc-700 dark:data-[tag-filter='other']:bg-zinc-800/60 dark:data-[tag-filter='other']:text-zinc-400"
 				data-tag-filter={tag}
 				aria-pressed="false"
 				aria-controls="colors-grid"
@@ -64,3 +72,16 @@ function getTagLabel(tag: TagId) {
 		))
 	}
 </div>
+
+<script>
+	const row = document.querySelector<HTMLElement>("[data-tag-filters]");
+
+	// Below `sm` the row scrolls sideways, and Tab can reach a chip that is off screen or under the fade.
+	row?.addEventListener("focusin", (event) => {
+		const chip = event.target as HTMLElement;
+		// A click focuses too. Moving the chip then would take it from under the finger.
+		if (!chip.matches(":focus-visible")) return;
+		const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		chip.scrollIntoView({ inline: "center", block: "nearest", behavior: still ? "auto" : "smooth" });
+	});
+</script>

@@ -9,12 +9,22 @@ interface Props {
 	description: string;
 	canonicalPath: string;
 	noindex?: boolean;
+	/** Link preview picture, 1200 by 630, and what it shows. */
 	ogImage?: string;
+	ogImageAlt?: string;
 }
 
-const { title, description, canonicalPath, noindex = false, ogImage = SEO_CONFIG.defaultOgImage } = Astro.props;
+const {
+	title,
+	description,
+	canonicalPath,
+	noindex = false,
+	ogImage = SEO_CONFIG.defaultOgImage,
+	ogImageAlt = SEO_CONFIG.defaultOgImageAlt,
+} = Astro.props;
 
 const canonical = new URL(canonicalPath, `${SITE_URL}/`).toString();
+const image = `${SITE_URL}${ogImage}`;
 ---
 
 <html lang="en" class="dark">
@@ -22,6 +32,12 @@ const canonical = new URL(canonicalPath, `${SITE_URL}/`).toString();
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="dark" />
+		{/* zinc-950, the page itself, so the browser bar continues it. */}
+		<meta name="theme-color" content="#09090b" />
+		{/* Before the first paint, so the shortcut hints never change under the reader. */}
+		<script is:inline>
+			if (/Mac|iPhone|iPad/.test(navigator.userAgent)) document.documentElement.dataset.mac = "";
+		</script>
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png?v=2" />
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png?v=2" />
@@ -40,9 +56,10 @@ const canonical = new URL(canonicalPath, `${SITE_URL}/`).toString();
 				basic: {
 					title,
 					type: "website",
-					image: `${SITE_URL}${ogImage}`,
+					image,
 					url: canonical,
 				},
+				image: { type: "image/jpeg", ...SEO_CONFIG.ogImageSize, alt: ogImageAlt },
 				optional: {
 					description,
 					locale: "en_US",
@@ -53,16 +70,22 @@ const canonical = new URL(canonicalPath, `${SITE_URL}/`).toString();
 				card: SEO_CONFIG.twitterCard,
 				title,
 				description,
-				image: `${SITE_URL}${ogImage}`,
+				image,
+				imageAlt: ogImageAlt,
 			}}
 		/>
 	</head>
 	<body
 		class="flex min-h-screen flex-col overflow-x-clip bg-zinc-50 dark:bg-zinc-950 text-zinc-900 antialiased dark:text-zinc-100"
 	>
+		<a
+			href="#content"
+			class="fixed top-2 left-2 z-[60] rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white not-focus:sr-only dark:bg-zinc-100 dark:text-zinc-950"
+			>Skip to content</a
+		>
 		<Header />
 		<SearchOverlay />
-		<main class="mx-auto w-full max-w-5xl container flex-1 px-5 py-12">
+		<main id="content" class="mx-auto w-full max-w-5xl container flex-1 px-5 py-12">
 			<slot />
 		</main>
 		<Footer />

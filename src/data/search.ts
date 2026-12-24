@@ -6,7 +6,7 @@ export interface SearchableGradient {
 	name: string;
 	tag: string;
 	colors: readonly string[];
-	/** Titles of the hand-made picks that include it. */
+	/** Titles of the curated picks that include it. */
 	picks: readonly string[];
 }
 
@@ -87,6 +87,8 @@ const MOOD_COLORS = lookup<readonly string[]>({
 	fintech: ["blue"],
 	mustard: ["gold"],
 });
+
+export const COLOR_AND_MOOD_WORDS: readonly string[] = [...EVERYDAY_COLORS.keys(), ...MOOD_COLORS.keys()];
 
 /** What else a word can be called here: gradients have names such as "espresso", not "coffee". */
 const RELATED_WORDS = new Map<string, readonly string[]>(

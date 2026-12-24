@@ -37,12 +37,19 @@ export const isFavorite = (slug: string) => getFavoriteSlugs().includes(slug);
 export const toggleFavorite = (slug: string) => toggle(GRADIENTS_KEY, slug);
 
 /** Checked here, not with the color engine: the header loads this file on every page. */
-const PALETTE = /^[0-9a-f]{6}(-[0-9a-f]{6})+$/;
+const PALETTE = /^[0-9a-f]{6}(-[0-9a-f]{6})+(&color=[0-9a-f]{6})?$/;
+/** A saved palette without its main color. */
+export const paletteCode = (saved: string) => saved.split("&")[0];
 
-/** Saved palettes in the form their link uses, oldest first. */
+/** Saved palettes in the form their link uses, `1a1a40-d62728&color=d62728`, oldest first. The main color may be absent. */
 export const getSavedPalettes = () => readList(PALETTES_KEY).filter((palette) => PALETTE.test(palette));
-export const isPaletteSaved = (palette: string) => getSavedPalettes().includes(palette);
-export const togglePalette = (palette: string) => toggle(PALETTES_KEY, palette);
+export const isPaletteSaved = (palette: string) => getSavedPalettes().some((saved) => paletteCode(saved) === palette);
+/** The same colors are one palette, whichever of them leads. */
+export const togglePalette = (palette: string, lead: string | null = null) =>
+	toggle(
+		PALETTES_KEY,
+		getSavedPalettes().find((saved) => paletteCode(saved) === palette) ?? `${palette}${lead ? `&color=${lead.slice(1)}` : ""}`,
+	);
 
 const CUSTOM = /^(gradient|mesh)\?[\w=&.%-]+$/;
 

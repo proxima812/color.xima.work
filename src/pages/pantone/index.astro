@@ -27,7 +27,9 @@ const pairYears = pantoneYears.filter((entry) => entry.second);
 /** A palette around the chip; the two pair years keep both of their colors. */
 function yearPalette({ hex, second }: PantoneYear): string {
 	const colors = second ? [shade(hex, 0.6), hex, second.hex, tint(second.hex, 0.7)] : createPalette(hex);
-	return `${getGeneratorPalettePath()}?colors=${encodePalette(colors)}`;
+	// A pair has no single main color, so its theme is left to pick one.
+	const lead = second ? "" : `&color=${encodePalette([hex])}`;
+	return `${getGeneratorPalettePath()}?colors=${encodePalette(colors)}${lead}`;
 }
 
 const actionClass =

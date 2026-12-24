@@ -1,14 +1,15 @@
 ---
 import { ColorsGallery } from "@/components/colors";
 import { getCardsPath } from "@/config";
+import colors from "@/data/colors.json";
 import { BaseLayout } from "@/layouts";
 
 export const prerender = true;
 ---
 
 <BaseLayout
-	title="Gradient cards - color.xima"
-	description="Browse all color.xima gradient cards in one copy-ready gallery."
+	title={`${colors.length} CSS gradients to copy - color.xima`}
+	description={`Browse ${colors.length} CSS gradients in one gallery. Search by word or by color, filter by type, and copy any of them as CSS or Tailwind.`}
 	canonicalPath={getCardsPath()}
 >
 	<ColorsGallery showControls={true} />

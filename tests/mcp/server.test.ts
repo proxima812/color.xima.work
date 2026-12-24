@@ -6,8 +6,10 @@ import { inflateSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { CLAUDE_CODE_INSTALL, CLAUDE_CODE_UPDATE, mcpTools } from "@/data/mcp";
+import example from "@/data/mcp-example.json";
 import { getGradientsCssText } from "@/data/css-snippets";
 import { contrastRatio, decodeGradient, decodeMesh, decodePalette, gradientStyle, hexToOklch, toHex } from "@/lib/color";
+import { askServer } from "../../scripts/mcp-example";
 
 /** Talks to the server the way an editor does: a child process over stdio, started from another folder. */
 const root = path.resolve(import.meta.dir, "../..");
@@ -284,6 +286,15 @@ describe("color tools", () => {
 		expect(listed((await call("generate_palette", { base: "#808080", options: 6 })).text).length).toBeGreaterThan(0);
 	});
 
+	test("the link to edit a palette remembers the brand color", async () => {
+		for (const base of ["#0f766e", "#ff5a1f"]) {
+			const color = `&color=${base.slice(1)}`;
+			expect((await call("generate_palette", { base })).text).toMatch(new RegExp(`Edit in the browser: \\S+${color}`));
+			expect((await call("generate_palette", { base, options: 2 })).text).toMatch(new RegExp(`edit: \\S+${color}`));
+		}
+		expect((await call("generate_palette", { seed: 7 })).text).not.toContain("&color=");
+	});
+
 	test("a random palette can be repeated by its seed", async () => {
 		const first = await call("generate_palette");
 		const seed = Number(first.text.match(/Seed: (\d+)/)![1]);
@@ -365,6 +376,8 @@ describe("site tools", () => {
 	test("a theme for the shadcn CLI holds every token, with real colors", async () => {
 		const { text } = await call("create_theme", { brand: "#0f766e", format: "shadcn", radius: 0.5 });
 		expect(text).toContain("npx shadcn@latest add ./theme.json");
+		expect(text).toContain("npx shadcn@latest init");
+		expect(text).toMatch(/3\.\d\d:1 in the dark theme\. .*text-link/);
 		const item = JSON.parse(text.match(/```json\n([\s\S]*?)\n```/)![1]);
 		expect(item.type).toBe("registry:theme");
 		expect(item.cssVars.light).toMatchObject({ radius: "0.5rem", primary: "#0f766e", "sidebar-primary": "#0f766e" });
@@ -383,6 +396,48 @@ describe("site tools", () => {
 		expect(html).toContain("--foreground: #3b2314;");
 		expect(html).toContain("#e8a24c");
 		expect((await call("create_starter_site", copy)).isError).toBe(true);
+	});
+
+	for (const brand of ["#0f766e", "#ff5a1f"]) {
+		test(`${brand} stays the main color from the palette to the site`, async () => {
+			/** Follows a theme link the way the theme page reads it. */
+			const linked = (text: string) =>
+				[...text.matchAll(/https:\S+\/generator\/theme\/\S+/g)].map(([link]) => {
+					const { searchParams } = new URL(link);
+					return { color: `#${searchParams.get("color")}`, palette: decodePalette(searchParams.get("colors"))! };
+				});
+			const { text: options } = await call("generate_palette", { base: brand, options: 6 });
+			const { text: single } = await call("generate_palette", { base: brand });
+			const themes = [...linked(options), ...linked(single)];
+			expect(themes).toHaveLength(7);
+			for (const text of [options, single]) expect(text).toContain(`pass brand: ${brand}`);
+			for (const { color, palette } of themes) {
+				expect(color).toBe(brand);
+				expect(palette).toContain(brand);
+				const { text } = await call("create_theme", { brand, palette });
+				expect(text).toContain(`--primary: ${brand};`);
+				expect(text).not.toContain("No brand was given");
+				expect(linked(text)).toEqual([{ color: brand, palette }]);
+			}
+			const { palette } = themes[0];
+			const { text: page } = await call("create_starter_site", { ...site, brand, palette, seed: 1 });
+			expect(htmlOf(page)).toContain(`--primary: ${brand};`);
+			expect(page).not.toContain("No brand was given");
+
+			// Without the brand another color leads, so the answer has to say it.
+			const { brand: _, ...copy } = site;
+			for (const { text } of [await call("create_theme", { palette }), await call("create_starter_site", { ...copy, palette })]) {
+				expect(text).not.toContain(`--primary: ${brand};`);
+				expect(text).toContain("No brand was given");
+			}
+		});
+	}
+
+	test("the exchange on /mcp/ is what the server answers today", async () => {
+		const { html, ...now } = await askServer(async (name, args) => (await client.callTool({ name, arguments: args })).content as never);
+		const { width: _, height: __, ...shown } = example;
+		expect(shown, "Run `bun run mcp:example` and commit the result").toEqual(now);
+		expect(html).toContain("--background: #fff7f9;");
 	});
 
 	test("starter site escapes copy and is self-contained", async () => {
@@ -411,6 +466,10 @@ describe("site tools", () => {
 
 		const plain = htmlOf((await call("create_starter_site", { ...site, seed: 1 })).text);
 		expect(plain).not.toContain("<details>");
+		// The label names the place it leads to.
+		expect(plain).toContain('href="#features">See the features</a>');
+		const guided = htmlOf((await call("create_starter_site", { ...site, steps: more.steps, seed: 1 })).text);
+		expect(guided).toContain('href="#steps">See how it works</a>');
 		for (const link of ["javascript:alert(1)", "just call"]) {
 			const refused = await call("create_starter_site", { ...site, contact: { ...contact, link } });
 			expect(refused.isError, link).toBe(true);
@@ -433,6 +492,14 @@ describe("site tools", () => {
 		expect(picture).not.toContain("#0f766e");
 		expect(picture).not.toContain("#33163a");
 
+		// Darker relatives of a light brand are brown and olive, and white alone would look like a picture that failed to load.
+		for (const [brand, palette] of [["#facc15"], ["#fef9c3"], ["#fafafa"], ["#facc15", ["#3a1e13", "#72460d", "#269c1b", "#afc229", "#facc15"]]] as const) {
+			const light = htmlOf((await call("create_starter_site", { ...site, brand, palette, seed: 1 })).text);
+			const colors = light.match(/background-image: [^;]+/)![0].match(/#[0-9a-f]{6}/g)!.map((hex) => hexToOklch(hex).l);
+			expect(Math.min(...colors), brand).toBeGreaterThan(0.7);
+			expect(Math.min(...colors), brand).toBeLessThan(0.9);
+		}
+
 		const dark = htmlOf((await call("create_starter_site", { ...site, appearance: "dark" })).text);
 		expect(dark).not.toContain("prefers-color-scheme");
 		expect(dark).toContain("color-scheme: dark;");
@@ -452,7 +519,7 @@ describe("site tools", () => {
 			const { messages } = await client.getPrompt({ name: "build_site", arguments: args });
 			return (messages[0].content as { text: string }).text;
 		};
-		expect(await textOf({ project: "a bakery", color: "tomato" })).toContain("My brand color is tomato");
+		expect(await textOf({ project: "a bakery", color: "tomato" })).toContain("pass brand: tomato every time you call create_theme or create_starter_site");
 		expect(await textOf({ project: "a bakery" })).toContain("no brand color yet");
 	});
 });

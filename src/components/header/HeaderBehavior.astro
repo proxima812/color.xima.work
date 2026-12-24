@@ -1,16 +1,25 @@
-<style>
+{/* Global: the header is drawn by Header.astro, so scoped styles would never reach it. */}
+<style is:global>
 	[data-header-shell] {
 		will-change: transform, opacity, filter;
 	}
 
-	[data-header-shell][data-header-state="hidden"] {
+	/* A header that holds the keyboard focus stays, or the focus would be out of sight. */
+	[data-header-shell][data-header-state="hidden"]:not(:has(:focus-visible)) {
 		transform: translateY(calc(-100% - 2.25rem));
 		opacity: 0;
 		filter: blur(6px);
 		pointer-events: none;
+		transition-duration: 400ms;
 	}
 
-	[data-header-shell][data-header-state="hidden"] [data-header-surface] {
+	@media (prefers-reduced-motion: reduce) {
+		[data-header-shell] {
+			transition-property: none;
+		}
+	}
+
+	[data-header-shell][data-header-state="hidden"]:not(:has(:focus-visible)) [data-header-surface] {
 		transform: scale(0.985);
 		opacity: 0.92;
 	}
@@ -21,7 +30,7 @@
 		box-shadow: 0 18px 44px -28px rgba(15, 23, 42, 0.34);
 	}
 
-	:global(.dark) [data-header-shell][data-header-scrolled="true"] [data-header-surface] {
+	.dark [data-header-shell][data-header-scrolled="true"] [data-header-surface] {
 		background: rgba(9, 9, 11, 0.9);
 		border-color: rgba(63, 63, 70, 0.6);
 		box-shadow: 0 18px 44px -28px rgba(0, 0, 0, 0.6);

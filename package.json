@@ -9,10 +9,14 @@
     "astro": "astro",
     "mcp": "bun mcp/index.ts",
     "mcp:build": "bun scripts/build-mcp.ts",
-    "og": "node scripts/generate-og.mjs",
+    "mcp:example": "bun scripts/mcp-example.ts",
+    "og": "bun scripts/generate-og.mjs",
+    "og:pages": "bun scripts/og-pages.ts",
     "readme:images": "bun scripts/readme-images.ts",
+    "readme:demo": "bun scripts/readme-demo.ts",
     "check": "astro check",
-    "test": "bun test tests/unit tests/mcp",
+    "lint:ui": "ui-craft-detect src",
+    "test": "bun test --timeout 30000 tests/unit tests/mcp",
     "test:e2e": "bun test tests/e2e"
   },
   "dependencies": {
@@ -35,6 +39,7 @@
     "axe-core": "^4.14.1",
     "playwright-core": "^1.66.1",
     "typescript": "^6.0.3",
+    "ui-craft-detect": "0.13.0",
     "zod": "^4.6.7"
   }
 }

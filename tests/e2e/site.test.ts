@@ -45,6 +45,73 @@ describe("every page", () => {
 	}
 });
 
+describe("link previews", () => {
+	test("every page has a picture that exists, with its size and a description", async () => {
+		const pages = [...new Bun.Glob("**/*.html").scanSync("dist")];
+		const wrong: string[] = [];
+		const used = new Set<string>();
+		for (const file of pages) {
+			const html = await Bun.file(`dist/${file}`).text();
+			const meta = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+			const image = meta("og:image");
+			// Redirect pages have no head of their own.
+			if (!image) {
+				if (!html.includes('http-equiv="refresh"') && !/^(daily|random)\//.test(file)) wrong.push(`${file}: no og:image`);
+				continue;
+			}
+			const { pathname } = new URL(image);
+			used.add(pathname);
+			const complete =
+				meta("twitter:card") === "summary_large_image" &&
+				meta("twitter:image") === image &&
+				meta("og:image:width") === "1200" &&
+				meta("og:image:height") === "630" &&
+				meta("og:image:alt") &&
+				meta("twitter:image:alt") === meta("og:image:alt");
+			if (!complete) wrong.push(`${file}: incomplete metadata`);
+			if (!(await Bun.file(`dist${pathname}`).exists())) wrong.push(`${file}: ${pathname} is missing`);
+			const own = file.match(/^(gradient|palettes)\/([^/]+)\/index\.html$/);
+			if (own && pathname !== `/og/${own[1] === "palettes" ? "palette" : "gradient"}/${own[2]}.jpg`) wrong.push(`${file}: shares ${pathname}`);
+		}
+		expect(wrong).toEqual([]);
+		expect(used.size).toBe(colors.length + readyPalettes.length + 2);
+	});
+});
+
+describe("titles", () => {
+	test("the landing page and the gallery say what they are", async () => {
+		const head = async (route: string) => {
+			const html = await Bun.file(`dist${route}index.html`).text();
+			return { title: html.match(/<title>([^<]*)/)![1], description: html.match(/<meta name="description" content="([^"]*)"/)![1], canonical: html.match(/rel="canonical" href="([^"]*)"/)![1] };
+		};
+		const home = await head("/");
+		expect(home.title).toContain("One brand color to a light and dark theme");
+		expect(home.description).toContain(`${colors.length} CSS gradients`);
+		expect(new URL(home.canonical).pathname).toBe("/");
+		const cards = await head("/cards/");
+		expect(cards.title).toContain(`${colors.length} CSS gradients`);
+		expect(new URL(cards.canonical).pathname).toBe("/cards/");
+		for (const { title, description } of [home, cards]) {
+			expect(title.length).toBeLessThanOrEqual(60);
+			expect(description.length).toBeLessThanOrEqual(160);
+		}
+	});
+});
+
+describe("MCP page", () => {
+	test("shows the exchange above the install steps, with both pictures", async () => {
+		const { page } = await site.open("/mcp/", { viewport: { width: 320, height: 800 } });
+		expect(await page.locator("h2").first().textContent()).toBe("How it looks");
+		const example = page.locator("[data-mcp-example]");
+		expect(await example.locator("ol ol a").count()).toBe(3);
+		await example.locator("figure img").scrollIntoViewIfNeeded();
+		await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>("[data-mcp-example] img")].every((image) => image.complete && image.naturalWidth > 0));
+		await example.locator("ol ol a").nth(1).click();
+		await page.waitForURL("**/generator/palette/?colors=4b3b57-f2a7bb-b8a1e3-a5dccb-fff7f9");
+		await page.context().close();
+	});
+});
+
 describe("accessibility", () => {
 	test("axe finds nothing serious on any page", async () => {
 		const axe = await Bun.file(require.resolve("axe-core/axe.min.js")).text();
@@ -68,6 +135,66 @@ describe("accessibility", () => {
 	}, 90_000);
 });
 
+describe("keyboard focus", () => {
+	test("every stop of the Tab key shows the ring, on every page", async () => {
+		const { page } = await site.open("/");
+		const invisible = new Set<string>();
+		for (const route of routes) {
+			// Long lists repeat the same control, so a page is judged by its first 70 stops and its last 12.
+			for (const [key, stops] of [["Tab", 70], ["Shift+Tab", 12]] as const) {
+				await page.goto(site.url + route);
+				for (let stop = 0; stop < stops; stop++) {
+					await page.keyboard.press(key);
+					const problem = await page.evaluate(() => {
+						const active = document.activeElement;
+						// Inside the starter site the ring is the starter's own.
+						if (!active || active === document.body || active.tagName === "IFRAME") return null;
+						const ringed = (element: Element | null) => {
+							if (!element) return false;
+							const { outlineStyle, outlineWidth } = getComputedStyle(element);
+							return outlineStyle === "solid" && Number.parseFloat(outlineWidth) >= 2;
+						};
+						// A field inside a box, or a hidden native input, puts the ring on the box around it.
+						if (ringed(active) || ringed(active.parentElement)) return null;
+						return `${active.tagName} ${active.getAttribute("aria-label") ?? active.textContent?.trim().slice(0, 40)}`;
+					});
+					if (problem) invisible.add(`${route} ${problem}`);
+				}
+			}
+		}
+		expect([...invisible]).toEqual([]);
+		await page.context().close();
+	}, 90_000);
+
+	test("the header hides on the way down, comes back on the way up, and never hides the focus", async () => {
+		const { page } = await site.open("/mcp/", { reducedMotion: "reduce" });
+		const opacity = () => page.locator("[data-header-shell]").evaluate((header) => getComputedStyle(header).opacity);
+		const scroll = async (to: number) => {
+			await page.evaluate((top) => window.scrollTo(0, top), to);
+			await page.waitForFunction(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
+		};
+		await scroll(900);
+		expect(await opacity()).toBe("0");
+		await scroll(600);
+		expect(await opacity()).toBe("1");
+		await page.locator("header a[href='/generator/theme/']").focus();
+		await page.keyboard.press("Tab");
+		await scroll(1200);
+		expect(await opacity()).toBe("1");
+		await page.context().close();
+	});
+
+	test("the first stop skips the header", async () => {
+		const { page } = await site.open("/generator/theme/");
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Skip to content");
+		await page.keyboard.press("Enter");
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => Boolean(document.activeElement?.closest("main")))).toBe(true);
+		await page.context().close();
+	});
+});
+
 describe("small screens", () => {
 	for (const width of [320, 375, 430, 640, 768]) {
 		test(`no page scrolls sideways at ${width}px`, async () => {
@@ -87,6 +214,87 @@ describe("small screens", () => {
 });
 
 describe("gallery", () => {
+	test("on a phone the first gradient is on the first screen and the filters are one row", async () => {
+		const { page } = await site.open("/cards/?tag=flag", { viewport: { width: 390, height: 844 } });
+		// A family from the link is scrolled into sight.
+		const chip = (await page.locator("[data-tag-filter=flag]").boundingBox())!;
+		expect(chip.x).toBeGreaterThanOrEqual(0);
+		expect(chip.x + chip.width).toBeLessThanOrEqual(390);
+		await page.goto(`${site.url}/cards/`);
+		expect(await page.textContent("h1")).toContain(`${colors.length} CSS gradients`);
+		const tops = await page.locator("[data-tag-filter]").evaluateAll((all) => all.map((button) => Math.round(button.getBoundingClientRect().top)));
+		expect(new Set(tops).size).toBe(1);
+		const preview = (await page.locator("[data-color-item] [aria-hidden=true]").first().boundingBox())!;
+		expect(preview.y + preview.height).toBeLessThan(844);
+		await page.context().close();
+	}, 20_000);
+
+	test("a link with a search does not shift the page, and the grid always shows in the end", async () => {
+		const context = await site.browser.newContext({ viewport: { width: 390, height: 844 } });
+		const page = await context.newPage();
+		await page.route("**/data/catalog.json", async (route) => {
+			await Bun.sleep(200);
+			await route.continue();
+		});
+		await page.addInitScript(() => {
+			const shifts: number[] = ((window as unknown as { shifts: number[] }).shifts = []);
+			// Only Chrome measures this.
+			if (!PerformanceObserver.supportedEntryTypes.includes("layout-shift")) return;
+			new PerformanceObserver((list) => {
+				for (const entry of list.getEntries()) shifts.push((entry as unknown as { value: number }).value);
+			}).observe({ type: "layout-shift", buffered: true });
+		});
+		const grid = page.locator("#colors-grid");
+		for (const search of ["?tag=other", "?q=siri-halo", "?color=7c3aed"]) {
+			await page.goto(`${site.url}/cards/${search}`);
+			await page.waitForFunction(() => getComputedStyle(document.querySelector("#colors-grid")!).visibility === "visible");
+			await page.waitForTimeout(200);
+			const shift = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0));
+			expect(shift, search).toBeLessThan(0.02);
+		}
+
+		// Sooner than the 3 seconds after which it shows anyway.
+		await page.route("**/data/catalog.json", (route) => route.abort());
+		await page.goto(`${site.url}/cards/?q=blue`);
+		await page.locator("[data-colors-count]", { hasText: "could not load" }).waitFor();
+		expect(await grid.evaluate((element) => getComputedStyle(element).visibility)).toBe("visible");
+		await page.route("**/_astro/*.js", (route) => route.abort());
+		await page.goto(`${site.url}/cards/?tag=flag`);
+		await page.waitForFunction(() => getComputedStyle(document.querySelector("#colors-grid")!).visibility === "visible", null, { timeout: 2000 });
+		await context.close();
+	}, 20_000);
+
+	test("the format switch stays on one line inside its card", async () => {
+		const { page } = await site.open("/cards/");
+		for (const width of [320, 640, 768, 820, 1024]) {
+			await page.setViewportSize({ width, height: 900 });
+			const { height, spare } = await page.locator("[data-color-item]").first().evaluate((card) => {
+				const format = card.querySelector("[data-copy-format=tailwind]")!.getBoundingClientRect();
+				return { height: format.height, spare: card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight) - format.right };
+			});
+			expect(height, `${width}px`).toBeLessThan(30);
+			expect(spare, `${width}px`).toBeGreaterThanOrEqual(0);
+		}
+		await page.context().close();
+	}, 20_000);
+
+	test("on a phone Tab brings each filter into sight", async () => {
+		const { page } = await site.open("/cards/", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+		await page.focus("[data-tag-filter=all]");
+		const chips = await page.locator("[data-tag-filter]").count();
+		for (let position = 1; position < chips; position += 1) {
+			await page.keyboard.press("Tab");
+			const { left, right } = await page.evaluate(() => {
+				const { left, right } = document.activeElement!.getBoundingClientRect();
+				return { left, right };
+			});
+			expect(left).toBeGreaterThanOrEqual(0);
+			// The fade covers the last 56 pixels.
+			expect(Math.floor(right)).toBeLessThanOrEqual(390 - 56);
+		}
+		await page.context().close();
+	}, 20_000);
+
 	test("search narrows the grid and copy gives the active format", async () => {
 		const { page } = await site.open("/cards/");
 		await page.fill("#colors-gallery-root [data-search-input]", "siri-halo");
@@ -106,7 +314,7 @@ describe("gallery", () => {
 		const visible = () => page.locator("[data-color-item]:visible").evaluateAll((cards) => cards.map((card) => (card as HTMLElement).dataset.colorSlug));
 		await page.fill("#colors-gallery-root [data-search-input]", "grainy blue");
 		await page.click("[data-tag-filter=noise]");
-		await page.locator("[data-colors-count]", { hasNotText: "Showing 388" }).waitFor();
+		await page.locator("[data-colors-count]", { hasNotText: `Showing ${colors.length} of` }).waitFor();
 		expect(new URL(page.url()).search).toBe("?q=grainy+blue&tag=noise");
 		const found = await visible();
 		expect(found[0]).toBe("noise-overlay-blue");
@@ -121,9 +329,9 @@ describe("gallery", () => {
 		await page.fill("#colors-gallery-root [data-search-input]", "");
 		await page.click("[data-tag-filter=all]");
 		expect(new URL(page.url()).search).toBe("");
-		expect((await visible()).length).toBe(388);
+		expect((await visible()).length).toBe(colors.length);
 		await page.goto(`${site.url}/cards/?tag=nope`);
-		expect((await visible()).length).toBe(388);
+		expect((await visible()).length).toBe(colors.length);
 		expect(errors).toEqual([]);
 		await page.context().close();
 	}, 20_000);
@@ -178,6 +386,192 @@ describe("search overlay", () => {
 		await page.waitForURL(/\/gradient\/glow-siri-halo\/$/);
 		await page.context().close();
 	}, 20_000);
+});
+
+describe("search overlay by keyboard", () => {
+	const field = "[data-search-overlay] [data-search-input]";
+	const selected = (page: Page) =>
+		page.evaluate((selector) => {
+			const input = document.querySelector(selector)!;
+			const option = document.getElementById(input.getAttribute("aria-activedescendant")!);
+			const all = [...document.querySelectorAll("[data-search-results] [role=option]")];
+			return { position: all.indexOf(option!), marked: all.filter((item) => item.getAttribute("aria-selected") === "true").length, focused: document.activeElement === input, href: option?.getAttribute("href") };
+		}, field);
+
+	test("arrows move the selection around the list and Enter opens it", async () => {
+		const { page, errors } = await site.open("/");
+		await page.focus("[data-search-open]");
+		await page.keyboard.press("Enter");
+		await page.locator(field).fill("mesh");
+		await page.locator("[data-search-results] a").nth(7).waitFor();
+		expect(await page.getAttribute(field, "aria-expanded")).toBe("true");
+		expect(await page.textContent("[data-search-status]")).toBe("8 results");
+		expect(await selected(page)).toMatchObject({ position: 0, marked: 1, focused: true });
+		await page.keyboard.press("ArrowUp");
+		expect(await selected(page)).toMatchObject({ position: 7, marked: 1 });
+		await page.keyboard.press("ArrowDown");
+		await page.keyboard.press("ArrowDown");
+		const second = await selected(page);
+		expect(second).toMatchObject({ position: 1, marked: 1, focused: true });
+		await page.keyboard.press("Enter");
+		await page.waitForURL(`**${second.href}`);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("Enter before the results are there waits for them", async () => {
+		const { page } = await site.open("/");
+		await page.route("**/data/catalog.json", async (route) => {
+			await Bun.sleep(400);
+			await route.continue();
+		});
+		await page.click("[data-search-open]");
+		await page.fill(field, "siri-halo");
+		await page.keyboard.press("Enter");
+		await page.waitForURL("**/gradient/glow-siri-halo/");
+		await page.context().close();
+	}, 20_000);
+
+	test("a slip still finds the tool or the palette first", async () => {
+		const { page } = await site.open("/");
+		await page.click("[data-search-open]");
+		const first = page.locator("[data-search-results] a").first();
+		for (const [typo, title] of [["contarst", "Contrast checker"], ["palete", "Palette generator"], ["gradeint", "Gradient generator"], ["bakry", "Bakery morning"]]) {
+			await page.fill(field, typo);
+			await first.filter({ hasText: title }).waitFor();
+		}
+		await page.fill(field, "gradeint");
+		expect(await page.locator("[data-search-results] a[href^='/gradient/']").count()).toBe(0);
+		await page.context().close();
+	}, 20_000);
+
+	test("nothing found has no list, Tab stays inside, and Esc gives focus back", async () => {
+		const { page } = await site.open("/");
+		await page.click("[data-search-open]");
+		await page.fill(field, "qqqqqqqq");
+		await page.locator("[data-search-status]", { hasText: "Nothing found" }).waitFor();
+		expect(await page.getAttribute(field, "aria-expanded")).toBe("false");
+		expect(await page.getAttribute(field, "aria-activedescendant")).toBeNull();
+		await page.keyboard.press("Enter");
+		expect(new URL(page.url()).pathname).toBe("/");
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-close"))).toBe(true);
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-input"))).toBe(true);
+		await page.keyboard.press("Escape");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-open"))).toBe(true);
+		await page.context().close();
+	}, 20_000);
+
+	test("axe accepts the open search, with and without results", async () => {
+		const axe = await Bun.file(require.resolve("axe-core/axe.min.js")).text();
+		const { page } = await site.open("/");
+		await page.evaluate(axe);
+		await page.click("[data-search-open]");
+		for (const query of ["", "mesh"]) {
+			await page.fill(field, query);
+			if (query) await page.locator("[data-search-results] a").nth(7).waitFor();
+			const found = await page.evaluate(async () => {
+				const { axe } = window as unknown as { axe: typeof import("axe-core") };
+				return (await axe.run("[data-search-overlay]")).violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`);
+			});
+			expect(found, query).toEqual([]);
+		}
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("tools in the header search", () => {
+	test("a tool comes first and opens; a color search is left alone", async () => {
+		const { page, errors } = await site.open("/");
+		await page.click("[data-search-open]");
+		const input = page.locator("[data-search-overlay] [data-search-input]");
+		const links = page.locator("[data-search-results] a");
+		const hrefs = () => links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!));
+		await input.fill("mesh");
+		// Eight rows mean the gradients have arrived too.
+		await links.nth(7).waitFor();
+		expect((await hrefs())[0]).toBe("/generator/mesh/");
+		expect((await hrefs()).filter((href) => href.startsWith("/gradient/mesh-")).length).toBeGreaterThan(4);
+		await input.fill("dark green");
+		expect((await hrefs()).every((href) => /^\/(gradient|palettes)\/./.test(href))).toBe(true);
+		await input.fill("contrast");
+		await links.first().click();
+		await page.waitForURL("**/generator/contrast/");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("landing hero", () => {
+	const button = (page: Page, mode: string) =>
+		page.locator(`[data-hero-preview=${mode}] :text-is("Start free")`).evaluate((element) => getComputedStyle(element).backgroundColor);
+
+	test("a typed or picked color repaints both samples and opens its theme by keyboard", async () => {
+		const { page, errors } = await site.open("/");
+		const field = page.locator("[data-hero-color]");
+		await field.fill("nope");
+		await field.press("Enter");
+		expect(await page.locator("[data-hero-error]").isVisible()).toBe(true);
+		expect(new URL(page.url()).pathname).toBe("/");
+		await page.locator("[data-hero-picker]").fill("#2563eb");
+		expect(await field.inputValue()).toBe("#2563eb");
+		expect(await page.locator("[data-hero-error]").isVisible()).toBe(false);
+		await field.fill("#0f766e");
+		// The samples follow on the next frame.
+		await page.waitForFunction(() => document.querySelector<HTMLElement>("[data-hero-preview=dark]")!.style.getPropertyValue("--t-primary") === "#0f766e");
+		expect(await button(page, "light")).toBe("rgb(15, 118, 110)");
+		expect(await button(page, "dark")).toBe("rgb(15, 118, 110)");
+		await field.press("Enter");
+		await page.waitForURL("**/generator/theme/?color=*0f766e");
+		expect(await page.inputValue("[data-theme-brand]")).toBe("#0f766e");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("opens the theme page without JavaScript, which says that it shows an example", async () => {
+		const { page } = await site.open("/", { javaScriptEnabled: false });
+		expect(await page.locator("[data-hero-picker]").isVisible()).toBe(false);
+		await page.fill("[data-hero-color]", "#0f766e");
+		await page.click("[data-hero-form] button");
+		await page.waitForURL("**/generator/theme/?color=%230f766e");
+		expect(await page.locator("noscript p", { hasText: "needs JavaScript to use your color" }).isVisible()).toBe(true);
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("landing marquee", () => {
+	test("each row shows its own family, the one the caption links to", async () => {
+		const { page } = await site.open("/");
+		const rows = await page.locator(".marquee").evaluateAll((all) =>
+			all.map((row) => [...new Set([...row.querySelectorAll("a")].map((link) => link.getAttribute("href")!.split("/")[2]))]),
+		);
+		const families = ["linear", "conic", "mesh"];
+		expect(rows.length).toBe(families.length);
+		for (const [index, family] of families.entries()) {
+			expect(rows[index].length).toBe(12);
+			expect(rows[index].every((slug) => slug.startsWith(`${family}-`))).toBe(true);
+			expect(await page.locator(`p a[href="/collection/${family}/"]`).count()).toBe(1);
+		}
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("shortcut hint", () => {
+	const agents = {
+		Cmd: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+		Ctrl: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+	};
+	for (const [key, userAgent] of Object.entries(agents)) {
+		test(`says ${key} where that is the key, and leaves phones alone`, async () => {
+			const { page } = await site.open("/cards/", { userAgent });
+			const hints = page.locator("[data-shortcut-hint]");
+			expect(await hints.evaluateAll((all) => all.map((hint) => (hint as HTMLElement).innerText.replace(/\s+/g, "")))).toEqual([`${key}+K`, `${key}+K`]);
+			await page.setViewportSize({ width: 390, height: 844 });
+			expect(await page.locator("[data-shortcut-hint]:visible").count()).toBe(0);
+			await page.context().close();
+		}, 20_000);
+	}
 });
 
 describe("unknown address", () => {
@@ -647,6 +1041,27 @@ describe("gradient page", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("the shadcn/ui command copies, leads to this gradient, and fits a small screen", async () => {
+		const longest = colors.map(({ name }) => name).reduce((a, b) => (b.length > a.length ? b : a));
+		for (const name of ["noise-overlay-linen-warm", longest]) {
+			const { page, errors } = await site.open(`/gradient/${name}/`, { viewport: { width: 320, height: 800 } });
+			const button = page.getByRole("button", { name: "Copy the command for shadcn/ui" });
+			await button.click();
+			await button.getByText("Copied").waitFor();
+			const command = await readClipboard(page);
+			expect(command).toBe(`npx shadcn@latest add https://color.xima.work/r/${name}.json`);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+			const { origin } = new URL(page.url());
+			const item = await (await page.request.get(origin + new URL(command.split(" ").at(-1)!).pathname)).json();
+			expect(Object.keys(item.css)).toEqual([`@utility radial-${name}`]);
+			const index = await (await page.request.get(`${origin}/r/registry.json`)).json();
+			expect(index.items.some((entry: { name: string }) => entry.name === name)).toBe(true);
+			expect(errors).toEqual([]);
+			await page.context().close();
+		}
+	}, 20_000);
+
 	test("suggests six others, never itself, a flag or a see-through one", async () => {
 		const { page } = await site.open("/gradient/glow-siri-halo/");
 		const links = page.locator("section", { hasText: "Similar gradients" }).locator("li a");
@@ -840,6 +1255,16 @@ describe("theme generator", () => {
 		const { page, errors } = await site.open("/generator/theme/?color=0f766e");
 		const command = page.locator("[data-shadcn-command]");
 		await command.getByText("./theme.json").waitFor();
+		// Right under the previews, before the code.
+		const topOf = async (selector: string) => (await page.locator(selector).boundingBox())!.y;
+		expect(await topOf("[data-shadcn-command]")).toBeGreaterThan(await topOf("[data-theme-preview=dark]"));
+		expect(await topOf("[data-shadcn-command]")).toBeLessThan(await topOf("[data-theme-copy]"));
+		// The link button of shadcn/ui is the one text the theme cannot fix by itself.
+		const advice = page.locator("[data-shadcn-link]");
+		expect(await advice.textContent()).toMatch(/3\.\d\d:1 in the dark theme\. .*text-link/);
+		await page.fill("[data-theme-brand]", "#ffffff");
+		expect(await advice.isVisible()).toBe(false);
+		await page.fill("[data-theme-brand]", "#0f766e");
 		await page.selectOption("[data-theme-radius]", "0");
 		const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-shadcn-file]")]);
 		expect(file.suggestedFilename()).toBe("theme.json");
@@ -1173,6 +1598,59 @@ describe("palette generator", () => {
 		await page.keyboard.press("Enter");
 		expect(await page.locator("[data-palette-base-error]").isVisible()).toBe(false);
 		expect(await colorsOf(page)).toContain("#ff6347");
+		await page.context().close();
+	}, 20_000);
+
+	test("the color a palette started from leads its theme, also after a reload and from Favorites", async () => {
+		const { page, errors } = await site.open("/generator/palette/");
+		const themePrimary = async () => {
+			await page.click("[data-palette-theme]");
+			await page.waitForURL("**/generator/theme/**");
+			const code = page.locator("[data-theme-code]");
+			await code.getByText("--primary").waitFor();
+			return (await code.textContent())!.match(/--primary: (#\w+)/)![1];
+		};
+		for (const brand of ["#0f766e", "#ff5a1f"]) {
+			await page.goto(`${site.url}/generator/palette/`);
+			await page.fill("[data-palette-base]", brand);
+			await page.keyboard.press("Enter");
+			// New colors around a locked one keep it in the lead.
+			await page.locator("body").press("Space");
+			await page.reload();
+			expect(await colorsOf(page)).toContain(brand);
+			await page.click("[data-palette-save]");
+			expect(await themePrimary()).toBe(brand);
+			await page.goto(`${site.url}/favorites/`);
+			await page.locator("[data-saved-palettes-list] a").first().click();
+			await page.waitForURL("**/generator/palette/**");
+			expect(await themePrimary()).toBe(brand);
+		}
+		await page.goto(`${site.url}/pantone/`);
+		await page.click("#y2023 a:has-text('Palette')");
+		await page.waitForURL("**/generator/palette/**");
+		expect(await themePrimary()).toBe("#bb2649");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 30_000);
+
+	test("locks choose the main color of a theme when no color started the palette", async () => {
+		const { page } = await site.open("/generator/palette/?colors=111111-2a9d8f-e63946-eeeeee");
+		const lead = async () => new URL((await page.getAttribute("[data-palette-theme]", "href"))!, site.url).searchParams.get("color");
+		const lock = (index: number) => page.locator("[data-swatch-lock]").nth(index).click();
+		expect(await lead()).toBeNull();
+		await lock(3);
+		expect(await lead()).toBeNull();
+		await lock(1);
+		expect(await lead()).toBe("2a9d8f");
+		await lock(2);
+		expect(await lead()).toBe("e63946");
+		// Pasting a palette forgets the color before it.
+		await page.fill("[data-palette-base]", "#7c3aed");
+		await page.keyboard.press("Enter");
+		expect(await lead()).toBe("7c3aed");
+		await page.fill("[data-palette-base]", "tomato, navy");
+		await page.keyboard.press("Enter");
+		expect(await lead()).toBeNull();
 		await page.context().close();
 	}, 20_000);
 

@@ -14,7 +14,24 @@ interface Props {
 const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 ---
 
-<div class="mb-8 flex flex-wrap items-center gap-2" data-colors-inline-search>
+{
+	/* A link with a search in it: the grid and the footer under it stay invisible until the search has run, so nothing jumps.
+	   It shows again on any script error, and after 3 seconds whatever happens. */
+}
+<script is:inline>
+	(() => {
+		const params = new URLSearchParams(location.search);
+		if (!["q", "tag", "color"].some((name) => params.get(name))) return;
+		const { dataset } = document.documentElement;
+		dataset.filtering = "";
+		const show = () => delete dataset.filtering;
+		addEventListener("error", ({ target }) => (target === window || target.nodeName === "SCRIPT") && show(), true);
+		addEventListener("unhandledrejection", show);
+		setTimeout(show, 3000);
+	})();
+</script>
+
+<div class="mb-4 flex flex-wrap items-center gap-2 sm:mb-8" data-colors-inline-search>
 	<div class="min-w-0 flex-1 basis-64">
 		<ColorSearch />
 	</div>
@@ -43,7 +60,7 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 />
 
 <p
-	class="mb-8 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+	class="mb-4 text-xs font-medium text-zinc-500 sm:mb-8 dark:text-zinc-400"
 	data-colors-count
 	aria-live="polite"
 >
@@ -156,12 +173,18 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 		});
 	}
 
+	/** Ends what the inline script above started. */
+	function showGrid() {
+		delete document.documentElement.dataset.filtering;
+	}
+
 	function applyFilters() {
 		const colorItems = catalogOrder;
 		const term = searchInput?.value.trim().toLowerCase() ?? "";
 		if ((term || pickedColor) && !index) {
 			// Runs again with whatever is in the box by the time the index arrives.
 			ensureIndex().then(applyFilters, () => {
+				showGrid();
 				if (countLabel) countLabel.textContent = "Search could not load. Check your connection and try again.";
 			});
 			return;
@@ -186,6 +209,7 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 			countLabel.textContent = `Showing ${visibleCount} of ${colorItems.length} gradients${color ? `, closest to ${color} first` : ""}`;
 		}
 		if (emptyState) emptyState.hidden = visibleCount > 0;
+		showGrid();
 	}
 
 	if (searchInput) {
@@ -244,4 +268,8 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 	setPickedColor(pickedColor);
 	updateTagButtons();
 	applyFilters();
+	// A link can choose a family that sits off screen on a phone. Only the row moves, never the page.
+	const tagRow = root?.querySelector<HTMLElement>("[data-tag-filters]");
+	const chosen = tagRow?.querySelector<HTMLElement>("[aria-pressed=true]");
+	if (tagRow && chosen) tagRow.scrollLeft = chosen.offsetLeft - (tagRow.clientWidth - chosen.offsetWidth) / 2;
 </script>

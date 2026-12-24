@@ -1,5 +1,5 @@
 ---
-import { GradientMarquee } from "@/components/colors";
+import { GradientMarquee, ThemeHero } from "@/components/colors";
 import {
 	getCardsPath,
 	getCollectionPath,
@@ -16,6 +16,7 @@ import {
 	getPantonePath,
 	getPicksPath,
 	getRandomPath,
+	SEO_CONFIG,
 } from "@/config";
 import { buildColorCards, pantoneYears, picks, tagOrder, type TagId } from "@/data";
 import { readyPalettes } from "@/data/palettes";
@@ -57,6 +58,8 @@ const cardClass =
 const previewClass = "h-28 w-full rounded-xl border border-black/5 bg-origin-border shadow-sm dark:border-white/10";
 const captionLinkClass =
 	"underline decoration-zinc-300 underline-offset-4 transition hover:text-zinc-900 dark:decoration-zinc-600 dark:hover:text-zinc-100";
+const actionClass =
+	"inline-flex h-11 grow items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white/70 px-3 sm:grow-0 sm:px-4 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50";
 const chipClass =
 	"rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-500 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100";
 
@@ -129,7 +132,7 @@ const sections = [
 	},
 	{
 		title: "Ready palettes",
-		description: `${readyPalettes.length} hand-picked palettes for a bakery, a clinic, a game, or your mood. Open one and make it yours.`,
+		description: `${readyPalettes.length} curated palettes for a bakery, a clinic, a game, or your mood. Open one and make it yours.`,
 		href: getPalettesPath(),
 		icon: "mdi:view-column-outline",
 		preview: "palette" as const,
@@ -138,7 +141,7 @@ const sections = [
 	},
 	{
 		title: "Picks",
-		description: `${picks.length} hand-curated sets grouped by the job: hero backgrounds, card accents, buttons, dark UI, pastels.`,
+		description: `${picks.length} curated sets grouped by the job: hero backgrounds, card accents, buttons, dark UI, pastels.`,
 		href: getPicksPath(),
 		icon: "mdi:star-outline",
 		preview: "swatches" as const,
@@ -163,55 +166,52 @@ const sections = [
 		swatches: [swatch(60)],
 	},
 ];
+const meshSample =
+	"background-color:#18181b; background-image: radial-gradient(circle at 28% 32%, #7c3aed, transparent 65%), radial-gradient(circle at 72% 68%, #22d3ee, transparent 65%), radial-gradient(circle at 50% 90%, #f472b6, transparent 60%);";
 ---
 
 <BaseLayout
-	title="color.xima — gradients that vibe"
-	description="Generate color palettes and browse a curated gallery of gradients for cards, hero sections, and modern user interfaces."
+	title={SEO_CONFIG.defaultTitle}
+	description={`Turn one brand color into a light and dark site theme. Plus ${readyPalettes.length} ready palettes and ${cards.length} CSS gradients to copy. Free, open source, no account.`}
 	canonicalPath="/"
 >
-	<section class="mx-auto max-w-3xl space-y-6 text-center">
-		<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-			{cards.length} gradients · {readyPalettes.length} palettes · 8 generators
-		</p>
-		<h1
-			class="text-5xl font-semibold leading-none tracking-tight text-zinc-950 sm:text-8xl dark:text-zinc-50"
-		>
-			color.xima
-		</h1>
-		<p class="text-xl leading-relaxed text-zinc-500 dark:text-zinc-400">
-			Color palettes, gradients, and themes for your next site. Copy them as CSS or Tailwind, or{" "}
-			<a class={captionLinkClass} href={getMcpPath()}>let your AI agent pick</a>.
-		</p>
-		<div class="flex flex-wrap items-center justify-center gap-2 pt-2">
-			<a
-				class="inline-flex h-11 items-center gap-2 rounded-xl bg-zinc-950 px-5 text-sm font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-white"
-				href={getCardsPath()}
-			>
+	<section class="space-y-6 text-center sm:space-y-8">
+		<div class="space-y-4">
+			<h1 class="text-3xl font-semibold leading-[1.05] tracking-tight text-zinc-950 min-[360px]:text-4xl sm:text-5xl lg:text-6xl dark:text-zinc-50">
+				<span class="block text-balance">One brand color in.</span>{" "}
+				<span class="block text-balance">A light and dark site theme out.</span>
+			</h1>
+			<p class="text-base text-zinc-500 sm:text-lg dark:text-zinc-400">Free, open source, no account.</p>
+		</div>
+
+		<ThemeHero />
+
+		<div class="flex flex-wrap items-center justify-center gap-2">
+			<a class={`${actionClass} max-sm:basis-full`} href={getCardsPath()}>
 				<Icon name="mdi:palette-swatch-outline" class="h-4 w-4" aria-hidden="true" />
 				Browse {cards.length} gradients
 			</a>
-			<a
-				class="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-200 bg-white/70 px-5 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
-				href={getGeneratorPalettePath()}
-			>
+			<a class={actionClass} href={getGeneratorPalettePath()}>
 				<Icon name="mdi:palette" class="h-4 w-4" aria-hidden="true" />
 				Generate a palette
+			</a>
+			<a class={actionClass} href={getMcpPath()}>
+				<Icon name="mdi:console" class="h-4 w-4" aria-hidden="true" />
+				MCP for AI agents
 			</a>
 		</div>
 	</section>
 
-	<div class="relative left-1/2 my-12 w-screen -translate-x-1/2 sm:my-16">
+	<div class="relative left-1/2 mt-12 mb-6 w-screen -translate-x-1/2 sm:mt-16 sm:mb-8">
 		<GradientMarquee />
 	</div>
 
 	<p class="mx-auto max-w-2xl text-center text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
 		Three families, one per row:{" "}
 		<a class={captionLinkClass} href={getCollectionPath("linear")}>linear</a>,{" "}
-		<a class={captionLinkClass} href={getCollectionPath("border")}>border</a>, and{" "}
+		<a class={captionLinkClass} href={getCollectionPath("conic")}>conic</a>, and{" "}
 		<a class={captionLinkClass} href={getCollectionPath("mesh")}>mesh</a> gradients. Every tile is a
-		real class from the catalog — the same code the generator hands you. Open one to copy it as
-		Tailwind, CSS3, or React.
+		real class from the catalog. Open one to copy it as Tailwind, CSS3, or React.
 	</p>
 
 	<section class="mt-16 space-y-8 sm:mt-24">
@@ -223,8 +223,7 @@ const sections = [
 				Pick one, or generate your own
 			</h2>
 			<p class="text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-				One catalog feeds everything on the site: the gallery, eight generators, curated picks,
-				and the favorites you keep in your browser.
+				A gallery, eight generators, ready palettes, and curated picks. What you save stays in your browser.
 			</p>
 		</header>
 
@@ -266,7 +265,7 @@ const sections = [
 						{section.preview === "mesh" && (
 							<div
 								class={previewClass}
-								style="background-color:#18181b; background-image: radial-gradient(circle at 28% 32%, #7c3aed, transparent 65%), radial-gradient(circle at 72% 68%, #22d3ee, transparent 65%), radial-gradient(circle at 50% 90%, #f472b6, transparent 60%);"
+								style={meshSample}
 								aria-hidden="true"
 							/>
 						)}

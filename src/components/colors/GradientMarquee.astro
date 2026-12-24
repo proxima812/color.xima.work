@@ -1,35 +1,58 @@
 ---
 import { getGradientPath } from "@/config";
-import { buildColorCards } from "@/data";
+import { buildColorCards, type ColorCardItem } from "@/data";
+import { readThumb } from "@/data/thumbs";
+import { hexToOklch, rgbToHex } from "@/lib/color";
 import { getCollection } from "astro:content";
 
 interface Props {
+	/** Different gradients in one row. */
 	perRow?: number;
 }
 
-const { perRow = 18 } = Astro.props;
+const { perRow = 12 } = Astro.props;
+/** One group has to be wider than the screen, or the -50% loop would expose a gap. */
+const TILES = 18;
 
 const cards = buildColorCards(await getCollection("colors"));
 
 // One gradient family per row, in the order they read on the page.
 const rows = [
 	{ tag: "linear", label: "Linear gradients", direction: "right", duration: 64 },
-	{ tag: "border", label: "Border gradients", direction: "right", duration: 88 },
+	{ tag: "conic", label: "Conic gradients", direction: "right", duration: 88 },
 	{ tag: "mesh", label: "Mesh gradients", direction: "left", duration: 74 },
 ] as const;
 
+/** What the eye gets from a gradient: how colorful its picture is on average, and the hue it leans to. */
+function look(className: string): { chroma: number; hue: number } {
+	const thumb = readThumb(className);
+	let chroma = 0;
+	let x = 0;
+	let y = 0;
+	for (let at = 0; at < thumb.length; at += 3) {
+		const { c, h } = hexToOklch(rgbToHex({ r: thumb[at] / 255, g: thumb[at + 1] / 255, b: thumb[at + 2] / 255 }));
+		chroma += c;
+		x += c * Math.cos((h * Math.PI) / 180);
+		y += c * Math.sin((h * Math.PI) / 180);
+	}
+	return { chroma: chroma / (thumb.length / 3), hue: Math.atan2(y, x) };
+}
+
+/** The most colorful of a family, ordered so that neighbors differ in hue. The same on every build. */
+function mostVivid(family: ColorCardItem[]): ColorCardItem[] {
+	const byHue = family
+		.map((card) => ({ card, ...look(card.className) }))
+		.toSorted((a, b) => b.chroma - a.chroma)
+		.slice(0, perRow)
+		.toSorted((a, b) => a.hue - b.hue)
+		.map(({ card }) => card);
+	const third = Math.ceil(byHue.length / 3);
+	return Array.from({ length: third }, (_, i) => [byHue[i], byHue[i + third], byHue[i + 2 * third]]).flat().filter(Boolean);
+}
+
 const marqueeRows = rows.map((row) => {
-	const family = cards.filter((card) => card.tags.includes(row.tag));
-	const stride = Math.max(1, Math.floor(family.length / perRow));
-	const picked = Array.from({ length: Math.min(perRow, family.length) }, (_, i) => family[i * stride]);
-	// Linear (14) and border (10) are smaller than a screen is wide, so the
-	// sequence repeats until one group can cover the viewport; otherwise the
-	// -50% loop would expose a gap on wide displays.
-	const repeat = Math.ceil(perRow / picked.length);
-	return {
-		...row,
-		items: Array.from({ length: repeat }, () => picked).flat(),
-	};
+	const picked = mostVivid(cards.filter((card) => card.tags.includes(row.tag)));
+	return { ...row, items: Array.from({ length: Math.max(TILES, picked.length) }, (_, i) => picked[i % picked.length]) };
 });
 ---
 

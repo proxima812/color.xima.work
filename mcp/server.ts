@@ -6,20 +6,13 @@ import {
 	adjustPalette,
 	alphaOf,
 	bestTextColor,
-	blend,
 	CODE_FORMATS,
-	contrastLevel,
-	contrastRatio,
 	createPalette,
 	createRandom,
 	createScale,
-	createTheme,
 	DEFAULT_RADIUS,
 	encodeGradient,
-	confusedPairs,
 	encodeMesh,
-	encodePalette,
-	ensureContrast,
 	evenStops,
 	formatBackground,
 	formatHsl,
@@ -32,6 +25,7 @@ import {
 	GRADIENT_TYPES,
 	gradientStyle,
 	HARMONIES,
+	linkButtonAdvice,
 	MAX_PALETTE_SIZE,
 	meshStyle,
 	MIN_PALETTE_SIZE,
@@ -40,33 +34,43 @@ import {
 	paletteTokens,
 	pickBrand,
 	randomPalette,
-	requireColor,
-	rgbToHex,
 	scatterMeshPoints,
 	toHex,
 	shadcnItem,
 	slugifyTokenName,
 	THEME_FORMATS,
 	TOKEN_FORMATS,
-	VISION_TYPES,
 	type CodeFormat,
-	type Neutral,
-	type Theme,
 	type TokenFormat,
 } from "@/lib/color";
 import { createStarterSite, STARTER_APPEARANCES, starterBackground } from "@/lib/starter-site";
 import * as z from "zod/v4";
 import { version } from "../package.json" with { type: "json" };
 import { gradientPicture, palettePicture } from "./picture";
-import { catalog, getGradient, listCollections, searchCatalog, SITE_URL, type CatalogGradient } from "./catalog";
+import {
+	brandThemeLink,
+	changedPrimary,
+	checkContrast,
+	contrastLink,
+	GRADIENT_FORMATS,
+	gradientCode,
+	mergingColors,
+	newSeed,
+	paletteLink,
+	scaleLink,
+	searchGradients,
+	themeFrom,
+	themeLink,
+	toHexStrict,
+	type GradientFormat,
+} from "./answers";
+import { catalog, getGradient, listCollections, SITE_URL, type CatalogGradient } from "./catalog";
 
-const GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"] as const;
-type GradientFormat = (typeof GRADIENT_FORMATS)[number];
-
-const INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
+const INSTRUCTIONS = `color.xima gives you ${catalog.length} curated CSS gradients.
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
-For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+For colors, search_palettes finds a curated palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+When the person has a brand color, pass it as brand to create_theme and create_starter_site every time, also together with a palette, and as keep to adjust_palette. From a palette alone the button color is a guess.
 To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Palettes and found gradients come with a picture, numbered like the list. Gradients in it are small and soft; the page behind the link shows them exactly. If the app does not show it to the person, the preview links do.
@@ -112,16 +116,17 @@ const tokenFormatInput = z
 
 const radiusInput = z.number().min(0).max(2).default(DEFAULT_RADIUS).describe("Corner radius in rem: 0 is square, 1 is very round");
 
-const newSeed = () => Math.floor(Math.random() * 1_000_000);
-const toHexStrict = (color: string) => rgbToHex(requireColor(color));
+/** Said after a palette made from a brand color. Without it the next tool picks another color of that palette. */
+const keepBrand = (base: string) =>
+	`For a theme or a site from it, pass brand: ${toHexStrict(base)} together with the palette, or another color can become the button color.`;
 
 /** What every tool that makes a palette says about it. */
-function describePalette(colors: string[], name: string, format: TokenFormat, notation: "hex" | "oklch"): string[] {
-	const merging = VISION_TYPES.flatMap((type) => confusedPairs(colors, type).map(([a, b]) => `${a} and ${b} (${type})`));
+function describePalette(colors: string[], name: string, format: TokenFormat, notation: "hex" | "oklch", brand?: string): string[] {
+	const merging = mergingColors(colors);
 	return [
 		colors.map((hex) => `${hex}  near ${nearestColorName(hex)}, text on it: ${bestTextColor(hex)}`).join("\n"),
 		codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
-		`Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+		`Edit in the browser: ${paletteLink(colors, brand)}`,
 		...(merging.length
 			? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`]
 			: []),
@@ -130,7 +135,9 @@ function describePalette(colors: string[], name: string, format: TokenFormat, no
 
 const brandInput = colorInput
 	.optional()
-	.describe("Main color for buttons. Stays exact unless it would disappear on the page. Can be left out when there is a palette");
+	.describe(
+		"The person's brand color, for buttons. Stays exact unless it would disappear on the page. Always pass it when they gave one, also with a palette made from it. Without it a palette color is picked",
+	);
 const paletteInput = z
 	.array(colorInput)
 	.min(MIN_PALETTE_SIZE)
@@ -138,11 +145,11 @@ const paletteInput = z
 	.optional()
 	.describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
 
-function themeFrom(brand: string | undefined, palette: string[] | undefined, neutral: Neutral): Theme {
-	const main = brand ?? (palette && pickBrand(palette));
-	if (!main) throw new Error("Give a brand color, a palette, or both.");
-	return createTheme(main, neutral, palette);
-}
+/** From a palette alone the button color is a guess, so the agent hears which one it was and how to change it. */
+const pickedBrand = (brand: string | undefined, palette: string[] | undefined): string[] =>
+	brand || !palette
+		? []
+		: [`No brand was given, so ${toHexStrict(pickBrand(palette))} from the palette is the button color. If the person has a brand color, call again with brand.`];
 
 const LANGUAGES: Record<GradientFormat, string> = {
 	css: "css",
@@ -152,15 +159,6 @@ const LANGUAGES: Record<GradientFormat, string> = {
 	swiftui: "swift",
 	flutter: "dart",
 };
-
-function gradientCode(item: CatalogGradient, format: GradientFormat): string {
-	if (format === "swiftui" || format === "flutter") {
-		const native = item.snippets[format];
-		if (!native.available) throw new Error(`${item.name}: ${native.reason} Use css instead, or pick a linear gradient.`);
-		return native.code;
-	}
-	return item.snippets[format];
-}
 
 const readOnly = { readOnlyHint: true, openWorldHint: false };
 
@@ -194,10 +192,7 @@ export function createServer(): McpServer {
 			annotations: readOnly,
 		},
 		(input) => {
-			let found = searchCatalog(input);
-			// The family was found even if the word was not, so it is still worth showing.
-			const wholeFamily = found.length === 0 && Boolean(input.tag && input.query);
-			if (wholeFamily) found = searchCatalog({ ...input, query: undefined });
+			const { found, wholeFamily } = searchGradients(input);
 			if (found.length === 0) {
 				return text("Nothing matches. Search words are in English. Drop the tag or tone, try a color instead of words, or call list_collections.");
 			}
@@ -231,7 +226,7 @@ export function createServer(): McpServer {
 		"list_collections",
 		{
 			title: "List gradient collections",
-			description: "List the gradient families (tags) and the hand-made picks grouped by use case.",
+			description: "List the gradient families (tags) and the curated picks grouped by use case.",
 			annotations: readOnly,
 		},
 		() =>
@@ -253,7 +248,7 @@ export function createServer(): McpServer {
 		{
 			title: "Search ready palettes",
 			description:
-				"Find hand-picked five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
+				"Find curated five-color palettes by business, mood or color. Each runs from a text color to a page background. Returns hex values and a link to edit it in the browser; use generate_palette for a new one.",
 			inputSchema: z.object({
 				query: z.string().optional().describe('Business, mood or color in English, for example "bakery", "dark luxury", "ocean"'),
 				mood: z.enum(paletteMoods).optional(),
@@ -274,7 +269,7 @@ export function createServer(): McpServer {
 						`${found.length > 1 ? `${index + 1}. ` : ""}${paletteTitle(name)} (${tag})`,
 						`  colors: ${colors.join(" ")}`,
 						`  good for: ${picks.join(", ")}`,
-						`  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+						`  edit: ${paletteLink(colors)}`,
 					].join("\n"),
 				),
 			);
@@ -286,7 +281,7 @@ export function createServer(): McpServer {
 		{
 			title: "Generate a color palette",
 			description:
-				"Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser. Ask for several options when the person has not decided yet.",
+				"Create a palette that runs from a dark ink color to a light background color. Give a base color to build around it, or nothing for a random palette. Returns hex values, tokens and a link to edit it in the browser. With a base also a theme link that keeps it as the button color. Ask for several options when the person has not decided yet.",
 			inputSchema: z.object({
 				base: colorInput.optional().describe("Brand or starting color; it stays in the palette unchanged"),
 				harmony: z.enum(HARMONIES).optional().describe("Defaults to analogous with a base, random without"),
@@ -324,8 +319,9 @@ export function createServer(): McpServer {
 					palettePicture(different.map(({ colors }) => colors)),
 					...different.map(
 						({ colors, again }, index) =>
-							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+							`${index + 1}. ${colors.join(" ")}\n  ${again}\n  edit: ${paletteLink(colors, base)}${base ? `\n  theme: ${brandThemeLink(base, colors)}` : ""}`,
 					),
+					...(base ? [keepBrand(base)] : []),
 					`For tokens of the chosen one, call again with its ${base ? "harmony" : "seed"} and without options.`,
 				);
 			}
@@ -334,7 +330,8 @@ export function createServer(): McpServer {
 				: randomPalette({ size, harmony, random: createRandom(seed) });
 			return withPicture(
 				palettePicture([colors]),
-				...describePalette(colors, name, format, notation),
+				...describePalette(colors, name, format, notation, base),
+				...(base ? [`See it as a theme: ${brandThemeLink(base, colors)}`, keepBrand(base)] : []),
 				...(base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]),
 			);
 		},
@@ -398,7 +395,7 @@ export function createServer(): McpServer {
 				palettePicture([scale.map(({ hex }) => hex)]),
 				codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })),
 				`Your color is ${prefix}-${base?.step}.`,
-				`See it in light and dark: ${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`,
+				`See it in light and dark: ${scaleLink(color, prefix)}`,
 			);
 		},
 	);
@@ -422,23 +419,17 @@ export function createServer(): McpServer {
 			annotations: readOnly,
 		},
 		({ foreground: written, background, target }) => {
-			if (alphaOf(background) < 1) {
-				throw new Error(`${background} is see-through, so its contrast depends on what is behind it. Give the solid color people see.`);
-			}
-			// Text such as rgb(255 255 255 / 60%) is as dim as it looks on this background.
-			const opacity = alphaOf(written);
-			const foreground = opacity < 1 ? blend(written, background, opacity) : written;
-			const ratio = contrastRatio(foreground, background);
-			const summary = `${opacity < 1 ? `${written} looks like ${foreground} here. ` : ""}${toHexStrict(foreground)} on ${toHexStrict(background)}: ${formatRatio(ratio)}, WCAG ${contrastLevel(ratio)}.`;
-			const link = `See it with sample text: ${SITE_URL}/generator/contrast/?text=${toHexStrict(foreground).slice(1)}&background=${toHexStrict(background).slice(1)}`;
-			if (ratio >= target) return text(`${summary} Passes ${target}:1.`, link);
-			const fixed = ensureContrast(foreground, background, target);
-			const reached = contrastRatio(fixed, background);
+			const check = checkContrast(written, background, target);
+			const { foreground, ratio, level, suggestion } = check;
+			const summary = `${alphaOf(written) < 1 ? `${written} looks like ${foreground} here. ` : ""}${foreground} on ${check.background}: ${formatRatio(ratio)}, WCAG ${level}.`;
+			const link = `See it with sample text: ${contrastLink(check)}`;
+			if (!suggestion) return text(`${summary} Passes ${target}:1.`, link);
+			const reached = formatRatio(suggestion.ratio);
 			return text(
 				`${summary} Below ${target}:1.`,
-				reached >= target
-					? `Closest text color that passes: ${fixed} (${formatRatio(reached)}).`
-					: `No text color reaches ${target}:1 on this background. The best is ${fixed} (${formatRatio(reached)}); change the background instead.`,
+				suggestion.passes
+					? `Closest text color that passes: ${suggestion.color} (${reached}).`
+					: `No text color reaches ${target}:1 on this background. The best is ${suggestion.color} (${reached}); change the background instead.`,
 				link,
 			);
 		},
@@ -514,7 +505,7 @@ export function createServer(): McpServer {
 		{
 			title: "Create a light and dark theme",
 			description:
-				"Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
+				"Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. Each text color meets WCAG AA on the background it is made for; primary is the exact brand color, so use link for text.",
 			inputSchema: z.object({
 				brand: brandInput,
 				palette: paletteInput,
@@ -541,18 +532,18 @@ export function createServer(): McpServer {
 					? JSON.stringify(shadcnItem(theme, { notation, radius }), null, 2)
 					: formatTheme(theme, format, { notation, darkMode: dark_mode, radius });
 			const main = toHexStrict(brand ?? pickBrand(palette!));
-			const changed = (["light", "dark"] as const)
-				.filter((mode) => theme[mode].primary !== main)
-				.map((mode) => ` In ${mode} mode primary is ${theme[mode].primary}, because ${main} would disappear there.`);
+			const changed = changedPrimary(theme, main).map((sentence) => ` ${sentence}`);
 			return text(
 				codeBlock(format === "json" || format === "shadcn" ? "json" : "css", code),
 				...(format === "shadcn"
-					? ["Save it as theme.json in the project and run `npx shadcn@latest add ./theme.json`. It replaces the colors in the project's CSS."]
+					? ["Save it as theme.json in the project and run `npx shadcn@latest add ./theme.json`. It replaces the colors in the project's CSS. The project needs shadcn/ui first: `npx shadcn@latest init`."]
 					: []),
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
 					changed.join("")
 				}`,
-				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${main.slice(1)}${palette ? `&colors=${encodePalette(palette)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`,
+				...(format === "shadcn" || format === "tailwind" ? [linkButtonAdvice(theme)].filter(Boolean) : []),
+				...pickedBrand(brand, palette),
+				`See it on a sample interface: ${themeLink(main, palette, neutral, radius)}`,
 			);
 		},
 	);
@@ -569,7 +560,7 @@ export function createServer(): McpServer {
 				tagline: z.string().min(1).describe("One or two sentences that support the headline"),
 				brand: brandInput,
 				palette: paletteInput,
-				action: z.string().min(1).optional().describe("Main button label. It leads to the contact section, or to the steps"),
+				action: z.string().min(1).optional().describe("Main button label. It leads to the contact section, without one to the steps, and without both to the features, so it must fit that"),
 				features: z
 					.array(z.object({ title: z.string().min(1), text: z.string().min(1) }))
 					.min(1)
@@ -610,7 +601,6 @@ export function createServer(): McpServer {
 		},
 		({ brand, palette, gradient, neutral, seed = newSeed(), ...copy }) => {
 			const theme = themeFrom(brand, palette, neutral);
-			const primary = theme.light.primary;
 			let heroBackground: string;
 			if (gradient) {
 				// The rule body without its selector line and closing brace.
@@ -620,13 +610,14 @@ export function createServer(): McpServer {
 					.map((line) => line.trim())
 					.join("\n");
 			} else {
-				heroBackground = starterBackground(primary, palette?.map(toHexStrict) ?? [], seed);
+				heroBackground = starterBackground(toHexStrict(brand ?? pickBrand(palette!)), palette?.map(toHexStrict) ?? [], seed);
 			}
 			const html = createStarterSite({ ...copy, theme, heroBackground });
 			return text(
 				codeBlock("html", html.trimEnd()),
 				"Save this as index.html and open it. All colors are CSS variables at the top, so changing the theme means replacing that block with new create_theme output (dark_mode: media)." +
 					(copy.appearance === "system" ? "" : ` This page is always ${copy.appearance}, so keep only the ${copy.appearance} values of that output.`),
+				...pickedBrand(brand, palette),
 			);
 		},
 	);
@@ -652,7 +643,7 @@ export function createServer(): McpServer {
 Work with me step by step, using the color-xima tools:
 1. ${
 							color
-								? `My brand color is ${color}. Call generate_palette with it and options: 4, show me the picture and the links, and let me choose.`
+								? `My brand color is ${color}. Call generate_palette with it and options: 4, show me the picture and the links, and let me choose. It stays my main color: pass brand: ${color} every time you call create_theme or create_starter_site, and keep it when you use adjust_palette.`
 								: "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette. If I like one but want it warmer, lighter or calmer, use adjust_palette."
 						}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.

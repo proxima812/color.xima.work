@@ -1,2 +1,12 @@
+# The MCP bundle and the link pictures are compared byte by byte, so Windows must not turn LF into CRLF.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.ico binary
+*.mcpb binary
+
 mcp/bundle/** linguist-generated=true -diff
 src/data/thumbs.json linguist-generated=true -diff
+public/og/** linguist-generated=true
+scripts/og-pages.json linguist-generated=true -diff

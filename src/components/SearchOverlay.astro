@@ -1,17 +1,19 @@
 <div class="fixed inset-0 z-[100] hidden size-full" data-search-overlay aria-hidden="true">
 	<div class="absolute inset-0 size-full bg-white/45 backdrop-blur-md dark:bg-zinc-950/45" data-search-backdrop></div>
-	<div class="relative mx-auto mt-24 w-[calc(100%-2.5rem)] max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-950/20 dark:border-zinc-800 dark:bg-zinc-950" role="dialog" aria-modal="true" aria-label="Search gradients and palettes">
-		<div class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+	{/* ui-craft-detect-ignore-next-line: a <dialog> would add only an inert page behind; Tab, Esc, the backdrop and the returned focus work here and have tests. */}
+	<div class="relative mx-auto mt-24 w-[calc(100%-2.5rem)] max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-950/20 dark:border-zinc-800 dark:bg-zinc-950" role="dialog" aria-modal="true" aria-label="Search gradients, palettes, and tools">
+		<div class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 transition has-[input:focus-visible]:border-zinc-500 dark:border-zinc-800 dark:has-[input:focus-visible]:border-zinc-500">
 			<svg class="h-4 w-4 shrink-0 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
 				<path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3m1.8-5.2a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
 			</svg>
-			<input class="min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500" type="search" placeholder="Search gradients and palettes..." data-search-input autocomplete="off" spellcheck="false" />
-			<button type="button" class="rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-medium uppercase text-zinc-500 transition hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100" data-search-close aria-label="Close search">
+			<input class="min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500" type="text" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocapitalize="off" enterkeyhint="go" placeholder="Search colors and tools..." aria-label="Search gradients, palettes, and tools" data-search-input autocomplete="off" spellcheck="false" />
+			<button type="button" class="rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-medium uppercase text-zinc-500 transition hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100" data-search-close aria-label="Esc, close search">
 				Esc
 			</button>
 		</div>
-		<div class="max-h-80 overflow-auto p-2" data-search-results>
-			<p class="py-14 text-center text-sm text-zinc-500 dark:text-zinc-400">Type to search...</p>
+		<div class="max-h-80 overflow-auto p-2">
+			<div id="search-results" role="listbox" aria-label="Search results" data-search-results hidden></div>
+			<p class="py-14 text-center text-sm text-zinc-500 dark:text-zinc-400" role="status" data-search-status>Type to search...</p>
 		</div>
 	</div>
 </div>
@@ -19,19 +21,46 @@
 <script>
 	import { getPalettePath } from "@/config";
 	import { loadIndex, typedColor, type CatalogIndex } from "@/scripts/catalog";
+	import { guessPages, searchPages } from "@/scripts/site-pages";
 
 	const overlay = document.querySelector("[data-search-overlay]");
-	const closeButton = overlay?.querySelector("[data-search-close]");
+	const closeButton = overlay?.querySelector<HTMLElement>("[data-search-close]");
 	const input = overlay?.querySelector<HTMLInputElement>("[data-search-input]");
-	const results = overlay?.querySelector("[data-search-results]");
+	const results = overlay?.querySelector<HTMLElement>("[data-search-results]");
+	const status = overlay?.querySelector<HTMLElement>("[data-search-status]");
 	// Pages that render the in-page search bar own Cmd/Ctrl+K; the overlay stays
 	// click-only there so the two search UIs never fire on the same shortcut.
 	const hasInlineSearch = Boolean(document.querySelector("[data-colors-inline-search]"));
-	const message = (text: string) =>
-		`<p class="py-14 text-center text-sm text-zinc-500 dark:text-zinc-400">${text}</p>`;
 	/** Filled when the overlay first opens. */
 	let index: CatalogIndex | null = null;
 	let palettes: typeof import("@/data/palettes") | null = null;
+	/** The row that Enter opens. Focus stays in the field, so typing goes on. */
+	let selected = 0;
+	/** Enter came before the results did. */
+	let openWhenReady = false;
+	let returnFocusTo: Element | null = null;
+
+	const options = () => Array.from(results?.querySelectorAll<HTMLAnchorElement>("[role=option]") ?? []);
+
+	function select(position: number) {
+		const all = options();
+		selected = all.length ? (position + all.length) % all.length : 0;
+		all.forEach((option, index) => option.setAttribute("aria-selected", String(index === selected)));
+		if (all.length) input?.setAttribute("aria-activedescendant", all[selected].id);
+		else input?.removeAttribute("aria-activedescendant");
+	}
+
+	/** `text` is shown under the rows. Without it a screen reader still hears how many there are. */
+	function show(rows: string[], text = "") {
+		if (!results || !status) return;
+		results.innerHTML = rows.join("");
+		results.hidden = rows.length === 0;
+		input?.setAttribute("aria-expanded", String(rows.length > 0));
+		status.classList.toggle("sr-only", !text);
+		status.textContent = text || (rows.length === 1 ? "1 result" : `${rows.length} results`);
+		options().forEach((option, index) => (option.id = `search-result-${index}`));
+		select(Math.min(selected, Math.max(rows.length - 1, 0)));
+	}
 
 	async function ensureIndex() {
 		palettes ??= await import("@/data/palettes");
@@ -47,18 +76,19 @@
 	}
 
 	function renderResults(query: string) {
-		if (!results) return;
 		const term = query.trim();
-		if (!term) {
-			results.innerHTML = message("Type to search...");
-			return;
-		}
+		if (!term) return show([], "Type to search...");
 
+		// The site's own pages need no download, so they show at once.
+		const pageRows = searchPages(term).map(({ url, title, details }) => row(url, pageIcon, title, details));
 		if (!index) {
-			results.innerHTML = message("Loading...");
+			show(pageRows, "Loading...");
 			ensureIndex().then(
-				() => renderResults(input?.value ?? ""),
-				() => (results.innerHTML = message("Search could not load. Check your connection and try again.")),
+				() => {
+					renderResults(input?.value ?? "");
+					if (openWhenReady) openSelected();
+				},
+				() => show(pageRows, "Search could not load. Check your connection and try again."),
 			);
 			return;
 		}
@@ -77,7 +107,7 @@
 		);
 		const gradientRows = index
 			.search(term)
-			.slice(0, 8 - paletteRows.length)
+			.slice(0, 8 - pageRows.length - paletteRows.length)
 			.map((item) =>
 				row(
 					item.url,
@@ -86,14 +116,21 @@
 					item.tags.join(", "),
 				),
 			);
+		// "gradeint" is a misspelled page. The gradients spelled a bit like it have nothing to do with it.
+		if (!pageRows.length && !index.knows(term)) {
+			const guessed = guessPages(term).map(({ url, title, details }) => row(url, pageIcon, title, details));
+			if (guessed.length) return show([...guessed, ...paletteRows]);
+		}
 		// "bakery" is a palette; the gradients spelled a bit like it come after.
-		const rows = index.knows(term) ? [...gradientRows, ...paletteRows] : [...paletteRows, ...gradientRows];
-		results.innerHTML = rows.length ? rows.join("") : message("Nothing found");
+		const rows = [...pageRows, ...(index.knows(term) ? [...gradientRows, ...paletteRows] : [...paletteRows, ...gradientRows])];
+		show(rows, rows.length ? "" : "Nothing found");
 	}
+
+	const pageIcon = `<span class="flex h-10 w-14 shrink-0 items-center justify-center rounded-xl border border-zinc-200 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400" aria-hidden="true"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg></span>`;
 
 	function row(url: string, picture: string, title: string, details: string) {
 		return `
-			<a class="flex items-center justify-between gap-4 rounded-xl px-3 py-2 text-sm transition hover:bg-zinc-100 dark:hover:bg-zinc-900" href="${url}">
+			<a class="flex items-center justify-between gap-4 rounded-xl px-3 py-2 text-sm aria-selected:bg-zinc-100 dark:aria-selected:bg-zinc-900" href="${url}" role="option" aria-selected="false" tabindex="-1">
 				${picture}
 				<span class="min-w-0 flex-1">
 					<span class="block truncate font-medium text-zinc-900 dark:text-zinc-100">${escapeHtml(title)}</span>
@@ -104,8 +141,17 @@
 		`;
 	}
 
+	function openSelected() {
+		const option = options()[selected];
+		openWhenReady = !option && !index && Boolean(input?.value.trim());
+		option?.click();
+	}
+
+	const isOpen = () => overlay?.getAttribute("aria-hidden") === "false";
+
 	function openSearch() {
 		if (!(overlay instanceof HTMLElement)) return;
+		if (!isOpen()) returnFocusTo = document.activeElement;
 		overlay.classList.remove("hidden");
 		overlay.setAttribute("aria-hidden", "false");
 		document.documentElement.classList.add("overflow-hidden");
@@ -114,27 +160,62 @@
 	}
 
 	function closeSearch() {
-		if (!(overlay instanceof HTMLElement)) return;
+		if (!(overlay instanceof HTMLElement) || !isOpen()) return;
 		overlay.classList.add("hidden");
 		overlay.setAttribute("aria-hidden", "true");
 		document.documentElement.classList.remove("overflow-hidden");
 		if (input) input.value = "";
+		selected = 0;
+		openWhenReady = false;
 		renderResults("");
+		if (returnFocusTo instanceof HTMLElement) returnFocusTo.focus({ preventScroll: true });
 	}
 
 	document.addEventListener("click", (event) => {
 		const target = event.target;
 		// Element, not HTMLElement: the trigger's icon is an SVG.
 		if (!(target instanceof Element)) return;
-		if (target.closest("[data-search-open]")) openSearch();
+		const trigger = target.closest<HTMLElement>("[data-search-open]");
+		if (trigger) {
+			openSearch();
+			// Safari does not focus a clicked button.
+			returnFocusTo = trigger;
+		}
 		if (target.hasAttribute("data-search-backdrop")) closeSearch();
 	});
 	closeButton?.addEventListener("click", closeSearch);
-	input?.addEventListener("input", () => renderResults(input.value));
+	input?.addEventListener("input", () => {
+		selected = 0;
+		openWhenReady = false;
+		renderResults(input.value);
+	});
+	input?.addEventListener("keydown", (event) => {
+		// Enter and the arrows also pick a word in Japanese or Chinese input.
+		if (event.isComposing) return;
+		if (event.key === "Enter") {
+			event.preventDefault();
+			openSelected();
+		} else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+			event.preventDefault();
+			select(selected + (event.key === "ArrowDown" ? 1 : -1));
+			options()[selected]?.scrollIntoView({ block: "nearest" });
+		}
+	});
+	// The pointer moves the same highlight, so there is never a second one. Not on scroll: only when it moves.
+	results?.addEventListener("pointermove", (event) => {
+		const position = options().findIndex((option) => option.contains(event.target as Node));
+		if (position >= 0 && position !== selected) select(position);
+	});
 
 	document.addEventListener("keydown", (event) => {
 		if (event.key === "Escape") {
 			closeSearch();
+			return;
+		}
+		// The page behind is covered, so Tab goes between the field and the Esc button.
+		if (event.key === "Tab" && isOpen()) {
+			event.preventDefault();
+			(document.activeElement === input ? closeButton : input)?.focus();
 			return;
 		}
 		if (event.key.toLowerCase() !== "k") return;

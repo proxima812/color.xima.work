@@ -81,6 +81,7 @@ const linkButton =
 		getFavoriteSlugs,
 		getSavedGradients,
 		getSavedPalettes,
+		paletteCode,
 		toggleGradient,
 		togglePalette,
 	} from "@/scripts/favorites";
@@ -103,7 +104,7 @@ const linkButton =
 		paletteList.replaceChildren(
 			...saved.map((palette) => {
 				const item = paletteTemplate.content.cloneNode(true) as DocumentFragment;
-				const colors = decodePalette(palette) ?? [];
+				const colors = decodePalette(paletteCode(palette)) ?? [];
 				const link = item.querySelector("a")!;
 				link.href = `${getGeneratorPalettePath()}?colors=${palette}`;
 				link.setAttribute("aria-label", `Open palette ${colors.join(", ")}`);
@@ -117,7 +118,7 @@ const linkButton =
 				);
 				const remove = item.querySelector("button")!;
 				remove.setAttribute("aria-label", `Remove palette ${colors.join(", ")}`);
-				remove.addEventListener("click", () => togglePalette(palette));
+				remove.addEventListener("click", () => togglePalette(paletteCode(palette)));
 				return item;
 			}),
 		);

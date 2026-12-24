@@ -1,11 +1,13 @@
 ---
 import { describeTextOn } from "@/data/thumbs";
+import CommandLine from "@/components/CommandLine.astro";
 import {
 	getCollectionPath,
 	getGeneratorGradientPath,
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
 	getGradientPath,
+	SITE_URL,
 } from "@/config";
 import {
 	getCardColors,
@@ -206,7 +208,7 @@ const editQuery =
 			<h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Copy styles</h2>
 			<button
 				type="button"
-				class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white data-[download-state=done]:opacity-70 [&[data-download-state=done]_[data-download-icon='check']]:inline-flex [&[data-download-state=done]_[data-download-icon='download']]:hidden"
+				class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 data-[download-state=done]:opacity-70 [&[data-download-state=done]_[data-download-icon='check']]:inline-flex [&[data-download-state=done]_[data-download-icon='download']]:hidden"
 				data-download-png-btn
 				data-download-filename={`${card.slug}.png`}
 				aria-label={`Download PNG: ${card.name}`}
@@ -283,6 +285,7 @@ const editQuery =
 				</div>
 			))}
 		</div>
+		<CommandLine label="shadcn/ui, as a Tailwind CSS v4 class" code={`npx shadcn@latest add ${SITE_URL}/r/${card.slug}.json`} />
 	</section>
 
 	<section class="space-y-4">
@@ -315,6 +318,13 @@ const editQuery =
 			if (await copyText(button.dataset.detailColor!)) {
 				flashLabel(button.querySelector<HTMLElement>("[data-detail-color-label]")!);
 			}
+		});
+	});
+
+	document.querySelectorAll<HTMLButtonElement>("[data-detail-copy-root] [data-copy-text]").forEach((button) => {
+		button.addEventListener("click", async () => {
+			const label = button.querySelector<HTMLElement>("[data-copy-label]");
+			if ((await copyText(button.dataset.copyText ?? "")) && label) flashLabel(label);
 		});
 	});
 </script>
@@ -460,9 +470,10 @@ const editQuery =
 		const backgroundImage = computed.backgroundImage;
 		const backgroundColor = computed.backgroundColor;
 		const borderRadius = computed.borderRadius;
+		const style = `width:${rect.width}px;height:${rect.height}px;background-image:${backgroundImage};background-color:${backgroundColor};border-radius:${borderRadius};`;
 		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${rect.width}" height="${rect.height}">
 			<foreignObject width="100%" height="100%">
-				<div xmlns="http://www.w3.org/1999/xhtml" style="width:${rect.width}px;height:${rect.height}px;background-image:${backgroundImage};background-color:${backgroundColor};border-radius:${borderRadius};"></div>
+				<div xmlns="http://www.w3.org/1999/xhtml" style="${style}"></div>
 			</foreignObject>
 		</svg>`;
 		const dataUrl = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;

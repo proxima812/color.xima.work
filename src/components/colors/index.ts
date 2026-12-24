@@ -18,4 +18,5 @@ export { default as PaletteGenerator } from "./PaletteGenerator.astro";
 export { default as GradientBuilder } from "./GradientBuilder.astro";
 export { default as ContrastChecker } from "./ContrastChecker.astro";
 export { default as ScaleGenerator } from "./ScaleGenerator.astro";
+export { default as ThemeHero } from "./ThemeHero.astro";
 export { default as ThemeGenerator } from "./ThemeGenerator.astro";

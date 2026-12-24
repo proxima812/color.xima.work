@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.proxima812/color-xima",
+  "title": "color.xima",
+  "description": "Palettes, CSS gradients, contrast checks and light and dark shadcn/ui themes.",
+  "websiteUrl": "https://color.xima.work/mcp/",
+  "repository": {
+    "url": "https://github.com/proxima812/color.xima.work",
+    "source": "github"
+  },
+  "version": "0.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "color-xima",
+      "version": "0.0.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

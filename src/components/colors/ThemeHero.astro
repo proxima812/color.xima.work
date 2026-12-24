@@ -1,0 +1,166 @@
+---
+import { getGeneratorThemePath } from "@/config";
+import { createTheme, type ThemeToken } from "@/lib/color";
+import { Icon } from "astro-icon/components";
+
+// Rendered on the server with the real engine, so the page opens with a finished example.
+const brand = "#ff5a1f";
+const theme = createTheme(brand);
+const tokens: ThemeToken[] = [
+	"background",
+	"foreground",
+	"card",
+	"primary",
+	"primary-foreground",
+	"secondary",
+	"secondary-foreground",
+	"muted-foreground",
+	"border",
+	"link",
+	"chart-1",
+	"chart-2",
+	"chart-3",
+	"chart-4",
+	"chart-5",
+];
+const styleOf = (mode: "light" | "dark") => tokens.map((token) => `--t-${token}:${theme[mode][token]}`).join(";");
+const bars = [45, 70, 55, 90, 65];
+---
+
+<div class="space-y-6" data-theme-hero data-tokens={tokens.join(" ")}>
+	{/* A plain form: without the script it still opens the theme page, which then says that it needs JavaScript to use the color. */}
+	<form action={getGeneratorThemePath()} method="get" class="space-y-3" data-hero-form>
+		<div class="mx-auto flex max-w-md flex-wrap items-center justify-center gap-2">
+			<div
+				class="flex h-11 min-w-44 flex-1 items-center gap-2 rounded-xl border border-zinc-200 bg-white pr-3 pl-1.5 transition has-[[name=color]:focus-visible]:outline-2 has-[[name=color]:focus-visible]:outline-offset-2 has-[[name=color]:focus-visible]:outline-zinc-900 has-aria-invalid:border-red-500 dark:border-zinc-700 dark:bg-zinc-900 dark:has-[[name=color]:focus-visible]:outline-zinc-100 dark:has-aria-invalid:border-red-500"
+			>
+				<input
+					type="color"
+					value={brand}
+					class="h-8 w-10 shrink-0 cursor-pointer rounded-lg bg-transparent focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+					data-hero-picker
+					aria-label="Pick your brand color"
+				/>
+				{/* ui-craft-detect-ignore-next-line: the box around the field shows the ring. */}
+				<input class="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none dark:text-zinc-100"
+					name="color"
+					value={brand}
+					autocomplete="off"
+					autocapitalize="off"
+					spellcheck="false"
+					data-hero-color
+					aria-label="Your brand color, for example #0f766e"
+					aria-describedby="hero-color-error"
+				/>
+			</div>
+			<button
+				class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-950 max-[359px]:w-full px-5 text-sm font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100"
+			>
+				Get this theme
+				<Icon name="mdi:arrow-right" class="h-4 w-4" aria-hidden="true" />
+			</button>
+		</div>
+		<p id="hero-color-error" class="text-center text-sm text-zinc-600 dark:text-zinc-300" role="alert" data-hero-error hidden></p>
+	</form>
+
+	<div class="grid grid-cols-2 gap-3 sm:gap-4">
+		{
+			(["light", "dark"] as const).map((mode) => (
+				<div
+					class="min-w-0 rounded-xl border border-(--t-border) bg-(--t-background) p-3.5 text-left text-(--t-foreground) sm:p-6"
+					style={styleOf(mode)}
+					data-hero-preview={mode}
+					role="img"
+					aria-label={`Sample site in the ${mode} theme`}
+				>
+					<div class="flex items-center justify-between text-xs sm:text-sm">
+						<span class="font-semibold">Acme</span>
+						<span class="text-(--t-link) underline underline-offset-4">Pricing</span>
+					</div>
+					<div class="mt-4 grid gap-4 sm:mt-6 md:grid-cols-[minmax(0,1fr)_9.5rem] md:items-end">
+						<div>
+							<p class="text-lg leading-tight font-semibold tracking-tight sm:text-2xl">Ship it this week</p>
+							<p class="mt-1.5 text-xs leading-5 text-(--t-muted-foreground) sm:text-sm sm:leading-6">Plan the work and see who is stuck.</p>
+							<div class="mt-4 flex flex-wrap gap-2 text-xs font-medium sm:text-sm">
+								<span class="rounded-lg bg-(--t-primary) px-3 py-2 text-(--t-primary-foreground)">Start free</span>
+								<span class="hidden rounded-lg bg-(--t-secondary) px-3 py-2 text-(--t-secondary-foreground) sm:inline">Demo</span>
+							</div>
+						</div>
+						<div class="rounded-lg border border-(--t-border) bg-(--t-card) p-3">
+							<p class="text-xs font-medium">Weekly report</p>
+							<div class="mt-3 flex h-14 items-end gap-1.5">
+								{bars.map((height, index) => (
+									<span class="flex-1 rounded-sm" style={`height:${height}%;background:var(--t-chart-${index + 1})`} />
+								))}
+							</div>
+						</div>
+					</div>
+				</div>
+			))
+		}
+	</div>
+</div>
+
+<noscript>
+	<style is:inline>
+		/* The picker only fills the field, and that takes the script. */
+		[data-hero-picker] {
+			display: none;
+		}
+	</style>
+</noscript>
+
+<script>
+	import { createTheme, toHex, type ThemeToken } from "@/lib/color";
+
+	const root = document.querySelector<HTMLElement>("[data-theme-hero]")!;
+	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+	const picker = find<HTMLInputElement>("[data-hero-picker]");
+	const field = find<HTMLInputElement>("[data-hero-color]");
+	const error = find("[data-hero-error]");
+	const tokens = root.dataset.tokens!.split(" ") as ThemeToken[];
+	let frame = 0;
+
+	function show(color: string) {
+		field.removeAttribute("aria-invalid");
+		error.hidden = true;
+		// Dragging in the picker fires faster than the screen redraws.
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(() => {
+			const theme = createTheme(color);
+			for (const mode of ["light", "dark"] as const) {
+				const { style } = find(`[data-hero-preview=${mode}]`);
+				for (const token of tokens) style.setProperty(`--t-${token}`, theme[mode][token]);
+			}
+		});
+	}
+
+	function pick() {
+		field.value = picker.value;
+		show(picker.value);
+	}
+
+	/** While typing, only a finished color counts. */
+	function type(): boolean {
+		const color = toHex(field.value);
+		if (!color) return false;
+		picker.value = color;
+		show(color);
+		return true;
+	}
+
+	picker.addEventListener("input", pick);
+	field.addEventListener("input", type);
+	find("[data-hero-form]").addEventListener("submit", (event) => {
+		if (type()) return;
+		event.preventDefault();
+		field.setAttribute("aria-invalid", "true");
+		error.textContent = "That is not a color yet. Try #0f766e, rgb(15 118 110), or a name like tomato.";
+		error.hidden = false;
+		field.focus();
+	});
+
+	// A color chosen before this ran, or one the browser put back on Back.
+	if (field.value !== field.defaultValue) type();
+	else if (picker.value !== picker.defaultValue) pick();
+</script>

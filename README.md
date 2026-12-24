@@ -1,38 +1,137 @@
-# color.xima.work
+# color.xima
 
-**Color palettes and gradients you can copy, or ask your AI agent for.**
+**One brand color in. A light and dark site theme out.** Free, open source, no account.
 
-[Live site](https://color.xima.work) · [Connect an AI agent](#use-it-from-your-ai-agent) · [Issues](https://github.com/proxima812/color.xima.work/issues)
+<!-- needs deploy -->
+[Try it in the browser](https://color.xima.work) · [Terminal and Claude Code](#try-it) · [AI agents](#ai-agents) · [shadcn/ui](#shadcnui)
 
-![The palette generator with five colors, their code and their 50-950 scales](docs/images/palette.png)
+![Typing a brand color on color.xima.work: the light and the dark sample site change with it, then the theme page gives a theme.json file and the shadcn command that installs it](docs/images/demo.webp)
 
-- **Palette generator.** Press space, lock the colors you like, or start from your brand color or a photo (it never leaves your browser). Every color comes with a 50-950 scale, a contrast check, and a color blindness check.
-- **388 hand-made CSS gradients.** Search, filter, copy as CSS or Tailwind CSS v4.
-- **Theme generator.** One brand color becomes a light and a dark shadcn/ui theme with readable text everywhere. Install it with one `shadcn add` command, or download a starter site in the same colors.
-- **Tailwind scale generator.** One color becomes every shade from 50 to 950, and stays exact on its own step.
-- **Contrast checker.** See whether text reads on its background, and take the closest color that does.
-- **Gradient generator.** Linear, radial, or conic, up to 10 colors, with smooth OKLCH blending and a link you can share.
-- **64 ready palettes.** Type "bakery", "wedding" or "ocean", see one on a light and a dark page, and copy it as code or as a prompt for your AI agent.
-- **Search by color.** Pick a color in the gallery and the closest of 388 gradients come first.
-- **Mesh, preset and Instagram generators.** Build your own, download a PNG.
-- **Take it to Figma.** Palettes, scales and themes download as design tokens that Figma imports as variables.
-- **MCP server.** Claude, Codex, Cursor and VS Code can pick colors, make a light and dark theme, and write a starter site.
+[![CI](https://github.com/proxima812/color.xima.work/actions/workflows/ci.yml/badge.svg)](https://github.com/proxima812/color.xima.work/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Free, open source, no account, no tracking.
+## Try it
 
-## Use it from your AI agent
+<!-- needs deploy -->
+**In the browser:** open [color.xima.work](https://color.xima.work) and type your color.
 
-**Claude Desktop:** download [color-xima.mcpb](https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima.mcpb), open it, and press Install.
+<!-- needs npm publish -->
+**In the terminal** (Node.js 20 or newer):
 
-**Claude Code** (needs Node.js 20 or newer):
+```bash
+npx color-xima theme "#0f766e" > theme.css
+```
+
+**In Claude Code:**
 
 ```bash
 claude plugin install color-xima --marketplace proxima812/color.xima.work
 ```
 
-To get new palettes and tools later, run `claude plugin update color-xima@color-xima` and restart Claude Code.
+Other apps: [AI agents](#ai-agents). Already on shadcn/ui: [install by URL](#shadcnui).
 
-**Everything else** needs Node.js 20 or newer. Download the server, it is one file:
+## What you get
+
+**A theme for your site**
+
+- **Theme generator.** One color or a whole palette becomes a light and a dark theme for shadcn/ui, plain CSS or JSON, where each text color passes WCAG AA on the background it is made for. You can also download a one-page starter site in the same colors.
+- **Tailwind scale.** One color becomes every shade from 50 to 950. Your color stays exact on its own step.
+- **Contrast checker.** See whether text reads on its background, and take the closest color that does.
+
+**Colors when you have none yet**
+
+- **64 ready palettes.** Search "bakery", "wedding" or "ocean", see each one on a light and a dark page, copy the code.
+- **Palette generator.** Press space, lock what you like, or start from a brand color or a photo. The photo never leaves your browser.
+
+**Gradients**
+
+- **388 curated CSS gradients.** Search by word or by color, copy as CSS or Tailwind CSS v4.
+- **Gradient and mesh generators.** Build your own, share it as a link, download a PNG.
+
+Palettes, scales and themes also download as design tokens for Figma variables.
+
+![The palette generator: five colors with their code and their 50-950 scales](docs/images/palette.png)
+
+## shadcn/ui
+
+Every ready palette (as a theme) and every gradient (as a Tailwind CSS v4 class) installs by URL:
+
+<!-- needs deploy -->
+```bash
+npx shadcn@latest add https://color.xima.work/r/bakery-morning.json
+npx shadcn@latest add https://color.xima.work/r/mesh-amethyst-cloud.json
+```
+
+A palette replaces the theme colors in your CSS. A gradient adds one class, and the command prints its name, here `radial-mesh-amethyst-cloud`.
+
+To use short names, add the registry to `components.json`:
+
+<!-- needs deploy -->
+```json
+{
+  "registries": {
+    "@xima": "https://color.xima.work/r/{name}.json"
+  }
+}
+```
+
+<!-- needs deploy -->
+```bash
+npx shadcn@latest add @xima/bakery-morning
+npx shadcn@latest search @xima -q bakery
+```
+
+<!-- needs deploy -->
+**A theme from your own color** has no URL, so it takes a file first. Download `theme.json` from the [theme generator](https://color.xima.work/generator/theme/) or make it in the terminal, then add it:
+
+<!-- needs npm publish -->
+```bash
+npx color-xima theme "#0f766e" --format shadcn > theme.json
+npx shadcn@latest add ./theme.json
+```
+
+The project needs `npx shadcn@latest init` first. Your brand color stays exact as `primary`, so it can be too weak for text: the link button of shadcn/ui writes in `text-primary`, and the theme has `text-link` for that.
+
+## Command line
+
+<!-- needs npm publish -->
+```bash
+npx color-xima palette "#a4501f"         # a palette around your color
+npx color-xima palettes bakery           # ready palettes by business, mood or color
+npx color-xima gradients purple aurora   # gradients by mood, material or color
+npx color-xima gradient aurora-lav       # the code of one gradient
+npx color-xima scale "#7c3aed"           # a 50-950 scale
+npx color-xima contrast "#777" white     # is this text readable?
+```
+
+Only code goes to standard output, so `>` saves a clean file. All commands and options: [mcp/package-readme.md](mcp/package-readme.md).
+
+The same program is one file that runs without npm. [Download it](#any-other-app) and write `node ~/.color-xima/mcp.mjs` instead of `npx color-xima`.
+
+## AI agents
+
+An MCP server gives Claude, Codex, Cursor, VS Code and other apps the same palettes, gradients and color math. It runs on your computer. Ask in plain words:
+
+> I am building a site for my bakery and have no colors yet. Show me three palettes with links and let me choose.
+
+Palettes and gradients come back with a numbered picture, so "take the second one" is enough.
+
+### Claude Desktop
+
+Download [color-xima.mcpb](https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima.mcpb), open it, and press Install.
+
+### Claude Code
+
+Needs Node.js 20 or newer.
+
+```bash
+claude plugin install color-xima --marketplace proxima812/color.xima.work
+```
+
+To update later, run `claude plugin update color-xima@color-xima` and restart Claude Code.
+
+### Any other app
+
+Needs Node.js 20 or newer. Download the server, it is one file:
 
 ```bash
 mkdir -p ~/.color-xima && curl -fsSL https://raw.githubusercontent.com/proxima812/color.xima.work/main/mcp/bundle/color-xima-mcp.mjs -o ~/.color-xima/mcp.mjs
@@ -48,21 +147,20 @@ codex mcp add color-xima -- node ~/.color-xima/mcp.mjs
 node ~/.color-xima/mcp.mjs --config
 ```
 
-Then ask in plain words:
+Or skip the download and let npm fetch it:
 
-> I am building a site for my bakery and have no colors yet. Show me three palettes with links and let me choose.
+<!-- needs npm publish -->
+```bash
+codex mcp add color-xima -- npx -y color-xima mcp
+```
 
-Palettes and gradients come back with a numbered picture, so "take the second one" is enough.
-
-Three sites it wrote from three ready palettes, before any editing:
-
-![A bakery site in warm browns, a dark hosting site in green, and a finance site in blue](docs/images/sites.png)
+### What it can do
 
 | Tool | What it does |
 | --- | --- |
 | `search_gradients` | Finds catalog gradients by words, by color, or by light and dark |
 | `get_gradient` | Gives the code as CSS, Tailwind, React, SCSS, SwiftUI or Flutter |
-| `list_collections` | Lists gradient families and hand-made picks |
+| `list_collections` | Lists gradient families and curated picks |
 | `search_palettes` | Finds ready palettes for a business, a mood, or a color |
 | `generate_palette` | Makes one palette or several to choose from, from your brand color or at random, with links to edit them |
 | `adjust_palette` | Makes a palette lighter, calmer or warmer, or shifts its hue, and keeps the colors you name |
@@ -73,9 +171,11 @@ Three sites it wrote from three ready palettes, before any editing:
 | `create_theme` | Makes a light and dark theme with shadcn/ui variable names |
 | `create_starter_site` | Writes a complete landing page from your palette, as one HTML file |
 
-The server also has a `build_site` prompt that goes from "no colors yet" to a working page step by step.
+The `build_site` prompt goes from "no colors yet" to a working page step by step. Three starter sites the server wrote from three ready palettes, before any editing:
 
-## Run it locally
+![A bakery site in warm browns, a dark hosting site in green, and a finance site in blue](docs/images/sites.png)
+
+## Local development
 
 Needs [Bun](https://bun.sh).
 
@@ -89,12 +189,14 @@ Open `http://localhost:4321`. To make the MCP server link to your local copy, se
 | Command | What it does |
 | --- | --- |
 | `bun run check` | Types and Astro diagnostics |
+| `bun run lint:ui` | Looks for common interface mistakes in `src/`, offline |
 | `bun run test` | Unit tests and MCP server tests |
 | `bun run build` | Builds the site into `dist/` |
 | `bun run test:e2e` | Drives `dist/` in your installed Chrome |
 | `bun run mcp:build` | Rebuilds the one-file MCP server; run it after changing colors, gradients or tools |
 | `bun run og` | Redraws the social preview image |
 | `bun run readme:images` | Takes the README pictures again from the built site |
+| `bun run readme:demo` | Records the animation at the top again; needs `img2webp` (`brew install webp`) |
 
 CI runs all the checks on every pull request.
 

@@ -14,7 +14,7 @@ export const CLAUDE_CODE_UPDATE = "claude plugin update color-xima@color-xima";
 export const mcpTools = [
 	{ name: "search_gradients", text: "Finds catalog gradients by words, by color, or by light and dark." },
 	{ name: "get_gradient", text: "Gives the code as CSS, Tailwind, React, SCSS, SwiftUI, or Flutter." },
-	{ name: "list_collections", text: "Lists gradient families and the hand-made picks." },
+	{ name: "list_collections", text: "Lists gradient families and the curated picks." },
 	{ name: "search_palettes", text: "Finds ready palettes for a business, a mood, or a color." },
 	{ name: "generate_palette", text: "Makes one palette or several to choose from, from your brand color or at random, with links to edit them here." },
 	{ name: "adjust_palette", text: "Makes a palette lighter, calmer, warmer, or shifts its hue, and keeps the colors you name." },
@@ -35,8 +35,8 @@ export const mcpPrompts = [
 ] as const;
 
 /** What to tell an agent about a palette. Useful without the MCP server too, so the colors are spelled out. */
-export function agentPrompt(colors: readonly string[]): string {
-	return `Use this palette for my site: ${colors.join(", ")}.
+export function agentPrompt(colors: readonly string[], brand?: string): string {
+	return `Use this palette for my site: ${colors.join(", ")}.${brand ? ` ${brand} is my brand color, so keep it exact and use it for the main buttons.` : ""}
 
-Make a light and a dark theme from it: the lightest color is the page, the darkest is the text, the rest are accents. If you have the color-xima tools, call create_theme with the palette. Put the theme into my CSS as variables and use them instead of fixed colors. Then check that every text is readable on its background (WCAG AA), and show me the result.`;
+Make a light and a dark theme from it: the lightest color is the page, the darkest is the text, the rest are accents. If you have the color-xima tools, call create_theme with the palette${brand ? ` and brand: ${brand}` : ""}. Put the theme into my CSS as variables and use them instead of fixed colors. Then check that every text is readable on its background (WCAG AA), and show me the result.`;
 }

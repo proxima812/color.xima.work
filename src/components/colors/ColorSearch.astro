@@ -1,3 +1,7 @@
+---
+import { ShortcutHint } from "@/components/header";
+---
+
 <div class="relative w-full">
 	<svg
 		class="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-zinc-400"
@@ -16,20 +20,16 @@
 		data-search-input
 		aria-label="Search gradients by name, tag, or hex color"
 		aria-controls="colors-grid"
-		class="w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-24 text-zinc-700 outline-none transition-all duration-200 placeholder:text-zinc-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/10"
+		class="w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-3 sm:pr-24 text-ellipsis text-zinc-700 transition duration-200 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:placeholder:text-zinc-500"
 	/>
 	<button
 		type="button"
 		data-search-shortcut
-		class="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50/90 px-2 py-1 text-[11px] font-medium text-zinc-500 transition hover:border-zinc-300 hover:text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-300"
-		aria-label="Focus search, Cmd + K"
+		class="absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded-xl border sm:inline-flex border-zinc-200 bg-zinc-50/90 px-2 py-1 text-[11px] font-medium text-zinc-500 transition hover:border-zinc-300 hover:text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-300"
 		aria-controls="colors-grid"
-			aria-keyshortcuts="Meta+K Control+K"
-		>
-			<kbd data-slot="kbd-group" class="inline-flex items-center gap-1">
-				<kbd data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3">Cmd</kbd>
-				<span>+</span>
-				<kbd data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3">K</kbd>
-			</kbd>
-		</button>
-	</div>
+		aria-keyshortcuts="Meta+K Control+K"
+	>
+		<span class="sr-only">Focus search</span>
+		<ShortcutHint />
+	</button>
+</div>

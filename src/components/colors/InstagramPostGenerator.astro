@@ -231,7 +231,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 						<span class="text-sm font-medium text-zinc-600 dark:text-zinc-300">Content</span>
 						<textarea
 							rows="3"
-							class="w-full resize-y rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600"
+							class="w-full resize-y rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 transition placeholder:text-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
 							data-instagram-text-content-input
 						>{"Your headline\ngoes here"}</textarea>
 					</label>
@@ -375,7 +375,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 				<label class="mb-3 block px-1">
 					<span class="sr-only">Search gradients</span>
 					<input
-						class="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600"
+						class="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition placeholder:text-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
 						type="search"
 						placeholder="Search by color, mood, name, or #hex"
 						data-instagram-catalog-search
@@ -383,7 +383,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 						spellcheck="false"
 					/>
 				</label>
-				<div class="grid max-h-[28rem] gap-2 overflow-auto pr-1">
+				<div class="grid max-h-[28rem] gap-2 overflow-auto p-1">
 					{
 						items.map((item, index) => (
 							<button
@@ -1014,6 +1014,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 		if (!meshHint) return;
 		meshHint.classList.remove("hidden");
 		window.clearTimeout(meshHintTimeout);
+		// ui-craft-detect-ignore-next-line: hides a message after two seconds; nothing is animated.
 		meshHintTimeout = window.setTimeout(() => meshHint.classList.add("hidden"), 2000);
 	}
 
@@ -1386,6 +1387,7 @@ const DEFAULT_TEXT_POSITION = "bottom-left";
 			? `<rect x="${cardX}" y="${cardY + shadowBlurPx * 0.35}" width="${cardWidth}" height="${cardHeight}" rx="${radius}" fill="rgba(0,0,0,0.35)" filter="blur(${shadowBlurPx * 0.5}px)" />`
 			: "";
 
+		// ui-craft-detect-ignore-next-line: markup of the exported picture, which has no stylesheet.
 		const cardMarkup = `<foreignObject x="${cardX}" y="${cardY}" width="${cardWidth}" height="${cardHeight}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;border-radius:${radius}px;background-image:${fill.backgroundImage};background-color:${fill.backgroundColor};"></div></foreignObject>`;
 
 		const borderMarkup = borderEnabled

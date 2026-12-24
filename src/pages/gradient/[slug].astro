@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { CategoryNav, ColorDetail } from "@/components/colors";
-import { getCollectionPath, getGradientPath } from "@/config";
+import { getCollectionPath, getGradientOgImage, getGradientPath } from "@/config";
 import { buildColorCards, buildCssSnippetMap, describeGradient, extractRuleColors, relatedCards } from "@/data";
 import { BaseLayout } from "@/layouts";
 
@@ -18,7 +18,13 @@ const snippets = buildCssSnippetMap([card.className])[card.className];
 const description = describeGradient(card.name, extractRuleColors(snippets.css));
 ---
 
-<BaseLayout title={`${card.name} - color.xima`} description={description} canonicalPath={getGradientPath(card.slug)}>
+<BaseLayout
+	title={`${card.name} - color.xima`}
+	description={description}
+	canonicalPath={getGradientPath(card.slug)}
+	ogImage={getGradientOgImage(card.slug)}
+	ogImageAlt={`${card.name}, a CSS gradient`}
+>
 	<div class="mb-10">
 		<CategoryNav activeTag={card.tags[0]} />
 	</div>

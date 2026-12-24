@@ -2,9 +2,13 @@ import { describe, expect, test } from "bun:test";
 import {
 	blend,
 	contrastRatio,
+	createPalette,
+	createRandom,
 	createTheme,
 	formatTheme,
+	HARMONIES,
 	hexToOklch,
+	linkButtonAdvice,
 	NEUTRALS,
 	pickBrand,
 	randomPalette,
@@ -48,7 +52,7 @@ describe("theme", () => {
 
 	test("a palette gives the page, the text and the accents, and stays readable", () => {
 		const failures: string[] = [];
-		const random = Array.from({ length: 40 }, (_, size) => randomPalette({ size: 2 + (size % 9) }));
+		const random = Array.from({ length: 3000 }, (_, seed) => randomPalette({ size: 2 + (seed % 9), random: createRandom(seed) }));
 		for (const colors of [...readyPalettes.map((palette) => [...palette.colors]), ...random, ["#ff0000", "#00ff00"], ["#777777", "#808080"]]) {
 			const brand = pickBrand(colors);
 			for (const neutral of NEUTRALS) {
@@ -72,6 +76,27 @@ describe("theme", () => {
 		expect(pickBrand(terminal)).toBe("#22c55e");
 	});
 
+	test("a page made from a generated palette is calm, and cards still stand out on it", () => {
+		const chroma = (hex: string) => hexToOklch(hex).c;
+		for (const brand of ["#0f766e", "#ff5a1f", "#2563eb", "#7c3aed", "#facc15", "#fef08a"]) {
+			for (const harmony of HARMONIES) {
+				const { light, dark } = createTheme(brand, "tinted", createPalette(brand, harmony));
+				expect(chroma(light.background), `${brand} ${harmony}`).toBeLessThan(0.012);
+				expect(hexToOklch(light.background).l, `${brand} ${harmony}`).toBeGreaterThan(0.975);
+				expect(chroma(dark.background), `${brand} ${harmony}`).toBeLessThan(0.026);
+				for (const { background, card, border } of [light, dark]) {
+					expect(hexToOklch(card).l).toBeGreaterThan(hexToOklch(background).l + 0.008);
+					expect(contrastRatio(border, background)).toBeGreaterThan(1.15);
+				}
+			}
+		}
+	});
+
+	test("ready palettes keep their own paper color as the page", () => {
+		const moved = readyPalettes.filter(({ colors }) => createTheme(pickBrand(colors), "tinted", colors).light.background !== colors.at(-1));
+		expect(moved.map(({ name }) => name)).toEqual(["midnight-studio", "campfire", "old-postcard", "canyon", "chili-chocolate"]);
+	});
+
 	test("the brand color is primary, unchanged in light mode wherever it can be seen", () => {
 		for (const brand of brands) {
 			const { light } = createTheme(brand);
@@ -84,6 +109,9 @@ describe("theme", () => {
 		const white = createTheme("#ffffff");
 		expect(white.light.primary).toBe(white.light.foreground);
 		expect(white.dark.primary).toBe("#ffffff");
+		const black = createTheme("#000000");
+		expect(black.light.primary).toBe("#000000");
+		expect(black.dark.primary).toBe(black.dark.foreground);
 		for (const pale of ["#fef9c3", "#f0f9ff", "#fdf2f8"]) {
 			const { light } = createTheme(pale);
 			expect(contrastRatio(light.primary, light.background), pale).toBeGreaterThanOrEqual(3);
@@ -91,6 +119,12 @@ describe("theme", () => {
 		}
 		// Yellow is light too, but people can see it.
 		expect(createTheme("#facc15").light.primary).toBe("#facc15");
+	});
+
+	test("the link button of shadcn/ui gets advice only where primary is too weak for text", () => {
+		expect(linkButtonAdvice(createTheme("#0f766e"))).toMatch(/as low as 3\.\d\d:1 in the dark theme\. .* text-link, which has at least [4-9]\.\d\d:1\.$/);
+		expect(linkButtonAdvice(createTheme("#ff5a1f"))).toContain("as low as 3.02:1 in the light theme.");
+		expect(linkButtonAdvice(createTheme("#ffffff"))).toBe("");
 	});
 
 	test("gray neutrals have no tint", () => {

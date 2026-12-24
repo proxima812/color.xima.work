@@ -1,11 +1,12 @@
 ---
-import { createTheme, DEFAULT_RADIUS, THEME_FORMATS, THEME_RADII, THEME_TOKENS, type ThemeFormat } from "@/lib/color";
+import { createTheme, DEFAULT_RADIUS, linkButtonAdvice, THEME_FORMATS, THEME_RADII, THEME_TOKENS, type ThemeFormat } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 import FigmaFiles from "./FigmaFiles.astro";
 
 // Rendered on the server, so the page shows a real theme before the script runs.
 const brand = "#7c3aed";
 const theme = createTheme(brand);
+const advice = linkButtonAdvice(theme);
 const styleOf = (mode: "light" | "dark") =>
 	[`--t-radius:${DEFAULT_RADIUS}rem`, ...THEME_TOKENS.map((token) => `--t-${token}:${theme[mode][token]}`)].join(";");
 const radiusLabels: Record<(typeof THEME_RADII)[number], string> = {
@@ -44,9 +45,15 @@ const starterFields = [
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
 			Pick your brand color and get matching light and dark themes for shadcn/ui and Tailwind CSS v4, or a starter site
-			to download. All text passes WCAG AA.
+			to download. Each text color passes WCAG AA on the background it is made for.
 		</p>
 	</header>
+
+	<noscript>
+		<p class="mb-8 rounded-xl border border-zinc-200 bg-white/70 p-4 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300">
+			This page needs JavaScript to use your color. Without it you see an example theme made from {brand}.
+		</p>
+	</noscript>
 
 	<div class="space-y-4">
 		<form class="flex flex-wrap items-center gap-2" data-theme-form>
@@ -59,7 +66,7 @@ const starterFields = [
 			/>
 			<input
 				value={brand}
-				class="h-9 w-40 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
+				class="h-9 w-40 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:aria-invalid:border-red-500"
 				autocomplete="off"
 				spellcheck="false"
 				data-theme-brand
@@ -139,7 +146,28 @@ const starterFields = [
 				))
 			}
 		</div>
-		<p class="text-sm text-zinc-500 dark:text-zinc-400" data-theme-note aria-live="polite"></p>
+		<p class="text-sm text-zinc-500 empty:mb-0! dark:text-zinc-400" data-theme-note aria-live="polite"></p>
+		<div class="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+			<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Install in a shadcn/ui project</h2>
+			<div class="flex flex-wrap items-center gap-2">
+				<button type="button" class={ghostButton} data-shadcn-file>
+					<Icon name="mdi:download" class="h-4 w-4" aria-hidden="true" />
+					theme.json
+				</button>
+				<code class="min-w-0 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs break-all text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300" data-shadcn-command>npx shadcn@latest add ./theme.json</code>
+				<button type="button" class={ghostButton} data-shadcn-copy>
+					<Icon name="mdi:content-copy" class="h-4 w-4" aria-hidden="true" />
+					<span data-shadcn-copy-label>Copy command</span>
+				</button>
+			</div>
+			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-shadcn-note>
+				Put the file in your project folder and run the command there. It replaces the colors in your CSS with this theme.
+			</p>
+			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+				The project needs shadcn/ui first. If it has no <code class="text-zinc-700 dark:text-zinc-300">components.json</code>, run <code class="text-zinc-700 dark:text-zinc-300">npx shadcn@latest init</code>.
+			</p>
+			<p class="text-sm leading-6 text-zinc-700 dark:text-zinc-300" data-shadcn-link hidden={!advice}>{advice}</p>
+		</div>
 	</div>
 
 	<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -184,21 +212,6 @@ const starterFields = [
 				aria-label="Theme code"><code data-theme-code /></pre>
 			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-theme-hint></p>
 			<div class="space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-				<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Install in a shadcn/ui project</h2>
-				<div class="flex flex-wrap items-center gap-2">
-					<button type="button" class={ghostButton} data-shadcn-file>
-						<Icon name="mdi:download" class="h-4 w-4" aria-hidden="true" />
-						theme.json
-					</button>
-					<code class="min-w-0 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs break-all text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300" data-shadcn-command></code>
-					<button type="button" class={ghostButton} data-shadcn-copy>
-						<Icon name="mdi:content-copy" class="h-4 w-4" aria-hidden="true" />
-						<span data-shadcn-copy-label>Copy command</span>
-					</button>
-				</div>
-				<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-shadcn-note></p>
-			</div>
-			<div class="space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
 				<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Figma</h2>
 				<FigmaFiles files={["light", "dark"]} note="In Figma, open Variables and import both files at once. They become the two modes of one collection." />
 			</div>
@@ -206,6 +219,7 @@ const starterFields = [
 
 		<div class="min-w-0 space-y-4 self-start rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
 			<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Colors</h2>
+			{/* ui-craft-detect-ignore-next-line: fits 320px, and each button names its own token and mode. */}
 			<table class="w-full text-left text-xs text-zinc-600 dark:text-zinc-300">
 				<thead class="text-zinc-500 dark:text-zinc-400">
 					<tr><th class="py-1 font-medium">Token</th><th class="py-1 font-medium">Light</th><th class="py-1 font-medium">Dark</th></tr>
@@ -216,10 +230,10 @@ const starterFields = [
 							<tr>
 								<th scope="row" class="py-1 pr-2 font-medium">{token}</th>
 								{(["light", "dark"] as const).map((mode) => (
-									<td class="py-1">
+									<td>
 										<button
 											type="button"
-											class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg tabular-nums focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+											class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg py-1 tabular-nums focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
 											data-theme-token={token}
 											data-theme-mode={mode}
 											aria-label={`Copy ${token}, ${mode}, ${theme[mode][token]}`}
@@ -277,7 +291,7 @@ const starterFields = [
 							value={value}
 							maxlength="120"
 							autocomplete="off"
-							class="h-9 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600"
+							class="h-9 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
 							data-starter-field={key}
 							data-default={value}
 						/>
@@ -294,7 +308,7 @@ const starterFields = [
 </section>
 
 <script>
-	import { createTheme, decodePalette, DEFAULT_RADIUS, encodePalette, formatTheme, formatTokens, pickBrand, randomPalette, shadcnItem, THEME_RADII, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
+	import { createTheme, decodePalette, DEFAULT_RADIUS, encodePalette, formatTheme, formatTokens, linkButtonAdvice, pickBrand, randomPalette, shadcnItem, THEME_RADII, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
 	import { SITE_URL } from "@/config";
 	import { readyPalettes } from "@/data/palettes";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
@@ -316,7 +330,7 @@ const starterFields = [
 	const code = find("[data-theme-code]");
 
 	const hints: Record<ThemeFormat, string> = {
-		tailwind: "Paste at the end of your global CSS file. It replaces the colors shadcn/ui created, sidebar included, and leaves the rest alone. For text links use text-link: text-primary may be too dim on a dark page.",
+		tailwind: "Paste at the end of your global CSS file. It replaces the colors shadcn/ui created, sidebar included, and leaves the rest alone. For text links use text-link.",
 		css: "Works in any project. Use var(--primary) for buttons and var(--link) for text links.",
 		json: "For design tools and scripts.",
 	};
@@ -401,7 +415,7 @@ const starterFields = [
 			theme,
 			appearance: starterAppearance.value as StarterAppearance,
 			radius: radius(),
-			heroBackground: starterBackground(theme.light.primary, palette, starterSeed),
+			heroBackground: starterBackground(brand, palette, starterSeed),
 		});
 	}
 
@@ -447,6 +461,9 @@ const starterFields = [
 		// JSON always holds plain hex for both themes.
 		oklchToggle.disabled = mediaToggle.disabled = format === "json";
 		find("[data-theme-hint]").textContent = hints[format];
+		const advice = linkButtonAdvice(theme);
+		find("[data-shadcn-link]").hidden = !advice;
+		find("[data-shadcn-link]").textContent = advice;
 		find("[data-theme-note]").textContent =
 			theme.light.primary !== brand
 				? `${brand} would disappear on a light page, so the light theme uses ${theme.light.primary} for buttons.`

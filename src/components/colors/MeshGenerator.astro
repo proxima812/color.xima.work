@@ -150,7 +150,7 @@ const exportFormats = [
 				<span class="mr-auto text-sm font-medium text-zinc-600 dark:text-zinc-300">Base color</span>
 				<input
 					value="#18181b"
-					class="h-9 w-24 rounded-xl border border-zinc-200 bg-white px-2 text-xs text-zinc-900 tabular-nums outline-none transition focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500"
+					class="h-9 w-24 rounded-xl border border-zinc-200 bg-white px-2 text-xs text-zinc-900 tabular-nums transition aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:aria-invalid:border-red-500"
 					autocomplete="off"
 					spellcheck="false"
 					data-mesh-base-text
@@ -355,6 +355,7 @@ const exportFormats = [
 		if (!hint) return;
 		hint.classList.remove("hidden");
 		window.clearTimeout(hintTimeout);
+		// ui-craft-detect-ignore-next-line: hides a message after two seconds; nothing is animated.
 		hintTimeout = window.setTimeout(() => hint.classList.add("hidden"), 2000);
 	}
 
@@ -530,7 +531,7 @@ const exportFormats = [
 
 		const colorText = document.createElement("input");
 		colorText.className =
-			"h-8 w-24 rounded-xl border border-zinc-200 bg-white px-2 text-xs text-zinc-900 tabular-nums outline-none transition focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500";
+			"h-8 w-24 rounded-xl border border-zinc-200 bg-white px-2 text-xs text-zinc-900 tabular-nums transition aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:aria-invalid:border-red-500";
 		colorText.autocomplete = "off";
 		colorText.spellcheck = false;
 		colorText.setAttribute("aria-label", `Code of point ${index + 1} color`);

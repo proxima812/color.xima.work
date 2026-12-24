@@ -1,4 +1,4 @@
-import { bestTextColor, blend, contrastRatio, ensureContrast } from "./contrast";
+import { bestTextColor, blend, contrastRatio, ensureContrast, formatRatio } from "./contrast";
 import { formatOklch, hexToOklch, mixColors, normalizeHue, oklchToHex, requireColor, rgbToHex } from "./convert";
 
 /** Same names as shadcn/ui, so a theme drops into any project that uses it. `link` is the one addition. */
@@ -94,9 +94,8 @@ const INVISIBLE = 1.2;
 
 /** The brand color for buttons on this page, changed only when it would disappear there. */
 function visiblePrimary(brand: string, mode: "light" | "dark", { background, foreground }: ThemeParts): string {
-	if (mode === "dark") return ensureContrast(brand, background, 3);
-	if (contrastRatio(brand, background) >= INVISIBLE) return brand;
-	// White has no darker version of its own; a dark button is how white brands do it.
+	if (contrastRatio(brand, background) >= (mode === "dark" ? 3 : INVISIBLE)) return brand;
+	// White has no darker version of its own, and a lighter black looks switched off. Such brands turn the button around.
 	return hexToOklch(brand).c < 0.02 ? foreground : ensureContrast(brand, background, 3);
 }
 
@@ -162,14 +161,27 @@ function brandParts(primary: string, neutral: Neutral): Record<"light" | "dark",
 	};
 }
 
+/**
+ * The page in light mode. A palette that ends in a paper color keeps it exact. A stronger color, like the pale green
+ * or peach at the end of a generated palette, would flood the whole page, so only its hue stays.
+ */
+function lightPage(paper: string): string {
+	const { l, c, h } = hexToOklch(paper);
+	return l >= 0.95 && c <= 0.035 ? paper : oklchToHex({ l: 0.982, c: Math.min(c, 0.008), h });
+}
+
+/** The page in dark mode, by the same rule: an ink that is dark enough stays, any other gives its hue. */
+function darkPage(ink: string): string {
+	const { l, c, h } = hexToOklch(ink);
+	return l <= 0.2 ? oklchToHex({ l, c: Math.min(c, 0.05), h }) : oklchToHex({ l: 0.2, c: Math.min(c, 0.022), h });
+}
+
 /** The palette's lightest color is the page, its darkest the text; the dark mode turns that around. */
 function paletteParts(palette: readonly string[], primary: string): Record<"light" | "dark", ThemeParts> {
 	const { ink, paper, accents } = readPalette(palette);
 	const second = accents.find((color) => color !== primary) ?? primary;
-	const page = hexToOklch(paper);
-	const night = hexToOklch(ink);
-	const light = oklchToHex({ ...page, l: Math.max(page.l, 0.95), c: Math.min(page.c, 0.04) });
-	const dark = oklchToHex({ ...night, l: Math.min(night.l, 0.2), c: Math.min(night.c, 0.05) });
+	const light = lightPage(paper);
+	const dark = darkPage(ink);
 	const parts = (background: string, foreground: string, card: string, tint: number): ThemeParts => {
 		const accent = mixColors(background, second, tint);
 		const step = (amount: number) => mixColors(background, foreground, amount);
@@ -196,8 +208,8 @@ function paletteParts(palette: readonly string[], primary: string): Record<"ligh
  * Light and dark themes from one brand color. The brand color stays exact as `primary`, unless it
  * would disappear into the page: near-white on a light one, near-black on a dark one.
  *
- * With a `palette`, its other colors are used too: the lightest for the page, the darkest for text, the
- * rest for accents and charts. Gray neutrals keep the page plain and take only accents and charts.
+ * With a `palette`, its other colors are used too: the lightest for the page (only its hue when it is too
+ * strong for that), the darkest for text, the rest for accents and charts. Gray neutrals keep the page plain and take only accents and charts.
  */
 export function createTheme(brand: string, neutral: Neutral = "tinted", palette: readonly string[] = []): Theme {
 	const primary = rgbToHex(requireColor(brand));
@@ -248,6 +260,20 @@ export function createTheme(brand: string, neutral: Neutral = "tinted", palette:
 	};
 
 	return { light: build("light", "#dc2626", 0.6), dark: build("dark", "#ef4444", 0.7) };
+}
+
+/**
+ * shadcn/ui writes its link button in `primary`. The brand color stays exact there, so it can be too weak as text.
+ * This says where, with the lowest contrast on the page and on cards. Empty when `primary` reads in both modes.
+ */
+export function linkButtonAdvice(theme: Theme): string {
+	const lowest = (colors: ThemeColors, token: ThemeToken) =>
+		Math.min(...(["background", "card"] as const).map((surface) => contrastRatio(colors[token], colors[surface])));
+	const weak = (["light", "dark"] as const).filter((mode) => lowest(theme[mode], "primary") < 4.5);
+	if (weak.length === 0) return "";
+	const found = weak.map((mode) => `${formatRatio(lowest(theme[mode], "primary"))} in the ${mode} theme`).join(" and ");
+	const fixed = formatRatio(Math.min(...weak.map((mode) => lowest(theme[mode], "link"))));
+	return `The shadcn/ui link button writes in text-primary, which is too weak here: as low as ${found}. WCAG AA needs 4.5:1. Change it to text-link, which has at least ${fixed}.`;
 }
 
 /** shadcn/ui colors its sidebar separately. These follow the main tokens, so one theme covers it too. */

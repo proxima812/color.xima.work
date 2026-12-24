@@ -67,6 +67,20 @@ describe("ready palettes", () => {
 		for (const query of ["zzzz", "пекарня", "面包店"]) expect(searchPalettes({ query }), query).toEqual([]);
 	});
 
+	test("a slip in a longer word still finds the palettes", () => {
+		for (const [typo, word] of Object.entries({ bakry: "bakery", bkaery: "bakery", resturant: "restaurant", weding: "wedding", cofee: "coffee", jewlery: "jewelry", lavendar: "lavender", "my bakry shop": "bakery", palete: "palette" })) {
+			const found = searchPalettes({ query: typo });
+			expect(found.length, typo).toBeGreaterThan(0);
+			expect(found, typo).toEqual(searchPalettes({ query: word }));
+		}
+	});
+
+	test("ordinary words that no palette fits still find nothing", () => {
+		const words =
+			"message shopping layer plates planets pants topic garbage neural screaming violent widow concept burner lather latter steam string strong country county counter market maker matter number single signal system subject winner table button people picture answer question machine river monday chapter engine vantage medication";
+		for (const word of words.split(" ")) expect(searchPalettes({ query: word }).map(({ name }) => name), word).toEqual([]);
+	});
+
 	test("titles read like words", () => {
 		expect(paletteTitle("clay-and-sage")).toBe("Clay and sage");
 	});
