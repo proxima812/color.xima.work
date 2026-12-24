@@ -4,18 +4,20 @@
  * Output: public/og-default.jpg (1200x630, JPEG q90)
  * Run with: bun run og
  *
- * The image is rendered by a cached Playwright Chromium build against the real
- * `src/styles/gradients.css`, so the tiles are the exact gradients shipped by the site.
+ * The image is rendered by your installed Chrome against the real
+ * `src/styles/gradients.css`, so the gradient tiles are the ones shipped by the site. Two tiles show
+ * ready palettes from `src/data/palettes.ts`.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GRADIENTS_CSS = join(ROOT, "src", "styles", "gradients.css");
+const PALETTES = join(ROOT, "src", "data", "palettes.ts");
 const OUTPUT = join(ROOT, "public", "og-default.jpg");
 
 const WIDTH = 1200;
@@ -23,9 +25,7 @@ const HEIGHT = 630;
 
 /** Gradient utility classes used for the preview tiles. Validated against gradients.css below. */
 const TILE_CLASSES = [
-	"radial-conic-prism-spin",
 	"radial-glow-fuchsia-nova",
-	"radial-mesh-solar-pop",
 	"radial-conic-aurora-wheel",
 	"radial-multi-stop-orange-pop",
 	"radial-glow-aurora-cyan",
@@ -35,67 +35,24 @@ const TILE_CLASSES = [
 	"radial-glow-violet-pulse",
 ];
 
+/** Palettes from src/data/palettes.ts, shown as color bands in the first and third tile. */
+const TILE_PALETTES = { 0: "blueprint", 2: "tomato-basil" };
+
 const WORDMARK = "color.xima";
-const TAGLINE = "388 curated CSS gradients · CSS3 · Tailwind v4";
+const TAGLINE = "Color palettes, gradients and themes to copy";
 
-function playwrightCacheDir() {
-	if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
-	if (process.platform === "darwin") return join(homedir(), "Library", "Caches", "ms-playwright");
-	if (process.platform === "win32") return join(process.env.LOCALAPPDATA ?? homedir(), "ms-playwright");
-	return join(homedir(), ".cache", "ms-playwright");
-}
-
-/** Candidate binaries inside an unpacked chromium browser directory, across platforms. */
-function browserBinaries(dir) {
-	return [
-		join(dir, "chrome-mac-arm64", "Google Chrome for Testing.app", "Contents", "MacOS", "Google Chrome for Testing"),
-		join(dir, "chrome-mac", "Google Chrome for Testing.app", "Contents", "MacOS", "Google Chrome for Testing"),
-		join(dir, "chrome-mac", "Chromium.app", "Contents", "MacOS", "Chromium"),
-		join(dir, "chrome-headless-shell-mac-arm64", "chrome-headless-shell"),
-		join(dir, "chrome-headless-shell-mac", "chrome-headless-shell"),
-		join(dir, "chrome-linux", "chrome"),
-		join(dir, "chrome-linux", "headless_shell"),
-		join(dir, "chrome-headless-shell-linux64", "chrome-headless-shell"),
-		join(dir, "chrome-win", "chrome.exe"),
-		join(dir, "chrome-headless-shell-win64", "chrome-headless-shell.exe"),
-	];
-}
-
-function resolveChromium() {
-	// 1. Whatever playwright-core itself points at, when that build is actually present.
-	try {
-		const fromPlaywright = chromium.executablePath();
-		if (fromPlaywright && existsSync(fromPlaywright)) return fromPlaywright;
-	} catch {
-		// playwright-core throws when no browser was ever installed; fall through to the cache scan.
-	}
-
-	// 2. Any cached chromium build, newest revision first. Full chromium is preferred
-	//    over the headless shell because it renders the same as a real browser.
-	const cache = playwrightCacheDir();
-	if (!existsSync(cache)) return null;
-
-	const builds = readdirSync(cache)
-		.map((name) => /^(chromium|chromium_headless_shell)-(\d+)$/.exec(name))
-		.filter((match) => match !== null)
-		.map((match) => ({
-			dir: join(cache, match[0]),
-			revision: Number(match[2]),
-			priority: match[1] === "chromium" ? 0 : 1,
-		}))
-		.sort((a, b) => a.priority - b.priority || b.revision - a.revision);
-
-	for (const build of builds) {
-		for (const binary of browserBinaries(build.dir)) {
-			if (existsSync(binary)) return binary;
-		}
-	}
-
-	return null;
+function paletteColors(name) {
+	const entry = new RegExp(`"${name}", "([0-9a-f ]+)"`).exec(readFileSync(PALETTES, "utf8"));
+	if (!entry) throw new Error(`Palette ${name} is missing from src/data/palettes.ts`);
+	return entry[1].split(" ").map((hex) => `#${hex}`);
 }
 
 function buildHtml(cssHref) {
-	const tiles = TILE_CLASSES.map((className) => `<div class="tile ${className}"></div>`).join("");
+	const tiles = TILE_CLASSES.map((className) => `<div class="tile ${className}"></div>`);
+	for (const [index, name] of Object.entries(TILE_PALETTES)) {
+		const bands = paletteColors(name).map((color) => `<div style="flex:1;background:${color}"></div>`).join("");
+		tiles.splice(Number(index), 0, `<div class="tile" style="display:flex;flex-direction:column;overflow:hidden">${bands}</div>`);
+	}
 
 	return `<!doctype html>
 <html lang="en">
@@ -162,7 +119,7 @@ function buildHtml(cssHref) {
 	</head>
 	<body>
 		<div class="stage">
-			<div class="grid">${tiles}</div>
+			<div class="grid">${tiles.join("")}</div>
 			<div class="scrim"></div>
 			<div class="copy">
 				<div class="wordmark">${WORDMARK}</div>
@@ -184,24 +141,12 @@ async function main() {
 		throw new Error(`These gradient classes are missing from gradients.css: ${missing.join(", ")}`);
 	}
 
-	const executablePath = resolveChromium();
-	if (!executablePath) {
-		throw new Error(
-			[
-				"No cached Chromium build found for playwright-core.",
-				`Looked in: ${playwrightCacheDir()}`,
-				"Install one with: bunx playwright-core install chromium",
-				"Or point PLAYWRIGHT_BROWSERS_PATH at an existing Playwright browser cache.",
-			].join("\n"),
-		);
-	}
-
 	const workDir = join(tmpdir(), `color-xima-og-${process.pid}`);
 	mkdirSync(workDir, { recursive: true });
 	const htmlPath = join(workDir, "og.html");
 	writeFileSync(htmlPath, buildHtml(pathToFileURL(GRADIENTS_CSS).href), "utf8");
 
-	const browser = await chromium.launch({ executablePath });
+	const browser = await chromium.launch({ channel: "chrome" });
 	try {
 		const page = await browser.newPage({
 			viewport: { width: WIDTH, height: HEIGHT },
@@ -211,7 +156,7 @@ async function main() {
 		await page.evaluate(() => document.fonts.ready);
 
 		const painted = await page.evaluate(() => {
-			const tile = document.querySelector(".tile");
+			const tile = document.querySelector(".tile[class*=radial]");
 			return tile ? getComputedStyle(tile).backgroundImage : "none";
 		});
 		if (!painted || painted === "none") {
@@ -233,7 +178,6 @@ async function main() {
 	const bytes = statSync(OUTPUT).size;
 	console.log(`OG image written: ${OUTPUT}`);
 	console.log(`Size: ${WIDTH}x${HEIGHT}, ${(bytes / 1024).toFixed(1)} KB`);
-	console.log(`Browser: ${executablePath}`);
 }
 
 main().catch((error) => {

@@ -49,7 +49,7 @@ import {
 	type TokenFormat,
 } from "@/lib/color";
 import * as z from "zod/v4";
-import packageJson from "../package.json" with { type: "json" };
+import { version } from "../package.json" with { type: "json" };
 import { catalog, getGradient, listCollections, searchCatalog, SITE_URL, type CatalogGradient } from "./catalog";
 import { createStarterSite } from "./starter-site";
 
@@ -131,7 +131,7 @@ const readOnly = { readOnlyHint: true, openWorldHint: false };
 /** Everything the server offers. A fresh instance per connection, no shared state. */
 export function createServer(): McpServer {
 	const server = new McpServer(
-		{ name: "color-xima", title: "color.xima", version: packageJson.version, websiteUrl: SITE_URL },
+		{ name: "color-xima", title: "color.xima", version, websiteUrl: SITE_URL },
 		{ instructions: INSTRUCTIONS },
 	);
 

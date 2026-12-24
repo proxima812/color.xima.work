@@ -10,6 +10,7 @@
     "mcp": "bun mcp/index.ts",
     "mcp:build": "bun scripts/build-mcp.ts",
     "og": "node scripts/generate-og.mjs",
+    "readme:images": "bun scripts/readme-images.ts",
     "check": "astro check",
     "test": "bun test tests/unit tests/mcp",
     "test:e2e": "bun test tests/e2e"
