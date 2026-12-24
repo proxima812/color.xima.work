@@ -416,6 +416,14 @@ describe("site tools", () => {
 		expect(htmlOf(text)).toContain(firstStop.trim().split("\n")[0]);
 		expect((await call("create_starter_site", { ...site, gradient: "nope" })).isError).toBe(true);
 
+		// Orange leads here, so the green that would turn it brown stays out of the picture, and so does the text color.
+		const contrasting = ["#33163a", "#0f766e", "#db4b1f", "#f985e0", "#c6f7ef"];
+		const mixed = htmlOf((await call("create_starter_site", { ...site, brand: undefined, palette: contrasting, seed: 3 })).text);
+		const picture = mixed.match(/background-image: [^;]+/)![0];
+		expect(picture).toContain("#f985e0");
+		expect(picture).not.toContain("#0f766e");
+		expect(picture).not.toContain("#33163a");
+
 		const dark = htmlOf((await call("create_starter_site", { ...site, appearance: "dark" })).text);
 		expect(dark).not.toContain("prefers-color-scheme");
 		expect(dark).toContain("color-scheme: dark;");

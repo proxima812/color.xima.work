@@ -31702,8 +31702,18 @@ function searchPalettes({ query = "", colors = [], mood }) {
 
 // src/lib/starter-site.ts
 var STARTER_APPEARANCES = ["system", "light", "dark"];
+function meshColors(primary, palette3) {
+  const hue = hexToOklch(primary).h;
+  const darkest = [...palette3].sort((a, b) => hexToOklch(a).l - hexToOklch(b).l)[0];
+  return palette3.filter((hex2) => {
+    const { l, c, h } = hexToOklch(hex2);
+    const apart = Math.abs((h - hue + 540) % 360 - 180);
+    return hex2 !== darkest && l > 0.3 && (c < 0.06 || apart <= 100);
+  }).slice(0, 6);
+}
 function starterBackground(primary, palette3, seed) {
-  const colors = palette3.length ? palette3.slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
+  const related = meshColors(primary, palette3);
+  const colors = related.length > 1 ? related : createPalette(primary, "analogous", 5).slice(1);
   const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
   return `background-color: ${style.backgroundColor};
 background-image: ${style.backgroundImage};`;
@@ -32372,7 +32382,7 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
 Work with me step by step, using the color-xima tools:
 1. ${color ? `My brand color is ${color}. Call generate_palette with it and options: 4, show me the picture and the links, and let me choose.` : "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette. If I like one but want it warmer, lighter or calmer, use adjust_palette."}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
-3. Call create_starter_site with the palette I chose and copy about my project. Add steps, faq and contact when they fit. Ask me when you do not know a fact or how people should reach me; do not make up customers, numbers or quotes.
+3. Call create_starter_site with the palette I chose${color ? `, brand: ${color},` : ""} and copy about my project. Add steps, faq and contact when they fit. Ask me when you do not know a fact or how people should reach me; do not make up customers, numbers or quotes.
 4. Save it as index.html, open it, and ask me what to change. Check any new text and background pair with check_contrast.`
         }
       }

@@ -1,4 +1,4 @@
-import { createPalette, createRandom, formatTheme, meshStyle, scatterMeshPoints, type Theme } from "@/lib/color";
+import { createPalette, createRandom, formatTheme, hexToOklch, meshStyle, scatterMeshPoints, type Theme } from "@/lib/color";
 
 export interface StarterFeature {
 	title: string;
@@ -37,9 +37,27 @@ export interface StarterSiteOptions {
 	heroBackground: string;
 }
 
+/**
+ * The colors of a palette that blend well with the main one. Opposite hues turn brown where they meet, and near-black
+ * makes a stain, so both stay out.
+ */
+function meshColors(primary: string, palette: readonly string[]): string[] {
+	const hue = hexToOklch(primary).h;
+	const darkest = [...palette].sort((a, b) => hexToOklch(a).l - hexToOklch(b).l)[0];
+	return palette
+		.filter((hex) => {
+			const { l, c, h } = hexToOklch(hex);
+			const apart = Math.abs(((h - hue + 540) % 360) - 180);
+			// Pale tints and greys have too little color to spoil a blend.
+			return hex !== darkest && l > 0.3 && (c < 0.06 || apart <= 100);
+		})
+		.slice(0, 6);
+}
+
 /** The default visual: a mesh from the palette, or from relatives of the brand color. Same seed, same mesh. */
 export function starterBackground(primary: string, palette: readonly string[], seed: number): string {
-	const colors = palette.length ? palette.slice(0, 6) : createPalette(primary, "analogous", 5).slice(1);
+	const related = meshColors(primary, palette);
+	const colors = related.length > 1 ? related : createPalette(primary, "analogous", 5).slice(1);
 	const style = meshStyle({ points: scatterMeshPoints(colors, createRandom(seed)), base: primary, spread: 60 });
 	return `background-color: ${style.backgroundColor};\nbackground-image: ${style.backgroundImage};`;
 }
