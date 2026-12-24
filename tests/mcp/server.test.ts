@@ -376,6 +376,8 @@ describe("site tools", () => {
 	test("a theme for the shadcn CLI holds every token, with real colors", async () => {
 		const { text } = await call("create_theme", { brand: "#0f766e", format: "shadcn", radius: 0.5 });
 		expect(text).toContain("npx shadcn@latest add ./theme.json");
+		expect(text).toContain("npx shadcn@latest init");
+		expect(text).toMatch(/3\.\d\d:1 in the dark theme\. .*text-link/);
 		const item = JSON.parse(text.match(/```json\n([\s\S]*?)\n```/)![1]);
 		expect(item.type).toBe("registry:theme");
 		expect(item.cssVars.light).toMatchObject({ radius: "0.5rem", primary: "#0f766e", "sidebar-primary": "#0f766e" });

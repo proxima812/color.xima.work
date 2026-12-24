@@ -1019,6 +1019,12 @@ describe("theme generator", () => {
 		const topOf = async (selector: string) => (await page.locator(selector).boundingBox())!.y;
 		expect(await topOf("[data-shadcn-command]")).toBeGreaterThan(await topOf("[data-theme-preview=dark]"));
 		expect(await topOf("[data-shadcn-command]")).toBeLessThan(await topOf("[data-theme-copy]"));
+		// The link button of shadcn/ui is the one text the theme cannot fix by itself.
+		const advice = page.locator("[data-shadcn-link]");
+		expect(await advice.textContent()).toMatch(/3\.\d\d:1 in the dark theme\. .*text-link/);
+		await page.fill("[data-theme-brand]", "#ffffff");
+		expect(await advice.isVisible()).toBe(false);
+		await page.fill("[data-theme-brand]", "#0f766e");
 		await page.selectOption("[data-theme-radius]", "0");
 		const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-shadcn-file]")]);
 		expect(file.suggestedFilename()).toBe("theme.json");

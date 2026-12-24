@@ -1,4 +1,4 @@
-import { bestTextColor, blend, contrastRatio, ensureContrast } from "./contrast";
+import { bestTextColor, blend, contrastRatio, ensureContrast, formatRatio } from "./contrast";
 import { formatOklch, hexToOklch, mixColors, normalizeHue, oklchToHex, requireColor, rgbToHex } from "./convert";
 
 /** Same names as shadcn/ui, so a theme drops into any project that uses it. `link` is the one addition. */
@@ -261,6 +261,20 @@ export function createTheme(brand: string, neutral: Neutral = "tinted", palette:
 	};
 
 	return { light: build("light", "#dc2626", 0.6), dark: build("dark", "#ef4444", 0.7) };
+}
+
+/**
+ * shadcn/ui writes its link button in `primary`. The brand color stays exact there, so it can be too weak as text.
+ * This says where, with the lowest contrast on the page and on cards. Empty when `primary` reads in both modes.
+ */
+export function linkButtonAdvice(theme: Theme): string {
+	const lowest = (colors: ThemeColors, token: ThemeToken) =>
+		Math.min(...(["background", "card"] as const).map((surface) => contrastRatio(colors[token], colors[surface])));
+	const weak = (["light", "dark"] as const).filter((mode) => lowest(theme[mode], "primary") < 4.5);
+	if (weak.length === 0) return "";
+	const found = weak.map((mode) => `${formatRatio(lowest(theme[mode], "primary"))} in the ${mode} theme`).join(" and ");
+	const fixed = formatRatio(Math.min(...weak.map((mode) => lowest(theme[mode], "link"))));
+	return `The shadcn/ui link button writes in text-primary, which is too weak here: as low as ${found}. WCAG AA needs 4.5:1. Change it to text-link, which has at least ${fixed}.`;
 }
 
 /** shadcn/ui colors its sidebar separately. These follow the main tokens, so one theme covers it too. */

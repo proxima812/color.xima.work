@@ -25,6 +25,7 @@ import {
 	GRADIENT_TYPES,
 	gradientStyle,
 	HARMONIES,
+	linkButtonAdvice,
 	MAX_PALETTE_SIZE,
 	meshStyle,
 	MIN_PALETTE_SIZE,
@@ -504,7 +505,7 @@ export function createServer(): McpServer {
 		{
 			title: "Create a light and dark theme",
 			description:
-				"Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
+				"Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. Each text color meets WCAG AA on the background it is made for; primary is the exact brand color, so use link for text.",
 			inputSchema: z.object({
 				brand: brandInput,
 				palette: paletteInput,
@@ -535,11 +536,12 @@ export function createServer(): McpServer {
 			return text(
 				codeBlock(format === "json" || format === "shadcn" ? "json" : "css", code),
 				...(format === "shadcn"
-					? ["Save it as theme.json in the project and run `npx shadcn@latest add ./theme.json`. It replaces the colors in the project's CSS."]
+					? ["Save it as theme.json in the project and run `npx shadcn@latest add ./theme.json`. It replaces the colors in the project's CSS. The project needs shadcn/ui first: `npx shadcn@latest init`."]
 					: []),
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
 					changed.join("")
 				}`,
+				...(format === "shadcn" || format === "tailwind" ? [linkButtonAdvice(theme)].filter(Boolean) : []),
 				...pickedBrand(brand, palette),
 				`See it on a sample interface: ${themeLink(main, palette, neutral, radius)}`,
 			);

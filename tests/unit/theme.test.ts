@@ -8,6 +8,7 @@ import {
 	formatTheme,
 	HARMONIES,
 	hexToOklch,
+	linkButtonAdvice,
 	NEUTRALS,
 	pickBrand,
 	randomPalette,
@@ -115,6 +116,12 @@ describe("theme", () => {
 		}
 		// Yellow is light too, but people can see it.
 		expect(createTheme("#facc15").light.primary).toBe("#facc15");
+	});
+
+	test("the link button of shadcn/ui gets advice only where primary is too weak for text", () => {
+		expect(linkButtonAdvice(createTheme("#0f766e"))).toMatch(/as low as 3\.\d\d:1 in the dark theme\. .* text-link, which has at least [4-9]\.\d\d:1\.$/);
+		expect(linkButtonAdvice(createTheme("#ff5a1f"))).toContain("as low as 3.02:1 in the light theme.");
+		expect(linkButtonAdvice(createTheme("#ffffff"))).toBe("");
 	});
 
 	test("gray neutrals have no tint", () => {

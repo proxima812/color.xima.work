@@ -42,6 +42,8 @@ npx color-xima theme "#0f766e" --format shadcn > theme.json
 npx shadcn@latest add ./theme.json
 ```
 
+The project needs `npx shadcn@latest init` first. Each text color passes WCAG AA on the background it is made for. Your brand color stays exact as `primary`, so for text, such as the link button of shadcn/ui, use `text-link` instead of `text-primary`.
+
 ## In scripts
 
 `--json` prints data. The exit code is 0 when all is fine, 1 when nothing was found or the contrast is too low, and 2 when the command has a mistake.

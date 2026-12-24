@@ -1,11 +1,12 @@
 ---
-import { createTheme, DEFAULT_RADIUS, THEME_FORMATS, THEME_RADII, THEME_TOKENS, type ThemeFormat } from "@/lib/color";
+import { createTheme, DEFAULT_RADIUS, linkButtonAdvice, THEME_FORMATS, THEME_RADII, THEME_TOKENS, type ThemeFormat } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 import FigmaFiles from "./FigmaFiles.astro";
 
 // Rendered on the server, so the page shows a real theme before the script runs.
 const brand = "#7c3aed";
 const theme = createTheme(brand);
+const advice = linkButtonAdvice(theme);
 const styleOf = (mode: "light" | "dark") =>
 	[`--t-radius:${DEFAULT_RADIUS}rem`, ...THEME_TOKENS.map((token) => `--t-${token}:${theme[mode][token]}`)].join(";");
 const radiusLabels: Record<(typeof THEME_RADII)[number], string> = {
@@ -44,7 +45,7 @@ const starterFields = [
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
 			Pick your brand color and get matching light and dark themes for shadcn/ui and Tailwind CSS v4, or a starter site
-			to download. All text passes WCAG AA.
+			to download. Each text color passes WCAG AA on the background it is made for.
 		</p>
 	</header>
 
@@ -156,6 +157,10 @@ const starterFields = [
 			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-shadcn-note>
 				Put the file in your project folder and run the command there. It replaces the colors in your CSS with this theme.
 			</p>
+			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+				The project needs shadcn/ui first. If it has no <code class="text-zinc-700 dark:text-zinc-300">components.json</code>, run <code class="text-zinc-700 dark:text-zinc-300">npx shadcn@latest init</code>.
+			</p>
+			<p class="text-sm leading-6 text-zinc-700 dark:text-zinc-300" data-shadcn-link hidden={!advice}>{advice}</p>
 		</div>
 	</div>
 
@@ -296,7 +301,7 @@ const starterFields = [
 </section>
 
 <script>
-	import { createTheme, decodePalette, DEFAULT_RADIUS, encodePalette, formatTheme, formatTokens, pickBrand, randomPalette, shadcnItem, THEME_RADII, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
+	import { createTheme, decodePalette, DEFAULT_RADIUS, encodePalette, formatTheme, formatTokens, linkButtonAdvice, pickBrand, randomPalette, shadcnItem, THEME_RADII, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
 	import { SITE_URL } from "@/config";
 	import { readyPalettes } from "@/data/palettes";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
@@ -318,7 +323,7 @@ const starterFields = [
 	const code = find("[data-theme-code]");
 
 	const hints: Record<ThemeFormat, string> = {
-		tailwind: "Paste at the end of your global CSS file. It replaces the colors shadcn/ui created, sidebar included, and leaves the rest alone. For text links use text-link: text-primary may be too dim on a dark page.",
+		tailwind: "Paste at the end of your global CSS file. It replaces the colors shadcn/ui created, sidebar included, and leaves the rest alone. For text links use text-link.",
 		css: "Works in any project. Use var(--primary) for buttons and var(--link) for text links.",
 		json: "For design tools and scripts.",
 	};
@@ -449,6 +454,9 @@ const starterFields = [
 		// JSON always holds plain hex for both themes.
 		oklchToggle.disabled = mediaToggle.disabled = format === "json";
 		find("[data-theme-hint]").textContent = hints[format];
+		const advice = linkButtonAdvice(theme);
+		find("[data-shadcn-link]").hidden = !advice;
+		find("[data-shadcn-link]").textContent = advice;
 		find("[data-theme-note]").textContent =
 			theme.light.primary !== brand
 				? `${brand} would disappear on a light page, so the light theme uses ${theme.light.primary} for buttons.`

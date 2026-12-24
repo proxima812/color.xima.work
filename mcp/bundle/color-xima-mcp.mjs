@@ -31871,6 +31871,15 @@ function createTheme(brand, neutral = "tinted", palette = []) {
   };
   return { light: build2("light", "#dc2626", 0.6), dark: build2("dark", "#ef4444", 0.7) };
 }
+function linkButtonAdvice(theme) {
+  const lowest = (colors, token) => Math.min(...["background", "card"].map((surface) => contrastRatio(colors[token], colors[surface])));
+  const weak = ["light", "dark"].filter((mode) => lowest(theme[mode], "primary") < 4.5);
+  if (weak.length === 0)
+    return "";
+  const found = weak.map((mode) => `${formatRatio(lowest(theme[mode], "primary"))} in the ${mode} theme`).join(" and ");
+  const fixed = formatRatio(Math.min(...weak.map((mode) => lowest(theme[mode], "link"))));
+  return `The shadcn/ui link button writes in text-primary, which is too weak here: as low as ${found}. WCAG AA needs 4.5:1. Change it to text-link, which has at least ${fixed}.`;
+}
 var SIDEBAR_ALIASES = [
   ["sidebar", "card"],
   ["sidebar-foreground", "card-foreground"],
@@ -37297,7 +37306,7 @@ ${QUOTES}`);
       const main = toHexStrict(brand ?? pickBrand(colors));
       if (paintNote.enabled)
         note(themeRow("light", theme2.light, paintNote), themeRow("dark", theme2.dark, paintNote), "");
-      note(...brand ? [] : [`Buttons use ${main}, picked from the palette. For your own color add --brand.`], ...changedPrimary(theme2, main), ...format === "shadcn" ? ["Save this as theme.json in your project, then run: npx shadcn@latest add ./theme.json"] : [], "For text links use --link, not --primary: it is adjusted until it reads on the page.", `See it on a sample interface: ${themeLink(main, palette3, neutral, radius)}`, "");
+      note(...brand ? [] : [`Buttons use ${main}, picked from the palette. For your own color add --brand.`], ...changedPrimary(theme2, main), ...format === "shadcn" ? ["Save this as theme.json in your project, then run: npx shadcn@latest add ./theme.json", "The project needs shadcn/ui first: npx shadcn@latest init"] : [], "For text links use --link, not --primary: it is adjusted until it reads on the page.", ...format === "shadcn" || format === "tailwind" ? [linkButtonAdvice(theme2)].filter(Boolean) : [], `See it on a sample interface: ${themeLink(main, palette3, neutral, radius)}`, "");
       print(format === "shadcn" ? json(shadcnItem(theme2, { notation, radius })) : formatTheme(theme2, format, { notation, darkMode, radius }));
       return OK;
     }
@@ -43739,7 +43748,7 @@ ${picks.map((pick4) => `- ${pick4.title}: ${pick4.description}
   const neutralInput = _enum3(NEUTRALS).default("tinted").describe("tinted gives greys a hint of the brand color, gray keeps them pure");
   server.registerTool("create_theme", {
     title: "Create a light and dark theme",
-    description: "Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. All text pairs meet WCAG AA.",
+    description: "Turn one brand color, or a whole palette, into complete design tokens for light and dark mode: background, text, cards, buttons, borders, links, charts. Variable names match shadcn/ui. Each text color meets WCAG AA on the background it is made for; primary is the exact brand color, so use link for text.",
     inputSchema: object3({
       brand: brandInput,
       palette: paletteInput,
@@ -43755,7 +43764,7 @@ ${picks.map((pick4) => `- ${pick4.title}: ${pick4.description}
     const code = format === "shadcn" ? JSON.stringify(shadcnItem(theme2, { notation, radius }), null, 2) : formatTheme(theme2, format, { notation, darkMode: dark_mode, radius });
     const main = toHexStrict(brand ?? pickBrand(palette3));
     const changed = changedPrimary(theme2, main).map((sentence) => ` ${sentence}`);
-    return text(codeBlock(format === "json" || format === "shadcn" ? "json" : "css", code), ...format === "shadcn" ? ["Save it as theme.json in the project and run `npx shadcn@latest add ./theme.json`. It replaces the colors in the project's CSS."] : [], `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${changed.join("")}`, ...pickedBrand(brand, palette3), `See it on a sample interface: ${themeLink(main, palette3, neutral, radius)}`);
+    return text(codeBlock(format === "json" || format === "shadcn" ? "json" : "css", code), ...format === "shadcn" ? ["Save it as theme.json in the project and run `npx shadcn@latest add ./theme.json`. It replaces the colors in the project's CSS. The project needs shadcn/ui first: `npx shadcn@latest init`."] : [], `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${changed.join("")}`, ...format === "shadcn" || format === "tailwind" ? [linkButtonAdvice(theme2)].filter(Boolean) : [], ...pickedBrand(brand, palette3), `See it on a sample interface: ${themeLink(main, palette3, neutral, radius)}`);
   });
   server.registerTool("create_starter_site", {
     title: "Create a starter site",

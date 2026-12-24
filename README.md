@@ -33,7 +33,7 @@ Other apps: [AI agents](#ai-agents). Already on shadcn/ui: [install by URL](#sha
 
 **A theme for your site**
 
-- **Theme generator.** One color or a whole palette becomes a light and a dark theme for shadcn/ui, plain CSS or JSON, with text that passes WCAG AA. You can also download a one-page starter site in the same colors.
+- **Theme generator.** One color or a whole palette becomes a light and a dark theme for shadcn/ui, plain CSS or JSON, where each text color passes WCAG AA on the background it is made for. You can also download a one-page starter site in the same colors.
 - **Tailwind scale.** One color becomes every shade from 50 to 950. Your color stays exact on its own step.
 - **Contrast checker.** See whether text reads on its background, and take the closest color that does.
 
@@ -88,6 +88,8 @@ npx shadcn@latest search @xima -q bakery
 npx color-xima theme "#0f766e" --format shadcn > theme.json
 npx shadcn@latest add ./theme.json
 ```
+
+The project needs `npx shadcn@latest init` first. Your brand color stays exact as `primary`, so it can be too weak for text: the link button of shadcn/ui writes in `text-primary`, and the theme has `text-link` for that.
 
 ## Command line
 

@@ -13,6 +13,7 @@ import {
 	formatTheme,
 	formatTokens,
 	HARMONIES,
+	linkButtonAdvice,
 	MAX_PALETTE_SIZE,
 	MIN_PALETTE_SIZE,
 	nearestColorName,
@@ -342,8 +343,9 @@ const commands: Record<string, Command> = {
 			note(
 				...(brand ? [] : [`Buttons use ${main}, picked from the palette. For your own color add --brand.`]),
 				...changedPrimary(theme, main),
-				...(format === "shadcn" ? ["Save this as theme.json in your project, then run: npx shadcn@latest add ./theme.json"] : []),
+				...(format === "shadcn" ? ["Save this as theme.json in your project, then run: npx shadcn@latest add ./theme.json", "The project needs shadcn/ui first: npx shadcn@latest init"] : []),
 				"For text links use --link, not --primary: it is adjusted until it reads on the page.",
+				...(format === "shadcn" || format === "tailwind" ? [linkButtonAdvice(theme)].filter(Boolean) : []),
 				`See it on a sample interface: ${themeLink(main, palette, neutral, radius)}`,
 				"",
 			);
