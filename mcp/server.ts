@@ -56,7 +56,7 @@ import {
 import { createStarterSite, starterBackground } from "@/lib/starter-site";
 import * as z from "zod/v4";
 import { version } from "../package.json" with { type: "json" };
-import { palettePicture } from "./picture";
+import { gradientPicture, palettePicture } from "./picture";
 import { catalog, getGradient, listCollections, searchCatalog, SITE_URL, type CatalogGradient } from "./catalog";
 
 const GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"] as const;
@@ -68,7 +68,7 @@ Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
 For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
 To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
-Palettes come with a picture, numbered from top to bottom when there are several. If the app does not show it to the person, the preview links do.
+Palettes and found gradients come with a picture, numbered like the list. Gradients in it are small and soft; the page behind the link shows them exactly. If the app does not show it to the person, the preview links do.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
 
 function text(...parts: string[]) {
@@ -76,8 +76,8 @@ function text(...parts: string[]) {
 }
 
 /** The same answer with the colors as a picture. Apps that cannot show one still have the text. */
-function withPicture(rows: readonly (readonly string[])[], ...parts: string[]) {
-	const data = Buffer.from(palettePicture(rows)).toString("base64");
+function withPicture(picture: Uint8Array, ...parts: string[]) {
+	const data = Buffer.from(picture).toString("base64");
 	return { content: [...text(...parts).content, { type: "image" as const, data, mimeType: "image/png" }] };
 }
 
@@ -196,7 +196,10 @@ export function createServer(): McpServer {
 			if (found.length === 0) {
 				return text("Nothing matches. Search words are in English. Drop the tag or tone, try a color instead of words, or call list_collections.");
 			}
-			return text(...found.map(summarize));
+			return withPicture(
+				gradientPicture(found.map(({ className }) => className)),
+				...found.map((item, index) => `${found.length > 1 ? `${index + 1}. ` : ""}${summarize(item)}`),
+			);
 		},
 	);
 
@@ -259,7 +262,7 @@ export function createServer(): McpServer {
 				return text("No ready palette matches. Search words are in English. Try another word or a mood, or make one with generate_palette.");
 			}
 			return withPicture(
-				found.map(({ colors }) => colors),
+				palettePicture(found.map(({ colors }) => colors)),
 				...found.map(({ name, tag, picks, colors }, index) =>
 					[
 						`${found.length > 1 ? `${index + 1}. ` : ""}${paletteTitle(name)} (${tag})`,
@@ -294,7 +297,7 @@ export function createServer(): McpServer {
 				? createPalette(base, harmony, size)
 				: randomPalette({ size, harmony, random: createRandom(seed) });
 			return withPicture(
-				[colors],
+				palettePicture([colors]),
 				...describePalette(colors, name, format, notation),
 				...(base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]),
 			);
@@ -332,7 +335,7 @@ export function createServer(): McpServer {
 			}
 			const shift = { lightness: lightness / 100, vividness: vividness / 100, warmth: warmth / 100, hue: hue / 180 };
 			const after = adjustPalette(before, shift).map((color, index) => (kept.includes(before[index]) ? before[index] : color));
-			return withPicture([before, after], `1. Before: ${before.join(" ")}\n2. After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
+			return withPicture(palettePicture([before, after]), `1. Before: ${before.join(" ")}\n2. After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
 		},
 	);
 
@@ -356,7 +359,7 @@ export function createServer(): McpServer {
 			const tokens = scale.map(({ step, hex }) => ({ name: `${prefix}-${step}`, hex }));
 			const base = scale.find((entry) => entry.base);
 			return withPicture(
-				[scale.map(({ hex }) => hex)],
+				palettePicture([scale.map(({ hex }) => hex)]),
 				codeBlock(TOKEN_LANGUAGES[format], formatTokens(tokens, format, { notation })),
 				`Your color is ${prefix}-${base?.step}.`,
 				`See it in light and dark: ${SITE_URL}/generator/scale/?color=${toHexStrict(color).slice(1)}${prefix === "brand" ? "" : `&name=${prefix}`}`,

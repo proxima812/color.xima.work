@@ -50,7 +50,7 @@ Then ask in plain words:
 
 > I am building a site for my bakery and have no colors yet. Show me three palettes with links and let me choose.
 
-Palettes come back with a numbered picture, so "take the second one" is enough.
+Palettes and gradients come back with a numbered picture, so "take the second one" is enough.
 
 Three sites it wrote from three ready palettes, before any editing:
 
