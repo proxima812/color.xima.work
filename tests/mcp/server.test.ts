@@ -5,7 +5,7 @@ import path from "node:path";
 import { inflateSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { mcpTools } from "@/data/mcp";
+import { CLAUDE_CODE_INSTALL, mcpTools } from "@/data/mcp";
 import { getGradientsCssText } from "@/data/css-snippets";
 import { contrastRatio, decodeGradient, decodeMesh, decodePalette, gradientStyle, hexToOklch, toHex } from "@/lib/color";
 
@@ -91,6 +91,20 @@ test("the bundle works on plain Node, alone in an empty folder", async () => {
 	expect((await bundled.callTool(args)).content).toEqual((await client.callTool(args)).content);
 	await bundled.close();
 	await rm(folder, { recursive: true });
+}, 20_000);
+
+test("the Claude Code plugin starts the same server from its own folder", async () => {
+	const { name, plugins } = await Bun.file(path.join(root, ".claude-plugin/marketplace.json")).json();
+	const folder = path.join(root, plugins[0].source);
+	const plugin = await Bun.file(path.join(folder, ".claude-plugin/plugin.json")).json();
+	expect([name, plugins[0].name, plugin.name]).toEqual(["color-xima", "color-xima", "color-xima"]);
+	const { command, args } = plugin.mcpServers["color-xima"];
+	const started = new Client({ name: "test", version: "1.0.0" });
+	const inFolder = args.map((arg: string) => arg.replace("${CLAUDE_PLUGIN_ROOT}", folder));
+	await started.connect(new StdioClientTransport({ command, args: inFolder, cwd: "/" }));
+	expect(started.getServerVersion()?.name).toBe("color-xima");
+	await started.close();
+	expect(await Bun.file(path.join(root, "README.md")).text()).toContain(CLAUDE_CODE_INSTALL);
 }, 20_000);
 
 test("--config prints settings that start the server", async () => {

@@ -1,0 +1,15 @@
+{
+	"name": "color-xima",
+	"description": "Pick palettes and gradients with Claude, then get a theme or a starter site.",
+	"author": { "name": "proxima812", "url": "https://github.com/proxima812" },
+	"homepage": "https://color.xima.work/mcp/",
+	"repository": "https://github.com/proxima812/color.xima.work",
+	"license": "MIT",
+	"keywords": ["color", "palette", "gradient", "theme", "tailwind"],
+	"mcpServers": {
+		"color-xima": {
+			"command": "node",
+			"args": ["${CLAUDE_PLUGIN_ROOT}/color-xima-mcp.mjs"]
+		}
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"name": "color-xima",
+	"description": "Colors, gradients, and themes for the site you are building.",
+	"owner": { "name": "proxima812", "url": "https://github.com/proxima812" },
+	"plugins": [
+		{
+			"name": "color-xima",
+			"source": "./mcp/bundle",
+			"description": "Pick palettes and gradients with Claude, then get a theme or a starter site."
+		}
+	]
+}
