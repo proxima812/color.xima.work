@@ -92,7 +92,7 @@ describe("gallery", () => {
 		expect(await readClipboard(page)).toStartWith("bg-[");
 		await card.locator("[data-copy-format=css]").click();
 		await card.locator("[data-copy-btn]").click();
-		await page.waitForFunction(async () => (await navigator.clipboard.readText()).startsWith("."));
+		await page.waitForFunction(async () => ((window as { copied?: string }).copied ?? (await navigator.clipboard.readText())).startsWith("."));
 		expect(await readClipboard(page)).toStartWith(".radial-glow-siri-halo {");
 		await page.context().close();
 	}, 20_000);
