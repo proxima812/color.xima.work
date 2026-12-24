@@ -169,7 +169,9 @@ const commands: Record<string, Command> = {
 		run({ words, options, print, note, paint, paintNote, program }) {
 			const base = words.join(" ");
 			if (base && !toHex(base)) {
-				throw new Error(`"${base}" is not a color. To find a palette by words, run: ${program} palettes ${base}`);
+				// Anything else, such as "#zzz", a shell would drop or read in its own way.
+				const query = /^[\w -]+$/.test(base) ? ` ${base}` : "";
+				throw new Error(`"${base}" is not a color. To find a palette by words, run: ${program} palettes${query}`);
 			}
 			const harmony = options.choice("harmony", HARMONIES);
 			const size = options.number("size", MIN_PALETTE_SIZE, MAX_PALETTE_SIZE);

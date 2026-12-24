@@ -68,6 +68,8 @@ Codex:
 codex mcp add color-xima -- npx -y color-xima mcp
 ```
 
+On Windows, put `cmd /c` before `npx`: `claude mcp add -s user color-xima -- cmd /c npx -y color-xima mcp`.
+
 Any other app: paste the output of `npx color-xima --config` into its MCP settings.
 
 Setup guide and examples: [color.xima.work/mcp](https://color.xima.work/mcp/)

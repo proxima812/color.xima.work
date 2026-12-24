@@ -37130,7 +37130,8 @@ var commands = {
     run({ words, options, print, note, paint, paintNote, program }) {
       const base = words.join(" ");
       if (base && !toHex(base)) {
-        throw new Error(`"${base}" is not a color. To find a palette by words, run: ${program} palettes ${base}`);
+        const query = /^[\w -]+$/.test(base) ? ` ${base}` : "";
+        throw new Error(`"${base}" is not a color. To find a palette by words, run: ${program} palettes${query}`);
       }
       const harmony = options.choice("harmony", HARMONIES);
       const size = options.number("size", MIN_PALETTE_SIZE, MAX_PALETTE_SIZE);
@@ -43908,12 +43909,12 @@ var file = fileURLToPath(import.meta.url);
 var temporary = /[\\/](?:_npx|dlx[^\\/]*|bunx-[^\\/]*)[\\/]/.test(file);
 var installed = /[\\/]node_modules[\\/]/.test(file);
 var program = temporary || process.env.npm_command === "exec" ? "npx color-xima" : installed ? "color-xima" : `node "${file}"`;
+var NPX = [...process.platform === "win32" ? ["cmd", "/c"] : [], "npx", "-y", "color-xima", "mcp"];
 function clientConfig() {
-  const npx = ["-y", "color-xima", "mcp"];
-  const server = !temporary ? { command: process.execPath, args: [file] } : process.platform === "win32" ? { command: "cmd", args: ["/c", "npx", ...npx] } : { command: "npx", args: npx };
+  const server = !temporary ? { command: process.execPath, args: [file] } : { command: NPX[0], args: NPX.slice(1) };
   return JSON.stringify({ mcpServers: { "color-xima": server } }, null, 2);
 }
-var start = temporary ? "npx -y color-xima mcp" : `node "${file}"`;
+var start = temporary ? NPX.join(" ") : `node "${file}"`;
 var CONNECT = `The MCP server gives the same colors to your editor or AI app, which starts it by itself. To connect it:
   Claude Code      claude mcp add -s user color-xima -- ${start}
   Codex            codex mcp add color-xima -- ${start}

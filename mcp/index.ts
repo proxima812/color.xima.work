@@ -12,19 +12,18 @@ const temporary = /[\\/](?:_npx|dlx[^\\/]*|bunx-[^\\/]*)[\\/]/.test(file);
 const installed = /[\\/]node_modules[\\/]/.test(file);
 const program = temporary || process.env.npm_command === "exec" ? "npx color-xima" : installed ? "color-xima" : `node "${file}"`;
 
+/** On Windows npx is a .cmd file, which apps can only start through cmd. */
+const NPX = [...(process.platform === "win32" ? ["cmd", "/c"] : []), "npx", "-y", "color-xima", "mcp"];
+
 function clientConfig(): string {
-	const npx = ["-y", "color-xima", "mcp"];
 	const server = !temporary
 		? // Full paths on purpose: desktop apps often start without the shell's PATH and cannot find `node`.
 			{ command: process.execPath, args: [file] }
-		: // On Windows npx is a .cmd file, which apps can only start through cmd.
-			process.platform === "win32"
-			? { command: "cmd", args: ["/c", "npx", ...npx] }
-			: { command: "npx", args: npx };
+		: { command: NPX[0], args: NPX.slice(1) };
 	return JSON.stringify({ mcpServers: { "color-xima": server } }, null, 2);
 }
 
-const start = temporary ? "npx -y color-xima mcp" : `node "${file}"`;
+const start = temporary ? NPX.join(" ") : `node "${file}"`;
 const CONNECT = `The MCP server gives the same colors to your editor or AI app, which starts it by itself. To connect it:
   Claude Code      claude mcp add -s user color-xima -- ${start}
   Codex            codex mcp add color-xima -- ${start}

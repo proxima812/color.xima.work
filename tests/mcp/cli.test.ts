@@ -204,6 +204,7 @@ describe.concurrent("mistakes", () => {
 		[["#a4501f"], 'palette "#a4501f"'],
 		[["constructor"], "There is no command"],
 		[["palette", "bakery"], "color-xima palettes bakery"],
+		[["palette", "#zzz"], "color-xima palettes\n"],
 		[["palette", "--colour", "red"], "has no option --colour. It has --harmony"],
 		[["palette", "red", "--size", "99"], "from 2 to 10"],
 		[["palette", "red", "--harmony", "nice"], "Use one of: analogous"],
@@ -287,5 +288,11 @@ describe.concurrent("MCP server", () => {
 		await Bun.write(cached, Bun.file(bin));
 		const { stdout } = Bun.spawnSync(["node", cached, "--config"], { env: cleanEnv });
 		expect(JSON.parse(stdout.toString()).mcpServers["color-xima"].args.slice(-3)).toEqual(["-y", "color-xima", "mcp"]);
+
+		// On Windows both the settings and the printed command go through cmd.
+		const windows = ["--import", 'data:text/javascript,Object.defineProperty(process,"platform",{value:"win32"})', cached];
+		const onWindows = (...args: string[]) => Bun.spawnSync(["node", ...windows, ...args], { env: cleanEnv }).stdout.toString();
+		expect(JSON.parse(onWindows("--config")).mcpServers["color-xima"]).toEqual({ command: "cmd", args: ["/c", "npx", "-y", "color-xima", "mcp"] });
+		expect(onWindows("mcp", "--help")).toContain("claude mcp add -s user color-xima -- cmd /c npx -y color-xima mcp\n");
 	});
 });
