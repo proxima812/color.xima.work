@@ -1,183 +1,139 @@
 /**
- * Generates the single static social preview image used site-wide.
- *
- * Output: public/og-default.jpg (1200x630, JPEG q90)
+ * Generates the link preview pictures of the pages that have no gradient or palette of their own:
+ * `public/og-default.jpg` for the site and `public/og-theme.jpg` for the theme generator (1200x630, JPEG q90).
  * Run with: bun run og
  *
- * The image is rendered by your installed Chrome against the real
- * `src/styles/gradients.css`, so the gradient tiles are the ones shipped by the site. Two tiles show
- * ready palettes from `src/data/palettes.ts`.
+ * Your installed Chrome renders them. The samples take their colors from the real `createTheme`, the tiles
+ * from `src/styles/gradients.css` and `src/data/palettes.ts`, so the pictures show what the site gives.
  */
 
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
+import { SEO_CONFIG } from "../src/config/seo";
+import { readyPalettes } from "../src/data/palettes";
+import { createTheme } from "../src/lib/color";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GRADIENTS_CSS = join(ROOT, "src", "styles", "gradients.css");
-const PALETTES = join(ROOT, "src", "data", "palettes.ts");
-const OUTPUT = join(ROOT, "public", "og-default.jpg");
 
-const WIDTH = 1200;
-const HEIGHT = 630;
+const { width: WIDTH, height: HEIGHT } = SEO_CONFIG.ogImageSize;
 
-/** Gradient utility classes used for the preview tiles. Validated against gradients.css below. */
-const TILE_CLASSES = [
-	"radial-glow-fuchsia-nova",
-	"radial-conic-aurora-wheel",
-	"radial-multi-stop-orange-pop",
-	"radial-glow-aurora-cyan",
-	"radial-mesh-amethyst-cloud",
-	"radial-multi-stop-rainbow-soft",
-	"radial-mesh-ruby-dusk",
-	"radial-glow-violet-pulse",
-];
+/** The example colors of the landing page and of the theme generator. */
+const HOME_BRAND = "#ff5a1f";
+const THEME_BRAND = "#7c3aed";
 
-/** Palettes from src/data/palettes.ts, shown as color bands in the first and third tile. */
-const TILE_PALETTES = { 0: "blueprint", 2: "tomato-basil" };
+/** Validated against gradients.css and palettes.ts below. */
+const TILE_GRADIENTS = ["radial-mesh-amethyst-cloud", "radial-conic-aurora-wheel", "radial-glow-aurora-cyan"];
+const TILE_PALETTES = ["tomato-basil", "blueprint", "tropic"];
 
-const WORDMARK = "color.xima";
-const TAGLINE = "Color palettes, gradients and themes to copy";
+const BARS = [45, 70, 55, 90, 65];
 
-function paletteColors(name) {
-	const entry = new RegExp(`"${name}", "([0-9a-f ]+)"`).exec(readFileSync(PALETTES, "utf8"));
-	if (!entry) throw new Error(`Palette ${name} is missing from src/data/palettes.ts`);
-	return entry[1].split(" ").map((hex) => `#${hex}`);
-}
-
-function buildHtml(cssHref) {
-	const tiles = TILE_CLASSES.map((className) => `<div class="tile ${className}"></div>`);
-	for (const [index, name] of Object.entries(TILE_PALETTES)) {
-		const bands = paletteColors(name).map((color) => `<div style="flex:1;background:${color}"></div>`).join("");
-		tiles.splice(Number(index), 0, `<div class="tile" style="display:flex;flex-direction:column;overflow:hidden">${bands}</div>`);
-	}
-
-	return `<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="stylesheet" href="${cssHref}" />
-		<style>
-			*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-			html, body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; }
-			body {
-				background: #09090b;
-				font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-				-webkit-font-smoothing: antialiased;
-			}
-			.stage { position: relative; width: ${WIDTH}px; height: ${HEIGHT}px; background: #09090b; }
-			.grid {
-				position: absolute;
-				inset: 0;
-				display: grid;
-				grid-template-columns: repeat(5, 1fr);
-				grid-template-rows: 1.12fr 0.88fr;
-				gap: 16px;
-				padding: 26px;
-			}
-			.tile { border-radius: 24px; }
-			/* Darkens the bottom-left corner for the wordmark while the tiles on the
-			   right stay colorful, so the image still reads as a gradient gallery. */
-			.scrim {
-				position: absolute;
-				inset: 0;
-				background:
-					radial-gradient(
-						135% 110% at 4% 112%,
-						rgba(9, 9, 11, 0.98) 0%,
-						rgba(9, 9, 11, 0.94) 38%,
-						rgba(9, 9, 11, 0.6) 60%,
-						rgba(9, 9, 11, 0.1) 80%,
-						rgba(9, 9, 11, 0) 94%
-					),
-					linear-gradient(
-						180deg,
-						rgba(9, 9, 11, 0) 58%,
-						rgba(9, 9, 11, 0.1) 80%,
-						rgba(9, 9, 11, 0.2) 100%
-					);
-			}
-			.copy { position: absolute; left: 62px; bottom: 56px; }
-			.wordmark {
-				font-size: 106px;
-				font-weight: 800;
-				line-height: 1;
-				letter-spacing: -0.045em;
-				color: #fafafa;
-			}
-			.tagline {
-				margin-top: 20px;
-				font-size: 29px;
-				font-weight: 500;
-				line-height: 1.2;
-				letter-spacing: -0.01em;
-				color: #b6b6bf;
-			}
-		</style>
-	</head>
-	<body>
-		<div class="stage">
-			<div class="grid">${tiles.join("")}</div>
-			<div class="scrim"></div>
-			<div class="copy">
-				<div class="wordmark">${WORDMARK}</div>
-				<div class="tagline">${TAGLINE}</div>
-			</div>
+function sample(brand, mode) {
+	const c = createTheme(brand)[mode];
+	const bars = BARS.map((height, index) => `<i style="height:${height}%;background:${c[`chart-${index + 1}`]}"></i>`).join("");
+	return `<div class="sample" style="background:${c.background};color:${c.foreground};border-color:${c.border}">
+		<div class="row"><b>Acme</b><u style="color:${c.link}">Pricing</u></div>
+		<h2>Ship it this week</h2>
+		<p style="color:${c["muted-foreground"]}">Plan the work and see who is stuck.</p>
+		<div class="buttons">
+			<span style="background:${c.primary};color:${c["primary-foreground"]}">Start free</span>
+			<span style="background:${c.secondary};color:${c["secondary-foreground"]}">Demo</span>
 		</div>
-	</body>
-</html>`;
+		<div class="chart" style="background:${c.card};border-color:${c.border}">${bars}</div>
+	</div>`;
 }
+
+function paletteTile(name) {
+	const entry = readyPalettes.find((palette) => palette.name === name);
+	if (!entry) throw new Error(`Palette ${name} is missing from src/data/palettes.ts`);
+	return `<div class="tile bands">${entry.colors.map((color) => `<i style="background:${color}"></i>`).join("")}</div>`;
+}
+
+const tiles = TILE_GRADIENTS.flatMap((className, index) => [
+	`<div class="tile ${className}" data-gradient></div>`,
+	paletteTile(TILE_PALETTES[index]),
+]);
+
+const samples = (brand) => sample(brand, "light") + sample(brand, "dark");
+
+const chip = (brand) => `<span class="chip"><i style="background:${brand}"></i>${brand}</span>`;
+
+const PICTURES = {
+	"og-default.jpg": `
+		<header><div><h1>One brand color in.<br>A light and dark site theme out.</h1></div>${chip(HOME_BRAND)}</header>
+		<main class="with-tiles">${samples(HOME_BRAND)}<div class="tiles">${tiles.join("")}</div></main>
+		<footer><b>color.xima</b><span>Themes, palettes and gradients to copy</span></footer>`,
+	"og-theme.jpg": `
+		<header><div><h1>Turn one color into<br>a shadcn/ui theme</h1></div>${chip(THEME_BRAND)}</header>
+		<main>${samples(THEME_BRAND)}</main>
+		<footer><b>color.xima</b><span>Light and dark, ready to paste</span></footer>`,
+};
+
+const STYLE = `
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	body {
+		display: flex; flex-direction: column; gap: 30px; width: ${WIDTH}px; height: ${HEIGHT}px; padding: 44px 48px 32px; overflow: hidden;
+		background: #09090b; color: #fafafa; -webkit-font-smoothing: antialiased;
+		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+	}
+	header, footer, .row { display: flex; align-items: center; justify-content: space-between; }
+	h1 { font-size: 60px; font-weight: 700; line-height: 1.06; letter-spacing: -0.035em; }
+	.chip { display: flex; align-items: center; gap: 14px; padding: 12px 22px 12px 12px; border: 1px solid #3f3f46; border-radius: 18px; background: #18181b; font-size: 28px; font-weight: 600; }
+	.chip i { width: 44px; height: 44px; border-radius: 10px; }
+	main { display: grid; flex: 1; min-height: 0; grid-template-columns: 1fr 1fr; gap: 20px; }
+	main.with-tiles { grid-template-columns: 1fr 1fr 260px; }
+	.sample { display: flex; flex-direction: column; min-width: 0; padding: 22px 26px; overflow: hidden; border: 1px solid; border-radius: 22px; }
+	.row { font-size: 19px; }
+	.row u { text-underline-offset: 5px; }
+	h2 { margin-top: 16px; font-size: 33px; font-weight: 650; letter-spacing: -0.03em; white-space: nowrap; }
+	p { margin-top: 5px; font-size: 18px; white-space: nowrap; }
+	.buttons { display: flex; gap: 10px; margin-top: 16px; font-size: 19px; font-weight: 600; }
+	.buttons span { padding: 10px 18px; border-radius: 11px; }
+	.chart { display: flex; flex: 1; min-height: 0; align-items: end; gap: 10px; margin-top: 18px; padding: 14px 16px 0; border: 1px solid; border-radius: 14px 14px 0 0; margin-bottom: -23px; }
+	.chart i { flex: 1; border-radius: 6px 6px 0 0; }
+	.tiles { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 14px; }
+	.tile { border-radius: 16px; box-shadow: none !important; }
+	.bands { display: flex; overflow: hidden; }
+	.bands i { flex: 1; }
+	footer { font-size: 26px; color: #a1a1aa; }
+	footer b { font-size: 34px; font-weight: 700; letter-spacing: -0.035em; color: #fafafa; }
+`;
 
 async function main() {
-	if (!existsSync(GRADIENTS_CSS)) {
-		throw new Error(`Gradient stylesheet not found at ${GRADIENTS_CSS}`);
-	}
-
 	const css = readFileSync(GRADIENTS_CSS, "utf8");
-	const missing = TILE_CLASSES.filter((className) => !new RegExp(`\\.${className}\\s*\\{`).test(css));
+	const missing = TILE_GRADIENTS.filter((className) => !new RegExp(`\\.${className}\\s*\\{`).test(css));
 	if (missing.length > 0) {
 		throw new Error(`These gradient classes are missing from gradients.css: ${missing.join(", ")}`);
 	}
 
 	const workDir = join(tmpdir(), `color-xima-og-${process.pid}`);
 	mkdirSync(workDir, { recursive: true });
-	const htmlPath = join(workDir, "og.html");
-	writeFileSync(htmlPath, buildHtml(pathToFileURL(GRADIENTS_CSS).href), "utf8");
-
 	const browser = await chromium.launch({ channel: "chrome" });
 	try {
-		const page = await browser.newPage({
-			viewport: { width: WIDTH, height: HEIGHT },
-			deviceScaleFactor: 1,
-		});
-		await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "load" });
-		await page.evaluate(() => document.fonts.ready);
-
-		const painted = await page.evaluate(() => {
-			const tile = document.querySelector(".tile[class*=radial]");
-			return tile ? getComputedStyle(tile).backgroundImage : "none";
-		});
-		if (!painted || painted === "none") {
-			throw new Error("gradients.css did not apply to the tiles - the rendered image would be blank.");
+		const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
+		for (const [name, body] of Object.entries(PICTURES)) {
+			const htmlPath = join(workDir, "og.html");
+			writeFileSync(
+				htmlPath,
+				`<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="${pathToFileURL(GRADIENTS_CSS).href}"><style>${STYLE}</style><body>${body}</body></html>`,
+				"utf8",
+			);
+			await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "load" });
+			const empty = await page.evaluate(() =>
+				[...document.querySelectorAll("[data-gradient]")].some((tile) => getComputedStyle(tile).backgroundImage === "none"),
+			);
+			if (empty) throw new Error("gradients.css did not apply to the tiles, so the picture would be blank.");
+			const output = join(ROOT, "public", name);
+			await page.screenshot({ path: output, type: "jpeg", quality: 90 });
+			console.log(`${output}: ${WIDTH}x${HEIGHT}, ${(statSync(output).size / 1024).toFixed(1)} KB`);
 		}
-
-		mkdirSync(dirname(OUTPUT), { recursive: true });
-		await page.screenshot({
-			path: OUTPUT,
-			type: "jpeg",
-			quality: 90,
-			clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT },
-		});
 	} finally {
 		await browser.close();
 		rmSync(workDir, { recursive: true, force: true });
 	}
-
-	const bytes = statSync(OUTPUT).size;
-	console.log(`OG image written: ${OUTPUT}`);
-	console.log(`Size: ${WIDTH}x${HEIGHT}, ${(bytes / 1024).toFixed(1)} KB`);
 }
 
 main().catch((error) => {

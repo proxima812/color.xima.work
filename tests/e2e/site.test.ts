@@ -74,7 +74,27 @@ describe("link previews", () => {
 			if (own && pathname !== `/og/${own[1] === "palettes" ? "palette" : "gradient"}/${own[2]}.jpg`) wrong.push(`${file}: shares ${pathname}`);
 		}
 		expect(wrong).toEqual([]);
-		expect(used.size).toBe(colors.length + readyPalettes.length + 1);
+		expect(used.size).toBe(colors.length + readyPalettes.length + 2);
+	});
+});
+
+describe("titles", () => {
+	test("the landing page and the gallery say what they are", async () => {
+		const head = async (route: string) => {
+			const html = await Bun.file(`dist${route}index.html`).text();
+			return { title: html.match(/<title>([^<]*)/)![1], description: html.match(/<meta name="description" content="([^"]*)"/)![1], canonical: html.match(/rel="canonical" href="([^"]*)"/)![1] };
+		};
+		const home = await head("/");
+		expect(home.title).toContain("One brand color to a light and dark theme");
+		expect(home.description).toContain(`${colors.length} CSS gradients`);
+		expect(new URL(home.canonical).pathname).toBe("/");
+		const cards = await head("/cards/");
+		expect(cards.title).toContain(`${colors.length} CSS gradients`);
+		expect(new URL(cards.canonical).pathname).toBe("/cards/");
+		for (const { title, description } of [home, cards]) {
+			expect(title.length).toBeLessThanOrEqual(60);
+			expect(description.length).toBeLessThanOrEqual(160);
+		}
 	});
 });
 
@@ -149,6 +169,72 @@ describe("gallery", () => {
 		await page.context().close();
 	}, 20_000);
 
+	test("a link with a search does not shift the page, and the grid always shows in the end", async () => {
+		const context = await site.browser.newContext({ viewport: { width: 390, height: 844 } });
+		const page = await context.newPage();
+		await page.route("**/data/catalog.json", async (route) => {
+			await Bun.sleep(200);
+			await route.continue();
+		});
+		await page.addInitScript(() => {
+			const shifts: number[] = ((window as unknown as { shifts: number[] }).shifts = []);
+			// Only Chrome measures this.
+			if (!PerformanceObserver.supportedEntryTypes.includes("layout-shift")) return;
+			new PerformanceObserver((list) => {
+				for (const entry of list.getEntries()) shifts.push((entry as unknown as { value: number }).value);
+			}).observe({ type: "layout-shift", buffered: true });
+		});
+		const grid = page.locator("#colors-grid");
+		for (const search of ["?tag=other", "?q=siri-halo", "?color=7c3aed"]) {
+			await page.goto(`${site.url}/cards/${search}`);
+			await page.waitForFunction(() => getComputedStyle(document.querySelector("#colors-grid")!).visibility === "visible");
+			await page.waitForTimeout(200);
+			const shift = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0));
+			expect(shift, search).toBeLessThan(0.02);
+		}
+
+		// Sooner than the 3 seconds after which it shows anyway.
+		await page.route("**/data/catalog.json", (route) => route.abort());
+		await page.goto(`${site.url}/cards/?q=blue`);
+		await page.locator("[data-colors-count]", { hasText: "could not load" }).waitFor();
+		expect(await grid.evaluate((element) => getComputedStyle(element).visibility)).toBe("visible");
+		await page.route("**/_astro/*.js", (route) => route.abort());
+		await page.goto(`${site.url}/cards/?tag=flag`);
+		await page.waitForFunction(() => getComputedStyle(document.querySelector("#colors-grid")!).visibility === "visible", null, { timeout: 2000 });
+		await context.close();
+	}, 20_000);
+
+	test("the format switch stays on one line inside its card", async () => {
+		const { page } = await site.open("/cards/");
+		for (const width of [320, 640, 768, 820, 1024]) {
+			await page.setViewportSize({ width, height: 900 });
+			const { height, spare } = await page.locator("[data-color-item]").first().evaluate((card) => {
+				const format = card.querySelector("[data-copy-format=tailwind]")!.getBoundingClientRect();
+				return { height: format.height, spare: card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight) - format.right };
+			});
+			expect(height, `${width}px`).toBeLessThan(30);
+			expect(spare, `${width}px`).toBeGreaterThanOrEqual(0);
+		}
+		await page.context().close();
+	}, 20_000);
+
+	test("on a phone Tab brings each filter into sight", async () => {
+		const { page } = await site.open("/cards/", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+		await page.focus("[data-tag-filter=all]");
+		const chips = await page.locator("[data-tag-filter]").count();
+		for (let position = 1; position < chips; position += 1) {
+			await page.keyboard.press("Tab");
+			const { left, right } = await page.evaluate(() => {
+				const { left, right } = document.activeElement!.getBoundingClientRect();
+				return { left, right };
+			});
+			expect(left).toBeGreaterThanOrEqual(0);
+			// The fade covers the last 56 pixels.
+			expect(Math.floor(right)).toBeLessThanOrEqual(390 - 56);
+		}
+		await page.context().close();
+	}, 20_000);
+
 	test("search narrows the grid and copy gives the active format", async () => {
 		const { page } = await site.open("/cards/");
 		await page.fill("#colors-gallery-root [data-search-input]", "siri-halo");
@@ -168,7 +254,7 @@ describe("gallery", () => {
 		const visible = () => page.locator("[data-color-item]:visible").evaluateAll((cards) => cards.map((card) => (card as HTMLElement).dataset.colorSlug));
 		await page.fill("#colors-gallery-root [data-search-input]", "grainy blue");
 		await page.click("[data-tag-filter=noise]");
-		await page.locator("[data-colors-count]", { hasNotText: "Showing 388" }).waitFor();
+		await page.locator("[data-colors-count]", { hasNotText: `Showing ${colors.length} of` }).waitFor();
 		expect(new URL(page.url()).search).toBe("?q=grainy+blue&tag=noise");
 		const found = await visible();
 		expect(found[0]).toBe("noise-overlay-blue");
@@ -183,9 +269,9 @@ describe("gallery", () => {
 		await page.fill("#colors-gallery-root [data-search-input]", "");
 		await page.click("[data-tag-filter=all]");
 		expect(new URL(page.url()).search).toBe("");
-		expect((await visible()).length).toBe(388);
+		expect((await visible()).length).toBe(colors.length);
 		await page.goto(`${site.url}/cards/?tag=nope`);
-		expect((await visible()).length).toBe(388);
+		expect((await visible()).length).toBe(colors.length);
 		expect(errors).toEqual([]);
 		await page.context().close();
 	}, 20_000);
@@ -242,6 +328,99 @@ describe("search overlay", () => {
 	}, 20_000);
 });
 
+describe("search overlay by keyboard", () => {
+	const field = "[data-search-overlay] [data-search-input]";
+	const selected = (page: Page) =>
+		page.evaluate((selector) => {
+			const input = document.querySelector(selector)!;
+			const option = document.getElementById(input.getAttribute("aria-activedescendant")!);
+			const all = [...document.querySelectorAll("[data-search-results] [role=option]")];
+			return { position: all.indexOf(option!), marked: all.filter((item) => item.getAttribute("aria-selected") === "true").length, focused: document.activeElement === input, href: option?.getAttribute("href") };
+		}, field);
+
+	test("arrows move the selection around the list and Enter opens it", async () => {
+		const { page, errors } = await site.open("/");
+		await page.focus("[data-search-open]");
+		await page.keyboard.press("Enter");
+		await page.locator(field).fill("mesh");
+		await page.locator("[data-search-results] a").nth(7).waitFor();
+		expect(await page.getAttribute(field, "aria-expanded")).toBe("true");
+		expect(await page.textContent("[data-search-status]")).toBe("8 results");
+		expect(await selected(page)).toMatchObject({ position: 0, marked: 1, focused: true });
+		await page.keyboard.press("ArrowUp");
+		expect(await selected(page)).toMatchObject({ position: 7, marked: 1 });
+		await page.keyboard.press("ArrowDown");
+		await page.keyboard.press("ArrowDown");
+		const second = await selected(page);
+		expect(second).toMatchObject({ position: 1, marked: 1, focused: true });
+		await page.keyboard.press("Enter");
+		await page.waitForURL(`**${second.href}`);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("Enter before the results are there waits for them", async () => {
+		const { page } = await site.open("/");
+		await page.route("**/data/catalog.json", async (route) => {
+			await Bun.sleep(400);
+			await route.continue();
+		});
+		await page.click("[data-search-open]");
+		await page.fill(field, "siri-halo");
+		await page.keyboard.press("Enter");
+		await page.waitForURL("**/gradient/glow-siri-halo/");
+		await page.context().close();
+	}, 20_000);
+
+	test("a slip still finds the tool or the palette first", async () => {
+		const { page } = await site.open("/");
+		await page.click("[data-search-open]");
+		const first = page.locator("[data-search-results] a").first();
+		for (const [typo, title] of [["contarst", "Contrast checker"], ["palete", "Palette generator"], ["gradeint", "Gradient generator"], ["bakry", "Bakery morning"]]) {
+			await page.fill(field, typo);
+			await first.filter({ hasText: title }).waitFor();
+		}
+		await page.fill(field, "gradeint");
+		expect(await page.locator("[data-search-results] a[href^='/gradient/']").count()).toBe(0);
+		await page.context().close();
+	}, 20_000);
+
+	test("nothing found has no list, Tab stays inside, and Esc gives focus back", async () => {
+		const { page } = await site.open("/");
+		await page.click("[data-search-open]");
+		await page.fill(field, "qqqqqqqq");
+		await page.locator("[data-search-status]", { hasText: "Nothing found" }).waitFor();
+		expect(await page.getAttribute(field, "aria-expanded")).toBe("false");
+		expect(await page.getAttribute(field, "aria-activedescendant")).toBeNull();
+		await page.keyboard.press("Enter");
+		expect(new URL(page.url()).pathname).toBe("/");
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-close"))).toBe(true);
+		await page.keyboard.press("Tab");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-input"))).toBe(true);
+		await page.keyboard.press("Escape");
+		expect(await page.evaluate(() => document.activeElement!.hasAttribute("data-search-open"))).toBe(true);
+		await page.context().close();
+	}, 20_000);
+
+	test("axe accepts the open search, with and without results", async () => {
+		const axe = await Bun.file(require.resolve("axe-core/axe.min.js")).text();
+		const { page } = await site.open("/");
+		await page.evaluate(axe);
+		await page.click("[data-search-open]");
+		for (const query of ["", "mesh"]) {
+			await page.fill(field, query);
+			if (query) await page.locator("[data-search-results] a").nth(7).waitFor();
+			const found = await page.evaluate(async () => {
+				const { axe } = window as unknown as { axe: typeof import("axe-core") };
+				return (await axe.run("[data-search-overlay]")).violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`);
+			});
+			expect(found, query).toEqual([]);
+		}
+		await page.context().close();
+	}, 20_000);
+});
+
 describe("tools in the header search", () => {
 	test("a tool comes first and opens; a color search is left alone", async () => {
 		const { page, errors } = await site.open("/");
@@ -290,12 +469,13 @@ describe("landing hero", () => {
 		await page.context().close();
 	}, 20_000);
 
-	test("works as a plain form without JavaScript", async () => {
+	test("opens the theme page without JavaScript, which says that it shows an example", async () => {
 		const { page } = await site.open("/", { javaScriptEnabled: false });
 		expect(await page.locator("[data-hero-picker]").isVisible()).toBe(false);
 		await page.fill("[data-hero-color]", "#0f766e");
 		await page.click("[data-hero-form] button");
 		await page.waitForURL("**/generator/theme/?color=%230f766e");
+		expect(await page.locator("noscript p", { hasText: "needs JavaScript to use your color" }).isVisible()).toBe(true);
 		await page.context().close();
 	}, 20_000);
 });

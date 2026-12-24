@@ -29,7 +29,7 @@ Everything else follows from that: the catalogue is a real stylesheet (`src/styl
 ## Operating Context
 
 - Entry points are deep and shallow alike: the landing page, a category collection, a single gradient detail page from search or a shared link, `/daily/`, `/random/`, or the generator.
-- Global search is an overlay mounted in the shared layout on every page (`src/components/SearchOverlay.astro`), opened from the header button or `Cmd/Ctrl+K`; `Esc` and a backdrop click close it. It shows at most 8 matches: the site's own pages first when the words name one (`src/scripts/site-pages.ts`: "theme", "contrast", "mcp"), then palettes and gradients, each a direct link. On a page that renders the in-page search bar the overlay yields the shortcut and stays click-only, so the two search UIs never fire together.
+- Global search is an overlay mounted in the shared layout on every page (`src/components/SearchOverlay.astro`), opened from the header button or `Cmd/Ctrl+K`; `Esc` and a backdrop click close it, up and down choose a result, and Enter opens it. It shows at most 8 matches: the site's own pages first when the words name one (`src/scripts/site-pages.ts`: "theme", "contrast", "mcp"), then palettes and gradients, each a direct link. On a page that renders the in-page search bar the overlay yields the shortcut and stays click-only, so the two search UIs never fire together.
 - The primary browsing surface is `/cards/`: an in-page search field, a row of tag filter chips, a result count, and a two-column grid of gradient cards, each with a preview, a name link, a CSS3/Tailwind format switch, and a copy button.
 - Copying is the terminal action. The button swaps its label to "Copied" for ~1.5s (1.4s on detail pages) and restores itself; there is no toast, modal, or account state.
 - Detail pages show the gradient large, its colors (click to copy, open in the gradient or palette generator), six similar gradients by color, plus Shiki-highlighted CSS3 and Tailwind snippets with per-snippet copy buttons, the shadcn/ui install command, and a "Back" link that prefers the in-site referrer.
@@ -39,8 +39,8 @@ Everything else follows from that: the catalogue is a real stylesheet (`src/styl
 
 Routes (all prerendered, `output: "static"`):
 
-- `/` — landing: centred hero (the outcome as the title, a brand color field that opens `/generator/theme/?color=` and works as a plain form without JavaScript, light and dark sample interfaces that follow the color through the real `createTheme` (`ThemeHero`), links to `/cards/`, `/generator/palette/` and `/mcp/`), a full-bleed three-row gradient marquee with one family per row — linear, conic, mesh — the most colorful of each, picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, twelve section cards (gallery, palette generator, gradient generator, theme generator, Tailwind scale, presets generator, mesh generator, Instagram post, ready palettes, picks, Pantone, MCP), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
-- `/cards/` — full gallery of all gradient cards under the heading "388 CSS gradients" (counted at build), with in-page search, tag filters (one swipeable row on phones), and a color picker that puts the closest gradients first. The search is in the URL: `?q=grainy+blue&tag=noise&color=7c3aed`.
+- `/` — landing: centred hero (the outcome as the title, a brand color field that opens `/generator/theme/?color=` and still opens that page without JavaScript, where a note says that the theme shown is an example, light and dark sample interfaces that follow the color through the real `createTheme` (`ThemeHero`), links to `/cards/`, `/generator/palette/` and `/mcp/`), a full-bleed three-row gradient marquee with one family per row — linear, conic, mesh — the most colorful of each, picked deterministically at build time (`GradientMarquee`), captioned with links to those three collections, twelve section cards (gallery, palette generator, gradient generator, theme generator, Tailwind scale, presets generator, mesh generator, Instagram post, ready palettes, picks, Pantone, MCP), and a collections panel linking `/daily/`, `/random/`, and every tag collection.
+- `/cards/` — full gallery of all gradient cards under the heading "388 CSS gradients" (counted at build), with in-page search, tag filters (one swipeable row on phones), and a color picker that puts the closest gradients first. The search is in the URL: `?q=grainy+blue&tag=noise&color=7c3aed`; such a link keeps the grid invisible until the search has run, so the page does not jump.
 - `/gradient/[slug]/` — detail page per gradient, with its colors, whether black or white text reads on it (measured on `src/data/thumbs.json`), code, and similar gradients.
 - `/collection/[tag]/` — one page per tag from `tagOrder`.
 - `404` — unknown addresses, noindex, links to the gallery, the palette generator, and a random gradient.
@@ -80,23 +80,23 @@ Data and taxonomy:
 
 Search:
 
-- Search ranks by words and by real colors (`src/data/search.ts`, shared with the MCP server): "purple", "dark green", "ocean". Fuse.js catches typos and ids when nothing ranks. The index is `/data/catalog.json`, a prerendered file fetched when a search starts. Copy buttons on cards read `/data/snippets.json` the same way, so pages do not carry the catalog twice.
+- Search ranks by words and by real colors (`src/data/search.ts`, shared with the MCP server): "purple", "dark green", "ocean". Fuse.js catches typos and ids when no gradient ranks. The palette search and the pages in the overlay read a query again with one-letter slips and swaps corrected (`src/data/typos.ts`), only when it finds nothing as typed. The index is `/data/catalog.json`, a prerendered file fetched when a search starts. Copy buttons on cards read `/data/snippets.json` the same way, so pages do not carry the catalog twice.
 - Two search implementations exist, with different jobs. The overlay is mounted globally and navigates: a match links straight to a detail page or to a tool of the site. The in-page search + tag filter bar (`ColorsControls`) is rendered on `/cards/` (`showControls={true}`) and filters in place: it hides non-matching `[data-color-item]` cards, updates a "Showing N of 388 gradients" count, and reveals a "No gradients found" empty state with a "Clear filters" button when nothing matches. Search term and tag chip combine (AND). A picked color, or a hex typed into the field, reorders the cards by distance and hides nothing.
 
 Constraints:
 
 - Static Astro 7 build, Vercel deployment, Bun as package manager. No server runtime, database, auth, or analytics in the repository.
 - Client JavaScript is deliberately small: inline scripts for header behaviour and redirects; bundled scripts for search, copy, favorites, and the generators.
-- SEO is first-class: canonical URLs, sitemap, robots, per-page titles/descriptions, OG and Twitter metadata with a 1200x630 picture: every gradient and ready palette has its own (`public/og/`), other pages share `/og-default.jpg` (overridable per page via the layout's `ogImage` and `ogImageAlt` props). Route behaviour, slugs, class names, and canonicals are load-bearing.
+- SEO is first-class: canonical URLs, sitemap, robots, per-page titles/descriptions, OG and Twitter metadata with a 1200x630 picture: every gradient and ready palette has its own (`public/og/`), the theme generator has `/og-theme.jpg`, other pages share `/og-default.jpg` (overridable per page via the layout's `ogImage` and `ogImageAlt` props). Route behaviour, slugs, class names, and canonicals are load-bearing.
 - All visible UI copy is English.
 - The site is dark only: `class="dark"` is fixed on `<html>` in `BaseLayout.astro`. The toggle was removed on purpose in August 2026; components keep their light values.
 - Site URL is `https://color.xima.work`, overridable via `PUBLIC_SITE_URL`.
-- `public/og-default.jpg` is generated, not hand-made: `bun run og` (`scripts/generate-og.mjs`) renders it from the real `src/styles/gradients.css` with Playwright. Regenerate it rather than editing the image.
+- `public/og-default.jpg` and `public/og-theme.jpg` are generated, not hand-made: `bun run og` (`scripts/generate-og.mjs`) renders them from the real `createTheme`, `src/styles/gradients.css` and ready palettes with Playwright. Regenerate them rather than editing the images.
 - `public/og/` is generated too: `bun run og:pages` (`scripts/og-pages.ts`) makes the pictures that are missing or changed. They are committed because the build machines have no Chrome, and kept near 10 KB each because every plugin install clones the repository. A unit test fails when one is missing or stale.
 
 ## Brand Commitments
 
-- Name and wordmark: `color.xima` / `color.xima.work`; default title "color.xima — gradients that vibe" (`src/config/seo.ts`).
+- Name and wordmark: `color.xima` / `color.xima.work`; default title "One brand color to a light and dark theme - color.xima" (`src/config/seo.ts`).
 - Custom SVG logotype (`src/components/logotype.astro`), filled `#222222` in light and white in dark; favicon set in `public/favicons/`, mask-icon colour `#222222`.
 - Author credit in the footer: proxima812, linked to GitHub; the header carries a GitHub stars badge for `proxima812/color.xima.work`.
 - Voice in existing copy is short, lowercase-leaning, and factual ("gradients that vibe", "Type to search...", "No gradients found").

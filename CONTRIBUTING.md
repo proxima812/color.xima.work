@@ -16,12 +16,14 @@ bun run dev
 1. Add a rule to `src/styles/gradients.css`, inside the `@layer utilities` block, next to gradients of the same kind:
 
    ```css
-   .linear-peach-dusk {
+   .radial-linear-peach-dusk {
      background-image: linear-gradient(135deg, #ffd9b8 0%, #ff9a8b 50%, #7a5cff 100%);
      background-origin: border-box;
      border: 1px solid rgba(122, 92, 255, 0.2);
    }
    ```
+
+   The class is always `radial-` and the name, whatever kind of gradient it is: agents and the shadcn/ui registry count on that.
 
    The border is optional. If there is one, keep `background-origin: border-box`, or a thin line of the opposite color shows along the edge.
 
@@ -32,7 +34,7 @@ bun run dev
      "id": "linear-peach-dusk",
      "name": "linear-peach-dusk",
      "index": 388,
-     "className": "linear-peach-dusk"
+     "className": "radial-linear-peach-dusk"
    }
    ```
 
