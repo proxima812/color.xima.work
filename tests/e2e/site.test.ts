@@ -1094,7 +1094,10 @@ describe("palette generator", () => {
 			page.locator(selector).evaluate((element, value) => {
 				const clipboardData = new DataTransfer();
 				clipboardData.setData("text/plain", value);
-				element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+				// Firefox ignores clipboardData in the constructor.
+				const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+				Object.defineProperty(event, "clipboardData", { value: clipboardData });
+				element.dispatchEvent(event);
 			}, text);
 		await paste("body", "https://coolors.co/264653-2a9d8f-e9c46a");
 		expect(await colorsOf(page)).toEqual(["#264653", "#2a9d8f", "#e9c46a"]);
