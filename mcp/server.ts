@@ -3,6 +3,7 @@ import { paletteMoods, paletteTitle, searchPalettes } from "@/data/palettes";
 import { picks } from "@/data/picks";
 import { tagOrder } from "@/data/tags";
 import {
+	adjustPalette,
 	bestTextColor,
 	CODE_FORMATS,
 	contrastLevel,
@@ -59,7 +60,7 @@ type GradientFormat = (typeof GRADIENT_FORMATS)[number];
 const INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
-For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
 To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
@@ -89,8 +90,27 @@ const colorInput = z.string().describe("Hex, rgb(), hsl(), oklch() or a CSS colo
 const notationInput = z.enum(["hex", "oklch"]).default("hex").describe("How color values are written");
 const seedInput = z.number().int().min(0).optional().describe("Same seed, same result. Leave out for a new one each time");
 
+const paletteNameInput = z.string().default("palette").describe("Token prefix, for example brand");
+const tokenFormatInput = z
+	.enum(TOKEN_FORMATS)
+	.default("css")
+	.describe("figma is a JSON file to import into Figma variables");
+
 const newSeed = () => Math.floor(Math.random() * 1_000_000);
 const toHexStrict = (color: string) => rgbToHex(requireColor(color));
+
+/** What every tool that makes a palette says about it. */
+function describePalette(colors: string[], name: string, format: TokenFormat, notation: "hex" | "oklch"): string[] {
+	const merging = VISION_TYPES.flatMap((type) => confusedPairs(colors, type).map(([a, b]) => `${a} and ${b} (${type})`));
+	return [
+		colors.map((hex) => `${hex}  near ${nearestColorName(hex)}, text on it: ${bestTextColor(hex)}`).join("\n"),
+		codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
+		`Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+		...(merging.length
+			? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`]
+			: []),
+	];
+}
 
 const brandInput = colorInput
 	.optional()
@@ -248,8 +268,8 @@ export function createServer(): McpServer {
 				harmony: z.enum(HARMONIES).optional().describe("Defaults to analogous with a base, random without"),
 				size: z.number().int().min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).default(5),
 				seed: seedInput,
-				name: z.string().default("palette").describe("Token prefix, for example brand"),
-				format: z.enum(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables"),
+				name: paletteNameInput,
+				format: tokenFormatInput,
 				notation: notationInput,
 			}),
 			annotations: readOnly,
@@ -258,19 +278,45 @@ export function createServer(): McpServer {
 			const colors = base
 				? createPalette(base, harmony, size)
 				: randomPalette({ size, harmony, random: createRandom(seed) });
-			const merging = VISION_TYPES.flatMap((type) =>
-				confusedPairs(colors, type).map(([a, b]) => `${a} and ${b} (${type})`),
-			);
-			const lines = colors.map((hex) => `${hex}  near ${nearestColorName(hex)}, text on it: ${bestTextColor(hex)}`);
 			return text(
-				lines.join("\n"),
-				codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
-				`Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
-				...(merging.length
-					? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`]
-					: []),
+				...describePalette(colors, name, format, notation),
 				...(base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]),
 			);
+		},
+	);
+
+	const amountInput = z.number().min(-100).max(100).default(0);
+
+	server.registerTool(
+		"adjust_palette",
+		{
+			title: "Adjust a palette",
+			description:
+				"Change a whole palette at once when the person likes it but wants it lighter, darker, more vivid, calmer, warmer, cooler, or in another hue. 20 is a visible change, 50 a strong one. Returns the new colors and a link to edit them in the browser.",
+			inputSchema: z.object({
+				colors: z.array(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).describe("The palette as it is now"),
+				keep: z.array(colorInput).default([]).describe("Colors from the palette that must not change, for example the brand color"),
+				lightness: amountInput.describe("-100 darker, 100 lighter"),
+				vividness: amountInput.describe("-100 gray, 100 twice as vivid"),
+				warmth: amountInput.describe("-100 cooler (blue), 100 warmer (orange)"),
+				hue: z.number().min(-180).max(180).default(0).describe("Degrees around the color wheel"),
+				name: paletteNameInput,
+				format: tokenFormatInput,
+				notation: notationInput,
+			}),
+			annotations: readOnly,
+		},
+		({ colors, keep, lightness, vividness, warmth, hue, name, format, notation }) => {
+			const before = colors.map(toHexStrict);
+			const kept = keep.map(toHexStrict);
+			const missing = kept.find((color) => !before.includes(color));
+			if (missing) throw new Error(`${missing} is not in the palette, so it cannot be kept. The palette is ${before.join(" ")}.`);
+			if (!lightness && !vividness && !warmth && !hue) {
+				throw new Error("Nothing to change. Set lightness, vividness, warmth or hue.");
+			}
+			const shift = { lightness: lightness / 100, vividness: vividness / 100, warmth: warmth / 100, hue: hue / 180 };
+			const after = adjustPalette(before, shift).map((color, index) => (kept.includes(before[index]) ? before[index] : color));
+			return text(`Before: ${before.join(" ")}\nAfter:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
 		},
 	);
 
@@ -510,7 +556,7 @@ Work with me step by step, using the color-xima tools:
 1. ${
 							color
 								? `My brand color is ${color}. Call generate_palette with it and show me the preview link.`
-								: "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette."
+								: "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette. If I like one but want it warmer, lighter or calmer, use adjust_palette."
 						}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
 3. Call create_starter_site with the palette I chose and copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.

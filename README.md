@@ -58,6 +58,7 @@ Three sites it wrote from three ready palettes, before any editing:
 | `list_collections` | Lists gradient families and hand-made picks |
 | `search_palettes` | Finds ready palettes for a business, a mood, or a color |
 | `generate_palette` | Makes a palette from your brand color or a random one, with a link to edit it |
+| `adjust_palette` | Makes a palette lighter, calmer or warmer, or shifts its hue, and keeps the colors you name |
 | `create_scale` | Turns one color into a 50-950 scale |
 | `check_contrast` | Checks text against its background and suggests a color that passes |
 | `convert_color` | Converts between hex, rgb, hsl and oklch |

@@ -200,6 +200,20 @@ describe("color tools", () => {
 		for (const color of colors) expect(text).toContain(`: ${color};`);
 	});
 
+	test("adjusts a palette and leaves the kept color alone", async () => {
+		const colors = ["#132154", "#78238e", "#7c3aed", "#f48ecd", "#e2edf6"];
+		const { text } = await call("adjust_palette", { colors, keep: ["#7C3AED"], warmth: 40, vividness: -30 });
+		const after = text.match(/After:\s+(.+)/)![1].split(" ");
+		expect(after).toHaveLength(5);
+		expect(after[2]).toBe("#7c3aed");
+		expect(after.filter((color, index) => color !== colors[index])).toHaveLength(4);
+		expect(hexToOklch(after[1]).c).toBeLessThan(hexToOklch(colors[1]).c);
+		expect(decodePalette(new URL(text.match(/https:\S+colors=\S+/)![0]).searchParams.get("colors"))).toEqual(after);
+
+		expect((await call("adjust_palette", { colors })).isError).toBe(true);
+		expect((await call("adjust_palette", { colors, keep: ["#ffffff"], hue: 20 })).text).toContain("not in the palette");
+	});
+
 	test("a random palette can be repeated by its seed", async () => {
 		const first = await call("generate_palette");
 		const seed = Number(first.text.match(/Seed: (\d+)/)![1]);

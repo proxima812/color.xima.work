@@ -26456,6 +26456,23 @@ function randomPalette(options = {}) {
 function encodePalette(colors) {
   return colors.map((color) => rgbToHex(requireColor(color)).slice(1)).join("-");
 }
+function adjustPalette(colors, { hue = 0, vividness = 0, lightness = 0, warmth = 0 }) {
+  return colors.map((color) => {
+    const hex = rgbToHex(requireColor(color));
+    if (!hue && !vividness && !lightness && !warmth)
+      return hex;
+    const { l, c, h } = hexToOklch(hex);
+    const chroma = c * (1 + vividness);
+    const angle = (h + hue * 180) * Math.PI / 180;
+    const a = chroma * Math.cos(angle) + warmth * 0.025;
+    const b = chroma * Math.sin(angle) + warmth * 0.07;
+    return oklchToHex({
+      l: lightness > 0 ? l + (1 - l) * lightness * 0.6 : l * (1 + lightness * 0.6),
+      c: Math.hypot(a, b),
+      h: normalizeHue(Math.atan2(b, a) * 180 / Math.PI)
+    });
+  });
+}
 // src/lib/color/gradient.ts
 var GRADIENT_TYPES = ["linear", "radial", "conic"];
 var GRADIENT_SPACES = ["srgb", "oklab", "oklch"];
@@ -31154,7 +31171,7 @@ var GRADIENT_FORMATS = ["css", "tailwind", "react", "scss", "swiftui", "flutter"
 var INSTRUCTIONS = `color.xima gives you ${catalog.length} hand-made CSS gradients.
 Find one with search_gradients (by words, by colors, or both), then get its code with get_gradient.
 Paste the returned code as is; it is the exact CSS shown on ${SITE_URL}.
-For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
+For colors, search_palettes finds a hand-picked palette for a business or a mood, generate_palette makes a palette from a brand color or from nothing, adjust_palette makes one lighter, calmer or warmer when the person asks for a change, create_scale makes a 50-950 scale, and create_gradient turns any colors into a gradient.
 To build a site: create_theme gives light and dark design tokens from a brand color or a chosen palette (shadcn/ui names), and create_starter_site gives a complete HTML page in that theme. Save it, open it, then edit it with the person.
 Run check_contrast on text and background pairs before you ship them.
 Show people the preview links, so they can see the colors and edit them in the browser.`;
@@ -31183,8 +31200,20 @@ var CODE_LANGUAGES = { css: "css", tailwind: "html", react: "js" };
 var colorInput = string2().describe("Hex, rgb(), hsl(), oklch() or a CSS color name");
 var notationInput = _enum(["hex", "oklch"]).default("hex").describe("How color values are written");
 var seedInput = number2().int().min(0).optional().describe("Same seed, same result. Leave out for a new one each time");
+var paletteNameInput = string2().default("palette").describe("Token prefix, for example brand");
+var tokenFormatInput = _enum(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables");
 var newSeed = () => Math.floor(Math.random() * 1e6);
 var toHexStrict = (color) => rgbToHex(requireColor(color));
+function describePalette(colors, name, format, notation) {
+  const merging = VISION_TYPES.flatMap((type) => confusedPairs(colors, type).map(([a, b]) => `${a} and ${b} (${type})`));
+  return [
+    colors.map((hex2) => `${hex2}  near ${nearestColorName(hex2)}, text on it: ${bestTextColor(hex2)}`).join(`
+`),
+    codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })),
+    `Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`,
+    ...merging.length ? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`] : []
+  ];
+}
 var brandInput = colorInput.optional().describe("Main color for buttons, unchanged in light mode. Can be left out when there is a palette");
 var paletteInput = array(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).optional().describe("The palette the person chose. Its lightest color becomes the page, its darkest the text, the rest accents");
 function themeFrom(brand, palette3, neutral) {
@@ -31284,17 +31313,44 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
       harmony: _enum(HARMONIES).optional().describe("Defaults to analogous with a base, random without"),
       size: number2().int().min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).default(5),
       seed: seedInput,
-      name: string2().default("palette").describe("Token prefix, for example brand"),
-      format: _enum(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables"),
+      name: paletteNameInput,
+      format: tokenFormatInput,
       notation: notationInput
     }),
     annotations: readOnly
   }, ({ base, harmony, size, seed = newSeed(), name, format, notation }) => {
     const colors = base ? createPalette(base, harmony, size) : randomPalette({ size, harmony, random: createRandom(seed) });
-    const merging = VISION_TYPES.flatMap((type) => confusedPairs(colors, type).map(([a, b]) => `${a} and ${b} (${type})`));
-    const lines = colors.map((hex2) => `${hex2}  near ${nearestColorName(hex2)}, text on it: ${bestTextColor(hex2)}`);
-    return text(lines.join(`
-`), codeBlock(TOKEN_LANGUAGES[format], formatTokens(paletteTokens(colors, name), format, { notation })), `Edit in the browser: ${SITE_URL}/generator/palette/?colors=${encodePalette(colors)}`, ...merging.length ? [`Hard to tell apart with color blindness, so add a label or icon: ${merging.join(", ")}.`] : [], ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
+    return text(...describePalette(colors, name, format, notation), ...base ? [] : [`Seed: ${seed}. Pass it again to get this palette back.`]);
+  });
+  const amountInput = number2().min(-100).max(100).default(0);
+  server.registerTool("adjust_palette", {
+    title: "Adjust a palette",
+    description: "Change a whole palette at once when the person likes it but wants it lighter, darker, more vivid, calmer, warmer, cooler, or in another hue. 20 is a visible change, 50 a strong one. Returns the new colors and a link to edit them in the browser.",
+    inputSchema: object({
+      colors: array(colorInput).min(MIN_PALETTE_SIZE).max(MAX_PALETTE_SIZE).describe("The palette as it is now"),
+      keep: array(colorInput).default([]).describe("Colors from the palette that must not change, for example the brand color"),
+      lightness: amountInput.describe("-100 darker, 100 lighter"),
+      vividness: amountInput.describe("-100 gray, 100 twice as vivid"),
+      warmth: amountInput.describe("-100 cooler (blue), 100 warmer (orange)"),
+      hue: number2().min(-180).max(180).default(0).describe("Degrees around the color wheel"),
+      name: paletteNameInput,
+      format: tokenFormatInput,
+      notation: notationInput
+    }),
+    annotations: readOnly
+  }, ({ colors, keep, lightness, vividness, warmth, hue, name, format, notation }) => {
+    const before = colors.map(toHexStrict);
+    const kept = keep.map(toHexStrict);
+    const missing = kept.find((color) => !before.includes(color));
+    if (missing)
+      throw new Error(`${missing} is not in the palette, so it cannot be kept. The palette is ${before.join(" ")}.`);
+    if (!lightness && !vividness && !warmth && !hue) {
+      throw new Error("Nothing to change. Set lightness, vividness, warmth or hue.");
+    }
+    const shift = { lightness: lightness / 100, vividness: vividness / 100, warmth: warmth / 100, hue: hue / 180 };
+    const after = adjustPalette(before, shift).map((color, index) => kept.includes(before[index]) ? before[index] : color);
+    return text(`Before: ${before.join(" ")}
+After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
   });
   server.registerTool("create_scale", {
     title: "Create a 50-950 color scale",
@@ -31438,7 +31494,7 @@ background-image: ${style.backgroundImage};`;
           text: `Help me build a website: ${project}
 
 Work with me step by step, using the color-xima tools:
-1. ${color ? `My brand color is ${color}. Call generate_palette with it and show me the preview link.` : "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette."}
+1. ${color ? `My brand color is ${color}. Call generate_palette with it and show me the preview link.` : "I have no brand color yet. Call search_palettes with words for my project, show me three palettes with their links and one line on the mood of each, and let me choose. If I like none, make new ones with generate_palette. If I like one but want it warmer, lighter or calmer, use adjust_palette."}
 2. Search the gradients for one that fits those colors and offer me two or three, with links. A mesh made from the brand color is also fine.
 3. Call create_starter_site with the palette I chose and copy about my project. Ask me when you do not know a fact; do not make up customers, numbers or quotes.
 4. Save it as index.html, open it, and ask me what to change. Check any new text and background pair with check_contrast.`
