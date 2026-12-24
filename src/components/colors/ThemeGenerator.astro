@@ -1,5 +1,5 @@
 ---
-import { createTheme, THEME_FORMATS, THEME_TOKENS, type ThemeFormat } from "@/lib/color";
+import { createTheme, DEFAULT_RADIUS, THEME_FORMATS, THEME_RADII, THEME_TOKENS, type ThemeFormat } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 import FigmaFiles from "./FigmaFiles.astro";
 
@@ -7,7 +7,14 @@ import FigmaFiles from "./FigmaFiles.astro";
 const brand = "#7c3aed";
 const theme = createTheme(brand);
 const styleOf = (mode: "light" | "dark") =>
-	THEME_TOKENS.map((token) => `--t-${token}:${theme[mode][token]}`).join(";");
+	[`--t-radius:${DEFAULT_RADIUS}rem`, ...THEME_TOKENS.map((token) => `--t-${token}:${theme[mode][token]}`)].join(";");
+const radiusLabels: Record<(typeof THEME_RADII)[number], string> = {
+	0: "Square corners",
+	0.25: "Slightly round",
+	0.5: "Round corners",
+	0.75: "Rounder",
+	1: "Very round",
+};
 
 const formatLabels: Record<ThemeFormat, string> = { tailwind: "shadcn/ui", css: "CSS", json: "JSON" };
 const formats = [...THEME_FORMATS].sort((a, b) => Number(b === "tailwind") - Number(a === "tailwind"));
@@ -63,6 +70,13 @@ const starterFields = [
 				<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
 				Random
 			</button>
+			<select
+				class="h-9 w-40 cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:focus-visible:outline-zinc-100"
+				data-theme-radius
+				aria-label="Corner radius"
+			>
+				{THEME_RADII.map((radius) => <option value={radius} selected={radius === DEFAULT_RADIUS}>{radiusLabels[radius]}</option>)}
+			</select>
 			<label class="inline-flex h-9 cursor-pointer items-center gap-2 px-2 text-sm text-zinc-600 dark:text-zinc-300">
 				<input type="checkbox" class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" data-theme-neutral />
 				Plain grays
@@ -103,21 +117,21 @@ const starterFields = [
 							</p>
 						</div>
 						<div class="flex flex-wrap gap-2 text-sm font-medium">
-							<span class="rounded-xl bg-(--t-primary) px-3.5 py-2 text-(--t-primary-foreground)">Start free</span>
-							<span class="rounded-xl bg-(--t-secondary) px-3.5 py-2 text-(--t-secondary-foreground)">Book a demo</span>
-							<span class="rounded-xl bg-(--t-destructive) px-3.5 py-2 text-(--t-destructive-foreground)">Delete</span>
+							<span class="rounded-(--t-radius) bg-(--t-primary) px-3.5 py-2 text-(--t-primary-foreground)">Start free</span>
+							<span class="rounded-(--t-radius) bg-(--t-secondary) px-3.5 py-2 text-(--t-secondary-foreground)">Book a demo</span>
+							<span class="rounded-(--t-radius) bg-(--t-destructive) px-3.5 py-2 text-(--t-destructive-foreground)">Delete</span>
 						</div>
-						<div class="space-y-4 rounded-xl border border-(--t-border) bg-(--t-card) p-4 text-(--t-card-foreground)">
+						<div class="space-y-4 rounded-(--t-radius) border border-(--t-border) bg-(--t-card) p-4 text-(--t-card-foreground)">
 							<div class="flex items-center justify-between">
 								<span class="text-sm font-semibold">Weekly report</span>
-								<span class="rounded-lg bg-(--t-accent) px-2 py-1 text-xs font-medium text-(--t-accent-foreground)">New</span>
+								<span class="rounded-[calc(var(--t-radius)*0.6)] bg-(--t-accent) px-2 py-1 text-xs font-medium text-(--t-accent-foreground)">New</span>
 							</div>
 							<div class="flex h-20 items-end gap-2">
 								{bars.map((height, index) => (
-									<span class="flex-1 rounded-md" style={`height:${height}%;background:var(--t-chart-${index + 1})`} />
+									<span class="flex-1 rounded-[calc(var(--t-radius)*0.5)]" style={`height:${height}%;background:var(--t-chart-${index + 1})`} />
 								))}
 							</div>
-							<div class="rounded-xl border border-(--t-input) px-3 py-2 text-sm text-(--t-muted-foreground) outline-2 outline-offset-2 outline-(--t-ring)">
+							<div class="rounded-(--t-radius) border border-(--t-input) px-3 py-2 text-sm text-(--t-muted-foreground) outline-2 outline-offset-2 outline-(--t-ring)">
 								you@example.com
 							</div>
 						</div>
@@ -256,7 +270,7 @@ const starterFields = [
 </section>
 
 <script>
-	import { createTheme, decodePalette, encodePalette, formatTheme, formatTokens, pickBrand, randomPalette, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
+	import { createTheme, decodePalette, DEFAULT_RADIUS, encodePalette, formatTheme, formatTokens, pickBrand, randomPalette, THEME_RADII, THEME_TOKENS, toHex, type ThemeFormat, type ThemeToken } from "@/lib/color";
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 	import { saveFile } from "@/scripts/image";
 	import { createStarterSite, starterBackground } from "@/lib/starter-site";
@@ -270,6 +284,7 @@ const starterFields = [
 	const error = find("[data-theme-error]");
 	const neutralToggle = find<HTMLInputElement>("[data-theme-neutral]");
 	const oklchToggle = find<HTMLInputElement>("[data-theme-oklch]");
+	const radiusSelect = find<HTMLSelectElement>("[data-theme-radius]");
 	const mediaToggle = find<HTMLInputElement>("[data-theme-media]");
 	const formatButtons = findAll<HTMLButtonElement>("[data-theme-format]");
 	const code = find("[data-theme-code]");
@@ -287,12 +302,20 @@ const starterFields = [
 	let urlTimer: number | undefined;
 	neutralToggle.checked = params.get("neutral") === "gray";
 
+	// A shared link can hold a radius that only MCP offers; the nearest option shows it.
+	const linkedRadius = Number(params.get("radius") ?? DEFAULT_RADIUS);
+	radiusSelect.value = String(
+		THEME_RADII.reduce<number>((best, radius) => (Math.abs(radius - linkedRadius) < Math.abs(best - linkedRadius) ? radius : best), DEFAULT_RADIUS),
+	);
+	const radius = () => Number(radiusSelect.value);
+
 	function currentUrl(): string {
 		const url = new URL(window.location.href);
 		url.search = "";
 		url.searchParams.set("color", brand.slice(1));
 		if (palette.length) url.searchParams.set("colors", encodePalette(palette));
 		if (neutralToggle.checked) url.searchParams.set("neutral", "gray");
+		if (radius() !== DEFAULT_RADIUS) url.searchParams.set("radius", String(radius()));
 		return url.toString();
 	}
 
@@ -335,6 +358,7 @@ const starterFields = [
 				{ title: "Third reason", text: "Answer the question people ask you most." },
 			],
 			theme,
+			radius: radius(),
 			heroBackground: starterBackground(theme.light.primary, palette, starterSeed),
 		});
 	}
@@ -361,6 +385,7 @@ const starterFields = [
 		const theme = currentTheme();
 		for (const mode of ["light", "dark"] as const) {
 			const preview = find(`[data-theme-preview=${mode}]`);
+			preview.style.setProperty("--t-radius", `${radius()}rem`);
 			for (const token of THEME_TOKENS) preview.style.setProperty(`--t-${token}`, theme[mode][token]);
 		}
 		findAll("[data-theme-token]").forEach((button) => {
@@ -372,6 +397,7 @@ const starterFields = [
 		code.textContent = formatTheme(theme, format, {
 			notation: oklchToggle.checked ? "oklch" : "hex",
 			darkMode: mediaToggle.checked ? "media" : "class",
+			radius: radius(),
 		});
 		formatButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.themeFormat === format)));
 		// JSON always holds plain hex for both themes.
@@ -430,7 +456,7 @@ const starterFields = [
 			render();
 		});
 	});
-	for (const toggle of [neutralToggle, oklchToggle, mediaToggle]) toggle.addEventListener("change", render);
+	for (const toggle of [neutralToggle, oklchToggle, mediaToggle, radiusSelect]) toggle.addEventListener("change", render);
 
 	find("[data-theme-copy]").addEventListener("click", async () => {
 		if (await copyText(code.textContent ?? "")) flashLabel(find("[data-theme-copy-label]"));

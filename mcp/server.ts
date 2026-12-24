@@ -12,6 +12,7 @@ import {
 	createRandom,
 	createScale,
 	createTheme,
+	DEFAULT_RADIUS,
 	encodeGradient,
 	confusedPairs,
 	encodeMesh,
@@ -95,6 +96,8 @@ const tokenFormatInput = z
 	.enum(TOKEN_FORMATS)
 	.default("css")
 	.describe("figma is a JSON file to import into Figma variables");
+
+const radiusInput = z.number().min(0).max(2).default(DEFAULT_RADIUS).describe("Corner radius in rem: 0 is square, 1 is very round");
 
 const newSeed = () => Math.floor(Math.random() * 1_000_000);
 const toHexStrict = (color: string) => rgbToHex(requireColor(color));
@@ -457,6 +460,7 @@ export function createServer(): McpServer {
 				brand: brandInput,
 				palette: paletteInput,
 				neutral: neutralInput,
+				radius: radiusInput,
 				format: z
 					.enum(THEME_FORMATS)
 					.default("css")
@@ -469,16 +473,16 @@ export function createServer(): McpServer {
 			}),
 			annotations: readOnly,
 		},
-		({ brand, palette, neutral, format, notation, dark_mode }) => {
+		({ brand, palette, neutral, radius, format, notation, dark_mode }) => {
 			const theme = themeFrom(brand, palette, neutral);
-			const code = formatTheme(theme, format, { notation, darkMode: dark_mode });
+			const code = formatTheme(theme, format, { notation, darkMode: dark_mode, radius });
 			const lightened = theme.dark.primary !== theme.light.primary;
 			return text(
 				codeBlock(format === "json" ? "json" : "css", code),
 				`Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${
 					lightened ? ` In dark mode primary is ${theme.dark.primary}, because the brand color would disappear there.` : ""
 				}`,
-				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme.light.primary.slice(1)}${palette ? `&colors=${encodePalette(palette)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}`,
+				`See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme.light.primary.slice(1)}${palette ? `&colors=${encodePalette(palette)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`,
 			);
 		},
 	);
@@ -506,6 +510,7 @@ export function createServer(): McpServer {
 					.optional()
 					.describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
 				neutral: neutralInput,
+				radius: radiusInput,
 				seed: seedInput,
 			}),
 			annotations: readOnly,

@@ -26747,7 +26747,8 @@ var SIDEBAR_ALIASES = [
   ["sidebar-ring", "ring"]
 ];
 var THEME_FORMATS = ["css", "tailwind", "json"];
-function formatTheme(theme, format, { notation = "hex", darkMode = "class" } = {}) {
+var DEFAULT_RADIUS = 0.75;
+function formatTheme(theme, format, { notation = "hex", darkMode = "class", radius = DEFAULT_RADIUS } = {}) {
   if (format === "json")
     return JSON.stringify(theme, null, 2);
   const variables = (colors, indent) => [
@@ -26757,7 +26758,7 @@ function formatTheme(theme, format, { notation = "hex", darkMode = "class" } = {
 `);
   const light = `:root {
   color-scheme: light;
-  --radius: 0.75rem;
+  --radius: ${radius}rem;
 ${variables(theme.light, "  ")}
 }`;
   const dark = darkMode === "media" ? `@media (prefers-color-scheme: dark) {
@@ -31096,7 +31097,7 @@ function createStarterSite(options) {
     <title>${name}</title>
     <meta name="description" content="${escapeHtml(options.tagline)}" />
     <style>
-      ${indent(formatTheme(options.theme, "css", { darkMode: "media" }), 6)}
+      ${indent(formatTheme(options.theme, "css", { darkMode: "media", radius: options.radius }), 6)}
 
       * { box-sizing: border-box; margin: 0; }
       body {
@@ -31208,6 +31209,7 @@ var notationInput = _enum(["hex", "oklch"]).default("hex").describe("How color v
 var seedInput = number2().int().min(0).optional().describe("Same seed, same result. Leave out for a new one each time");
 var paletteNameInput = string2().default("palette").describe("Token prefix, for example brand");
 var tokenFormatInput = _enum(TOKEN_FORMATS).default("css").describe("figma is a JSON file to import into Figma variables");
+var radiusInput = number2().min(0).max(2).default(DEFAULT_RADIUS).describe("Corner radius in rem: 0 is square, 1 is very round");
 var newSeed = () => Math.floor(Math.random() * 1e6);
 var toHexStrict = (color) => rgbToHex(requireColor(color));
 function describePalette(colors, name, format, notation) {
@@ -31440,16 +31442,17 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
       brand: brandInput,
       palette: paletteInput,
       neutral: neutralInput,
+      radius: radiusInput,
       format: _enum(THEME_FORMATS).default("css").describe("css for plain variables, tailwind for shadcn/ui or Tailwind CSS v4 projects, json for anything else"),
       notation: notationInput,
       dark_mode: _enum(["class", "media"]).default("class").describe("class switches with .dark on <html>, media follows the operating system")
     }),
     annotations: readOnly
-  }, ({ brand, palette: palette3, neutral, format, notation, dark_mode }) => {
+  }, ({ brand, palette: palette3, neutral, radius, format, notation, dark_mode }) => {
     const theme2 = themeFrom(brand, palette3, neutral);
-    const code = formatTheme(theme2, format, { notation, darkMode: dark_mode });
+    const code = formatTheme(theme2, format, { notation, darkMode: dark_mode, radius });
     const lightened = theme2.dark.primary !== theme2.light.primary;
-    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${lightened ? ` In dark mode primary is ${theme2.dark.primary}, because the brand color would disappear there.` : ""}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme2.light.primary.slice(1)}${palette3 ? `&colors=${encodePalette(palette3)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}`);
+    return text(codeBlock(format === "json" ? "json" : "css", code), `Use bg-primary with text-primary-foreground for buttons, and --link instead of --primary for text links: it is the brand color adjusted until it reads on the page.${lightened ? ` In dark mode primary is ${theme2.dark.primary}, because the brand color would disappear there.` : ""}`, `See it on a sample interface: ${SITE_URL}/generator/theme/?color=${theme2.light.primary.slice(1)}${palette3 ? `&colors=${encodePalette(palette3)}` : ""}${neutral === "gray" ? "&neutral=gray" : ""}${radius === DEFAULT_RADIUS ? "" : `&radius=${radius}`}`);
   });
   server.registerTool("create_starter_site", {
     title: "Create a starter site",
@@ -31464,6 +31467,7 @@ After:  ${after.join(" ")}`, ...describePalette(after, name, format, notation));
       features: array(object({ title: string2().min(1), text: string2().min(1) })).min(1).max(9).describe("Real features of the project. Do not invent numbers, customers or quotes"),
       gradient: string2().optional().describe("Catalog gradient name for the visual. Leave out for a mesh made from the palette or brand color"),
       neutral: neutralInput,
+      radius: radiusInput,
       seed: seedInput
     }),
     annotations: readOnly

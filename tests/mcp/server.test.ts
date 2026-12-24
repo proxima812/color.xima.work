@@ -280,6 +280,9 @@ describe("site tools", () => {
 		expect(text).toContain("--color-primary: var(--primary);");
 		expect(text).toContain("In dark mode primary is #");
 		expect((await call("create_theme", { brand: "#7c3aed", dark_mode: "media" })).text).toContain("prefers-color-scheme: dark");
+		const square = (await call("create_theme", { brand: "#7c3aed", radius: 0 })).text;
+		expect(square).toContain("--radius: 0rem;");
+		expect(square).toContain("&radius=0");
 	});
 
 	test("a chosen palette colors the theme and the site", async () => {
