@@ -164,7 +164,7 @@ The interface has no primary accent. The *content* is the accent: the gradient c
 **Body Font:** ui-sans-serif, system-ui, sans-serif
 **Mono Font:** not defined
 
-This is the Tailwind v4 default stack, inherited by preflight. No `font-family` is declared in `src/styles/global.css` or in any component, and no font is self-hosted or linked. `font-sans` appears explicitly only on the `Cmd`/`K` keycaps. Code snippets on detail pages are rendered by Shiki (`github-light` / `github-dark`) inside a `text-xs leading-6` well and inherit the same sans stack.
+This is the Tailwind v4 default stack, inherited by preflight. No `font-family` is declared in `src/styles/global.css` or in any component, and no font is self-hosted or linked. `font-sans` appears explicitly only on the shortcut keycaps (`ShortcutHint`: `Cmd` on Apple devices, `Ctrl` elsewhere, chosen before the first paint). Code snippets on detail pages are rendered by Shiki (`github-light` / `github-dark`) inside a `text-xs leading-6` well and inherit the same sans stack.
 
 **Character:** neutral and unstyled by intent. Hierarchy is carried by size and weight (only `font-medium`, `font-semibold`, and three `font-bold` counters exist), never by a second family, and never by italics or uppercase display type. Two headings use uppercase micro-labels (`Esc`, `Open` in the search overlay) at 10–11px.
 
@@ -257,7 +257,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Inputs
 
-- **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-24`, leading magnifier icon at `left-4`, trailing `Cmd`+`K` keycap button. Focus: `outline-none` replaced by `focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10` (dark: `zinc-500` equivalents). This is the only element in the system with a designed focus ring. Beside it sits the color picker, an `h-11` ghost label around a native color input, with an icon-only clear button once a color is picked.
+- **In-page search** (`ColorSearch`, mounted on `/cards/` through `ColorsControls`): `w-full rounded-xl border border-zinc-200 bg-white/70 py-2.5 pl-11 pr-3 sm:pr-24`, leading magnifier icon at `left-4`, trailing keycap button from `sm` up (below it the placeholder needs the room). Focus: `outline-none` replaced by `focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10` (dark: `zinc-500` equivalents). This is the only element in the system with a designed focus ring. Beside it sits the color picker, an `h-11` ghost label around a native color input, with an icon-only clear button once a color is picked.
 - **Overlay search input:** borderless `bg-transparent text-sm outline-none` inside the dialog header; it relies on being autofocused when the overlay opens.
 - **Generator fields:** `rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm` textareas and `h-10` selects, each with a `text-sm font-medium text-zinc-600` label above; focus darkens the border to `zinc-400` (dark `zinc-600`).
 - **Error / disabled states:** not defined anywhere in the project.

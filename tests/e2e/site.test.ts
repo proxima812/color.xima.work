@@ -202,6 +202,23 @@ describe("tools in the header search", () => {
 	}, 20_000);
 });
 
+describe("shortcut hint", () => {
+	const agents = {
+		Cmd: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+		Ctrl: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+	};
+	for (const [key, userAgent] of Object.entries(agents)) {
+		test(`says ${key} where that is the key, and leaves phones alone`, async () => {
+			const { page } = await site.open("/cards/", { userAgent });
+			const hints = page.locator("[data-shortcut-hint]");
+			expect(await hints.evaluateAll((all) => all.map((hint) => (hint as HTMLElement).innerText.replace(/\s+/g, "")))).toEqual([`${key}+K`, `${key}+K`]);
+			await page.setViewportSize({ width: 390, height: 844 });
+			expect(await page.locator("[data-shortcut-hint]:visible").count()).toBe(0);
+			await page.context().close();
+		}, 20_000);
+	}
+});
+
 describe("unknown address", () => {
 	test("answers 404 and leads back to the catalog", async () => {
 		const { page } = await site.open("/cards/");
