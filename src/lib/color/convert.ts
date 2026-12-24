@@ -151,11 +151,11 @@ function parseHueToken(token: string): number | null {
 
 /**
  * Parses what people actually paste: hex with or without `#`, `rgb()`, `hsl()`, `oklch()` and CSS
- * color names. Alpha is accepted and ignored. Returns `null` for anything else.
+ * color names, also in two words ("dark green"). Alpha is accepted and ignored. Returns `null` for anything else.
  */
 export function parseColor(input: string): Rgb | null {
 	const text = input.trim().toLowerCase();
-	const named = CSS_COLOR_NAMES.get(text);
+	const named = CSS_COLOR_NAMES.get(text.replace(/(?<=[a-z])[\s-]+(?=[a-z])/g, ""));
 	if (named) return parseHex(named.slice(1));
 	const hex = parseHex(text.replace(/^#/, ""));
 	if (hex) return hex;
@@ -198,8 +198,9 @@ export function findColors(text: string): string[] {
 	const marked = text.match(/\b(?:rgba?|hsla?|oklch)\([^()]+\)|#[0-9a-f]{3,8}(?![0-9a-z])/gi);
 	const plain = marked ?? text.match(/(?<![0-9a-z])[0-9a-f]{6}(?![0-9a-z])/gi);
 	const names = () => {
-		const words = text.split(/[\s,;]+/).filter(Boolean);
-		return words.every((word) => toHex(word)) ? words : [];
+		// "red blue" is two colors and "dark green, light gray" is two as well, so try both ways to split.
+		const lists = [/[\s,;]+/, /[\n,;]+/].map((separator) => text.split(separator).filter((word) => word.trim()));
+		return lists.find((words) => words.every((word) => toHex(word))) ?? [];
 	};
 	const colors = (plain ?? names()).map(toHex).filter((color) => color !== null);
 	return [...new Set(colors)];

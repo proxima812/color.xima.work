@@ -46,9 +46,11 @@ describe("parsing", () => {
 		["hsl(0.5turn 100% 50%)", "#00ffff"],
 		["oklch(62.8% 0.2577 29.23)", "#ff0000"],
 		["  RebeccaPurple ", "#663399"],
+		["Dark green", "#006400"],
+		["light-golden rod yellow", "#fafad2"],
 	])("%s -> %s", (input, expected) => expect(toHex(input)).toBe(expected));
 
-	test.each(["", "#12", "#12345", "nope", "rgb(1,2)", "rgb(a,b,c)", "hsl(x 1% 1%)", "oklch(1)", "url(#x)"])(
+	test.each(["", "#12", "#12345", "nope", "red blue", "rgb(1,2)", "rgb(a,b,c)", "hsl(x 1% 1%)", "oklch(1)", "url(#x)"])(
 		"rejects %p",
 		(input) => expect(toHex(input)).toBeNull(),
 	);
@@ -242,6 +244,7 @@ describe("findColors", () => {
 		["CSS", ":root { --a: #fff; --facade: rgb(255 0 0 / 50%); --c: oklch(0 0 0); --d: #fff }", ["#ffffff", "#ff0000", "#000000"]],
 		["an array", '["264653","2a9d8f"]', ["#264653", "#2a9d8f"]],
 		["names", "tomato, white navy", ["#ff6347", "#ffffff", "#000080"]],
+		["names in two words", "dark green, Light Gray\nred", ["#006400", "#d3d3d3", "#ff0000"]],
 		["ordinary text", "a red and a white one", []],
 		["an anchor", "see #section-2 and #added-later", []],
 		["nothing", "", []],

@@ -26092,7 +26092,7 @@ function parseHueToken(token) {
 }
 function parseColor(input) {
   const text = input.trim().toLowerCase();
-  const named = CSS_COLOR_NAMES.get(text);
+  const named = CSS_COLOR_NAMES.get(text.replace(/(?<=[a-z])[\s-]+(?=[a-z])/g, ""));
   if (named)
     return parseHex(named.slice(1));
   const hex = parseHex(text.replace(/^#/, ""));
@@ -32183,6 +32183,9 @@ ${picks.map((pick2) => `- ${pick2.title}: ${pick2.description}
     }),
     annotations: readOnly
   }, ({ base, harmony, size, options, seed = newSeed(), name, format, notation }) => {
+    if (base && !toHex(base)) {
+      throw new Error(`"${base}" is not a color. Pass a color code or a CSS color name as base. For a mood, a thing or a business use search_palettes, for example with query "${base}".`);
+    }
     if (options > 1) {
       const harmonies = [...new Set([...harmony ? [harmony] : [], ...HARMONIES])].slice(0, options);
       const all = harmonies.map((kind, index) => base ? { colors: createPalette(base, kind, size), again: `harmony: ${kind}` } : { colors: randomPalette({ size, harmony, random: createRandom(seed + index) }), again: `seed: ${seed + index}` });
