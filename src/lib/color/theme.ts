@@ -1,4 +1,4 @@
-import { bestTextColor, contrastRatio, ensureContrast } from "./contrast";
+import { bestTextColor, blend, contrastRatio, ensureContrast } from "./contrast";
 import { formatOklch, hexToOklch, mixColors, normalizeHue, oklchToHex, requireColor, rgbToHex } from "./convert";
 
 /** Same names as shadcn/ui, so a theme drops into any project that uses it. `link` is the one addition. */
@@ -100,6 +100,21 @@ function visiblePrimary(brand: string, mode: "light" | "dark", { background, for
 	return hexToOklch(brand).c < 0.02 ? foreground : ensureContrast(brand, background, 3);
 }
 
+/**
+ * shadcn/ui writes `destructive` as text on a 10% tint of itself (20% in dark mode).
+ * A red that reads there still works as a filled button.
+ */
+function readableRed(red: string, mode: "light" | "dark", surfaces: readonly string[]): string {
+	const tint = mode === "light" ? 0.1 : 0.2;
+	const color = hexToOklch(red);
+	const step = mode === "light" ? -0.005 : 0.005;
+	for (let l = color.l; l > 0 && l < 1; l += step) {
+		const candidate = oklchToHex({ ...color, l });
+		if (surfaces.every((surface) => contrastRatio(candidate, blend(candidate, surface, tint)) >= 4.5)) return candidate;
+	}
+	return red;
+}
+
 /** What one mode is made of before contrast fixes and derived tokens. */
 interface ThemeParts {
 	background: string;
@@ -195,6 +210,7 @@ export function createTheme(brand: string, neutral: Neutral = "tinted", palette:
 	const build = (mode: "light" | "dark", destructive: string, chartLightness: number): ThemeColors => {
 		const parts = neutral === "gray" ? plain[mode] : colored[mode];
 		const { background, foreground, card } = parts;
+		const red = readableRed(destructive, mode, [background, card]);
 		const modePrimary = visiblePrimary(primary, mode, parts);
 		const derived = CHART_HUES.map((offset) =>
 			oklchToHex({ l: chartLightness, c: Math.max(0.1, Math.min(c, 0.17)), h: normalizeHue(h + offset) }),
@@ -217,8 +233,8 @@ export function createTheme(brand: string, neutral: Neutral = "tinted", palette:
 			"muted-foreground": readableOn(parts.mutedText, [parts.muted, background, card]),
 			accent: parts.accent,
 			"accent-foreground": readableOn(parts.accentText, [parts.accent]),
-			destructive,
-			"destructive-foreground": textOn(destructive),
+			destructive: red,
+			"destructive-foreground": textOn(red),
 			border: parts.border,
 			input: parts.input,
 			ring: readableOn(primary, [background, card], 3),
