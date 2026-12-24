@@ -36,6 +36,10 @@ export function getGeneratorGradientPath(): string {
 	return normalizePath("/generator/gradient/");
 }
 
+export function getGeneratorScalePath(): string {
+	return normalizePath("/generator/scale/");
+}
+
 export function getGeneratorThemePath(): string {
 	return normalizePath("/generator/theme/");
 }

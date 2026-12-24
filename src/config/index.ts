@@ -10,6 +10,7 @@ export {
 	getGeneratorGradientPath,
 	getGeneratorMeshPath,
 	getGeneratorPalettePath,
+	getGeneratorScalePath,
 	getGeneratorThemePath,
 	getGeneratorPresetsPath,
 	getGradientPath,

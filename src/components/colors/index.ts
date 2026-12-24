@@ -16,4 +16,5 @@ export { default as MeshGenerator } from "./MeshGenerator.astro";
 export { default as InstagramPostGenerator } from "./InstagramPostGenerator.astro";
 export { default as PaletteGenerator } from "./PaletteGenerator.astro";
 export { default as GradientBuilder } from "./GradientBuilder.astro";
+export { default as ScaleGenerator } from "./ScaleGenerator.astro";
 export { default as ThemeGenerator } from "./ThemeGenerator.astro";

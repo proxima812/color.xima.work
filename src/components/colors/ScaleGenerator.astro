@@ -1,0 +1,308 @@
+---
+import { bestTextColor, createScale, TOKEN_FORMATS, type TokenFormat } from "@/lib/color";
+import { Icon } from "astro-icon/components";
+
+// Rendered on the server, so the page shows a real scale before the script runs.
+const brand = "#7c3aed";
+const scale = createScale(brand);
+const variables = scale.map(({ step, hex }) => `--s-${step}:${hex}`).join(";");
+
+const formatLabels: Record<TokenFormat, string> = { css: "CSS", tailwind: "Tailwind v4", scss: "SCSS", json: "JSON" };
+const formats = [...TOKEN_FORMATS].sort((a, b) => Number(b === "tailwind") - Number(a === "tailwind"));
+
+const ghostButton =
+	"inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100";
+const solidButton =
+	"inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-zinc-950 font-medium text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:outline-zinc-100";
+const inputClass =
+	"h-9 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 aria-invalid:border-red-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-600 dark:aria-invalid:border-red-500";
+
+/** Two samples of one interface. Light surfaces use the light end of the scale, dark ones the dark end. */
+const samples = [
+	{ mode: "light", page: "bg-white text-zinc-950", soft: "bg-(--s-50) border-(--s-200)", badge: "bg-(--s-100) text-(--s-800)", link: "text-(--s-700)", bar: "bg-(--s-200)" },
+	{ mode: "dark", page: "bg-zinc-950 text-zinc-50", soft: "bg-(--s-950) border-(--s-900)", badge: "bg-(--s-900) text-(--s-100)", link: "text-(--s-300)", bar: "bg-(--s-800)" },
+];
+---
+
+<section class="space-y-8" data-scale-generator>
+	<header class="space-y-4">
+		<p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Generator</p>
+		<h1 class="max-w-3xl text-5xl font-semibold leading-none tracking-tight text-zinc-950 md:text-6xl dark:text-zinc-50">
+			Make a Tailwind color scale
+		</h1>
+		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+			Turn one color into every shade from 50 to 950. Your color stays exactly as it is, on the step where it fits best.
+		</p>
+	</header>
+
+	<div class="space-y-4">
+		<form class="flex flex-wrap items-center gap-2" data-scale-form>
+			<input
+				type="color"
+				value={brand}
+				class="h-9 w-12 cursor-pointer rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-950"
+				data-scale-picker
+				aria-label="Pick a color"
+			/>
+			<input
+				value={brand}
+				class={`${inputClass} w-40`}
+				autocomplete="off"
+				spellcheck="false"
+				data-scale-color
+				aria-label="Color, for example #7c3aed"
+				aria-describedby="scale-color-error"
+			/>
+			<label class="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+				Name
+				<input value="brand" class={`${inputClass} w-28`} maxlength="30" autocomplete="off" spellcheck="false" data-scale-name />
+			</label>
+			<button type="button" class={ghostButton} data-scale-random>
+				<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
+				Random
+			</button>
+			<button type="button" class={`${ghostButton} sm:ml-auto`} data-scale-share>
+				<Icon name="mdi:link-variant" class="h-4 w-4" aria-hidden="true" />
+				<span data-scale-share-label>Copy link</span>
+			</button>
+		</form>
+		<p id="scale-color-error" class="text-sm text-zinc-600 dark:text-zinc-300" role="alert" data-scale-error hidden></p>
+
+		<ul class="grid overflow-hidden rounded-xl ring-1 ring-black/5 md:grid-cols-11 dark:ring-white/10" aria-label="Scale">
+			{
+				scale.map(({ step, hex, base }) => (
+					<li>
+						<button
+							type="button"
+							class="flex h-11 w-full cursor-pointer items-center gap-3 px-4 text-left text-xs focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current md:h-36 md:flex-col md:items-start md:justify-end md:gap-0.5 md:px-2.5 md:py-3"
+							style={`background:${hex};color:${bestTextColor(hex)}`}
+							data-scale-step={step}
+							aria-label={`Copy ${step}, ${hex}${base ? ", your color" : ""}`}
+						>
+							<span class="h-1.5 w-1.5 rounded-full bg-current max-md:order-last md:mb-auto" data-step-dot hidden={!base} />
+							<span class="w-8 text-sm font-semibold md:w-auto">{step}</span>{" "}
+							<span class="tabular-nums" data-step-hex>{hex}</span>
+						</button>
+					</li>
+				))
+			}
+		</ul>
+		<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" aria-live="polite" data-scale-note></p>
+	</div>
+
+	<div class="grid gap-6 lg:grid-cols-2">
+		<div class="min-w-0 space-y-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div
+					class="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 text-xs font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+					role="group"
+					aria-label="Code format"
+				>
+					{
+						formats.map((format, index) => (
+							<button
+								type="button"
+								class="cursor-pointer rounded-xl px-2.5 py-1.5 transition focus-visible:outline-2 focus-visible:outline-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50 dark:focus-visible:outline-zinc-100 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-950"
+								data-scale-format={format}
+								aria-pressed={index === 0 ? "true" : "false"}
+							>
+								{formatLabels[format]}
+							</button>
+						))
+					}
+				</div>
+				<button type="button" class={`${solidButton} px-3 py-2 text-xs`} data-scale-copy>
+					<Icon name="mdi:content-copy" aria-hidden="true" />
+					<span data-scale-copy-label>Copy</span>
+				</button>
+			</div>
+			<label class="inline-flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+				<input type="checkbox" class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" data-scale-oklch />
+				Use oklch()
+			</label>
+			<pre
+				class="overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs leading-6 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+				tabindex="0"
+				aria-label="Scale code"><code data-scale-code /></pre>
+			<p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400" data-scale-hint></p>
+		</div>
+
+		<div class="grid min-w-0 gap-4" style={variables} data-scale-samples>
+			{
+				samples.map(({ mode, page, soft, badge, link, bar }) => (
+					<div
+						class={`flex min-w-0 flex-col justify-center gap-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800 ${page}`}
+						role="img"
+						aria-label={`The scale used in a ${mode} interface`}
+					>
+						<div class="flex items-center justify-between gap-3 text-sm">
+							<span class="font-semibold">Storage</span>
+							<span class={`rounded-lg px-2 py-1 text-xs font-medium ${badge}`}>Pro plan</span>
+						</div>
+						<div class={`space-y-3 rounded-xl border p-4 text-sm ${soft}`}>
+							<span class="block">72 of 100 GB used</span>
+							<span class={`block h-2 overflow-hidden rounded-full ${bar}`}>
+								<span class="block h-full w-[72%] rounded-full bg-(--s-500)" />
+							</span>
+						</div>
+						<div class="flex items-center gap-4 text-sm font-medium">
+							<span class="rounded-xl bg-(--s-600) px-3.5 py-2" style="color:var(--s-on-600)">Add space</span>
+							<span class={`underline underline-offset-4 ${link}`}>See files</span>
+						</div>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<script>
+	import {
+		bestTextColor,
+		contrastRatio,
+		createScale,
+		formatTokens,
+		randomPalette,
+		slugifyTokenName,
+		toHex,
+		type TokenFormat,
+	} from "@/lib/color";
+	import { copyText, flashLabel } from "@/scripts/clipboard";
+
+	const root = document.querySelector<HTMLElement>("[data-scale-generator]")!;
+	const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+	const findAll = <T extends HTMLElement>(selector: string) => Array.from(root.querySelectorAll<T>(selector));
+
+	const picker = find<HTMLInputElement>("[data-scale-picker]");
+	const colorInput = find<HTMLInputElement>("[data-scale-color]");
+	const nameInput = find<HTMLInputElement>("[data-scale-name]");
+	const oklchToggle = find<HTMLInputElement>("[data-scale-oklch]");
+	const error = find("[data-scale-error]");
+	const samples = find("[data-scale-samples]");
+	const code = find("[data-scale-code]");
+	const stepButtons = findAll<HTMLButtonElement>("[data-scale-step]");
+	const formatButtons = findAll<HTMLButtonElement>("[data-scale-format]");
+
+	const params = new URLSearchParams(window.location.search);
+	let color = toHex(params.get("color") ?? "") ?? picker.value;
+	let format: TokenFormat = "tailwind";
+	let urlTimer: number | undefined;
+	nameInput.value = slugifyTokenName(params.get("name") ?? "brand").slice(0, 30);
+
+	const name = () => slugifyTokenName(nameInput.value || "brand");
+
+	function currentUrl(): string {
+		const url = new URL(window.location.href);
+		url.search = "";
+		url.searchParams.set("color", color.slice(1));
+		if (name() !== "brand") url.searchParams.set("name", name());
+		return url.toString();
+	}
+
+	function hint(): string {
+		const prefix = name();
+		if (format === "tailwind") return `Paste it into your main CSS file, then use classes like bg-${prefix}-600 and text-${prefix}-700.`;
+		if (format === "css") return `Use the colors as var(--${prefix}-600).`;
+		if (format === "scss") return `Use the colors as $${prefix}-600.`;
+		return "For design tools and scripts. JSON always holds hex.";
+	}
+
+	function render() {
+		const scale = createScale(color);
+		scale.forEach(({ step, hex, base }, index) => {
+			const button = stepButtons[index];
+			button.style.background = hex;
+			button.style.color = bestTextColor(hex);
+			button.setAttribute("aria-label", `Copy ${step}, ${hex}${base ? ", your color" : ""}`);
+			button.querySelector("[data-step-hex]")!.textContent = hex;
+			button.querySelector<HTMLElement>("[data-step-dot]")!.hidden = !base;
+			samples.style.setProperty(`--s-${step}`, hex);
+			if (step === 600) samples.style.setProperty("--s-on-600", bestTextColor(hex));
+		});
+
+		const base = scale.find((entry) => entry.base)!;
+		const onWhite = scale.find(({ hex }) => contrastRatio(hex, "#ffffff") >= 4.5);
+		const onBlack = scale.findLast(({ hex }) => contrastRatio(hex, "#09090b") >= 4.5);
+		find("[data-scale-note]").textContent = [
+			`Your color is ${base.step}.`,
+			onWhite && `On white, ${onWhite.step} and darker are readable as text.`,
+			onBlack && `On black, ${onBlack.step} and lighter are.`,
+		]
+			.filter(Boolean)
+			.join(" ");
+
+		code.textContent = formatTokens(
+			scale.map(({ step, hex }) => ({ name: `${name()}-${step}`, hex })),
+			format,
+			{ notation: oklchToggle.checked ? "oklch" : "hex" },
+		);
+		oklchToggle.disabled = format === "json";
+		formatButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scaleFormat === format)));
+		find("[data-scale-hint]").textContent = hint();
+		picker.value = color;
+
+		window.clearTimeout(urlTimer);
+		urlTimer = window.setTimeout(() => window.history.replaceState(null, "", currentUrl()), 200);
+	}
+
+	function apply(next: string) {
+		color = next;
+		colorInput.setAttribute("aria-invalid", "false");
+		error.hidden = true;
+		render();
+	}
+	function setColor(next: string) {
+		colorInput.value = next;
+		apply(next);
+	}
+
+	picker.addEventListener("input", () => setColor(picker.value));
+	// A finished color applies while typing; the text itself is left alone.
+	colorInput.addEventListener("input", () => {
+		const typed = toHex(colorInput.value);
+		if (typed) apply(typed);
+	});
+	function finishTyping() {
+		const typed = toHex(colorInput.value);
+		if (typed) return setColor(typed);
+		colorInput.setAttribute("aria-invalid", "true");
+		error.textContent = "That is not a color yet. Try #7c3aed, rgb(124 58 237), or a name like tomato.";
+		error.hidden = false;
+	}
+	colorInput.addEventListener("change", finishTyping);
+	find("[data-scale-form]").addEventListener("submit", (event) => {
+		event.preventDefault();
+		finishTyping();
+	});
+	nameInput.addEventListener("input", render);
+	nameInput.addEventListener("change", () => {
+		nameInput.value = name();
+	});
+	find("[data-scale-random]").addEventListener("click", () => {
+		const colors = randomPalette({ size: 5 });
+		setColor(colors[Math.floor(Math.random() * colors.length)]);
+	});
+
+	formatButtons.forEach((button) => {
+		button.addEventListener("click", () => {
+			format = button.dataset.scaleFormat as TokenFormat;
+			render();
+		});
+	});
+	oklchToggle.addEventListener("change", render);
+
+	stepButtons.forEach((button, index) => {
+		const label = button.querySelector<HTMLElement>("[data-step-hex]")!;
+		button.addEventListener("click", async () => {
+			if (await copyText(createScale(color)[index].hex)) flashLabel(label);
+		});
+	});
+	find("[data-scale-copy]").addEventListener("click", async () => {
+		if (await copyText(code.textContent ?? "")) flashLabel(find("[data-scale-copy-label]"));
+	});
+	find("[data-scale-share]").addEventListener("click", async () => {
+		if (await copyText(currentUrl())) flashLabel(find("[data-scale-share-label]"), "Link copied");
+	});
+
+	setColor(color);
+</script>

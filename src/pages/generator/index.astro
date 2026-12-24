@@ -7,16 +7,18 @@ import {
 	getGeneratorPalettePath,
 	getGeneratorPath,
 	getGeneratorPresetsPath,
+	getGeneratorScalePath,
 	getGeneratorThemePath,
 } from "@/config";
 import { buildColorCards } from "@/data";
 import { BaseLayout } from "@/layouts";
-import { createPalette, createTheme, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
+import { createPalette, createScale, createTheme, DEFAULT_GRADIENT, gradientStyle } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 
 const cards = buildColorCards(await getCollection("colors"));
 const presetClass = cards[0]?.className ?? "";
 const palette = createPalette("#7c3aed");
+const scale = createScale("#7c3aed");
 const theme = createTheme("#7c3aed");
 const gradient = gradientStyle(DEFAULT_GRADIENT).backgroundImage;
 
@@ -44,6 +46,13 @@ const generators = [
 		href: getGeneratorThemePath(),
 		icon: "mdi:theme-light-dark",
 		preview: "theme" as const,
+	},
+	{
+		title: "Tailwind scale",
+		description: "Turn one color into every shade from 50 to 950 and copy it as a Tailwind CSS v4 theme.",
+		href: getGeneratorScalePath(),
+		icon: "mdi:gradient-vertical",
+		preview: "scale" as const,
 	},
 	{
 		title: "Presets",
@@ -95,6 +104,13 @@ const generators = [
 						{generator.preview === "palette" && (
 							<div class={`${previewClass} flex overflow-hidden`} aria-hidden="true">
 								{palette.map((hex) => (
+									<div class="flex-1" style={`background-color:${hex}`} />
+								))}
+							</div>
+						)}
+						{generator.preview === "scale" && (
+							<div class={`${previewClass} flex flex-col overflow-hidden`} aria-hidden="true">
+								{scale.map(({ hex }) => (
 									<div class="flex-1" style={`background-color:${hex}`} />
 								))}
 							</div>

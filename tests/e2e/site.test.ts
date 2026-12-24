@@ -18,6 +18,7 @@ const routes = [
 	"/generator/",
 	"/generator/gradient/",
 	"/generator/palette/",
+	"/generator/scale/",
 	"/generator/theme/",
 	"/generator/presets/",
 	"/generator/mesh/",
@@ -571,6 +572,38 @@ describe("theme generator", () => {
 		await page.fill("[data-theme-brand]", "#2563eb");
 		await page.waitForTimeout(1600);
 		expect(await label.textContent()).toBe("#2563eb");
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("scale generator", () => {
+	test("a color and a name become Tailwind code, and the link reopens both", async () => {
+		const { page, errors } = await site.open("/generator/scale/");
+		await page.fill("[data-scale-color]", "tomato");
+		await page.fill("[data-scale-name]", "Main Red");
+		const code = page.locator("[data-scale-code]");
+		expect(await code.textContent()).toContain("--color-main-red-400: #ff6347;");
+		expect(await page.textContent("[data-scale-note]")).toContain("Your color is 400.");
+		await page.click("[data-scale-share]");
+		await page.getByText("Link copied").waitFor();
+		await page.goto(await readClipboard(page));
+		expect(await code.textContent()).toContain("--color-main-red-400: #ff6347;");
+		await page.click("[data-scale-format=css]");
+		expect(await code.textContent()).toContain("--main-red-400: #ff6347;");
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("copies one step and explains a wrong color", async () => {
+		const { page } = await site.open("/generator/scale/?color=2563eb");
+		const step = page.locator("[data-scale-step='600']");
+		const hex = (await step.locator("[data-step-hex]").textContent()) ?? "";
+		await step.click();
+		await step.getByText("Copied").waitFor();
+		expect(await readClipboard(page)).toBe(hex);
+		await page.fill("[data-scale-color]", "nope");
+		await page.keyboard.press("Enter");
+		await page.getByText("That is not a color yet").waitFor();
 		await page.context().close();
 	}, 20_000);
 });
