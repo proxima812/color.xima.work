@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import colors from "@/data/colors.json";
 import { buildCssSnippetMap } from "@/data/css-snippets";
+import { colorWord, describeGradient } from "@/data/descriptions";
+import { extractRuleColors } from "@/data/gradient-colors";
 import { picks } from "@/data/picks";
 import { getCardTags, tagOrder } from "@/data/tags";
 
@@ -72,5 +74,23 @@ describe("gradient catalog", () => {
 			return /\bborder\s*:/.test(css) && !css.includes("background-origin: border-box");
 		});
 		expect(lined).toEqual([]);
+	});
+});
+
+describe("descriptions", () => {
+	test("name the colors that are really there", () => {
+		const words = ["#ef4444", "#fda4af", "#f97316", "#8b4513", "#f5deb3", "#facc15", "#22c55e", "#3b82f6", "#a855f7", "#808080", "#0a0a0a", "#fafafa"].map(colorWord);
+		expect(words).toEqual(["red", "pink", "orange", "brown", "beige", "yellow", "green", "blue", "purple", "gray", "black", "white"]);
+		expect(describeGradient("linear-sky-tilt", ["#eff6ff", "#93c5fd", "#2563eb"])).toStartWith("Blue and white linear gradient.");
+		expect(describeGradient("flag-slovenia", ["#ffffff", "#0000ff", "#ff0000"])).toStartWith("Gradient in the colors of the Slovenia flag: white, blue, and red.");
+	});
+
+	test("fit a search result for every gradient", () => {
+		for (const { name, className } of colors) {
+			const description = describeGradient(name, extractRuleColors(snippets[className].css));
+			expect(description.length, name).toBeLessThanOrEqual(160);
+			expect(description, name).toMatch(/^[A-Z].+\. Copy it as/);
+			expect(description, name).not.toMatch(/undefined|  |(\b\w+) \1\b/);
+		}
 	});
 });

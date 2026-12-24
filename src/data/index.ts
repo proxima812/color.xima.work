@@ -3,7 +3,7 @@ export type { ColorCardItem } from "./color-cards";
 export { buildCssSnippetMap, getGradientsCssText, getLinearGradient, getLiteralStopColors } from "./css-snippets";
 export { highlightSnippet } from "./highlight";
 export type { CssSnippetFormats, NativeSnippet } from "./css-snippets";
-export { getDescription } from "./descriptions";
+export { describeGradient } from "./descriptions";
 export { getCardTags, tagOrder } from "./tags";
 export type { TagId } from "./tags";
 export { extractRuleColors, gradientColorDistance, gradientLightness } from "./gradient-colors";
