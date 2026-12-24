@@ -13,6 +13,7 @@
     "og": "node scripts/generate-og.mjs",
     "og:pages": "bun scripts/og-pages.ts",
     "readme:images": "bun scripts/readme-images.ts",
+    "readme:demo": "bun scripts/readme-demo.ts",
     "check": "astro check",
     "test": "bun test --timeout 30000 tests/unit tests/mcp",
     "test:e2e": "bun test tests/e2e"

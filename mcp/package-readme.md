@@ -15,7 +15,7 @@ Needs Node.js 20 or later.
 | Command | What it does |
 | --- | --- |
 | `palette [color]` | Makes a palette around a color, or a random one |
-| `palettes <words>` | Finds a hand-picked palette by business, mood or color |
+| `palettes <words>` | Finds a ready palette by business, mood or color |
 | `gradients <words>` | Finds a CSS gradient by mood, material, color or use |
 | `gradient <name>` | Prints the code: CSS, Tailwind, React, SCSS, SwiftUI or Flutter |
 | `theme <color...>` | Makes a light and dark theme: CSS, Tailwind or shadcn/ui |
