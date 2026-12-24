@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { Page } from "playwright-core";
 import colors from "@/data/colors.json";
+import { readyPalettes } from "@/data/palettes";
 import { contrastRatio, evenStops, GRADIENT_SPACES, GRADIENT_TYPES, gradientStyle, hexToOklch, meshStyle } from "@/lib/color";
 import { readClipboard, startSite, type Site } from "./helpers";
 
@@ -280,11 +281,12 @@ describe("ready palettes", () => {
 		expect(await readClipboard(page)).toBe("#3b2314, #a4501f, #e8a24c, #f6d9a8, #fff8ec");
 		await page.click("[data-palettes-save]:visible >> nth=0");
 
+		const dark = readyPalettes.filter(({ tag }) => tag === "dark").length;
 		await page.click("[data-palettes-mood=dark]");
 		await page.fill("[data-palettes-search]", "");
-		expect((await names()).length).toBe(8);
+		expect((await names()).length).toBe(dark);
 		await page.reload();
-		expect((await names()).length).toBe(8);
+		expect((await names()).length).toBe(dark);
 
 		await page.goto(`${site.url}/palettes/?q=zzzz`);
 		expect(await page.locator("[data-palettes-empty]").isVisible()).toBe(true);

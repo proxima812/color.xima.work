@@ -47,6 +47,10 @@ describe("ready palettes", () => {
 			["minimalist blog", "blog"],
 			["cozy bakery", "bakery"],
 			["real estate", "real estate"],
+			["synthwave", "cyberpunk"],
+			["Valentine's day", "wedding"],
+			["ice cream truck", "sweets"],
+			["ski resort", "outdoor"],
 		]) {
 			expect(uses(query), query).toContain(use);
 		}
