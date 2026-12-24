@@ -2,9 +2,11 @@ import { describe, expect, test } from "bun:test";
 import {
 	blend,
 	contrastRatio,
+	createPalette,
 	createRandom,
 	createTheme,
 	formatTheme,
+	HARMONIES,
 	hexToOklch,
 	NEUTRALS,
 	pickBrand,
@@ -49,7 +51,7 @@ describe("theme", () => {
 
 	test("a palette gives the page, the text and the accents, and stays readable", () => {
 		const failures: string[] = [];
-		const random = Array.from({ length: 40 }, (_, seed) => randomPalette({ size: 2 + (seed % 9), random: createRandom(seed) }));
+		const random = Array.from({ length: 3000 }, (_, seed) => randomPalette({ size: 2 + (seed % 9), random: createRandom(seed) }));
 		for (const colors of [...readyPalettes.map((palette) => [...palette.colors]), ...random, ["#ff0000", "#00ff00"], ["#777777", "#808080"]]) {
 			const brand = pickBrand(colors);
 			for (const neutral of NEUTRALS) {
@@ -71,6 +73,27 @@ describe("theme", () => {
 		// The bright green leads, not the near-black next to it.
 		const terminal = readyPalettes.find(({ name }) => name === "terminal")!.colors;
 		expect(pickBrand(terminal)).toBe("#22c55e");
+	});
+
+	test("a page made from a generated palette is calm, and cards still stand out on it", () => {
+		const chroma = (hex: string) => hexToOklch(hex).c;
+		for (const brand of ["#0f766e", "#ff5a1f", "#2563eb", "#7c3aed", "#facc15", "#fef08a"]) {
+			for (const harmony of HARMONIES) {
+				const { light, dark } = createTheme(brand, "tinted", createPalette(brand, harmony));
+				expect(chroma(light.background), `${brand} ${harmony}`).toBeLessThan(0.012);
+				expect(hexToOklch(light.background).l, `${brand} ${harmony}`).toBeGreaterThan(0.975);
+				expect(chroma(dark.background), `${brand} ${harmony}`).toBeLessThan(0.026);
+				for (const { background, card, border } of [light, dark]) {
+					expect(hexToOklch(card).l).toBeGreaterThan(hexToOklch(background).l + 0.008);
+					expect(contrastRatio(border, background)).toBeGreaterThan(1.15);
+				}
+			}
+		}
+	});
+
+	test("ready palettes keep their own paper color as the page", () => {
+		const moved = readyPalettes.filter(({ colors }) => createTheme(pickBrand(colors), "tinted", colors).light.background !== colors.at(-1));
+		expect(moved.map(({ name }) => name)).toEqual(["midnight-studio", "campfire", "old-postcard", "canyon", "chili-chocolate"]);
 	});
 
 	test("the brand color is primary, unchanged in light mode wherever it can be seen", () => {

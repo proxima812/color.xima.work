@@ -31793,13 +31793,19 @@ function brandParts(primary, neutral) {
     }
   };
 }
+function lightPage(paper) {
+  const { l, c, h } = hexToOklch(paper);
+  return l >= 0.95 && c <= 0.035 ? paper : oklchToHex({ l: 0.982, c: Math.min(c, 0.008), h });
+}
+function darkPage(ink) {
+  const { l, c, h } = hexToOklch(ink);
+  return l <= 0.2 ? oklchToHex({ l, c: Math.min(c, 0.05), h }) : oklchToHex({ l: 0.2, c: Math.min(c, 0.022), h });
+}
 function paletteParts(palette, primary) {
   const { ink, paper, accents } = readPalette(palette);
   const second = accents.find((color) => color !== primary) ?? primary;
-  const page = hexToOklch(paper);
-  const night = hexToOklch(ink);
-  const light = oklchToHex({ ...page, l: Math.max(page.l, 0.95), c: Math.min(page.c, 0.04) });
-  const dark = oklchToHex({ ...night, l: Math.min(night.l, 0.2), c: Math.min(night.c, 0.05) });
+  const light = lightPage(paper);
+  const dark = darkPage(ink);
   const parts = (background, foreground, card, tint) => {
     const accent = mixColors(background, second, tint);
     const step = (amount) => mixColors(background, foreground, amount);

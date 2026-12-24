@@ -162,14 +162,27 @@ function brandParts(primary: string, neutral: Neutral): Record<"light" | "dark",
 	};
 }
 
+/**
+ * The page in light mode. A palette that ends in a paper color keeps it exact. A stronger color, like the pale green
+ * or peach at the end of a generated palette, would flood the whole page, so only its hue stays.
+ */
+function lightPage(paper: string): string {
+	const { l, c, h } = hexToOklch(paper);
+	return l >= 0.95 && c <= 0.035 ? paper : oklchToHex({ l: 0.982, c: Math.min(c, 0.008), h });
+}
+
+/** The page in dark mode, by the same rule: an ink that is dark enough stays, any other gives its hue. */
+function darkPage(ink: string): string {
+	const { l, c, h } = hexToOklch(ink);
+	return l <= 0.2 ? oklchToHex({ l, c: Math.min(c, 0.05), h }) : oklchToHex({ l: 0.2, c: Math.min(c, 0.022), h });
+}
+
 /** The palette's lightest color is the page, its darkest the text; the dark mode turns that around. */
 function paletteParts(palette: readonly string[], primary: string): Record<"light" | "dark", ThemeParts> {
 	const { ink, paper, accents } = readPalette(palette);
 	const second = accents.find((color) => color !== primary) ?? primary;
-	const page = hexToOklch(paper);
-	const night = hexToOklch(ink);
-	const light = oklchToHex({ ...page, l: Math.max(page.l, 0.95), c: Math.min(page.c, 0.04) });
-	const dark = oklchToHex({ ...night, l: Math.min(night.l, 0.2), c: Math.min(night.c, 0.05) });
+	const light = lightPage(paper);
+	const dark = darkPage(ink);
 	const parts = (background: string, foreground: string, card: string, tint: number): ThemeParts => {
 		const accent = mixColors(background, second, tint);
 		const step = (amount: number) => mixColors(background, foreground, amount);
@@ -196,8 +209,8 @@ function paletteParts(palette: readonly string[], primary: string): Record<"ligh
  * Light and dark themes from one brand color. The brand color stays exact as `primary`, unless it
  * would disappear into the page: near-white on a light one, near-black on a dark one.
  *
- * With a `palette`, its other colors are used too: the lightest for the page, the darkest for text, the
- * rest for accents and charts. Gray neutrals keep the page plain and take only accents and charts.
+ * With a `palette`, its other colors are used too: the lightest for the page (only its hue when it is too
+ * strong for that), the darkest for text, the rest for accents and charts. Gray neutrals keep the page plain and take only accents and charts.
  */
 export function createTheme(brand: string, neutral: Neutral = "tinted", palette: readonly string[] = []): Theme {
 	const primary = rgbToHex(requireColor(brand));
