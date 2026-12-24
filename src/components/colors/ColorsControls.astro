@@ -14,7 +14,7 @@ interface Props {
 const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 ---
 
-<div class="mb-8 flex flex-wrap items-center gap-2" data-colors-inline-search>
+<div class="mb-4 flex flex-wrap items-center gap-2 sm:mb-8" data-colors-inline-search>
 	<div class="min-w-0 flex-1 basis-64">
 		<ColorSearch />
 	</div>
@@ -43,7 +43,7 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 />
 
 <p
-	class="mb-8 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+	class="mb-4 text-xs font-medium text-zinc-500 sm:mb-8 dark:text-zinc-400"
 	data-colors-count
 	aria-live="polite"
 >
@@ -244,4 +244,8 @@ const { tagOptions, tagCounts, tagExampleClassName, totalCount } = Astro.props;
 	setPickedColor(pickedColor);
 	updateTagButtons();
 	applyFilters();
+	// A link can choose a family that sits off screen on a phone. Only the row moves, never the page.
+	const tagRow = root?.querySelector<HTMLElement>("[data-tag-filters]");
+	const chosen = tagRow?.querySelector<HTMLElement>("[aria-pressed=true]");
+	if (tagRow && chosen) tagRow.scrollLeft = chosen.offsetLeft - (tagRow.clientWidth - chosen.offsetWidth) / 2;
 </script>

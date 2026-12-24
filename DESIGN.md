@@ -19,12 +19,6 @@ colors:
   focus-blue: "oklch(62.3% 0.214 259.815)"
   link-underline-blue: "oklch(70.7% 0.165 254.624)"
 typography:
-  display:
-    fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "3.5rem"
-    fontWeight: 600
-    lineHeight: "3.75rem"
-    letterSpacing: "-1.2px"
   headline:
     fontFamily: "ui-sans-serif, system-ui, sans-serif"
     fontSize: "3rem"
@@ -170,7 +164,6 @@ This is the Tailwind v4 default stack, inherited by preflight. No `font-family` 
 
 ### Hierarchy
 
-- **Display** (600, `text-[56px]`, `leading-15` = 3.75rem, `tracking-[-1.2px]`): the gallery title in `ColorsHeader`. Only one instance.
 - **Headline** (600, `text-5xl` = 3rem, `sm:text-7xl` on the landing page, `md:text-6xl` in the generator, `tracking-tight`, `leading-none`): page `<h1>` on landing, detail, collection, and generator.
 - **Title** (600, `text-xl` = 1.25rem, `tracking-tight`): section headings such as "Copy styles".
 - **Lead** (400, `text-lg` = 1.125rem, `leading-relaxed`, `text-zinc-500`): the one-sentence description under a page heading; constrained to `max-w-xl` / `max-w-2xl`.
@@ -189,12 +182,13 @@ The shell is one centred column: `mx-auto w-full max-w-5xl px-5 py-12` on `<main
 - **Header:** `sticky top-5 z-50 mb-10`, an inner surface at `px-5 py-2.5 rounded-xl` with `bg-white/50 dark:bg-black/50 backdrop-blur-lg`. It is a floating bar, not a full-bleed band.
 - **Footer:** in the normal flow, a `rounded-xl` panel at container width: name and one line on the left; Generators, Categories, Picks and Project as link columns (four from `md`, two below; the name moves above them below `lg`).
 - **Gallery grid:** `grid grid-cols-1 md:grid-cols-2 gap-16` (`ColorsGrid`). The 4rem gutter is the deliberate breathing room between specimens; it is larger than any padding value in the system.
+- **Gallery top on a phone:** heading, one line, search, color picker, one row of chips, count, and the first card all start inside 390x844.
 - **Card internals:** stacked on mobile, `sm:grid-cols-[8.5rem_minmax(0,1fr)]` from the `sm` breakpoint — a fixed 8.5rem preview column beside a fluid meta column.
 - **Generator:** `lg:grid-cols-[minmax(0,1fr)_18rem]` — fluid preview beside a fixed 18rem control rail (20rem in the gradient generator, whose rail holds stop rows).
 - **Search overlay:** `mt-24`, `w-[calc(100%-2.5rem)] max-w-xl`, results capped at `max-h-80 overflow-auto`.
 - **Landing showcase band:** the one full-bleed element in the system. `src/pages/index.astro` breaks the shell with `relative left-1/2 w-screen -translate-x-1/2`; `<body>` carries `overflow-x-clip` so the 100vw band never produces a horizontal scrollbar (`clip`, not `hidden`, so the sticky header keeps sticking to the viewport).
 - **Breakpoints:** Tailwind defaults, used sparingly (`sm`, `md`, `lg`, `xl`). Only `md` changes the gallery column count.
-- **Spacing rhythm:** the Tailwind 0.25rem scale. Repeating steps are `1.25rem` (page gutter, header padding), `1rem` (card and panel padding), `0.75rem`/`0.5rem` (control padding), `0.5rem` (chip gaps), `2rem` (section stacks), `3rem` (page top/bottom padding), `4rem` (grid gutter), `6rem` (`mb-24` under the gallery header).
+- **Spacing rhythm:** the Tailwind 0.25rem scale. Repeating steps are `1.25rem` (page gutter, header padding), `1rem` (card and panel padding), `0.75rem`/`0.5rem` (control padding), `0.5rem` (chip gaps), `2rem` (section stacks), `3rem` (page top/bottom padding), `4rem` (grid gutter).
 
 ## Elevation & Depth
 
@@ -251,7 +245,7 @@ The unit the whole product is built around (`src/components/colors/ColorCard.ast
 
 ### Chips and tags
 
-- **Filter chip** (`ColorTagFilters`): `rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs`, with an inline count badge (`h-4 min-w-4`, `text-[0.68rem]`, `font-bold`). Selected state is a full inversion — `aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50` (dark inverts to `zinc-50` on `zinc-900`) — plus the pressed shadow and a `-translate-y-px` lift on hover/focus-visible.
+- **Filter chip** (`ColorTagFilters`): `rounded-xl border border-zinc-300 bg-white/70 px-3 py-1.5 text-xs`, with an inline count badge (`h-4 min-w-4`, `text-[0.68rem]`, `font-bold`). Selected state is a full inversion — `aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-zinc-50` (dark inverts to `zinc-50` on `zinc-900`) — plus the pressed shadow and a `-translate-y-px` lift on hover/focus-visible. Below `sm` the chips are one row that scrolls sideways to the screen edge and fades out there; the mask is alpha, like the marquee's, not a painted gradient.
 - **Category link** (`CategoryNav`): same silhouette as a chip at `px-3 py-1.5 text-xs font-medium`; active state is `border-zinc-950 bg-zinc-950 text-white` with `aria-current="page"`.
 - **Tag pill** (detail header): outline only, `rounded-xl border border-zinc-200 px-3 py-1 text-xs`, linking to the collection page.
 

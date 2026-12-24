@@ -87,6 +87,21 @@ describe("small screens", () => {
 });
 
 describe("gallery", () => {
+	test("on a phone the first gradient is on the first screen and the filters are one row", async () => {
+		const { page } = await site.open("/cards/?tag=flag", { viewport: { width: 390, height: 844 } });
+		// A family from the link is scrolled into sight.
+		const chip = (await page.locator("[data-tag-filter=flag]").boundingBox())!;
+		expect(chip.x).toBeGreaterThanOrEqual(0);
+		expect(chip.x + chip.width).toBeLessThanOrEqual(390);
+		await page.goto(`${site.url}/cards/`);
+		expect(await page.textContent("h1")).toContain(`${colors.length} CSS gradients`);
+		const tops = await page.locator("[data-tag-filter]").evaluateAll((all) => all.map((button) => Math.round(button.getBoundingClientRect().top)));
+		expect(new Set(tops).size).toBe(1);
+		const preview = (await page.locator("[data-color-item] [aria-hidden=true]").first().boundingBox())!;
+		expect(preview.y + preview.height).toBeLessThan(844);
+		await page.context().close();
+	}, 20_000);
+
 	test("search narrows the grid and copy gives the active format", async () => {
 		const { page } = await site.open("/cards/");
 		await page.fill("#colors-gallery-root [data-search-input]", "siri-halo");

@@ -6,21 +6,10 @@ interface Props {
 const { count } = Astro.props;
 ---
 
-<header class="mb-24">
-	<h1
-		class="flex items-center gap-3 text-[56px] text-zinc-900 tracking-[-1.2px] font-semibold leading-15 dark:text-zinc-50"
-	>
-		<!-- <Logotype /> -->
-    <span>color.xima — gradients that vibe</span>
+<header class="mb-6 space-y-3 sm:mb-10 sm:space-y-4">
+	<h1 class="text-4xl font-semibold leading-none tracking-tight text-zinc-950 sm:text-5xl md:text-6xl dark:text-zinc-50">
+		{count} CSS gradients
 	</h1>
-	<div
-		class="flex md:gap-3 flex-wrap gap-1.5 items-center mt-6 text-xl text-zinc-400 md:leading-relaxed dark:text-zinc-400"
-	>
-		<span>
-			<span class="font-semibold text-zinc-900 tracking-tighter dark:text-zinc-100">{count}</span>{" "}gradients
-		</span>
-		<span class="hidden sm:inline" aria-hidden="true">⦁</span>
-		<span>Copy any of them as CSS or Tailwind</span>
-	</div>
+	<p class="text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">Copy any of them as CSS or Tailwind.</p>
 	<slot />
 </header>
