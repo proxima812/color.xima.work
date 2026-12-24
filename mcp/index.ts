@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { fileURLToPath } from "node:url";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import packageJson from "../package.json" with { type: "json" };
+import { version } from "../package.json" with { type: "json" };
 import { SITE_URL } from "./catalog";
 import { createServer } from "./server";
 
@@ -11,7 +11,7 @@ function clientConfig(): string {
 	return JSON.stringify({ mcpServers: { "color-xima": server } }, null, 2);
 }
 
-const HELP = `color.xima MCP server ${packageJson.version}
+const HELP = `color.xima MCP server ${version}
 
 Your editor or AI app starts this program by itself. To connect it:
   Claude Code      claude mcp add -s user color-xima -- node "${fileURLToPath(import.meta.url)}"
@@ -23,7 +23,7 @@ Guide: ${SITE_URL}/mcp/`;
 if (process.argv.includes("--config")) {
 	console.log(clientConfig());
 } else if (process.argv.includes("--version")) {
-	console.log(packageJson.version);
+	console.log(version);
 } else if (process.argv.includes("--help") || process.stdin.isTTY) {
 	// A person ran it by hand; waiting silently for protocol messages would look like a hang.
 	console.log(HELP);

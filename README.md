@@ -4,7 +4,7 @@
 
 [Live site](https://color.xima.work) · [Connect an AI agent](#use-it-from-your-ai-agent) · [Issues](https://github.com/proxima812/color.xima.work/issues)
 
-![The palette generator with five colors, their scales and a contrast table](docs/images/palette.png)
+![The palette generator with five colors, their code and their 50-950 scales](docs/images/palette.png)
 
 - **Palette generator.** Press space, lock the colors you like, or start from your brand color or a photo (it never leaves your browser). Every color comes with a 50-950 scale, a contrast check, and a color blindness check.
 - **388 hand-made CSS gradients.** Search, filter, copy as CSS or Tailwind CSS v4.
@@ -46,6 +46,10 @@ Then ask in plain words:
 
 > I am building a site for my bakery and have no colors yet. Show me three palettes with links and let me choose.
 
+Three sites it wrote from three ready palettes, before any editing:
+
+![A bakery site in warm browns, a dark hosting site in green, and a finance site in blue](docs/images/sites.png)
+
 | Tool | What it does |
 | --- | --- |
 | `search_gradients` | Finds catalog gradients by words, by color, or by light and dark |
@@ -81,6 +85,7 @@ Open `http://localhost:4321`. To make the MCP server link to your local copy, se
 | `bun run test:e2e` | Drives `dist/` in your installed Chrome |
 | `bun run mcp:build` | Rebuilds the one-file MCP server; run it after changing colors, gradients or tools |
 | `bun run og` | Redraws the social preview image |
+| `bun run readme:images` | Takes the README pictures again from the built site |
 
 CI runs all the checks on every pull request.
 

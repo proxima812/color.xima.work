@@ -23014,45 +23014,7 @@ function toError(value) {
   return value instanceof Error ? value : new Error(String(value));
 }
 // package.json
-var package_default = {
-  name: "ximacolor",
-  type: "module",
-  version: "0.0.1",
-  scripts: {
-    dev: "astro dev",
-    build: "astro build",
-    preview: "astro preview",
-    astro: "astro",
-    mcp: "bun mcp/index.ts",
-    "mcp:build": "bun scripts/build-mcp.ts",
-    og: "node scripts/generate-og.mjs",
-    check: "astro check",
-    test: "bun test tests/unit tests/mcp",
-    "test:e2e": "bun test tests/e2e"
-  },
-  dependencies: {
-    "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/vercel": "^11.0.5",
-    "@tailwindcss/vite": "^4.3.3",
-    astro: "^7.2.0",
-    "astro-icon": "^1.1.5",
-    "astro-seo": "^1.1.0",
-    "fuse.js": "^7.5.0",
-    tailwindcss: "^4.3.3",
-    wrangler: "^4.120.0"
-  },
-  devDependencies: {
-    "@astrojs/check": "^0.9.12",
-    "@iconify-json/mdi": "^1.2.3",
-    "@modelcontextprotocol/client": "^2.6.0",
-    "@modelcontextprotocol/server": "^2.6.0",
-    "@types/bun": "^1.5.0",
-    "axe-core": "^4.14.1",
-    "playwright-core": "^1.62.1",
-    typescript: "^6",
-    zod: "^4.4.3"
-  }
-};
+var version2 = "0.0.1";
 
 // src/data/colors.json
 var colors_default = [
@@ -31235,7 +31197,7 @@ function gradientCode(item, format) {
 }
 var readOnly = { readOnlyHint: true, openWorldHint: false };
 function createServer() {
-  const server = new McpServer({ name: "color-xima", title: "color.xima", version: package_default.version, websiteUrl: SITE_URL }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "color-xima", title: "color.xima", version: version2, websiteUrl: SITE_URL }, { instructions: INSTRUCTIONS });
   server.registerTool("search_gradients", {
     title: "Search gradients",
     description: "Find ready-made CSS gradients by words, by colors, or both. Returns names, colors and preview links; call get_gradient for the code.",
@@ -31477,7 +31439,7 @@ function clientConfig() {
   const server = { command: process.execPath, args: [fileURLToPath(import.meta.url)] };
   return JSON.stringify({ mcpServers: { "color-xima": server } }, null, 2);
 }
-var HELP = `color.xima MCP server ${package_default.version}
+var HELP = `color.xima MCP server ${version2}
 
 Your editor or AI app starts this program by itself. To connect it:
   Claude Code      claude mcp add -s user color-xima -- node "${fileURLToPath(import.meta.url)}"
@@ -31488,7 +31450,7 @@ Guide: ${SITE_URL}/mcp/`;
 if (process.argv.includes("--config")) {
   console.log(clientConfig());
 } else if (process.argv.includes("--version")) {
-  console.log(package_default.version);
+  console.log(version2);
 } else if (process.argv.includes("--help") || process.stdin.isTTY) {
   console.log(HELP);
 } else {
