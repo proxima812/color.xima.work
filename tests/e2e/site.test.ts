@@ -898,10 +898,62 @@ describe("mesh generator", () => {
 		const canvas = page.locator("[data-mesh-preview]");
 		const box = (await canvas.boundingBox())!;
 		await canvas.click({ position: { x: box.width * 0.8, y: box.height * 0.1 } });
-		expect(await page.textContent("[data-mesh-count]")).toBe("3 / 10");
+		expect(await page.textContent("[data-mesh-count]")).toBe("5 / 10");
 		expect(await page.textContent("[data-mesh-code=css]")).toContain("circle at 80% 10%");
 		await page.locator("[data-point-handle]").first().click();
+		expect(await page.textContent("[data-mesh-count]")).toBe("5 / 10");
+		await page.context().close();
+	}, 20_000);
+});
+
+describe("undo in the gradient and mesh generators", () => {
+	test("every random gradient and every slide is one step back", async () => {
+		const { page, errors } = await site.open("/generator/gradient/");
+		const code = () => page.textContent("[data-builder-code]");
+		const first = await code();
+		expect(await page.locator("[data-undo]").isDisabled()).toBe(true);
+		// Faster than the pause that ends a slide.
+		await page.keyboard.press("Space");
+		const second = await code();
+		await page.keyboard.press("Space");
+		const third = await code();
+		await page.locator("[data-builder-slider=angle] input").evaluate((input: HTMLInputElement) => {
+			for (const value of [140, 150, 160]) {
+				input.value = String(value);
+				input.dispatchEvent(new Event("input", { bubbles: true }));
+			}
+		});
+		expect(await code()).toContain("160deg");
+		await page.click("[data-undo]");
+		// The slide followed the second random within the same pause, so they may share a step.
+		expect([second, third]).toContain(await code());
+		while (await page.locator("[data-undo]").isEnabled()) await page.keyboard.press("ControlOrMeta+z");
+		expect(await code()).toBe(first);
+		await page.keyboard.press("ControlOrMeta+Shift+z");
+		expect(await code()).toBe(second);
+		await page.click("[data-builder-reverse]");
+		expect(await page.locator("[data-redo]").isDisabled()).toBe(true);
+		expect(errors).toEqual([]);
+		await page.context().close();
+	}, 20_000);
+
+	test("mesh: a new set of colors and a removed point come back", async () => {
+		const { page, errors } = await site.open("/generator/mesh/");
+		const code = () => page.textContent("[data-mesh-code=css]");
+		const first = await code();
+		await page.keyboard.press("Space");
+		const second = await code();
+		expect(second).not.toBe(first);
+		await page.click("[aria-label='Remove point 1']");
 		expect(await page.textContent("[data-mesh-count]")).toBe("3 / 10");
+		await page.click("[data-undo]");
+		expect(await code()).toBe(second);
+		expect(await page.textContent("[data-mesh-count]")).toBe("4 / 10");
+		await page.click("[data-undo]");
+		expect(await code()).toBe(first);
+		await page.click("[data-redo]");
+		expect(await code()).toBe(second);
+		expect(errors).toEqual([]);
 		await page.context().close();
 	}, 20_000);
 });

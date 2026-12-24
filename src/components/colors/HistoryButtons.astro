@@ -1,0 +1,14 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	class: string;
+}
+---
+
+<button type="button" class={Astro.props.class} data-undo aria-label="Undo" disabled>
+	<Icon name="mdi:undo" class="h-4 w-4" aria-hidden="true" />
+</button>
+<button type="button" class={Astro.props.class} data-redo aria-label="Redo" disabled>
+	<Icon name="mdi:redo" class="h-4 w-4" aria-hidden="true" />
+</button>

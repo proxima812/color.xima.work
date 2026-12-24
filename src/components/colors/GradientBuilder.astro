@@ -13,6 +13,7 @@ import {
 } from "@/lib/color";
 import { Icon } from "astro-icon/components";
 import CopyFormatIcon from "./CopyFormatIcon.astro";
+import HistoryButtons from "./HistoryButtons.astro";
 import SaveButton from "./SaveButton.astro";
 
 // Rendered on the server, so the page shows the default gradient before the script runs.
@@ -64,6 +65,7 @@ const sliders = [
 					<Icon name="mdi:shuffle-variant" class="h-4 w-4" aria-hidden="true" />
 					Random
 				</button>
+				<HistoryButtons class={`${ghostButton} px-2.5`} />
 				<button type="button" class={ghostButton} data-builder-reverse>
 					<Icon name="mdi:swap-horizontal" class="h-4 w-4" aria-hidden="true" />
 					Reverse
@@ -233,6 +235,7 @@ const sliders = [
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 	import { linkColorText } from "@/scripts/color-text";
 	import { linkSaveButton } from "@/scripts/favorites";
+	import { linkHistory } from "@/scripts/history";
 	import { renderBackground, saveFile, toPng } from "@/scripts/image";
 
 	const root = document.querySelector<HTMLElement>("[data-gradient-builder]")!;
@@ -256,6 +259,15 @@ const sliders = [
 	let urlTimer: number | undefined;
 	const showSaved = linkSaveButton(find("[data-save-gradient]"), () => `gradient?${encodeGradient(spec)}`);
 
+	const recordChange = linkHistory({
+		root,
+		read: () => spec,
+		apply: (state) => {
+			spec = state;
+			render();
+		},
+	});
+
 	function currentUrl(): string {
 		const url = new URL(window.location.href);
 		url.search = encodeGradient(spec);
@@ -267,6 +279,7 @@ const sliders = [
 		preview.style.backgroundImage = style.backgroundImage;
 		codeElement.textContent = formatBackground(style, format);
 		showSaved();
+		recordChange();
 
 		typeButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.builderType === spec.type)));
 		formatButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.builderFormat === format)));

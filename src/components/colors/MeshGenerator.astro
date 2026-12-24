@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import CopyFormatIcon from "./CopyFormatIcon.astro";
+import HistoryButtons from "./HistoryButtons.astro";
 import SaveButton from "./SaveButton.astro";
 
 const exportFormats = [
@@ -17,7 +18,7 @@ const exportFormats = [
 			Build a mesh gradient
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
-			Place color points on the canvas, drag them into position, then copy Tailwind, CSS3, or React.
+			Drag the color points around. Press space or tap Randomize for new colors, then copy CSS, Tailwind, or React.
 		</p>
 	</header>
 
@@ -27,6 +28,7 @@ const exportFormats = [
 				<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Preview</h2>
 				<div class="flex flex-wrap items-center gap-2 sm:gap-3">
 					<p class="hidden text-xs font-medium text-zinc-500 dark:text-zinc-400" data-mesh-hint>Maximum 10 points</p>
+					<HistoryButtons class="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900" />
 					<SaveButton class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900" />
 					<button
 						type="button"
@@ -114,7 +116,7 @@ const exportFormats = [
 			<div>
 				<div class="mb-2 flex items-center justify-between gap-2 px-1">
 					<h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Points</h2>
-					<span class="text-xs text-zinc-400" data-mesh-count>2 / 10</span>
+					<span class="text-xs text-zinc-400" data-mesh-count>4 / 10</span>
 				</div>
 				<div class="grid gap-2" data-mesh-points-list></div>
 				<button
@@ -168,6 +170,7 @@ const exportFormats = [
 					type="button"
 					class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900"
 					data-mesh-randomize
+					aria-keyshortcuts="Space"
 				>
 					<Icon name="mdi:shuffle-variant" aria-hidden="true" />
 					Randomize
@@ -190,6 +193,7 @@ const exportFormats = [
 	import { copyText, flashLabel } from "@/scripts/clipboard";
 	import { linkColorText } from "@/scripts/color-text";
 	import { linkSaveButton } from "@/scripts/favorites";
+	import { linkHistory } from "@/scripts/history";
 	import { renderBackground, saveFile, toPng } from "@/scripts/image";
 
 	interface Point {
@@ -207,8 +211,10 @@ const exportFormats = [
 	const DEFAULT_BASE_COLOR = "#18181b";
 	const DEFAULT_BLOB_SIZE = 65;
 	const DEFAULT_POINTS: Point[] = [
-		{ id: 1, x: 28, y: 32, color: "#7c3aed" },
-		{ id: 2, x: 72, y: 68, color: "#22d3ee" },
+		{ id: 1, x: 18, y: 22, color: "#7c3aed" },
+		{ id: 2, x: 82, y: 16, color: "#ec4899" },
+		{ id: 3, x: 84, y: 80, color: "#fb923c" },
+		{ id: 4, x: 22, y: 86, color: "#22d3ee" },
 	];
 
 	const PALETTE = [
@@ -287,6 +293,17 @@ const exportFormats = [
 	const saveButton = root?.querySelector<HTMLButtonElement>("[data-save-gradient]");
 	const showSaved = saveButton && linkSaveButton(saveButton, () => `mesh?${currentMesh()}`);
 
+	const recordChange =
+		root &&
+		linkHistory({
+			root,
+			read: () => ({ points, baseColor, blobSize }),
+			apply: (state) => {
+				({ points, baseColor, blobSize } = state);
+				renderStructure();
+			},
+		});
+
 	function currentUrl(): string {
 		const url = new URL(window.location.href);
 		url.search = currentMesh();
@@ -350,6 +367,7 @@ const exportFormats = [
 		if (baseColorInput) baseColorInput.value = baseColor;
 		showBaseText?.();
 		showSaved?.();
+		recordChange?.();
 		if (blobInput) blobInput.value = String(blobSize);
 		if (blobValueLabel) blobValueLabel.textContent = `${blobSize}%`;
 
@@ -441,7 +459,7 @@ const exportFormats = [
 		points = DEFAULT_POINTS.map((point) => ({ ...point }));
 		baseColor = DEFAULT_BASE_COLOR;
 		blobSize = DEFAULT_BLOB_SIZE;
-		nextId = 3;
+		nextId = points.length + 1;
 		renderStructure();
 	}
 
@@ -631,6 +649,18 @@ const exportFormats = [
 			checkIcon?.classList.add("hidden");
 			if (copyLabel) copyLabel.textContent = "Copy";
 		}, 1400);
+	});
+
+	// Same rule as the other generators: a mouse click must not leave space bound to the clicked button.
+	root?.addEventListener("click", (event) => {
+		if (event.detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+	});
+	document.addEventListener("keydown", (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		if (event.code !== "Space" || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+		if (target?.closest("input, select, textarea, button, a, [role=button], [role=dialog]")) return;
+		event.preventDefault();
+		randomizePoints();
 	});
 
 	renderStructure();
